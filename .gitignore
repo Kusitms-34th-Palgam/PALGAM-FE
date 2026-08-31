@@ -12,6 +12,30 @@ dist
 dist-ssr
 *.local
 
+# env
+.env*
+!.env.example
+
+# playwright
+test-results
+playwright-report
+.playwright
+
+# claude
+.claude/settings.local.json
+
+# .dev/ 는 전부 기기별 로컬 산출물 (기록물은 docs/learnings/ 로 이동함)
+.dev/*
+!.dev/session-logs/
+.dev/session-logs/*
+!.dev/session-logs/.gitkeep
+!.dev/scratchpad/
+.dev/scratchpad/*
+!.dev/scratchpad/.gitkeep
+
+# 세션 인계 문서는 로컬 전용
+HANDOFF.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

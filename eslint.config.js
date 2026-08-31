@@ -16,6 +16,17 @@ export default tseslint.config(
       globals: globals.browser,
     },
   },
+  {
+    // Claude Code 훅은 브라우저가 아닌 Node에서 실행된다.
+    // 빈 catch는 훅이 실패해도 세션을 막지 않도록 의도한 것이라 허용한다.
+    files: ['.claude/hooks/**/*.mjs'],
+    languageOptions: {
+      globals: globals.node,
+    },
+    rules: {
+      'no-empty': ['error', { allowEmptyCatch: true }],
+    },
+  },
   reactHooks.configs.flat['recommended-latest'],
   reactRefresh.configs.vite,
   eslintConfigPrettier
