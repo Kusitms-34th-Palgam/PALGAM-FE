@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cn } from '@/lib/cn';
+import { cn } from '@/utils/cn';
 
 function App() {
   const [active, setActive] = useState(false);
