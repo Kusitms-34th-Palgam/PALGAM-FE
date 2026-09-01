@@ -24,9 +24,10 @@ plan_spec은 _현재 상태_(도메인 모델·데이터 모델·페이지 사�
 
 ## 결정 — 다시 논쟁날 수 있는 것
 
-| 다시 나올 질문                                                                                      | 기록                                                     |
-| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| 리뷰 스킬(`/test`·`/security-review`·`/quality-review`) 자동 실행을 GitHub Actions로 옮기면 안 되나 | [review_skill_automation.md](review_skill_automation.md) |
+| 다시 나올 질문                                                                                      | 기록                                                                   |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 리뷰 스킬(`/test`·`/security-review`·`/quality-review`) 자동 실행을 GitHub Actions로 옮기면 안 되나 | [review_skill_automation.md](review_skill_automation.md)               |
+| 시드풀 필터·선택 블록을 URL 대신 Zustand로 관리하면 안 되나                                         | [seed_pool_state_url_vs_zustand.md](seed_pool_state_url_vs_zustand.md) |
 
 ## 폐기 — 뒤집혔거나 무효가 된 결정
 
