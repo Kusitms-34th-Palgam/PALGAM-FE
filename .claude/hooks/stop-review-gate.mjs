@@ -15,7 +15,8 @@ import { readSession, markGate } from './session-state.mjs';
 // ── 프로젝트 설정 (새 프로젝트에서 아래 두 패턴을 프로젝트 구조에 맞게 수정) ──
 // (React/Vite 기준. Next.js라면 src/app/api, _components 등으로 교체)
 const SECURITY_PATTERN = /([\\/]src[\\/]api[\\/]|auth|\.env)/i;
-const TEST_TARGET_PATTERN = /[\\/]src[\\/](components|lib)[\\/].*\.tsx?$/;
+const TEST_TARGET_PATTERN =
+  /[\\/]src[\\/](components|widgets|hooks|utils)[\\/].*\.tsx?$/;
 // ──────────────────────────────────────────────────────
 
 // 테스트·스토리·타입선언 파일 자신은 테스트 작성 대상이 아니다

@@ -15,22 +15,15 @@ description: OWASP 기준 보안 감사. src/api/·인증 로직·.env 관련 �
 
 ## 프로젝트 설정
 
-<!--
-  새 프로젝트에서 이 커맨드를 쓰기 전에 아래 값을 프로젝트에 맞게 채워 넣으세요.
-  (LogLife 예시 — 자신의 프로젝트 경로/스택/보안 관심사에 맞게 새로 작성)
-
-  - 비교 기준 브랜치: main
-  - 위임할 서브에이전트 (없으면 이 항목 삭제 후 Claude가 직접 검사 수행하도록 아래 문구 수정): oh-my-claudecode:security-reviewer
-  - 프로젝트 설명 (경로 + 스택, 에이전트 위임 메시지에 포함): LogLife (Next.js, TypeScript, Prisma, NextAuth)
-  - 스택 특화 검사 예시: 인증/인가 → auth() 가드 누락 / 권한 우회 / JWT 취약점, 비밀 정보 → NEXT_PUBLIC_ 잘못된 접두사
-  - confidence 하한선: 8
--->
-
-- 비교 기준 브랜치: `<여기에 채우기>`
-- 위임 서브에이전트: `<여기에 채우기 또는 삭제>`
-- 프로젝트 설명: `<여기에 채우기>`
-- 스택 특화 검사 예시: `<여기에 채우기>`
-- confidence 하한선: `<여기에 채우기>`
+- 비교 기준 브랜치: `dev`
+- 위임 서브에이전트: `oh-my-claudecode:security-reviewer`
+- 프로젝트 설명: Trend Scout (React 19, TypeScript, Vite, TanStack Router/Query, Zustand, Axios) — **서버 계층이 없는 순수 SPA**. 레포 안에 키를 숨길 수 있는 실행 환경이 없다
+- 스택 특화 검사 예시:
+  - 인증/세션 → localStorage에 보관하는 JWT의 취급(로그아웃 시 제거, 토큰이 로그·URL에 노출), 미인증 라우트 가드(`/login` 외 접근) 우회
+  - 비밀 정보 → 시크릿 값에 `VITE_` 접두사를 붙여 번들에 노출, `.env*` 커밋
+  - API → axios 인터셉터가 토큰을 외부 도메인 요청에까지 붙이는지, 에러 응답을 그대로 화면·콘솔에 노출하는지
+  - 렌더링 → `dangerouslySetInnerHTML`로 백엔드 문자열을 그대로 삽입(XSS)
+- confidence 하한선: 8
 
 ## 절차
 

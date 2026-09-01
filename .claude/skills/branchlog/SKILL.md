@@ -8,26 +8,13 @@ description: 현재 브랜치의 작업 내용을 work-log 형식으로 정리�
 
 ## 프로젝트 설정
 
-<!--
-  새 프로젝트에서 이 커맨드를 쓰기 전에 아래 값을 프로젝트에 맞게 채워 넣으세요.
-  (LogLife 예시 — 자신의 프로젝트 브랜치 전략/Notion 구조에 맞게 새로 작성)
-
-  - 정리 대상이 아닌 브랜치: main, master, develop
-  - base 브랜치 결정 규칙: <branch> == develop 이면 base=main, 그 외(feat/*, fix/*, chore/*, docs/* 등)는 base=develop (pr.md와 동일 로직이면 그대로 맞출 것)
-  - 기존 work-log 문서 참고 위치: .dev/work-logs/*.md
-  - Notion DB 이름: BranchLog
-  - Notion DB가 없을 때 안내할 상위 페이지: LogLife 페이지
-  - Notion DB 속성: Branch(title) / Date / Tags(multi_select) / Status / PR Link
-  - Tags 후보값: feat / fix / chore / refactor / docs / style / test
--->
-
-- 정리 대상이 아닌 브랜치: `<여기에 채우기>`
-- base 브랜치 결정 규칙: `<여기에 채우기>`
-- 기존 work-log 참고 위치: `<여기에 채우기 또는 삭제>`
-- Notion DB 이름: `<여기에 채우기>`
-- Notion DB가 없을 때 안내할 상위 페이지: `<여기에 채우기>`
-- Notion DB 속성: `<여기에 채우기>`
-- Tags 후보값: `<여기에 채우기>`
+- 정리 대상이 아닌 브랜치: `main`, `dev`
+- base 브랜치 결정 규칙: `<branch>` == `dev` 이면 base=`main`, 그 외 작업 브랜치(`feat/*`, `fix/*`, `chore/*`, `docs/*` 등)는 base=`dev` (`/pr` 스킬과 동일 로직)
+- 기존 work-log 참고 위치: 없음 — 이 레포는 work-log를 파일로 남기지 않고 Notion에만 기록한다
+- Notion DB 이름: `BranchLog`
+- Notion DB가 없을 때 안내할 상위 페이지: `Trend Scout` 페이지
+- Notion DB 속성: Branch(title) / Date / Tags(multi_select) / Status / PR Link
+- Tags 후보값: feat / fix / chore / refactor / docs / style / test
 
 ## 절차
 
@@ -44,7 +31,7 @@ description: 현재 브랜치의 작업 내용을 work-log 형식으로 정리�
 
 ### 2. 작업 정리 문서 초안 작성
 
-`git diff <base>...HEAD`로 실제 변경 내용을 확인하며 아래 형식으로 작성한다 (위 "기존 work-log 참고 위치"와 동일 구조):
+`git diff <base>...HEAD`로 실제 변경 내용을 확인하며 아래 형식으로 작성한다:
 
 ```
 # <branch> 작업 정리

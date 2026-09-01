@@ -1,12 +1,12 @@
 ---
-description: 테스트 작성 규칙 (단위·E2E·Storybook)
+description: 테스트 작성 규칙 (단위·E2E)
 paths:
   - 'src/**/*.test.ts'
   - 'src/**/*.test.tsx'
   - 'src/**/__tests__/**'
-  - 'tests/**'
-  - '**/*.stories.tsx'
-  - 'vitest.config.*'
+  - 'e2e/**'
+  - 'vite.config.ts'
+  - 'vitest.setup.ts'
   - 'playwright.config.*'
 ---
 
@@ -14,46 +14,30 @@ paths:
 
 ## 스택
 
-<!--
-  이 섹션은 프로젝트마다 다릅니다. 새 프로젝트에서 실제 쓰는 테스트 스택으로 새로 작성하세요.
-  (LogLife 예시)
-
-  - Vitest — 단위 / 컴포넌트 테스트. `vitest.config.ts`에서 `unit` / `storybook` 프로젝트 분리.
-  - MSW — API 모킹 전용. fetch / Prisma를 직접 mock 하지 말 것.
-  - Playwright — E2E 전용. Vitest로 E2E 작성 금지.
-  - Storybook 10 — 컴포넌트 카탈로그 (story 자체가 시각 회귀 테스트).
--->
-
-- `<여기에 채우기>`
+- **Vitest** — 단위 테스트. 설정은 `vite.config.ts`의 `test` 블록, 공통 setup은 루트 `vitest.setup.ts`.
+  - `globals: true`라 `describe` / `it` / `expect` / `vi`는 import 없이 쓴다.
+  - 환경은 `jsdom`. 실행은 `pnpm test`.
+- **Testing Library** (`@testing-library/react`, `user-event`, `jest-dom`) — 컴포넌트·widget 렌더 테스트.
+- **MSW** — API 모킹 전용. axios / fetch를 직접 mock 하지 말 것. 핸들러는 `src/mocks/`.
+- **Playwright** — E2E 전용. Vitest로 E2E 작성 금지. 실행은 `pnpm e2e`, UI 모드는 `pnpm e2e --ui`.
+- Storybook은 쓰지 않는다.
 
 ## 작성 규칙
 
-<!--
-  (LogLife 예시)
-
-  - 테스트 파일 위치 원칙: `__tests__/` 폴더는 항상 대상 파일과 같은 폴더 내에 위치
-    - 컴포넌트 테스트: `_components/__tests__/` (예: `main/_components/__tests__/MyCard.test.tsx`)
-    - lib 함수 테스트: `src/lib/{카테고리}/__tests__/` (예: `src/lib/bucketList/__tests__/bucketStatus.test.ts`)
-    - E2E 시나리오: `tests/e2e/specs/`
-    - E2E 인프라(globalSetup/Teardown/auth): `tests/e2e/setup/`
-  - Server Action 단위 테스트는 직접 import 호출 (HTTP 라운드트립 X).
-  - MSW handler는 `tests/msw/handlers/`에 도메인별로 분리.
-  - 외부 API(Google Places 등)는 반드시 MSW로 mocking — 실제 호출 금지(비용 0원 원칙).
--->
-
-- `<여기에 채우기>`
+- **위치**: 대상 파일과 같은 폴더의 `__tests__/`에 co-location (plan_spec §10).
+  `vite.config.ts`의 include 패턴이 `src/**/__tests__/**/*.test.{ts,tsx}`라 **그 밖의 경로에 둔 테스트는 실행조차 되지 않는다.**
+  - 예: `src/utils/__tests__/cn.test.ts`, `src/widgets/login/__tests__/LoginForm.test.tsx`
+- **대상**: `hooks` / `utils` / `components` / `widgets`.
+- **파일명**: 대상 파일명 + `.test.ts(x)` (예: `useLoginMutation.test.ts`).
+- 구현 세부사항(내부 state, 훅 호출 순서)이 아니라 **실제 동작과 결과**를 검증한다.
+- E2E 스펙은 루트 `e2e/{기능}.spec.ts` (예: `e2e/login.spec.ts`). 기능 흐름이 완성된 뒤에 추가한다.
 
 ## 금지
 
-<!--
-  아래는 LogLife에서 유효했던 금지 목록 예시 — 프로젝트 스택에 맞게 재검토 후 새로 작성.
-
-  - DB / Prisma mocking 금지. SQLite in-memory or 테스트 전용 schema 사용.
-  - Date/Math.random 직접 사용 금지 — vi.useFakeTimers() / 시드 고정.
-  - 테스트 안에서 console.log 잔존 금지.
--->
-
-- `<여기에 채우기>`
+- 실제 백엔드 호출 금지 — MSW로 모킹한다.
+- `Date` / `Math.random` 직접 사용 금지 — `vi.useFakeTimers()` 또는 시드 고정.
+- 테스트 안에 `console.log` 잔존 금지 (커밋 훅이 차단한다).
+- `__tests__/` 밖에 테스트 파일 생성 금지 (include 패턴에서 누락된다).
 
 ## 참고
 

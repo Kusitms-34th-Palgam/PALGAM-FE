@@ -15,11 +15,11 @@ paths:
 ## 네이밍
 
 - **컴포넌트 파일·식별자**: PascalCase
-  - 예: `PlacesAutocomplete.tsx`, `CreateBucketListForm.tsx`
-- **그 외 식별자·일반 파일**: camelCase
-  - 예: `rateLimit.ts`, `getUserId()`, `useDebounce`
+  - 예: `LoginForm.tsx`, `SeedBlock.tsx`
+- **그 외 식별자·일반 파일**: camelCase (API service는 `+Service`)
+  - 예: `formatDate.ts`, `loginService.ts`, `useLoginMutation`
 - **`.md` 파일명**: snake_case
-  - 예: `plan_spec.md`, `feat-3-bucketlist-crud.md` (kebab-case는 작업 브랜치 식별자 등 외부 출처 그대로 유지)
+  - 예: `plan_spec.md`, `feat-1-login-ui.md` (kebab-case는 작업 브랜치 식별자 등 외부 출처 그대로 유지)
 
 ## 주석
 
@@ -31,20 +31,24 @@ paths:
 
 - **40줄 초과** 시 분리 검토 (JSX 포함 시 60줄까지 허용).
 - 분리 기준은 "한 함수 = 한 책임". 단순히 줄 수를 줄이려고 의미 없는 헬퍼를 만들지 말 것.
-- 페이지·라우트 단위 컴포넌트는 본문이 길어지면 도메인 로직을 `src/lib/` 또는 같은 폴더 내 `helpers.ts`로 추출.
+- 페이지·라우트 단위 컴포넌트는 본문이 길어지면 도메인 로직을 같은 폴더 내 `helpers.ts`로 추출.
 
 ## 파일·폴더 구조
 
-- **컴포넌트 위치**: 기능 단위로 `src/components/{feature}/`에 배치 (라우트 기준 아님)
-  - **feature 목록은 아직 정하지 않았다.** 이 프로젝트의 화면·도메인이 확정된 뒤 팀원과 합의해 확정하고, 그 목록을 여기에 적는다. 그전까지는 새 컴포넌트를 만들기 전에 어느 feature에 넣을지 사용자에게 확인할 것 — 임의로 새 feature 폴더를 만들지 말 것
+계층 분리와 의존성 방향(`routes → widgets → hooks → api → Backend`)은 [plan_spec.md §8](../../docs/plan_spec.md)을 따른다.
+
+- **`routes/`**: TanStack Router file-based routing. URL·route configuration만 관리, UI·비즈니스 로직 작성 금지
+- **`widgets/`**: 페이지를 구성하는 큰 단위 UI. 도메인은 `home` / `seed-pool` / `login`. 페이지 UI 상태와 데이터 조회·변경 로직은 가질 수 있으나 HTTP 요청은 반드시 `hooks`를 통한다
+- **`components/`**: 여러 페이지에서 재사용하는 공통 UI. 비즈니스 로직과 독립적으로 유지
+  - **컴포넌트 분리**: 한 파일 안에 컴포넌트가 2개 이상이면 별도 파일로 분리
   - 원자 컴포넌트용 `ui`만 고정: `src/components/ui/Button.tsx`
-- **컴포넌트 분리**: 한 파일 안에 컴포넌트가 2개 이상이면 별도 파일로 분리
-- **API 요청 로직**: `src/api/` 폴더에 카테고리별로 배치. 신규 작성 전 기존 파일 확인
-  - 예: `src/api/bucketlists.ts`, `src/api/places.ts`
-- **단순 로직**: `src/lib/` 폴더에 카테고리별로 배치. 신규 작성 전 기존 파일 확인
-  - 예: `src/lib/bucketList/`, `src/lib/username.ts`
-- **api vs lib 구분**: 외부 fetch 호출 → `src/api/`, 순수 유틸·변환 로직 → `src/lib/`
+- **`hooks/queries/`** (조회, `useQuery`) / **`hooks/mutations/`** (변경, `useMutation`): HTTP 요청 구현을 직접 작성하지 않고 반드시 `api` service를 통한다
+- **`api/`**: 서버와의 HTTP 통신. 도메인별 service 파일로 배치, 신규 작성 전 기존 파일 확인
+  - 예: `src/api/loginService.ts`, `src/api/seedPoolService.ts`
+- **`utils/`**: 도메인에 종속되지 않는 공통 순수 함수. React 상태·UI 로직 포함 금지
 - **타입 co-location**: 타입은 사용하는 파일·폴더 가까이 정의. 전역 공유 타입만 `src/types/`
+
+의존성 금지: `api → widgets/components/hooks`, `hooks → widgets/components`, `components → api`, `components`·`widgets`에서 axios 직접 호출, `utils`에 React 기반 UI 로직. 자세한 허용/금지 목록은 plan_spec.md §8 참고.
 
 ## 컴포넌트 재사용
 

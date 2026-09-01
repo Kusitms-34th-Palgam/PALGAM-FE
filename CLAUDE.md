@@ -67,7 +67,8 @@
 ## 산출물 / 검증
 
 - 빌드: `pnpm build`, 결과 `dist/`
-- 테스트: `pnpm test` (Vitest) — 인프라는 `tests/`. E2E는 Playwright
+- 단위 테스트: `pnpm test` (Vitest) — 대상 파일과 같은 폴더의 `__tests__/`에 co-location. 설정은 `vite.config.ts`의 `test` 블록 + `vitest.setup.ts`
+- E2E: `pnpm e2e` (Playwright), UI 모드는 `pnpm e2e --ui` — 스펙은 `e2e/`
 - Lint: `pnpm lint`
 - 장시간 명령(`pnpm build` / `pnpm test` / `pnpm lint`)은 `run_in_background: true`로 실행
 
@@ -75,7 +76,7 @@
 
 훅이 아래를 강제한다. 차단 메시지를 받으면 우회하지 말고 해당 스킬을 실행할 것.
 
-- `src/components/`·`src/lib/` 변경에 대응 테스트가 없으면 턴 종료 시 `/test` 지시 (세션당 1회)
+- `src/components/`·`src/widgets/`·`src/hooks/`·`src/utils/` 변경에 대응 테스트가 없으면 턴 종료 시 `/test` 지시 (세션당 1회)
 - `src/api/`·인증·`.env` 변경 시 턴 종료 시 `/security-review` 지시 (세션당 1회)
 - `/quality-review` 없이 `gh pr create`·`/pr` 실행 시 **차단**
 - `/e2e`는 게이트 없음 — 사용자가 요청할 때만 실행

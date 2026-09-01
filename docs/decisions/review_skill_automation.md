@@ -35,12 +35,12 @@
 
 발동 지점:
 
-| 스킬               | 지점       | 조건                                                      | 해제                         |
-| ------------------ | ---------- | --------------------------------------------------------- | ---------------------------- |
-| `/test`            | Stop       | `src/components/`·`src/lib/` 변경 + 대응 테스트 파일 부재 | 테스트 파일 생성 시 자기해소 |
-| `/security-review` | Stop       | `src/api/`·`auth`·`.env*` 변경                            | 스킬 실행 기록 시            |
-| `/quality-review`  | PreToolUse | `gh pr create` 또는 `Skill(pr)`                           | 스킬 실행 기록 시            |
-| `/e2e`             | 없음       | —                                                         | —                            |
+| 스킬               | 지점       | 조건                                                                 | 해제                         |
+| ------------------ | ---------- | -------------------------------------------------------------------- | ---------------------------- |
+| `/test`            | Stop       | `src/{components,widgets,hooks,utils}/` 변경 + 대응 테스트 파일 부재 | 테스트 파일 생성 시 자기해소 |
+| `/security-review` | Stop       | `src/api/`·`auth`·`.env*` 변경                                       | 스킬 실행 기록 시            |
+| `/quality-review`  | PreToolUse | `gh pr create` 또는 `Skill(pr)`                                      | 스킬 실행 기록 시            |
+| `/e2e`             | 없음       | —                                                                    | —                            |
 
 - **상태는 기존 세션 로그를 재사용한다.** `.dev/session-logs/<branch>/<date>_<sid8>.jsonl`에 `type:"skill"`(실행한 스킬)과 `type:"gate"`(발동한 게이트)를 추가로 기록한다. `session-state.mjs`가 공용 조회 헬퍼다.
 - **경로 규칙 결합 주의** — `log-tool.mjs`(쓰기)와 `session-state.mjs`(읽기)의 로그 경로 규칙은 반드시 같아야 한다. 한쪽만 바꾸면 게이트가 빈 로그를 읽고 조용히 통과한다.

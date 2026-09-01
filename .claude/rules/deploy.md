@@ -11,30 +11,20 @@ paths:
 
 ## 배포 직전 체크리스트
 
-<!--
-  아래는 이전 프로젝트(LogLife, Next.js 기준)에서 유효했던 체크리스트 예시 — Vite/React 스택에 맞게 재검토 후 새로 작성.
-
-  - 외부 API key 사용 시 quota 하드 캡 / referrer 제한
-  - API 서버(별도 백엔드) rate limiting, 인증 검증
-  - Vercel 사용량 알림 설정
-  - 외부 서비스(DB 등) health check
-  - `.env`의 API key가 클라이언트 번들에 노출되지 않는지 확인 (`VITE_` 접두사 없는지)
--->
-
-- `<여기에 채우기>`
+- `.env`에 넣은 값이 전부 **클라이언트에 노출돼도 되는 값**인지 확인 (`VITE_` 접두사가 붙으면 번들에 그대로 박힌다).
+- Vercel 프로젝트 환경변수에 API base URL이 등록돼 있는지 확인 — `.env.local`은 로컬 전용이라 배포에 반영되지 않는다.
+- `pnpm build` 통과 확인 (`tsc -b` 타입 에러가 빌드를 막는다).
+- 백엔드 CORS 허용 도메인에 배포 URL이 포함돼 있는지 확인.
 
 ## 빌드 주의
 
-<!--
-  Vite 빌드 특성에 맞게 채우기. 예:
-
-  - Node 버전 고정 (Vercel 빌드 노드 버전 확인)
-  - 빌드 산출물 경로(`dist/`), Vercel 프로젝트의 Output Directory 설정 확인
-  - 환경변수 주입 방식 (Vercel 프로젝트 설정 vs `.env`)
--->
-
-- `<여기에 채우기>`
+- Node `>=22.12.0` / pnpm `>=10` (package.json `engines`) — Vercel 프로젝트의 Node 버전을 여기에 맞출 것.
+- 빌드 명령 `pnpm build` (= `tsc -b && vite build`), Output Directory는 `dist/`.
+- `src/routeTree.gen.ts`는 TanStack Router가 생성하는 산출물이다. 직접 수정하지 말 것 (ESLint·Prettier 대상에서도 제외돼 있다).
+- SPA라 딥링크 새로고침 시 404가 나면 SPA fallback(rewrite) 설정을 확인한다.
+- `vite.config.ts`에는 빌드 설정과 Vitest 설정(`test` 블록)이 함께 있다. 한쪽을 고치면 `pnpm build`와 `pnpm test`를 모두 확인할 것.
 
 ## 참고
 
-- `<여기에 이 프로젝트의 관련 문서 링크를 채우기>`
+- 빌드·테스트·lint 명령 → [CLAUDE.md](../../CLAUDE.md)의 「산출물 / 검증」
+- 환경변수 방침 → [docs/plan_spec.md](../../docs/plan_spec.md) §4, [security.md](security.md)

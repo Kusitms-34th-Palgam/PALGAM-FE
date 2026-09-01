@@ -8,24 +8,12 @@ description: 세션 로그(JSONL)를 읽어 Notion "SessionLog" DB에 기록
 
 ## 프로젝트 설정
 
-<!--
-  새 프로젝트에서 이 커맨드를 쓰기 전에 아래 값을 프로젝트에 맞게 채워 넣으세요.
-  (LogLife 예시 — 자신의 프로젝트 셸 환경/Notion 구조에 맞게 새로 작성. 이 값들은 원래 Windows/PowerShell 기준이었던 것을 macOS/bash 기준으로 바꿔둔 상태)
-
-  - 세션 로그 폴더: .dev/session-logs/{브랜치}/{날짜}_{session_id}.jsonl
-  - 최근 로그 파일 찾기 명령 (최신 5개): find .dev/session-logs -name "*.jsonl" -exec ls -t {} + | head -5
-  - Anomaly 비교 기준 브랜치: main
-  - Notion DB 이름: SessionLog
-  - Notion DB가 없을 때 안내할 상위 페이지: LogLife 페이지
-  - Notion DB 속성: Title / Branch / Date / Tags(다중 선택: feat/fix/refactor/debug/chore) / Status(진행중/완료) / PR Link / Has Anomalies(체크박스)
--->
-
-- 세션 로그 폴더: `<여기에 채우기>`
-- 최근 로그 파일 찾기 명령: `<여기에 채우기>`
-- Anomaly 비교 기준 브랜치: `<여기에 채우기>`
-- Notion DB 이름: `<여기에 채우기>`
-- Notion DB가 없을 때 안내할 상위 페이지: `<여기에 채우기>`
-- Notion DB 속성: `<여기에 채우기>`
+- 세션 로그 폴더: `.dev/session-logs/{브랜치}/{날짜}_{session_id}.jsonl`
+- 최근 로그 파일 찾기 명령: `find .dev/session-logs -name "*.jsonl" -exec ls -t {} + | head -5`
+- Anomaly 비교 기준 브랜치: `dev`
+- Notion DB 이름: `SessionLog`
+- Notion DB가 없을 때 안내할 상위 페이지: `Trend Scout` 페이지
+- Notion DB 속성: Title / Branch / Date / Tags(다중 선택: feat/fix/refactor/debug/chore) / Status(진행중/완료) / PR Link / Has Anomalies(체크박스)
 
 ## 금지
 
