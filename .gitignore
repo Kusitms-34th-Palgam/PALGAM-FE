@@ -24,6 +24,9 @@ playwright-report
 # claude
 .claude/settings.local.json
 
+# omc (oh-my-claudecode) local runtime state
+.omc
+
 # .dev/ 는 전부 기기별 로컬 산출물 (기록물은 docs/learnings/ 로 이동함)
 .dev/*
 !.dev/session-logs/
