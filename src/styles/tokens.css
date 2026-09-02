@@ -11,21 +11,20 @@
   --color-red-800: #4a0419;
   --color-red-900: #3a0313;
 
-  /* gray가 아닌 grayscale: Tailwind 기본 gray 팔레트와 겹쳐 기존 사용처를 덮어쓰는 것을 피하기 위해 Figma 컬렉션명을 그대로 사용 */
-  --color-grayscale-000: #ffffff;
-  --color-grayscale-050: #f9fafa;
-  --color-grayscale-100: #f7f7f8;
-  --color-grayscale-200: #eeeff1;
-  --color-grayscale-300: #e1e2e5;
-  --color-grayscale-400: #bcbec2;
-  --color-grayscale-500: #969aa0;
-  --color-grayscale-600: #535a61;
-  --color-grayscale-700: #25282d;
-  --color-grayscale-800: #191b1f;
-  --color-grayscale-900: #0e0f11;
-  --color-grayscale-900-50: #0e0f1180;
-  --color-grayscale-900-36: #0e0f115c;
-  --color-grayscale-900-10: #0e0f111a;
+  --color-gray-000: #ffffff;
+  --color-gray-050: #f9fafa;
+  --color-gray-100: #f7f7f8;
+  --color-gray-200: #eeeff1;
+  --color-gray-300: #e1e2e5;
+  --color-gray-400: #bcbec2;
+  --color-gray-500: #969aa0;
+  --color-gray-600: #535a61;
+  --color-gray-700: #25282d;
+  --color-gray-800: #191b1f;
+  --color-gray-900: #0e0f11;
+  --color-gray-900-50: #0e0f1180;
+  --color-gray-900-36: #0e0f115c;
+  --color-gray-900-10: #0e0f111a;
 
   --color-pink-200: #fde8e7;
   --color-pink-500: #ff7b76;
@@ -44,17 +43,17 @@
   --color-blue-700: #4fc0fb;
 
   /* Colors — Semantic*/
-  --color-background-normal: var(--color-grayscale-000);
-  --color-background-secondary: var(--color-grayscale-100);
-  --color-background-secondary-darker: var(--color-grayscale-200);
-  --color-background-tetiary: var(--color-grayscale-300);
-  --color-background-tetiary-darker: var(--color-grayscale-400);
+  --color-background-normal: var(--color-gray-000);
+  --color-background-secondary: var(--color-gray-100);
+  --color-background-secondary-darker: var(--color-gray-200);
+  --color-background-tetiary: var(--color-gray-300);
+  --color-background-tetiary-darker: var(--color-gray-400);
   --color-background-primary-lighter: var(--color-red-050);
   --color-background-primary: var(--color-red-300);
   --color-background-primary-darker: var(--color-red-500);
   --color-background-primary-strong: var(--color-red-700);
-  --color-background-normal-inverse: var(--color-grayscale-800);
-  --color-background-secondary-inverse: var(--color-grayscale-700);
+  --color-background-normal-inverse: var(--color-gray-800);
+  --color-background-secondary-inverse: var(--color-gray-700);
   --color-background-pink-lighter: var(--color-pink-200);
   --color-background-pink: var(--color-pink-500);
   --color-background-pink-darker: var(--color-pink-700);
@@ -67,18 +66,18 @@
   --color-background-blue-lighter: var(--color-blue-200);
   --color-background-blue: var(--color-blue-500);
   --color-background-blue-darker: var(--color-blue-700);
-  --color-background-normal-inverse-alpha-50: var(--color-grayscale-900-50);
-  --color-background-normal-inverse-alpha-36: var(--color-grayscale-900-36);
-  --color-background-normal-inverse-alpha-10: var(--color-grayscale-900-10);
+  --color-background-normal-inverse-alpha-50: var(--color-gray-900-50);
+  --color-background-normal-inverse-alpha-36: var(--color-gray-900-36);
+  --color-background-normal-inverse-alpha-10: var(--color-gray-900-10);
 
-  --color-foreground-normal: var(--color-grayscale-900);
-  --color-foreground-normal-lighter: var(--color-grayscale-800);
-  --color-foreground-secondary: var(--color-grayscale-700);
-  --color-foreground-secondary-lighter: var(--color-grayscale-600);
-  --color-foreground-tetiary: var(--color-grayscale-500);
-  --color-foreground-tetiary-lighter: var(--color-grayscale-400);
-  --color-foreground-quanternary: var(--color-grayscale-300);
-  --color-foreground-normal-reverse: var(--color-grayscale-000);
+  --color-foreground-normal: var(--color-gray-900);
+  --color-foreground-normal-lighter: var(--color-gray-800);
+  --color-foreground-secondary: var(--color-gray-700);
+  --color-foreground-secondary-lighter: var(--color-gray-600);
+  --color-foreground-tetiary: var(--color-gray-500);
+  --color-foreground-tetiary-lighter: var(--color-gray-400);
+  --color-foreground-quanternary: var(--color-gray-300);
+  --color-foreground-normal-reverse: var(--color-gray-000);
   --color-foreground-primary: var(--color-red-300);
   --color-foreground-primary-darker: var(--color-red-600);
   --color-foreground-pink: var(--color-pink-700);
@@ -86,10 +85,10 @@
   --color-foreground-yellow: var(--color-yellow-700);
   --color-foreground-blue: var(--color-blue-700);
 
-  --color-border-normal: var(--color-grayscale-000);
-  --color-border-secondary: var(--color-grayscale-200);
-  --color-border-tetiary: var(--color-grayscale-300);
-  --color-border-quanternary: var(--color-grayscale-400);
+  --color-border-normal: var(--color-gray-000);
+  --color-border-secondary: var(--color-gray-200);
+  --color-border-tetiary: var(--color-gray-300);
+  --color-border-quanternary: var(--color-gray-400);
   --color-border-primary: var(--color-red-300);
 
   /* Typography */
