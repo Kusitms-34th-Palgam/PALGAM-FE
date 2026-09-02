@@ -43,6 +43,8 @@
   --color-blue-700: #4fc0fb;
 
   /* Colors — Semantic*/
+
+  /* Background */
   --color-background-normal: var(--color-gray-000);
   --color-background-secondary: var(--color-gray-100);
   --color-background-secondary-darker: var(--color-gray-200);
@@ -70,6 +72,7 @@
   --color-background-normal-inverse-alpha-36: var(--color-gray-900-36);
   --color-background-normal-inverse-alpha-10: var(--color-gray-900-10);
 
+  /* Foreground */
   --color-foreground-normal: var(--color-gray-900);
   --color-foreground-normal-lighter: var(--color-gray-800);
   --color-foreground-secondary: var(--color-gray-700);
@@ -85,6 +88,7 @@
   --color-foreground-yellow: var(--color-yellow-700);
   --color-foreground-blue: var(--color-blue-700);
 
+  /* Border */
   --color-border-normal: var(--color-gray-000);
   --color-border-secondary: var(--color-gray-200);
   --color-border-tetiary: var(--color-gray-300);
