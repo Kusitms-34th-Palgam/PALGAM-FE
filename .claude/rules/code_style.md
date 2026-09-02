@@ -35,10 +35,10 @@ paths:
 
 ## 파일·폴더 구조
 
-계층 분리와 의존성 방향(`routes → widgets → hooks → api → Backend`)은 [plan_spec.md §8](../../docs/plan_spec.md)을 따른다.
+계층 분리와 의존성 방향(`routes → widgets → hooks → api → Backend`)은 [plan_spec.md §9](../../docs/plan_spec.md)을 따른다.
 
 - **`routes/`**: TanStack Router file-based routing. URL·route configuration만 관리, UI·비즈니스 로직 작성 금지
-- **`widgets/`**: 페이지를 구성하는 큰 단위 UI. 도메인은 `home` / `seed-pool` / `login`. 페이지 UI 상태와 데이터 조회·변경 로직은 가질 수 있으나 HTTP 요청은 반드시 `hooks`를 통한다
+- **`widgets/`**: 페이지를 구성하는 큰 단위 UI. 도메인은 `home` / `seed-pool` / `login` / `insight`. 페이지 UI 상태와 데이터 조회·변경 로직은 가질 수 있으나 HTTP 요청은 반드시 `hooks`를 통한다
 - **`components/`**: 여러 페이지에서 재사용하는 공통 UI. 비즈니스 로직과 독립적으로 유지
   - **컴포넌트 분리**: 한 파일 안에 컴포넌트가 2개 이상이면 별도 파일로 분리
   - 원자 컴포넌트용 `ui`만 고정: `src/components/ui/Button.tsx`
@@ -48,7 +48,7 @@ paths:
 - **`utils/`**: 도메인에 종속되지 않는 공통 순수 함수. React 상태·UI 로직 포함 금지
 - **타입 co-location**: 타입은 사용하는 파일·폴더 가까이 정의. 전역 공유 타입만 `src/types/`
 
-의존성 금지: `api → widgets/components/hooks`, `hooks → widgets/components`, `components → api`, `components`·`widgets`에서 axios 직접 호출, `utils`에 React 기반 UI 로직. 자세한 허용/금지 목록은 plan_spec.md §8 참고.
+의존성 금지: `api → widgets/components/hooks`, `hooks → widgets/components`, `components → api`, `components`·`widgets`에서 axios 직접 호출, `utils`에 React 기반 UI 로직. 자세한 허용/금지 목록은 plan_spec.md §9 참고.
 
 ## 컴포넌트 재사용
 

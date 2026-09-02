@@ -225,7 +225,22 @@ E2E: `e2e/seed-pool.spec.ts`
 
 ---
 
-## §8. 아키텍처
+## §8. 페이지 사양 — Insight
+
+경로: `/insight`
+
+Seed Pool 화면에서 사용자가 선택한 블록들을 하나의 인사이트로 묶어 저장하고, 이 페이지에서 본인이 묶은 인사이트 목록을 확인한다.
+
+**[미정] 기획 상세 미확정.** 아래는 아직 정해지지 않았다.
+
+- 인사이트 저장·편집·삭제 흐름과 Seed Pool의 블록 선택 상태가 이 페이지와 연동되는 방식
+- 목록 UI, 인사이트 상세에 표시할 항목
+- 개인 전용 / 팀 공유 여부 — §7.5의 북마크·메모 공유 범위 미정과 같은 축의 질문
+- 백엔드 데이터 모델 (§3과 마찬가지로 API 계약 확정 전)
+
+---
+
+## §9. 아키텍처
 
 역할에 따라 계층을 분리한다. 의존성 방향은 다음과 같다.
 
@@ -233,18 +248,18 @@ E2E: `e2e/seed-pool.spec.ts`
 routes → widgets → hooks → api → Backend
 ```
 
-| 계층               | 책임                                                                                                                                                      |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `routes/`          | TanStack Router file-based routing. URL과 route configuration만 관리하고 UI·비즈니스 로직을 직접 작성하지 않는다                                          |
-| `widgets/`         | 페이지를 구성하는 큰 단위 UI. 도메인은 `home` / `seed-pool` / `login`. 페이지 UI 상태와 데이터 조회·변경 로직을 가질 수 있으나 HTTP 요청은 hooks를 통한다 |
-| `components/`      | 여러 페이지에서 재사용하는 공통 UI (Button, Input, Modal, Header, Footer 등). 비즈니스 로직과 독립적으로 유지한다                                         |
-| `hooks/queries/`   | 서버 데이터 조회 (GET, `useQuery`)                                                                                                                        |
-| `hooks/mutations/` | 서버 데이터 변경 (POST/PUT/PATCH/DELETE, `useMutation`)                                                                                                   |
-| `api/`             | 서버와의 HTTP 통신. 도메인별 service 파일 (`loginService.ts`, `seedPoolService.ts` 등). React·Hook에 의존하지 않는다                                      |
-| `types/`           | 도메인별 TypeScript 타입                                                                                                                                  |
-| `utils/`           | 도메인에 종속되지 않는 공통 순수 함수. React 상태·UI 로직을 포함하지 않는다                                                                               |
-| `assets/`          | icons, images, fonts                                                                                                                                      |
-| `styles/`          | 전역 스타일 및 디자인 설정                                                                                                                                |
+| 계층               | 책임                                                                                                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `routes/`          | TanStack Router file-based routing. URL과 route configuration만 관리하고 UI·비즈니스 로직을 직접 작성하지 않는다                                                      |
+| `widgets/`         | 페이지를 구성하는 큰 단위 UI. 도메인은 `home` / `seed-pool` / `login` / `insight`. 페이지 UI 상태와 데이터 조회·변경 로직을 가질 수 있으나 HTTP 요청은 hooks를 통한다 |
+| `components/`      | 여러 페이지에서 재사용하는 공통 UI (Button, Input, Modal, 레이아웃 등). 비즈니스 로직과 독립적으로 유지한다                                                           |
+| `hooks/queries/`   | 서버 데이터 조회 (GET, `useQuery`)                                                                                                                                    |
+| `hooks/mutations/` | 서버 데이터 변경 (POST/PUT/PATCH/DELETE, `useMutation`)                                                                                                               |
+| `api/`             | 서버와의 HTTP 통신. 도메인별 service 파일 (`loginService.ts`, `seedPoolService.ts` 등). React·Hook에 의존하지 않는다                                                  |
+| `types/`           | 도메인별 TypeScript 타입                                                                                                                                              |
+| `utils/`           | 도메인에 종속되지 않는 공통 순수 함수. React 상태·UI 로직을 포함하지 않는다                                                                                           |
+| `assets/`          | icons, images, fonts                                                                                                                                                  |
+| `styles/`          | 전역 스타일 및 디자인 설정                                                                                                                                            |
 
 Hook에서 HTTP 요청 구현을 직접 작성하지 않는다. 반드시 api service를 통한다.
 
@@ -269,9 +284,16 @@ Hook에서 HTTP 요청 구현을 직접 작성하지 않는다. 반드시 api se
 
 페이지 전용 UI는 `widgets`에 작성하고 `components`에 중복 작성하지 않는다. 동일하거나 유사한 기능의 코드가 이미 있다면 새로 만들기 전에 기존 코드를 재사용한다.
 
+### 공통 레이아웃
+
+Home(`/`) · Seed Pool(`/seed-pool`) · Insight(`/insight`)는 GlobalSideNav·Header를 공유하고, Login(`/login`)은 공유하지 않는다.
+
+- **[확정]** TanStack Router의 **pathless layout route**(`routes/_app.tsx` + `routes/_app/`)로 구현한다. `_app.tsx`는 `components/layout/AppLayout.tsx`를 렌더하고, 그 안에서 `components/layout/GlobalSideNav.tsx` · `components/layout/Header.tsx`를 조합해 `<Outlet />`을 감싼다. Home/Seed Pool/Insight 라우트는 `routes/_app/` 아래에 두고, `routes/login.tsx`는 그 밖에 둬서 레이아웃을 물려받지 않는다.
+- GlobalSideNav·Header는 특정 도메인에 속하지 않는 범용 UI이므로 `widgets/`가 아니라 `components/layout/`에 둔다.
+
 ---
 
-## §9. 상태 관리
+## §10. 상태 관리
 
 서버 상태·URL 상태·클라이언트 상태를 명확히 구분한다.
 
@@ -300,7 +322,7 @@ API 응답, 서버 조회 목록, 그 loading·error 상태를 관리한다. 조
 
 ---
 
-## §10. 네이밍 / 테스트
+## §11. 네이밍 / 테스트
 
 ### 파일 네이밍
 
@@ -338,7 +360,7 @@ e2e/
 
 ---
 
-## §11. Specification 갱신 규칙
+## §12. Specification 갱신 규칙
 
 다음 변경이 발생하면 이 문서의 갱신 필요 여부를 확인한다.
 
