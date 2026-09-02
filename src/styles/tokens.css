@@ -1,0 +1,45 @@
+@theme {
+  /* Colors — Primitive */
+  --color-red-050: #f6e6eb;
+  --color-red-100: #f2dae1;
+  --color-red-200: #e3b2c1;
+  --color-red-300: #a50837;
+  --color-red-400: #950732;
+  --color-red-500: #84062c;
+  --color-red-600: #7c0629;
+  --color-red-700: #630521;
+  --color-red-800: #4a0419;
+  --color-red-900: #3a0313;
+
+  /* gray가 아닌 grayscale: Tailwind 기본 gray 팔레트와 겹쳐 기존 사용처를 덮어쓰는 것을 피하기 위해 Figma 컬렉션명을 그대로 사용 */
+  --color-grayscale-000: #ffffff;
+  --color-grayscale-050: #f9fafa;
+  --color-grayscale-100: #f7f7f8;
+  --color-grayscale-200: #eeeff1;
+  --color-grayscale-300: #e1e2e5;
+  --color-grayscale-400: #bcbec2;
+  --color-grayscale-500: #969aa0;
+  --color-grayscale-600: #535a61;
+  --color-grayscale-700: #25282d;
+  --color-grayscale-800: #191b1f;
+  --color-grayscale-900: #0e0f11;
+  --color-grayscale-900-50: #0e0f1180;
+  --color-grayscale-900-36: #0e0f115c;
+  --color-grayscale-900-10: #0e0f111a;
+
+  --color-pink-200: #fde8e7;
+  --color-pink-500: #ff7b76;
+  --color-pink-700: #fb584f;
+
+  --color-yellow-200: #fbeed8;
+  --color-yellow-500: #fbb545;
+  --color-yellow-700: #fb8b1d;
+
+  --color-green-200: #d9f9e6;
+  --color-green-500: #4ce087;
+  --color-green-700: #11ce5d;
+
+  --color-blue-200: #ddf2fc;
+  --color-blue-500: #8cd7f8;
+  --color-blue-700: #4fc0fb;
+}
