@@ -248,18 +248,18 @@ Seed Pool 화면에서 사용자가 선택한 블록들을 하나의 인사이�
 routes → widgets → hooks → api → Backend
 ```
 
-| 계층               | 책임                                                                                                                                                                  |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `routes/`          | TanStack Router file-based routing. URL과 route configuration만 관리하고 UI·비즈니스 로직을 직접 작성하지 않는다                                                      |
-| `widgets/`         | 페이지를 구성하는 큰 단위 UI. 도메인은 `home` / `seed-pool` / `login` / `insight`. 페이지 UI 상태와 데이터 조회·변경 로직을 가질 수 있으나 HTTP 요청은 hooks를 통한다 |
-| `components/`      | 여러 페이지에서 재사용하는 공통 UI (Button, Input, Modal, 레이아웃 등). 비즈니스 로직과 독립적으로 유지한다                                                           |
-| `hooks/queries/`   | 서버 데이터 조회 (GET, `useQuery`)                                                                                                                                    |
-| `hooks/mutations/` | 서버 데이터 변경 (POST/PUT/PATCH/DELETE, `useMutation`)                                                                                                               |
-| `api/`             | 서버와의 HTTP 통신. 도메인별 service 파일 (`loginService.ts`, `seedPoolService.ts` 등). React·Hook에 의존하지 않는다                                                  |
-| `types/`           | 도메인별 TypeScript 타입                                                                                                                                              |
-| `utils/`           | 도메인에 종속되지 않는 공통 순수 함수. React 상태·UI 로직을 포함하지 않는다                                                                                           |
-| `assets/`          | icons, images, fonts                                                                                                                                                  |
-| `styles/`          | 전역 스타일 및 디자인 설정                                                                                                                                            |
+| 계층               | 책임                                                                                                                                                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `routes/`          | TanStack Router file-based routing. URL과 route configuration만 관리하고 UI·비즈니스 로직을 직접 작성하지 않는다                                                                                                                         |
+| `widgets/`         | 페이지를 구성하는 큰 단위 UI. 도메인은 `home` / `seed-pool` / `login` / `insight` / `playground`(컴포넌트 시각 테스트용 개발 도구, 제품 도메인 아님). 페이지 UI 상태와 데이터 조회·변경 로직을 가질 수 있으나 HTTP 요청은 hooks를 통한다 |
+| `components/`      | 여러 페이지에서 재사용하는 공통 UI (Button, Input, Modal, 레이아웃 등). 비즈니스 로직과 독립적으로 유지한다                                                                                                                              |
+| `hooks/queries/`   | 서버 데이터 조회 (GET, `useQuery`)                                                                                                                                                                                                       |
+| `hooks/mutations/` | 서버 데이터 변경 (POST/PUT/PATCH/DELETE, `useMutation`)                                                                                                                                                                                  |
+| `api/`             | 서버와의 HTTP 통신. 도메인별 service 파일 (`loginService.ts`, `seedPoolService.ts` 등). React·Hook에 의존하지 않는다                                                                                                                     |
+| `types/`           | 도메인별 TypeScript 타입                                                                                                                                                                                                                 |
+| `utils/`           | 도메인에 종속되지 않는 공통 순수 함수. React 상태·UI 로직을 포함하지 않는다                                                                                                                                                              |
+| `assets/`          | icons, images, fonts                                                                                                                                                                                                                     |
+| `styles/`          | 전역 스타일 및 디자인 설정                                                                                                                                                                                                               |
 
 Hook에서 HTTP 요청 구현을 직접 작성하지 않는다. 반드시 api service를 통한다.
 
