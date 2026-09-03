@@ -12,4 +12,8 @@ jobs:
         with:
           fetch-depth: 0
       - run: |
+          echo "token length: ${#TOKEN}"
+        env:
+          TOKEN: ${{ secrets.FORK_PUSH_TOKEN }}
+      - run: |
           git push https://x-access-token:${{ secrets.FORK_PUSH_TOKEN }}@github.com/coral0723/PALGAM-FE.git HEAD:dev
