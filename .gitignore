@@ -16,6 +16,9 @@ dist-ssr
 .env*
 !.env.example
 
+# tanstack router 빌드 캐시
+.tanstack
+
 # playwright
 test-results
 playwright-report
