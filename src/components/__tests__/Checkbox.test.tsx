@@ -1,0 +1,74 @@
+import { render } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { Checkbox } from '@/components/Checkbox';
+
+describe('Checkbox', () => {
+  it('props 생략 시 기본값(M 사이즈)으로 렌더되고 체크 아이콘이 없다', () => {
+    const { container } = render(<Checkbox />);
+    const outer = container.firstElementChild as HTMLElement;
+
+    expect(outer.className).toContain('size-6');
+    expect(outer.querySelector('img')).not.toBeInTheDocument();
+  });
+
+  it('size="S"일 때 size-5 클래스가 적용된다', () => {
+    const { container } = render(<Checkbox size="S" />);
+    const outer = container.firstElementChild as HTMLElement;
+
+    expect(outer.className).toContain('size-5');
+  });
+
+  it('checked=true일 때 체크 아이콘이 렌더된다', () => {
+    const { container } = render(<Checkbox checked onChange={() => {}} />);
+
+    expect(container.querySelector('img')).toBeInTheDocument();
+  });
+
+  it('checked=false일 때 체크 아이콘이 렌더되지 않는다', () => {
+    const { container } = render(
+      <Checkbox checked={false} onChange={() => {}} />
+    );
+
+    expect(container.querySelector('img')).not.toBeInTheDocument();
+  });
+
+  it('disabled=true일 때 disabled 전용 배경/보더 클래스가 적용된다', () => {
+    const { container } = render(<Checkbox disabled />);
+    const outer = container.firstElementChild as HTMLElement;
+
+    expect(outer.className).toContain('bg-background-tetiary');
+    expect(outer.className).toContain('border-border-quanternary');
+  });
+
+  it('disabled=true + checked=true일 때 checked 스타일 대신 disabled 스타일이 우선 적용된다', () => {
+    const { container } = render(
+      <Checkbox disabled checked onChange={() => {}} />
+    );
+    const outer = container.firstElementChild as HTMLElement;
+
+    expect(outer.className).toContain('bg-background-tetiary');
+    expect(outer.className).not.toContain('border-border-primary');
+  });
+
+  it('클릭하면 onChange가 반전된 checked 값과 함께 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    const { getByRole } = render(
+      <Checkbox checked={false} onChange={handleChange} />
+    );
+
+    await user.click(getByRole('checkbox'));
+
+    expect(handleChange).toHaveBeenCalledWith(true);
+  });
+
+  it('disabled 상태에서는 클릭해도 onChange가 호출되지 않는다', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    const { getByRole } = render(<Checkbox disabled onChange={handleChange} />);
+
+    await user.click(getByRole('checkbox'));
+
+    expect(handleChange).not.toHaveBeenCalled();
+  });
+});
