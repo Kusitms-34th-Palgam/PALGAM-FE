@@ -1,0 +1,48 @@
+import wavyCheckM from '@/assets/icons/WavyCheckM.svg';
+import { cn } from '@/utils/cn';
+
+type ToastProps = {
+  text: string;
+  buttonText?: string;
+  url?: string;
+  icon?: string;
+  showLeftIcon?: boolean;
+  className?: string;
+};
+
+export function Toast({
+  text,
+  buttonText = '이동',
+  url,
+  icon = wavyCheckM,
+  showLeftIcon = true,
+  className,
+}: ToastProps) {
+  const hasButton = Boolean(url);
+
+  return (
+    <div
+      className={cn(
+        'bg-background-normal-inverse-alpha-50 flex items-center rounded-[6px]',
+        showLeftIcon && hasButton && 'gap-5 px-3 py-2',
+        showLeftIcon && !hasButton && 'gap-1.5 px-5 py-3',
+        !showLeftIcon && hasButton && 'gap-5 py-2 pr-2 pl-5',
+        !showLeftIcon && !hasButton && 'gap-5 px-5 py-3',
+        className
+      )}
+    >
+      {showLeftIcon && <img src={icon} alt="" className="size-5 shrink-0" />}
+      <p className="text-body-2 text-foreground-normal-reverse whitespace-nowrap">
+        {text}
+      </p>
+      {hasButton && (
+        <a
+          href={url}
+          className="text-title-4 text-foreground-normal bg-background-secondary flex h-8 min-w-[60px] shrink-0 items-center justify-center rounded-[4px] px-[10px]"
+        >
+          {buttonText}
+        </a>
+      )}
+    </div>
+  );
+}
