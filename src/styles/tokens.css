@@ -1,3 +1,5 @@
+@import 'pretendard/dist/web/static/pretendard-subset.css';
+
 @theme {
   /* Colors — Primitive */
   --color-red-050: #f6e6eb;
