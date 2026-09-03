@@ -8,7 +8,12 @@ export function RadioButtonShowcase() {
 
   return (
     <div className="flex items-center gap-6">
-      <RadioButton size={size} checked={checked} disabled={disabled} />
+      <RadioButton
+        size={size}
+        checked={checked}
+        disabled={disabled}
+        onChange={setChecked}
+      />
       <span className="text-body-4">
         size={size} / checked={String(checked)} / disabled={String(disabled)}
       </span>

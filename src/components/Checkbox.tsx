@@ -1,0 +1,52 @@
+import checkM from '@/assets/icons/CheckM.svg';
+import checkS from '@/assets/icons/CheckS.svg';
+import { cn } from '@/utils/cn';
+
+type CheckboxProps = {
+  size?: 'M' | 'S';
+  checked?: boolean;
+  disabled?: boolean;
+  onChange?: (checked: boolean) => void;
+  className?: string;
+};
+
+export function Checkbox({
+  size = 'M',
+  checked = false,
+  disabled = false,
+  onChange,
+  className,
+}: CheckboxProps) {
+  const isS = size === 'S';
+
+  return (
+    <label
+      className={cn(
+        'has-[:focus-visible]:ring-border-primary inline-flex items-center justify-center rounded-[4px] border has-[:focus-visible]:ring-2',
+        isS ? 'size-5' : 'size-6',
+        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+        disabled
+          ? 'bg-background-tetiary border-border-quanternary'
+          : checked
+            ? 'bg-background-primary border-border-primary'
+            : 'bg-background-normal border-border-tetiary',
+        className
+      )}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange?.(e.target.checked)}
+        className="sr-only"
+      />
+      {checked && (
+        <img
+          src={isS ? checkS : checkM}
+          alt=""
+          className={isS ? 'size-3' : 'size-4'}
+        />
+      )}
+    </label>
+  );
+}

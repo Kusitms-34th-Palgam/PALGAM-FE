@@ -1,3 +1,5 @@
+import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
+import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
@@ -11,6 +13,12 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="RadioGroup">
         <RadioGroupShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="Checkbox">
+        <CheckboxShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="CheckboxGroup">
+        <CheckboxGroupShowcase />
       </PlaygroundSection>
     </div>
   );

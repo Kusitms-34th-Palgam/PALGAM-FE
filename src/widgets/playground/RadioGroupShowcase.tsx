@@ -12,6 +12,7 @@ export function RadioGroupShowcase() {
         size={size}
         checked={checked}
         disabled={disabled}
+        onChange={setChecked}
         label="라디오버튼"
         description="부가적인 설명이 들어갑니다."
       />
