@@ -1,5 +1,6 @@
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
+import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
 
 export function PlaygroundPage() {
   return (
@@ -7,6 +8,9 @@ export function PlaygroundPage() {
       <h1 className="text-title-1 font-bold">Component Playground</h1>
       <PlaygroundSection title="RadioButton">
         <RadioButtonShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="RadioGroup">
+        <RadioGroupShowcase />
       </PlaygroundSection>
     </div>
   );
