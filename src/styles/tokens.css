@@ -1,0 +1,242 @@
+@import 'pretendard/dist/web/static/pretendard-subset.css';
+
+@theme {
+  /* Colors — Primitive */
+  --color-red-050: #f6e6eb;
+  --color-red-100: #f2dae1;
+  --color-red-200: #e3b2c1;
+  --color-red-300: #a50837;
+  --color-red-400: #950732;
+  --color-red-500: #84062c;
+  --color-red-600: #7c0629;
+  --color-red-700: #630521;
+  --color-red-800: #4a0419;
+  --color-red-900: #3a0313;
+
+  --color-gray-000: #ffffff;
+  --color-gray-050: #f9fafa;
+  --color-gray-100: #f7f7f8;
+  --color-gray-200: #eeeff1;
+  --color-gray-300: #e1e2e5;
+  --color-gray-400: #bcbec2;
+  --color-gray-500: #969aa0;
+  --color-gray-600: #535a61;
+  --color-gray-700: #25282d;
+  --color-gray-800: #191b1f;
+  --color-gray-900: #0e0f11;
+  --color-gray-900-50: #0e0f1180;
+  --color-gray-900-36: #0e0f115c;
+  --color-gray-900-10: #0e0f111a;
+
+  --color-pink-200: #fde8e7;
+  --color-pink-500: #ff7b76;
+  --color-pink-700: #fb584f;
+
+  --color-yellow-200: #fbeed8;
+  --color-yellow-500: #fbb545;
+  --color-yellow-700: #fb8b1d;
+
+  --color-green-200: #d9f9e6;
+  --color-green-500: #4ce087;
+  --color-green-700: #11ce5d;
+
+  --color-blue-200: #ddf2fc;
+  --color-blue-500: #8cd7f8;
+  --color-blue-700: #4fc0fb;
+
+  /* Colors — Semantic*/
+
+  /* Background */
+  --color-background-normal: var(--color-gray-000);
+  --color-background-secondary: var(--color-gray-100);
+  --color-background-secondary-darker: var(--color-gray-200);
+  --color-background-tetiary: var(--color-gray-300);
+  --color-background-tetiary-darker: var(--color-gray-400);
+  --color-background-primary-lighter: var(--color-red-050);
+  --color-background-primary: var(--color-red-300);
+  --color-background-primary-darker: var(--color-red-500);
+  --color-background-primary-strong: var(--color-red-700);
+  --color-background-normal-inverse: var(--color-gray-800);
+  --color-background-secondary-inverse: var(--color-gray-700);
+  --color-background-pink-lighter: var(--color-pink-200);
+  --color-background-pink: var(--color-pink-500);
+  --color-background-pink-darker: var(--color-pink-700);
+  --color-background-yellow-lighter: var(--color-yellow-200);
+  --color-background-yellow: var(--color-yellow-500);
+  --color-background-yellow-darker: var(--color-yellow-700);
+  --color-background-green-lighter: var(--color-green-200);
+  --color-background-green: var(--color-green-500);
+  --color-background-green-darker: var(--color-green-700);
+  --color-background-blue-lighter: var(--color-blue-200);
+  --color-background-blue: var(--color-blue-500);
+  --color-background-blue-darker: var(--color-blue-700);
+  --color-background-normal-inverse-alpha-50: var(--color-gray-900-50);
+  --color-background-normal-inverse-alpha-36: var(--color-gray-900-36);
+  --color-background-normal-inverse-alpha-10: var(--color-gray-900-10);
+
+  /* Foreground */
+  --color-foreground-normal: var(--color-gray-900);
+  --color-foreground-normal-lighter: var(--color-gray-800);
+  --color-foreground-secondary: var(--color-gray-700);
+  --color-foreground-secondary-lighter: var(--color-gray-600);
+  --color-foreground-tetiary: var(--color-gray-500);
+  --color-foreground-tetiary-lighter: var(--color-gray-400);
+  --color-foreground-quanternary: var(--color-gray-300);
+  --color-foreground-normal-reverse: var(--color-gray-000);
+  --color-foreground-primary: var(--color-red-300);
+  --color-foreground-primary-darker: var(--color-red-600);
+  --color-foreground-pink: var(--color-pink-700);
+  --color-foreground-green: var(--color-green-700);
+  --color-foreground-yellow: var(--color-yellow-700);
+  --color-foreground-blue: var(--color-blue-700);
+
+  /* Border */
+  --color-border-normal: var(--color-gray-000);
+  --color-border-secondary: var(--color-gray-200);
+  --color-border-tetiary: var(--color-gray-300);
+  --color-border-quanternary: var(--color-gray-400);
+  --color-border-primary: var(--color-red-300);
+
+  /* Typography */
+  --font-sans: 'Pretendard', sans-serif;
+
+  /* Typography — Primitive / Line height */
+  --leading-xs: 0.8;
+  --leading-s: 1.25;
+  --leading-m: 1.3;
+  --leading-l: 1.35;
+  --leading-xl: 1.5;
+
+  /* Typography — Primitive / Font weight */
+  --font-weight-b: 700;
+  --font-weight-sb: 600;
+  --font-weight-m: 500;
+  --font-weight-r: 400;
+
+  /* Display 1 */
+  --text-display-1: 100px;
+  --text-display-1--line-height: var(--leading-xs);
+  --text-display-1--letter-spacing: -0.006em;
+  --text-display-1--font-weight: var(--font-weight-b);
+
+  /* Display 2 */
+  --text-display-2: 60px;
+  --text-display-2--line-height: var(--leading-xs);
+  --text-display-2--letter-spacing: -0.006em;
+  --text-display-2--font-weight: var(--font-weight-b);
+
+  /* Display 3 */
+  --text-display-3: 40px;
+  --text-display-3--line-height: var(--leading-xs);
+  --text-display-3--letter-spacing: -0.006em;
+  --text-display-3--font-weight: var(--font-weight-b);
+
+  /* Display 4 */
+  --text-display-4: 40px;
+  --text-display-4--line-height: var(--leading-s);
+  --text-display-4--letter-spacing: -0.006em;
+  --text-display-4--font-weight: var(--font-weight-b);
+
+  /* Display 5 */
+  --text-display-5: 36px;
+  --text-display-5--line-height: var(--leading-s);
+  --text-display-5--letter-spacing: -0.006em;
+  --text-display-5--font-weight: var(--font-weight-b);
+
+  /* Display 6 */
+  --text-display-6: 24px;
+  --text-display-6--line-height: var(--leading-s);
+  --text-display-6--letter-spacing: -0.006em;
+  --text-display-6--font-weight: var(--font-weight-b);
+
+  /* Display 7 */
+  --text-display-7: 16px;
+  --text-display-7--line-height: var(--leading-s);
+  --text-display-7--letter-spacing: -0.006em;
+  --text-display-7--font-weight: var(--font-weight-b);
+
+  /* Heading 1 */
+  --text-heading-1: 26px;
+  --text-heading-1--line-height: var(--leading-m);
+  --text-heading-1--font-weight: var(--font-weight-b);
+
+  /* Heading 2 */
+  --text-heading-2: 24px;
+  --text-heading-2--line-height: var(--leading-m);
+  --text-heading-2--font-weight: var(--font-weight-b);
+
+  /* Heading 3 */
+  --text-heading-3: 22px;
+  --text-heading-3--line-height: var(--leading-m);
+  --text-heading-3--font-weight: var(--font-weight-b);
+
+  /* Heading 3 (R) */
+  --text-heading-3-r: 22px;
+  --text-heading-3-r--line-height: var(--leading-m);
+  --text-heading-3-r--font-weight: var(--font-weight-r);
+
+  /* Title 1 */
+  --text-title-1: 20px;
+  --text-title-1--line-height: var(--leading-l);
+  --text-title-1--font-weight: var(--font-weight-sb);
+
+  /* Title 2 */
+  --text-title-2: 18px;
+  --text-title-2--line-height: var(--leading-l);
+  --text-title-2--font-weight: var(--font-weight-sb);
+
+  /* Title 3 */
+  --text-title-3: 16px;
+  --text-title-3--line-height: var(--leading-xl);
+  --text-title-3--font-weight: var(--font-weight-sb);
+
+  /* Title 4 */
+  --text-title-4: 15px;
+  --text-title-4--line-height: var(--leading-xl);
+  --text-title-4--font-weight: var(--font-weight-sb);
+
+  /* Title 5 */
+  --text-title-5: 14px;
+  --text-title-5--line-height: var(--leading-xl);
+  --text-title-5--font-weight: var(--font-weight-sb);
+
+  /* Title 6 */
+  --text-title-6: 13px;
+  --text-title-6--line-height: var(--leading-xl);
+  --text-title-6--font-weight: var(--font-weight-sb);
+
+  /* Body 1 */
+  --text-body-1: 18px;
+  --text-body-1--line-height: var(--leading-xl);
+  --text-body-1--font-weight: var(--font-weight-r);
+
+  /* Body 2 */
+  --text-body-2: 16px;
+  --text-body-2--line-height: var(--leading-xl);
+  --text-body-2--font-weight: var(--font-weight-r);
+
+  /* Body 3 */
+  --text-body-3: 15px;
+  --text-body-3--line-height: var(--leading-xl);
+  --text-body-3--font-weight: var(--font-weight-r);
+
+  /* Body 4 */
+  --text-body-4: 13px;
+  --text-body-4--line-height: var(--leading-xl);
+  --text-body-4--font-weight: var(--font-weight-r);
+
+  /* Body 5 */
+  --text-body-5: 12px;
+  --text-body-5--line-height: var(--leading-xl);
+  --text-body-5--font-weight: var(--font-weight-r);
+
+  /* Caption 1 */
+  --text-caption-1: 12px;
+  --text-caption-1--line-height: var(--leading-xl);
+  --text-caption-1--font-weight: var(--font-weight-sb);
+
+  /* Caption 2 */
+  --text-caption-2: 12px;
+  --text-caption-2--line-height: var(--leading-xl);
+  --text-caption-2--font-weight: var(--font-weight-m);
+}
