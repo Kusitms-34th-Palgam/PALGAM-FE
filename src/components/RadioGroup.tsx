@@ -7,6 +7,7 @@ type RadioGroupProps = {
   disabled?: boolean;
   label: string;
   description: string;
+  onClick?: () => void;
   className?: string;
 };
 
@@ -16,10 +17,18 @@ export function RadioGroup({
   disabled = false,
   label,
   description,
+  onClick,
   className,
 }: RadioGroupProps) {
   return (
-    <div className={cn('flex items-start gap-2', className)}>
+    <div
+      onClick={disabled ? undefined : onClick}
+      className={cn(
+        'flex items-start gap-2',
+        !disabled && 'cursor-pointer',
+        className
+      )}
+    >
       <RadioButton size={size} checked={checked} disabled={disabled} />
       <div className="flex w-[288px] flex-col items-start justify-center break-words">
         <p className="text-body-1 text-foreground-normal w-full">{label}</p>

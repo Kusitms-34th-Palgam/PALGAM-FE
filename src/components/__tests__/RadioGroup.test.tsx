@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { RadioGroup } from '@/components/RadioGroup';
 
 describe('RadioGroup', () => {
@@ -57,5 +58,34 @@ describe('RadioGroup', () => {
     const outer = container.firstElementChild as HTMLElement;
 
     expect(outer.className).toContain('custom-class');
+  });
+
+  it('클릭 시 onClick이 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+    render(
+      <RadioGroup label="제목" description="설명" onClick={handleClick} />
+    );
+
+    await user.click(screen.getByText('제목'));
+
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('disabled 상태에서는 클릭해도 onClick이 호출되지 않는다', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+    render(
+      <RadioGroup
+        label="제목"
+        description="설명"
+        disabled
+        onClick={handleClick}
+      />
+    );
+
+    await user.click(screen.getByText('제목'));
+
+    expect(handleClick).not.toHaveBeenCalled();
   });
 });
