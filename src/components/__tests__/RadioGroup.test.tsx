@@ -60,32 +60,73 @@ describe('RadioGroup', () => {
     expect(outer.className).toContain('custom-class');
   });
 
-  it('클릭 시 onClick이 호출된다', async () => {
+  it('라디오 버튼(아이콘) 클릭 시 onChange가 반전된 checked 값과 함께 정확히 1번 호출된다', async () => {
     const user = userEvent.setup();
-    const handleClick = vi.fn();
-    render(
-      <RadioGroup label="제목" description="설명" onClick={handleClick} />
-    );
-
-    await user.click(screen.getByText('제목'));
-
-    expect(handleClick).toHaveBeenCalledTimes(1);
-  });
-
-  it('disabled 상태에서는 클릭해도 onClick이 호출되지 않는다', async () => {
-    const user = userEvent.setup();
-    const handleClick = vi.fn();
+    const handleChange = vi.fn();
     render(
       <RadioGroup
         label="제목"
         description="설명"
-        disabled
-        onClick={handleClick}
+        checked={false}
+        onChange={handleChange}
+      />
+    );
+
+    await user.click(screen.getByRole('radio'));
+
+    expect(handleChange).toHaveBeenCalledTimes(1);
+    expect(handleChange).toHaveBeenCalledWith(true);
+  });
+
+  it('label 텍스트 클릭 시 onChange가 반전된 checked 값과 함께 정확히 1번 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    render(
+      <RadioGroup
+        label="제목"
+        description="설명"
+        checked={false}
+        onChange={handleChange}
       />
     );
 
     await user.click(screen.getByText('제목'));
 
-    expect(handleClick).not.toHaveBeenCalled();
+    expect(handleChange).toHaveBeenCalledTimes(1);
+    expect(handleChange).toHaveBeenCalledWith(true);
+  });
+
+  it('disabled 상태에서 라디오 버튼(아이콘)을 클릭해도 onChange가 호출되지 않는다', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    render(
+      <RadioGroup
+        label="제목"
+        description="설명"
+        disabled
+        onChange={handleChange}
+      />
+    );
+
+    await user.click(screen.getByRole('radio'));
+
+    expect(handleChange).not.toHaveBeenCalled();
+  });
+
+  it('disabled 상태에서 텍스트를 클릭해도 onChange가 호출되지 않는다', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    render(
+      <RadioGroup
+        label="제목"
+        description="설명"
+        disabled
+        onChange={handleChange}
+      />
+    );
+
+    await user.click(screen.getByText('제목'));
+
+    expect(handleChange).not.toHaveBeenCalled();
   });
 });

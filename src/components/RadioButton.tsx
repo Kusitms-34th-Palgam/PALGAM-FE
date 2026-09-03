@@ -4,6 +4,7 @@ type RadioButtonProps = {
   size?: 'M' | 'S';
   checked?: boolean;
   disabled?: boolean;
+  onChange?: (checked: boolean) => void;
   className?: string;
 };
 
@@ -11,15 +12,17 @@ export function RadioButton({
   size = 'M',
   checked = false,
   disabled = false,
+  onChange,
   className,
 }: RadioButtonProps) {
   const isS = size === 'S';
 
   return (
-    <div
+    <label
       className={cn(
-        'flex items-center justify-center rounded-full',
+        'has-[:focus-visible]:ring-border-primary inline-flex items-center justify-center rounded-full has-[:focus-visible]:ring-2',
         isS ? 'size-5' : 'size-6',
+        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
         disabled
           ? 'bg-background-secondary-darker border-border-quanternary border'
           : checked
@@ -31,6 +34,13 @@ export function RadioButton({
         className
       )}
     >
+      <input
+        type="radio"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange?.(e.target.checked)}
+        className="sr-only"
+      />
       {checked && (
         <div
           className={cn(
@@ -40,6 +50,6 @@ export function RadioButton({
           )}
         />
       )}
-    </div>
+    </label>
   );
 }

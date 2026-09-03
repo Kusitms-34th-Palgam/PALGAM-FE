@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { RadioButton } from '@/components/RadioButton';
 
 describe('RadioButton', () => {
@@ -62,5 +63,35 @@ describe('RadioButton', () => {
     const outer = container.firstElementChild as HTMLElement;
 
     expect(outer.className).toContain('custom-class');
+  });
+
+  it('실제 input[type="radio"]로 렌더된다', () => {
+    const { getByRole } = render(<RadioButton />);
+
+    expect(getByRole('radio')).toBeInTheDocument();
+  });
+
+  it('클릭하면 onChange가 true와 함께 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    const { getByRole } = render(
+      <RadioButton checked={false} onChange={handleChange} />
+    );
+
+    await user.click(getByRole('radio'));
+
+    expect(handleChange).toHaveBeenCalledWith(true);
+  });
+
+  it('disabled 상태에서는 클릭해도 onChange가 호출되지 않는다', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    const { getByRole } = render(
+      <RadioButton disabled onChange={handleChange} />
+    );
+
+    await user.click(getByRole('radio'));
+
+    expect(handleChange).not.toHaveBeenCalled();
   });
 });
