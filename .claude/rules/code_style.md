@@ -41,7 +41,7 @@ paths:
 - **`widgets/`**: 페이지를 구성하는 큰 단위 UI. 도메인은 `home` / `seed-pool` / `login` / `insight`. 페이지 UI 상태와 데이터 조회·변경 로직은 가질 수 있으나 HTTP 요청은 반드시 `hooks`를 통한다
 - **`components/`**: 여러 페이지에서 재사용하는 공통 UI. 비즈니스 로직과 독립적으로 유지
   - **컴포넌트 분리**: 한 파일 안에 컴포넌트가 2개 이상이면 별도 파일로 분리
-  - 원자 컴포넌트용 `ui`만 고정: `src/components/ui/Button.tsx`
+  - 원자 컴포넌트도 하위 폴더 없이 `src/components/` 바로 아래 둔다 (예: `src/components/Button.tsx`)
 - **`hooks/queries/`** (조회, `useQuery`) / **`hooks/mutations/`** (변경, `useMutation`): HTTP 요청 구현을 직접 작성하지 않고 반드시 `api` service를 통한다
 - **`api/`**: 서버와의 HTTP 통신. 도메인별 service 파일로 배치, 신규 작성 전 기존 파일 확인
   - 예: `src/api/loginService.ts`, `src/api/seedPoolService.ts`
@@ -55,7 +55,7 @@ paths:
 - 동일한 디자인이 필요하면 새 컴포넌트를 복사해 만들지 말 것
 - 기존 컴포넌트에 onClick / variant / className props를 확장해 재사용
 - props가 3개 이상 늘어나는 경우에만 별도 컴포넌트 분리 검토
-- 공유 Button, Badge 등 원자 컴포넌트는 `src/components/ui/`에 위치
+- 공유 Button, Badge 등 원자 컴포넌트는 `src/components/`에 위치
 
 ## 일반
 
