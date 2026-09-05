@@ -1,3 +1,4 @@
+import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
@@ -35,6 +36,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="ToggleButton">
         <ToggleButtonShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="BadgeDot">
+        <BadgeDotShowcase />
       </PlaygroundSection>
     </div>
   );
