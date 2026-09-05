@@ -6,6 +6,7 @@ import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
 import { SolidButtonShowcase } from '@/widgets/playground/SolidButtonShowcase';
 import { TextButtonShowcase } from '@/widgets/playground/TextButtonShowcase';
 import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
+import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
 
 export function PlaygroundPage() {
   return (
@@ -31,6 +32,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="TextButton">
         <TextButtonShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ToggleButton">
+        <ToggleButtonShowcase />
       </PlaygroundSection>
     </div>
   );
