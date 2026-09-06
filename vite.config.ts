@@ -15,7 +15,9 @@ export default defineConfig({
     // 다색 아이콘: 색을 일괄 currentColor로 바꾸지 않는다 (소스에 박힌 currentColor/흰색 그대로)
     svgr({
       include: '**/icons/multicolor/**/*.svg?react',
+      // vite-plugin-svgr는 기본적으로 jsx 플러그인만 태우므로 svgo를 명시해야 svgoConfig가 적용된다
       svgrOptions: {
+        plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
         svgoConfig: {
           plugins: [
             {
@@ -31,6 +33,7 @@ export default defineConfig({
       include: '**/*.svg?react',
       exclude: '**/icons/multicolor/**',
       svgrOptions: {
+        plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
         svgoConfig: {
           plugins: [
             {

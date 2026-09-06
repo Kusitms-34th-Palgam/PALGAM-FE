@@ -20,6 +20,12 @@ hover/selected 등 상태별 재색상이 불가능. SolidButton/TextButton 에�
 SVGO `preset-default` 의 `overrides: { convertColors: { currentColor: true } }` 로
 모든 fill/stroke 색을 `currentColor` 로 치환 → 인라인 SVG 가 부모 `text-*` 색 상속.
 
+**함정:** `vite-plugin-svgr@5` 는 기본적으로 `@svgr/plugin-jsx` 만 태운다. `svgoConfig` 를 줘도
+`@svgr/plugin-svgo` 가 없으면 **조용히 무시**된다 (에러 없음, 색 그대로 통과). 반드시:
+
+- `@svgr/plugin-svgo` devDependency 설치
+- `svgrOptions.plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx']` 명시 (config.plugins 가 caller.defaultPlugins 를 덮음)
+
 ### 2. SVGO는 import마다 재실행된다
 
 SVGO 는 빌드/HMR 시 매번 도는 in-memory 변환. **소스 `.svg` 파일에 색을 수동으로 박아도
