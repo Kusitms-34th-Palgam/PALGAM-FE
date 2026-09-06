@@ -43,6 +43,7 @@ Figma 디자인 또는 스크린샷을 분석해 이 프로젝트의 UI 규칙�
   - 단색 아이콘: `src/assets/icons/`에 두고 `import Icon from '@/assets/icons/X.svg?react'`로 불러온다. svgr이 fill/stroke를 `currentColor`로 치환하므로 부모 `text-*` 색을 상속한다.
   - 다색 아이콘: `src/assets/icons/multicolor/`에 두고 소스에 `currentColor`(변수부)·고정색을 직접 명시한다. 별도 svgr 인스턴스가 이 폴더는 일괄 치환에서 제외한다.
   - 필요한 아이콘이 `src/assets/icons/`에 없으면 새 라이브러리를 임의로 추가하지 않고 사용자에게 SVG 에셋을 요청한다.
+- 노드 중 `Placeholder`가 있으면 별도로 분석하지 않고 [docs/design.md](../../../docs/design.md)의 「Placeholder 텍스트 스타일」 절 값을 그대로 적용한다.
 
 ### 2단계 기존 패턴 확인
 

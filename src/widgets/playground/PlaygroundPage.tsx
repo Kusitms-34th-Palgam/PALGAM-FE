@@ -8,6 +8,7 @@ import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
 import { SolidButtonShowcase } from '@/widgets/playground/SolidButtonShowcase';
 import { TextButtonShowcase } from '@/widgets/playground/TextButtonShowcase';
+import { TextFieldShowcase } from '@/widgets/playground/TextFieldShowcase';
 import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
 import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
 
@@ -47,6 +48,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="NavItem">
         <NavItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="TextField">
+        <TextFieldShowcase />
       </PlaygroundSection>
     </div>
   );
