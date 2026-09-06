@@ -9,7 +9,7 @@ import {
 import { AppLayout } from '@/components/layout/AppLayout';
 
 describe('AppLayout', () => {
-  it('GlobalSideNav, Header의 매칭된 title, 라우팅된 Outlet 콘텐츠를 함께 렌더한다', async () => {
+  it('SideMenu, Header의 매칭된 title, 라우팅된 Outlet 콘텐츠를 함께 렌더한다', async () => {
     const rootRoute = createRootRoute({ component: AppLayout });
     const indexRoute = createRoute({
       getParentRoute: () => rootRoute,
