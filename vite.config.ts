@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import svgr from 'vite-plugin-svgr';
 import { defineConfig } from 'vitest/config';
 
 // https://vite.dev/config/
@@ -11,6 +12,40 @@ export default defineConfig({
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
     tailwindcss(),
+    // 다색 아이콘: 색을 일괄 currentColor로 바꾸지 않는다 (소스에 박힌 currentColor/흰색 그대로)
+    svgr({
+      include: '**/icons/multicolor/**/*.svg?react',
+      svgrOptions: {
+        svgoConfig: {
+          plugins: [
+            {
+              name: 'preset-default',
+              params: { overrides: { removeViewBox: false } },
+            },
+          ],
+        },
+      },
+    }),
+    // 단색 아이콘: 모든 fill/stroke 색을 currentColor로 치환 → 부모 text-* 색 상속
+    svgr({
+      include: '**/*.svg?react',
+      exclude: '**/icons/multicolor/**',
+      svgrOptions: {
+        svgoConfig: {
+          plugins: [
+            {
+              name: 'preset-default',
+              params: {
+                overrides: {
+                  removeViewBox: false,
+                  convertColors: { currentColor: true },
+                },
+              },
+            },
+          ],
+        },
+      },
+    }),
   ],
   resolve: {
     alias: {

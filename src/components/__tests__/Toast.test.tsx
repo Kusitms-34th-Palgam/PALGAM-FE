@@ -38,7 +38,7 @@ describe('Toast', () => {
   it('showLeftIcon={false}이면 좌측 아이콘이 렌더되지 않는다', () => {
     const { container } = render(<Toast text="알림" showLeftIcon={false} />);
 
-    expect(container.querySelector('img')).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
   });
 
   it('showLeftIcon=true(기본) + url 없음이면 컨테이너 클래스에 gap-1.5 px-5 py-3이 포함된다', () => {
@@ -78,13 +78,6 @@ describe('Toast', () => {
     expect(outer.className).toContain('py-2');
     expect(outer.className).toContain('pr-2');
     expect(outer.className).toContain('pl-5');
-  });
-
-  it('icon prop을 커스텀 지정하면 해당 src로 좌측 아이콘이 렌더된다', () => {
-    const { container } = render(<Toast text="알림" icon="/custom-icon.svg" />);
-    const img = container.querySelector('img');
-
-    expect(img).toHaveAttribute('src', '/custom-icon.svg');
   });
 
   it('className prop을 전달하면 최상위 컨테이너 클래스에 병합된다', () => {

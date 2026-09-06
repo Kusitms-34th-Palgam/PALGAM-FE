@@ -8,7 +8,7 @@ describe('Checkbox', () => {
     const outer = container.firstElementChild as HTMLElement;
 
     expect(outer.className).toContain('size-6');
-    expect(outer.querySelector('img')).not.toBeInTheDocument();
+    expect(outer.querySelector('svg')).not.toBeInTheDocument();
   });
 
   it('size="S"일 때 size-5 클래스가 적용된다', () => {
@@ -21,7 +21,7 @@ describe('Checkbox', () => {
   it('checked=true일 때 체크 아이콘이 렌더된다', () => {
     const { container } = render(<Checkbox checked onChange={() => {}} />);
 
-    expect(container.querySelector('img')).toBeInTheDocument();
+    expect(container.querySelector('svg')).toBeInTheDocument();
   });
 
   it('checked=false일 때 체크 아이콘이 렌더되지 않는다', () => {
@@ -29,7 +29,7 @@ describe('Checkbox', () => {
       <Checkbox checked={false} onChange={() => {}} />
     );
 
-    expect(container.querySelector('img')).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
   });
 
   it('disabled=true일 때 disabled 전용 배경/보더 클래스가 적용된다', () => {

@@ -10,7 +10,7 @@ describe('ToastShowcase', () => {
       screen.getByText('hasButton=true / showLeftIcon=true')
     ).toBeInTheDocument();
     expect(screen.getByRole('link')).toBeInTheDocument();
-    expect(container.querySelector('img')).toBeInTheDocument();
+    expect(container.querySelector('svg')).toBeInTheDocument();
   });
 
   it('"버튼 토글" 클릭 시 상태 텍스트가 hasButton=false로 바뀌고 Toast의 링크가 사라진다', async () => {
@@ -34,7 +34,7 @@ describe('ToastShowcase', () => {
     expect(
       screen.getByText('hasButton=true / showLeftIcon=false')
     ).toBeInTheDocument();
-    expect(container.querySelector('img')).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
   });
 
   it('"버튼 토글"을 두 번 클릭하면 다시 hasButton=true로 돌아오고 링크가 다시 렌더된다', async () => {
@@ -59,7 +59,7 @@ describe('ToastShowcase', () => {
     await user.click(screen.getByRole('button', { name: '아이콘 토글' }));
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(container.querySelector('img')).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
     expect(
       screen.getByText('인사이트 맵에 "1인 가구 니즈"가 생성되었습니다')
     ).toBeInTheDocument();

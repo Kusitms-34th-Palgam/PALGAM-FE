@@ -29,7 +29,7 @@ describe('CheckboxGroup', () => {
       />
     );
 
-    expect(container.querySelector('img')).toBeInTheDocument();
+    expect(container.querySelector('svg')).toBeInTheDocument();
   });
 
   it('disabled=true일 때 내부 Checkbox에 disabled 전용 클래스가 적용된다', () => {
@@ -48,7 +48,7 @@ describe('CheckboxGroup', () => {
     const checkboxLabel = container.querySelector('label') as HTMLElement;
 
     expect(checkboxLabel.className).toContain('size-6');
-    expect(container.querySelector('img')).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
   });
 
   it('className prop으로 전달한 커스텀 클래스가 최상위 div에 병합된다', () => {
