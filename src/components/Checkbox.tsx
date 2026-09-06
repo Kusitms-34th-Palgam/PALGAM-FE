@@ -1,5 +1,5 @@
-import checkM from '@/assets/icons/CheckM.svg';
-import checkS from '@/assets/icons/CheckS.svg';
+import CheckMIcon from '@/assets/icons/CheckM.svg?react';
+import CheckSIcon from '@/assets/icons/CheckS.svg?react';
 import { cn } from '@/utils/cn';
 
 type CheckboxProps = {
@@ -18,6 +18,7 @@ export function Checkbox({
   className,
 }: CheckboxProps) {
   const isS = size === 'S';
+  const CheckIcon = isS ? CheckSIcon : CheckMIcon;
 
   return (
     <label
@@ -41,10 +42,12 @@ export function Checkbox({
         className="sr-only"
       />
       {checked && (
-        <img
-          src={isS ? checkS : checkM}
-          alt=""
-          className={isS ? 'size-3' : 'size-4'}
+        <CheckIcon
+          aria-hidden="true"
+          className={cn(
+            'text-foreground-normal-reverse',
+            isS ? 'size-3' : 'size-4'
+          )}
         />
       )}
     </label>

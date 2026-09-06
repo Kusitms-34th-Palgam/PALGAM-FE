@@ -1,9 +1,13 @@
+import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
+import { SolidButtonShowcase } from '@/widgets/playground/SolidButtonShowcase';
+import { TextButtonShowcase } from '@/widgets/playground/TextButtonShowcase';
 import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
+import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
 
 export function PlaygroundPage() {
   return (
@@ -23,6 +27,18 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="Toast">
         <ToastShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="SolidButton">
+        <SolidButtonShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="TextButton">
+        <TextButtonShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ToggleButton">
+        <ToggleButtonShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="BadgeDot">
+        <BadgeDotShowcase />
       </PlaygroundSection>
     </div>
   );

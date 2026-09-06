@@ -57,6 +57,13 @@ paths:
 - props가 3개 이상 늘어나는 경우에만 별도 컴포넌트 분리 검토
 - 공유 Button, Badge 등 원자 컴포넌트는 `src/components/`에 위치
 
+## 아이콘
+
+- 단색 아이콘: `import Icon from '@/assets/icons/X.svg?react'` (vite-plugin-svgr) → `<Icon className="text-* size-*" />`.
+  SVGO가 fill/stroke를 currentColor로 치환하므로 부모 `text-*` 색을 상속한다. `<img src>` 금지(색 상속 불가).
+- 다색 아이콘: `@/assets/icons/multicolor/` 에 두고 소스에 currentColor(변수부)·고정색을 직접 명시.
+  vite.config.ts의 별도 svgr 인스턴스가 일괄 currentColor 치환에서 제외한다.
+
 ## 일반
 
 - 들여쓰기·세미콜론·따옴표는 ESLint / Prettier 설정을 따른다 (수동 결정 금지).

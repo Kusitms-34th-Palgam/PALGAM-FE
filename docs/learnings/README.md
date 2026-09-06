@@ -13,9 +13,10 @@
 
 ## 패턴 — 구현·설계 시 참고
 
-| 주제                                                            | 기록                                                                 |
-| --------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 스킬에서 에이전트를 단계마다 호출해 토큰이 두 배 이상 드는 구조 | [skill_agent_call_optimization.md](skill_agent_call_optimization.md) |
+| 주제                                                                         | 기록                                                                     |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 스킬에서 에이전트를 단계마다 호출해 토큰이 두 배 이상 드는 구조              | [skill_agent_call_optimization.md](skill_agent_call_optimization.md)     |
+| `.svg?react` + SVGO로 currentColor 아이콘 파이프라인 구축 / 다색 아이콘 분리 | [svgr_currentcolor_icon_pipeline.md](svgr_currentcolor_icon_pipeline.md) |
 
 ## 보관 — 현 환경(macOS · React/Vite)에서 해당 없음
 

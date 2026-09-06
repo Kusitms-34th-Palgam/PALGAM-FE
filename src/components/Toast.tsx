@@ -1,11 +1,10 @@
-import wavyCheckM from '@/assets/icons/WavyCheckM.svg';
+import WavyCheckMIcon from '@/assets/icons/multicolor/WavyCheckM.svg?react';
 import { cn } from '@/utils/cn';
 
 type ToastProps = {
   text: string;
   buttonText?: string;
   url?: string;
-  icon?: string;
   showLeftIcon?: boolean;
   className?: string;
 };
@@ -14,7 +13,6 @@ export function Toast({
   text,
   buttonText = '이동',
   url,
-  icon = wavyCheckM,
   showLeftIcon = true,
   className,
 }: ToastProps) {
@@ -32,10 +30,12 @@ export function Toast({
       )}
     >
       {showLeftIcon && (
-        <img
-          src={icon}
-          alt=""
-          className={cn('size-5 shrink-0', hasButton && 'mr-1.5')}
+        <WavyCheckMIcon
+          aria-hidden="true"
+          className={cn(
+            'text-background-green size-5 shrink-0',
+            hasButton && 'mr-1.5'
+          )}
         />
       )}
       <p
