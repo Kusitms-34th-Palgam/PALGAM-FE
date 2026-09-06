@@ -95,7 +95,25 @@ describe('SolidButton', () => {
   it('variant="tertiary" 기본 상태에서 border 클래스가 적용된다', () => {
     render(<SolidButton variant="tertiary">버튼</SolidButton>);
 
-    expect(screen.getByRole('button')).toHaveClass('border-gray-200');
+    expect(screen.getByRole('button')).toHaveClass('border-border-secondary');
+  });
+
+  it('secondary·tertiary 텍스트는 foreground-secondary 색을 쓴다', () => {
+    const { rerender } = render(
+      <SolidButton variant="secondary">버튼</SolidButton>
+    );
+    expect(screen.getByRole('button')).toHaveClass('text-foreground-secondary');
+
+    rerender(<SolidButton variant="tertiary">버튼</SolidButton>);
+    expect(screen.getByRole('button')).toHaveClass('text-foreground-secondary');
+  });
+
+  it('secondary 기본 배경은 background-secondary-darker다', () => {
+    render(<SolidButton variant="secondary">버튼</SolidButton>);
+
+    expect(screen.getByRole('button')).toHaveClass(
+      'bg-background-secondary-darker'
+    );
   });
 
   it('className prop으로 전달한 커스텀 클래스가 병합된다', () => {

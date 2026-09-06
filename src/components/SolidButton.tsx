@@ -30,15 +30,15 @@ const baseStyles: Record<SolidButtonVariant, string> = {
   primary:
     'bg-background-primary text-foreground-normal-reverse border border-transparent',
   secondary:
-    'bg-background-secondary text-foreground-normal border border-transparent',
+    'bg-background-secondary-darker text-foreground-secondary border border-transparent',
   tertiary:
-    'bg-background-normal text-foreground-normal border border-gray-200',
+    'bg-background-normal text-foreground-secondary border border-border-secondary',
 };
 
 const hoverStyles: Record<SolidButtonVariant, string> = {
   primary:
     'hover:bg-background-primary-darker hover:text-foreground-quanternary',
-  secondary: 'hover:bg-background-secondary-darker',
+  secondary: 'hover:bg-background-tetiary',
   tertiary: 'hover:bg-background-secondary',
 };
 
@@ -46,9 +46,9 @@ const selectedStyles: Record<SolidButtonVariant, string> = {
   primary:
     'bg-background-primary-strong text-foreground-quanternary border border-transparent',
   secondary:
-    'bg-background-tetiary-darker text-foreground-normal border border-transparent',
+    'bg-background-tetiary-darker text-foreground-secondary border border-transparent',
   tertiary:
-    'bg-background-tetiary text-foreground-normal border border-gray-300',
+    'bg-background-tetiary text-foreground-secondary border border-border-tetiary',
 };
 
 const disabledStyles =
