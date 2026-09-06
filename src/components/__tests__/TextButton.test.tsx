@@ -34,24 +34,20 @@ describe('TextButton', () => {
     expect(handleClick).not.toHaveBeenCalled();
   });
 
-  it('leftIcon / rightIcon으로 전달한 노드가 각각 렌더된다', () => {
-    render(
-      <TextButton
-        leftIcon={<svg data-testid="left" />}
-        rightIcon={<svg data-testid="right" />}
-      >
+  it('기본적으로 좌·우 내장 아이콘(svg) 2개가 렌더된다', () => {
+    const { container } = render(<TextButton>버튼</TextButton>);
+
+    expect(container.querySelectorAll('svg')).toHaveLength(2);
+  });
+
+  it('leftIcon={false} rightIcon={false}면 아이콘이 렌더되지 않는다', () => {
+    const { container } = render(
+      <TextButton leftIcon={false} rightIcon={false}>
         버튼
       </TextButton>
     );
 
-    expect(screen.getByTestId('left')).toBeInTheDocument();
-    expect(screen.getByTestId('right')).toBeInTheDocument();
-  });
-
-  it('아이콘을 전달하지 않으면 아이콘 slot이 렌더되지 않는다', () => {
-    const { container } = render(<TextButton>버튼</TextButton>);
-
-    expect(container.querySelector('span')).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
   });
 
   it('기본 상태(primary)에서는 primary 텍스트색과 hover 배경만 적용되고 상시 배경은 없다', () => {

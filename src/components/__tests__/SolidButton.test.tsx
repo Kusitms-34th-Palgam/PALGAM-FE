@@ -34,24 +34,20 @@ describe('SolidButton', () => {
     expect(handleClick).not.toHaveBeenCalled();
   });
 
-  it('leftIcon / rightIcon으로 전달한 노드가 각각 렌더된다', () => {
-    render(
-      <SolidButton
-        leftIcon={<svg data-testid="left" />}
-        rightIcon={<svg data-testid="right" />}
-      >
+  it('기본적으로 좌·우 내장 아이콘(svg) 2개가 렌더된다', () => {
+    const { container } = render(<SolidButton>버튼</SolidButton>);
+
+    expect(container.querySelectorAll('svg')).toHaveLength(2);
+  });
+
+  it('leftIcon={false} rightIcon={false}면 아이콘이 렌더되지 않는다', () => {
+    const { container } = render(
+      <SolidButton leftIcon={false} rightIcon={false}>
         버튼
       </SolidButton>
     );
 
-    expect(screen.getByTestId('left')).toBeInTheDocument();
-    expect(screen.getByTestId('right')).toBeInTheDocument();
-  });
-
-  it('아이콘을 전달하지 않으면 아이콘 slot이 렌더되지 않는다', () => {
-    const { container } = render(<SolidButton>버튼</SolidButton>);
-
-    expect(container.querySelector('span')).not.toBeInTheDocument();
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
   });
 
   it('disabled=true이면 variant와 무관하게 disabled 전용 배경 클래스가 적용된다', () => {

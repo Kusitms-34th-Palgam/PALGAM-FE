@@ -4,28 +4,9 @@ import { TextButton } from '@/components/TextButton';
 const VARIANTS = ['primary', 'secondary'] as const;
 const SIZES = ['L', 'M', 'S'] as const;
 
-function IconPlus() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-      <path d="M12 5v14M5 12h14" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function IconChevronRight() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-      <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export function TextButtonShowcase() {
   const [showLeftIcon, setShowLeftIcon] = useState(true);
   const [showRightIcon, setShowRightIcon] = useState(true);
-
-  const left = showLeftIcon ? <IconPlus /> : undefined;
-  const right = showRightIcon ? <IconChevronRight /> : undefined;
 
   return (
     <div className="flex flex-col gap-8">
@@ -55,8 +36,8 @@ export function TextButtonShowcase() {
               <TextButton
                 variant={variant}
                 size={size}
-                leftIcon={left}
-                rightIcon={right}
+                leftIcon={showLeftIcon}
+                rightIcon={showRightIcon}
               >
                 버튼
               </TextButton>
@@ -64,8 +45,8 @@ export function TextButtonShowcase() {
                 variant={variant}
                 size={size}
                 selected
-                leftIcon={left}
-                rightIcon={right}
+                leftIcon={showLeftIcon}
+                rightIcon={showRightIcon}
               >
                 Selected
               </TextButton>
@@ -73,8 +54,8 @@ export function TextButtonShowcase() {
                 variant={variant}
                 size={size}
                 disabled
-                leftIcon={left}
-                rightIcon={right}
+                leftIcon={showLeftIcon}
+                rightIcon={showRightIcon}
               >
                 Disabled
               </TextButton>

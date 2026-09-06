@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import AddPlusIcon from '@/assets/icons/AddPlus.svg?react';
+import ChevronRightIcon from '@/assets/icons/ChevronRight.svg?react';
 import { cn } from '@/utils/cn';
 
 type SolidButtonVariant = 'primary' | 'secondary' | 'tertiary';
@@ -8,8 +9,8 @@ type SolidButtonProps = {
   variant?: SolidButtonVariant;
   size?: SolidButtonSize;
   selected?: boolean;
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
+  leftIcon?: boolean;
+  rightIcon?: boolean;
   className?: string;
 } & Omit<React.ComponentProps<'button'>, 'className'>;
 
@@ -58,8 +59,8 @@ export function SolidButton({
   variant = 'primary',
   size = 'L',
   selected = false,
-  leftIcon,
-  rightIcon,
+  leftIcon = true,
+  rightIcon = true,
   className,
   children,
   disabled,
@@ -81,25 +82,17 @@ export function SolidButton({
       {...rest}
     >
       {leftIcon && (
-        <span
-          className={cn(
-            'block shrink-0 [&>svg]:block [&>svg]:size-full',
-            iconBoxStyles[size]
-          )}
-        >
-          {leftIcon}
-        </span>
+        <AddPlusIcon
+          aria-hidden="true"
+          className={cn('shrink-0', iconBoxStyles[size])}
+        />
       )}
       {children}
       {rightIcon && (
-        <span
-          className={cn(
-            'block shrink-0 [&>svg]:block [&>svg]:size-full',
-            iconBoxStyles[size]
-          )}
-        >
-          {rightIcon}
-        </span>
+        <ChevronRightIcon
+          aria-hidden="true"
+          className={cn('shrink-0', iconBoxStyles[size])}
+        />
       )}
     </button>
   );

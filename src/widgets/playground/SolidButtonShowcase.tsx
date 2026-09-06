@@ -4,22 +4,6 @@ import { SolidButton } from '@/components/SolidButton';
 const VARIANTS = ['primary', 'secondary', 'tertiary'] as const;
 const SIZES = ['L', 'M', 'S'] as const;
 
-function IconPlus() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-      <path d="M12 5v14M5 12h14" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function IconChevronRight() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-      <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export function SolidButtonShowcase() {
   const [showLeftIcon, setShowLeftIcon] = useState(true);
   const [showRightIcon, setShowRightIcon] = useState(true);
@@ -52,8 +36,8 @@ export function SolidButtonShowcase() {
               <SolidButton
                 variant={variant}
                 size={size}
-                leftIcon={showLeftIcon ? <IconPlus /> : undefined}
-                rightIcon={showRightIcon ? <IconChevronRight /> : undefined}
+                leftIcon={showLeftIcon}
+                rightIcon={showRightIcon}
               >
                 버튼
               </SolidButton>
@@ -61,8 +45,8 @@ export function SolidButtonShowcase() {
                 variant={variant}
                 size={size}
                 selected
-                leftIcon={showLeftIcon ? <IconPlus /> : undefined}
-                rightIcon={showRightIcon ? <IconChevronRight /> : undefined}
+                leftIcon={showLeftIcon}
+                rightIcon={showRightIcon}
               >
                 Selected
               </SolidButton>
@@ -70,8 +54,8 @@ export function SolidButtonShowcase() {
                 variant={variant}
                 size={size}
                 disabled
-                leftIcon={showLeftIcon ? <IconPlus /> : undefined}
-                rightIcon={showRightIcon ? <IconChevronRight /> : undefined}
+                leftIcon={showLeftIcon}
+                rightIcon={showRightIcon}
               >
                 Disabled
               </SolidButton>
