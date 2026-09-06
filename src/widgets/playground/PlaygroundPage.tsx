@@ -2,6 +2,7 @@ import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
+import { ProfileShowcase } from '@/widgets/playground/ProfileShowcase';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
 import { SolidButtonShowcase } from '@/widgets/playground/SolidButtonShowcase';
@@ -39,6 +40,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="BadgeDot">
         <BadgeDotShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="Profile">
+        <ProfileShowcase />
       </PlaygroundSection>
     </div>
   );
