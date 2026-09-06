@@ -50,13 +50,17 @@ describe('Toast', () => {
     expect(outer.className).toContain('py-3');
   });
 
-  it('showLeftIcon=true + url 있음이면 컨테이너 클래스에 gap-5 px-3 py-2가 포함된다', () => {
+  it('showLeftIcon=true + url 있음이면 컨테이너는 px-3 py-2이고, 아이콘·텍스트 간격은 자식 margin으로 처리된다', () => {
     const { container } = render(<Toast text="알림" url="/detail/1" />);
     const outer = container.firstElementChild as HTMLElement;
 
-    expect(outer.className).toContain('gap-5');
     expect(outer.className).toContain('px-3');
     expect(outer.className).toContain('py-2');
+    expect(outer.className).not.toContain('gap-');
+    expect(container.querySelector('svg')?.getAttribute('class')).toContain(
+      'mr-1.5'
+    );
+    expect(container.querySelector('p')?.className).toContain('mr-5');
   });
 
   it('showLeftIcon=false + url 없음이면 컨테이너 클래스에 gap-5 px-5 py-3이 포함된다', () => {
