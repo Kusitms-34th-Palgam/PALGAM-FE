@@ -134,7 +134,8 @@ reviews:
     - path: 'src/types/**'
       instructions: |
         타입 정의 코드를 리뷰할 때 다음을 확인해주세요:
-        - types/ 폴더 아래에 도메인(auth, seed-pool, insight 등) 기준으로 폴더가 구성되어 있는지 확인
+        - 도메인 타입은 types/ 아래 도메인(auth, seed-pool, insight 등) 폴더에 위치하는지 확인
+        - 여러 도메인이 공유하는 공통 타입은 types/ 바로 아래에 두는 것이 정상이므로 도메인 폴더를 강제하지 말 것
 
     - path: 'src/utils/**'
       instructions: |
