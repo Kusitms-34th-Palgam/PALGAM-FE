@@ -9,6 +9,18 @@ describe('SolidButton', () => {
     expect(screen.getByRole('button', { name: '버튼' })).toBeInTheDocument();
   });
 
+  it('기본 type은 "button"이라 form 안에서 submit되지 않는다', () => {
+    render(<SolidButton>버튼</SolidButton>);
+
+    expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
+  });
+
+  it('type="submit"을 전달하면 그대로 반영된다', () => {
+    render(<SolidButton type="submit">버튼</SolidButton>);
+
+    expect(screen.getByRole('button')).toHaveAttribute('type', 'submit');
+  });
+
   it('클릭하면 onClick이 호출된다', async () => {
     const user = userEvent.setup();
     const handleClick = vi.fn();
@@ -57,7 +69,7 @@ describe('SolidButton', () => {
       </SolidButton>
     );
 
-    expect(screen.getByRole('button').className).toContain(
+    expect(screen.getByRole('button')).toHaveClass(
       'bg-background-tetiary-darker'
     );
   });
@@ -70,27 +82,25 @@ describe('SolidButton', () => {
     );
     const button = screen.getByRole('button');
 
-    expect(button.className).toContain('bg-background-primary-strong');
-    expect(button.className).not.toContain(
-      'hover:bg-background-primary-darker'
-    );
+    expect(button).toHaveClass('bg-background-primary-strong');
+    expect(button).not.toHaveClass('hover:bg-background-primary-darker');
   });
 
   it('size="S"이면 해당 사이즈 클래스(h-8)가 적용된다', () => {
     render(<SolidButton size="S">버튼</SolidButton>);
 
-    expect(screen.getByRole('button').className).toContain('h-8');
+    expect(screen.getByRole('button')).toHaveClass('h-8');
   });
 
   it('variant="tertiary" 기본 상태에서 border 클래스가 적용된다', () => {
     render(<SolidButton variant="tertiary">버튼</SolidButton>);
 
-    expect(screen.getByRole('button').className).toContain('border-gray-200');
+    expect(screen.getByRole('button')).toHaveClass('border-gray-200');
   });
 
   it('className prop으로 전달한 커스텀 클래스가 병합된다', () => {
     render(<SolidButton className="custom-class">버튼</SolidButton>);
 
-    expect(screen.getByRole('button').className).toContain('custom-class');
+    expect(screen.getByRole('button')).toHaveClass('custom-class');
   });
 });

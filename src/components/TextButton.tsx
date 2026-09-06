@@ -11,8 +11,7 @@ type TextButtonProps = {
   selected?: boolean;
   leftIcon?: boolean;
   rightIcon?: boolean;
-  className?: string;
-} & Omit<React.ComponentProps<'button'>, 'className'>;
+} & React.ComponentProps<'button'>;
 
 const sizeStyles: Record<TextButtonSize, string> = {
   L: 'h-10 gap-1 rounded-md px-0.5 text-body-1',
@@ -52,6 +51,7 @@ export function TextButton({
   selected = false,
   leftIcon = true,
   rightIcon = true,
+  type = 'button',
   className,
   children,
   disabled,
@@ -59,6 +59,7 @@ export function TextButton({
 }: TextButtonProps) {
   return (
     <button
+      type={type}
       disabled={disabled}
       className={cn(
         'inline-flex items-center justify-center whitespace-nowrap',

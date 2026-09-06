@@ -13,6 +13,7 @@ export function ToggleButtonShowcase() {
         checked={checked}
         onChange={setChecked}
         label={hasLabel ? '토글버튼' : undefined}
+        ariaLabel="토글버튼"
       />
       <div className="flex gap-2">
         <button

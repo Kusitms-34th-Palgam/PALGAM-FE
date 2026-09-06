@@ -53,14 +53,24 @@ describe('Toast', () => {
   it('showLeftIcon=true + url 있음이면 컨테이너는 px-3 py-2이고, 아이콘·텍스트 간격은 자식 margin으로 처리된다', () => {
     const { container } = render(<Toast text="알림" url="/detail/1" />);
     const outer = container.firstElementChild as HTMLElement;
+    const icon = container.querySelector('svg') as SVGElement;
 
-    expect(outer.className).toContain('px-3');
-    expect(outer.className).toContain('py-2');
-    expect(outer.className).not.toContain('gap-');
-    expect(container.querySelector('svg')?.getAttribute('class')).toContain(
-      'mr-1.5'
-    );
-    expect(container.querySelector('p')?.className).toContain('mr-5');
+    expect(outer).toHaveClass('px-3', 'py-2');
+    expect(outer).not.toHaveClass('gap-5');
+    expect(outer).not.toHaveClass('gap-1.5');
+    expect(icon.getAttribute('class')).toContain('mr-1.5');
+    expect(container.querySelector('p')).toHaveClass('mr-5');
+  });
+
+  it('기본 아이콘(WavyCheckM)은 다색 파이프라인이라 currentColor가 아닌 색이 그대로 남는다', () => {
+    const { container } = render(<Toast text="알림" />);
+    const paths = [...container.querySelectorAll('svg path')];
+    const hasFixedColor = paths.some((p) => {
+      const color = p.getAttribute('stroke') ?? p.getAttribute('fill');
+      return color != null && color !== 'currentColor';
+    });
+
+    expect(hasFixedColor).toBe(true);
   });
 
   it('showLeftIcon=false + url 없음이면 컨테이너 클래스에 gap-5 px-5 py-3이 포함된다', () => {

@@ -11,8 +11,7 @@ type SolidButtonProps = {
   selected?: boolean;
   leftIcon?: boolean;
   rightIcon?: boolean;
-  className?: string;
-} & Omit<React.ComponentProps<'button'>, 'className'>;
+} & React.ComponentProps<'button'>;
 
 const sizeStyles: Record<SolidButtonSize, string> = {
   L: 'h-16 min-w-[98px] gap-1 rounded-lg px-6 text-body-1',
@@ -61,6 +60,7 @@ export function SolidButton({
   selected = false,
   leftIcon = true,
   rightIcon = true,
+  type = 'button',
   className,
   children,
   disabled,
@@ -68,6 +68,7 @@ export function SolidButton({
 }: SolidButtonProps) {
   return (
     <button
+      type={type}
       disabled={disabled}
       className={cn(
         'inline-flex items-center justify-center whitespace-nowrap',

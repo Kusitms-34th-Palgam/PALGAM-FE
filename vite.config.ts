@@ -29,8 +29,9 @@ export default defineConfig({
       },
     }),
     // 단색 아이콘: 모든 fill/stroke 색을 currentColor로 치환 → 부모 text-* 색 상속
+    // icons/ 하위만 대상 (그라디언트·로고 등 다른 SVG는 URL import로만 쓴다)
     svgr({
-      include: '**/*.svg?react',
+      include: '**/icons/**/*.svg?react',
       exclude: '**/icons/multicolor/**',
       svgrOptions: {
         plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],

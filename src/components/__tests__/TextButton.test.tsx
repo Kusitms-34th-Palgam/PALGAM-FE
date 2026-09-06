@@ -9,6 +9,18 @@ describe('TextButton', () => {
     expect(screen.getByRole('button', { name: '버튼' })).toBeInTheDocument();
   });
 
+  it('기본 type은 "button"이라 form 안에서 submit되지 않는다', () => {
+    render(<TextButton>버튼</TextButton>);
+
+    expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
+  });
+
+  it('type="submit"을 전달하면 그대로 반영된다', () => {
+    render(<TextButton type="submit">버튼</TextButton>);
+
+    expect(screen.getByRole('button')).toHaveAttribute('type', 'submit');
+  });
+
   it('클릭하면 onClick이 호출된다', async () => {
     const user = userEvent.setup();
     const handleClick = vi.fn();
@@ -52,12 +64,12 @@ describe('TextButton', () => {
 
   it('기본 상태(primary)에서는 primary 텍스트색과 hover 배경만 적용되고 상시 배경은 없다', () => {
     render(<TextButton variant="primary">버튼</TextButton>);
-    const className = screen.getByRole('button').className;
+    const button = screen.getByRole('button');
 
-    expect(className).toContain('text-foreground-primary');
-    expect(className).toContain('hover:bg-background-secondary');
-    expect(className).not.toContain('bg-background-primary-lighter');
-    expect(className).not.toContain('bg-background-normal');
+    expect(button).toHaveClass('text-foreground-primary');
+    expect(button).toHaveClass('hover:bg-background-secondary');
+    expect(button).not.toHaveClass('bg-background-primary-lighter');
+    expect(button).not.toHaveClass('bg-background-normal');
   });
 
   it('selected=true이면 variant별 selected 배경/텍스트 클래스가 적용된다', () => {
@@ -66,7 +78,7 @@ describe('TextButton', () => {
         버튼
       </TextButton>
     );
-    expect(screen.getByRole('button').className).toContain(
+    expect(screen.getByRole('button')).toHaveClass(
       'bg-background-primary-lighter'
     );
 
@@ -75,7 +87,7 @@ describe('TextButton', () => {
         버튼
       </TextButton>
     );
-    expect(screen.getByRole('button').className).toContain('bg-gray-300');
+    expect(screen.getByRole('button')).toHaveClass('bg-gray-300');
   });
 
   it('disabled=true이면 variant별 disabled 배경/텍스트 클래스가 적용된다', () => {
@@ -84,16 +96,16 @@ describe('TextButton', () => {
         버튼
       </TextButton>
     );
-    const primaryClass = screen.getByRole('button').className;
-    expect(primaryClass).toContain('bg-background-normal');
-    expect(primaryClass).toContain('text-foreground-tetiary');
+    const primary = screen.getByRole('button');
+    expect(primary).toHaveClass('bg-background-normal');
+    expect(primary).toHaveClass('text-foreground-tetiary');
 
     rerender(
       <TextButton variant="secondary" disabled>
         버튼
       </TextButton>
     );
-    expect(screen.getByRole('button').className).toContain('bg-gray-000');
+    expect(screen.getByRole('button')).toHaveClass('bg-gray-000');
   });
 
   it('selected와 disabled가 함께면 disabled 스타일이 우선한다', () => {
@@ -102,21 +114,21 @@ describe('TextButton', () => {
         버튼
       </TextButton>
     );
-    const className = screen.getByRole('button').className;
+    const button = screen.getByRole('button');
 
-    expect(className).toContain('bg-background-normal');
-    expect(className).not.toContain('bg-background-primary-lighter');
+    expect(button).toHaveClass('bg-background-normal');
+    expect(button).not.toHaveClass('bg-background-primary-lighter');
   });
 
   it('size="S"이면 해당 사이즈 클래스(h-5)가 적용된다', () => {
     render(<TextButton size="S">버튼</TextButton>);
 
-    expect(screen.getByRole('button').className).toContain('h-5');
+    expect(screen.getByRole('button')).toHaveClass('h-5');
   });
 
   it('className prop으로 전달한 커스텀 클래스가 병합된다', () => {
     render(<TextButton className="custom-class">버튼</TextButton>);
 
-    expect(screen.getByRole('button').className).toContain('custom-class');
+    expect(screen.getByRole('button')).toHaveClass('custom-class');
   });
 });
