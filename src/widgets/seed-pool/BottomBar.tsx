@@ -1,0 +1,416 @@
+import { useState } from 'react';
+import ArrowUndoUpLeftIcon from '@/assets/icons/ArrowUndoUpLeftM.svg?react';
+import BookmarkIcon from '@/assets/icons/BookmarkM.svg?react';
+import ChatCircleDotsIcon from '@/assets/icons/ChatCircleDotsM.svg?react';
+import ChevronLeftIcon from '@/assets/icons/ChevronLeftM.svg?react';
+import ChevronRightIcon from '@/assets/icons/ChevronRightM.svg?react';
+import HamburgerIcon from '@/assets/icons/HamburgerM.svg?react';
+import MoreGridSmallIcon from '@/assets/icons/MoreGridSmallM.svg?react';
+import PositioningMapIcon from '@/assets/icons/PositioningMapM.svg?react';
+import SearchMagnifyingIcon from '@/assets/icons/SearchMagnifyingM.svg?react';
+import ShrinkIcon from '@/assets/icons/ShrinkM.svg?react';
+import { BottombatItem } from '@/components/BottombatItem';
+import { PagenationItem } from '@/components/PagenationItem';
+import { SegmentedControl } from '@/components/SegmentedControl';
+import { SolidButton } from '@/components/SolidButton';
+import { TextField } from '@/components/TextField';
+import { cn } from '@/utils/cn';
+
+export type BottomBarViewType = 'bubble' | 'list';
+
+type BottomBarMode = 'view' | 'selection' | 'mapEdit' | 'mapEditAddBlock';
+
+const PAGE_WINDOW_SIZE = 4;
+
+const ZOOM_LABEL = (
+  <>
+    <span>확대</span>
+    <span className="text-foreground-tetiary-lighter">
+      {' '}
+      | Option+ 마우스 휠
+    </span>
+  </>
+);
+
+// drop-shadow는 filter라서 Safari가 레이어를 캐시하고 콘텐츠 폭이 바뀌어도 무효화하지
+// 않는다(탭 전환 등 강제 리페인트 전까지 이전 폭 유지). 불투명 사각형엔 box-shadow로 충분.
+const barClassName =
+  'bg-background-normal shadow-lg flex w-max items-center gap-3 rounded-lg p-2';
+
+function Divider() {
+  return (
+    <div
+      aria-hidden="true"
+      className="bg-border-secondary h-10 w-px shrink-0"
+    />
+  );
+}
+
+type BubbleViewBarProps = {
+  onViewTypeChange: (selected: 'left' | 'right') => void;
+  onStartSelection: () => void;
+  className?: string;
+};
+
+function BubbleViewBar({
+  onViewTypeChange,
+  onStartSelection,
+  className,
+}: BubbleViewBarProps) {
+  return (
+    <div className={cn(barClassName, className)}>
+      <BottombatItem
+        icon={<SearchMagnifyingIcon className="size-5" />}
+        label={ZOOM_LABEL}
+      />
+      <BottombatItem
+        icon={<ShrinkIcon className="size-5" />}
+        label="전체 보기"
+      />
+      <Divider />
+      <BottombatItem
+        icon={<ChatCircleDotsIcon className="size-5" />}
+        label="코멘트"
+      />
+      <BottombatItem
+        icon={<BookmarkIcon className="size-5" />}
+        label="북마크"
+      />
+      <Divider />
+      <SegmentedControl
+        leftIcon={<MoreGridSmallIcon className="size-5" />}
+        leftText="트렌드 맵"
+        rightIcon={<HamburgerIcon className="size-5" />}
+        rightText="리스트"
+        selected="left"
+        onSelectedChange={onViewTypeChange}
+      />
+      <Divider />
+      <BottombatItem
+        type="PositioningMap"
+        icon={<PositioningMapIcon className="size-5" />}
+        label="포지셔닝 맵"
+        onClick={onStartSelection}
+      />
+    </div>
+  );
+}
+
+type ListViewBarProps = {
+  currentPage: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  onViewTypeChange: (selected: 'left' | 'right') => void;
+  className?: string;
+};
+
+function ListViewBar({
+  currentPage,
+  totalPages,
+  onPageChange,
+  onViewTypeChange,
+  className,
+}: ListViewBarProps) {
+  const windowStart =
+    Math.floor((currentPage - 1) / PAGE_WINDOW_SIZE) * PAGE_WINDOW_SIZE + 1;
+  const windowEnd = Math.min(windowStart + PAGE_WINDOW_SIZE - 1, totalPages);
+  const pageNumbers = Array.from(
+    { length: Math.max(windowEnd - windowStart + 1, 0) },
+    (_, i) => windowStart + i
+  );
+  const hasPrevWindow = windowStart > 1;
+  const hasNextWindow = windowEnd < totalPages;
+
+  return (
+    <div className={cn(barClassName, className)}>
+      <BottombatItem
+        icon={<ChevronLeftIcon className="size-5" />}
+        label="이전으로"
+        onClick={() =>
+          hasPrevWindow && onPageChange(windowStart - PAGE_WINDOW_SIZE)
+        }
+        className={cn(!hasPrevWindow && 'pointer-events-none opacity-40')}
+      />
+      {pageNumbers.map((page) => (
+        <PagenationItem
+          key={page}
+          page={page}
+          active={page === currentPage}
+          onClick={() => onPageChange(page)}
+        />
+      ))}
+      <BottombatItem
+        icon={<ChevronRightIcon className="size-5" />}
+        label="다음으로"
+        onClick={() =>
+          hasNextWindow && onPageChange(windowStart + PAGE_WINDOW_SIZE)
+        }
+        className={cn(!hasNextWindow && 'pointer-events-none opacity-40')}
+      />
+      <Divider />
+      <BottombatItem
+        icon={<ChatCircleDotsIcon className="size-5" />}
+        label="코멘트"
+      />
+      <BottombatItem
+        icon={<BookmarkIcon className="size-5" />}
+        label="북마크"
+      />
+      <Divider />
+      <SegmentedControl
+        leftIcon={<MoreGridSmallIcon className="size-5" />}
+        leftText="트렌드 맵"
+        rightIcon={<HamburgerIcon className="size-5" />}
+        rightText="리스트"
+        selected="right"
+        onSelectedChange={onViewTypeChange}
+      />
+    </div>
+  );
+}
+
+type SelectionBarProps = {
+  selectedCount: number;
+  onClearSelection: () => void;
+  onBack: () => void;
+  onCreateMap: () => void;
+  className?: string;
+};
+
+function SelectionBar({
+  selectedCount,
+  onClearSelection,
+  onBack,
+  onCreateMap,
+  className,
+}: SelectionBarProps) {
+  const isActive = selectedCount > 0;
+
+  return (
+    <div className={cn('flex w-max flex-col items-stretch gap-2', className)}>
+      {isActive && (
+        <div className="flex h-[27px] items-center justify-between">
+          <p className="flex items-center gap-1">
+            <span className="text-title-2 text-foreground-primary">
+              {selectedCount}
+            </span>
+            <span className="text-body-1 text-foreground-secondary">
+              /10개 선택됨
+            </span>
+          </p>
+          <button
+            type="button"
+            onClick={onClearSelection}
+            className="text-body-3 text-foreground-tetiary underline"
+          >
+            전체 취소
+          </button>
+        </div>
+      )}
+      <div className={barClassName}>
+        <BottombatItem
+          icon={<ArrowUndoUpLeftIcon className="size-5" />}
+          label="뒤로가기"
+          onClick={onBack}
+        />
+        <Divider />
+        <BottombatItem
+          icon={<SearchMagnifyingIcon className="size-5" />}
+          label={ZOOM_LABEL}
+        />
+        <BottombatItem
+          icon={<ShrinkIcon className="size-5" />}
+          label="전체 보기"
+        />
+        <Divider />
+        <SolidButton
+          size="M"
+          variant="primary"
+          leftIcon={<PositioningMapIcon className="size-5" />}
+          rightIcon={false}
+          disabled={!isActive}
+          onClick={onCreateMap}
+        >
+          포지셔닝 맵 만들기
+        </SolidButton>
+      </div>
+    </div>
+  );
+}
+
+type MapEditBarProps = {
+  mapText: string;
+  onMapTextChange: (value: string) => void;
+  onBack: () => void;
+  onSave: () => void;
+  className?: string;
+};
+
+function MapEditBar({
+  mapText,
+  onMapTextChange,
+  onBack,
+  onSave,
+  className,
+}: MapEditBarProps) {
+  return (
+    <div className={cn(barClassName, className)}>
+      <BottombatItem
+        icon={<ArrowUndoUpLeftIcon className="size-5" />}
+        label="뒤로가기"
+        onClick={onBack}
+      />
+      <Divider />
+      <TextField
+        className="flex-1"
+        icon={false}
+        value={mapText}
+        onChange={(e) => onMapTextChange(e.target.value)}
+        placeholder="내용을 입력하세요"
+      />
+      <Divider />
+      <SolidButton
+        size="M"
+        leftIcon={false}
+        rightIcon={false}
+        disabled={!mapText}
+        onClick={onSave}
+      >
+        맵 저장
+      </SolidButton>
+    </div>
+  );
+}
+
+type MapEditAddBlockBarProps = {
+  mapText: string;
+  onAddBlock: () => void;
+  className?: string;
+};
+
+function MapEditAddBlockBar({
+  mapText,
+  onAddBlock,
+  className,
+}: MapEditAddBlockBarProps) {
+  return (
+    <div className={cn(barClassName, className)}>
+      <BottombatItem
+        icon={<ArrowUndoUpLeftIcon className="size-5" />}
+        text="추가 블록 선택"
+        label="추가 블록 선택"
+        onClick={onAddBlock}
+      />
+      <Divider />
+      <TextField className="flex-1" icon={false} value={mapText} readOnly />
+      <Divider />
+      <SolidButton size="M" leftIcon={false} rightIcon={false}>
+        맵 저장
+      </SolidButton>
+    </div>
+  );
+}
+
+type BottomBarProps = {
+  /** 상위(SeedPoolPage)가 소유하는 버블 선택 개수. 최대 10개 강제는 버블 클릭 쪽 책임이다. */
+  selectedCount: number;
+  onClearSelection: () => void;
+  currentPage: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  onViewTypeChange?: (viewType: BottomBarViewType) => void;
+  onCreateMap?: (mapName: string) => void;
+  className?: string;
+};
+
+export function BottomBar({
+  selectedCount,
+  onClearSelection,
+  currentPage,
+  totalPages,
+  onPageChange,
+  onViewTypeChange,
+  onCreateMap,
+  className,
+}: BottomBarProps) {
+  const [mode, setMode] = useState<BottomBarMode>('view');
+  const [viewType, setViewType] = useState<BottomBarViewType>('bubble');
+  const [mapText, setMapText] = useState('');
+
+  const backToView = () => {
+    setMode('view');
+    setMapText('');
+  };
+
+  const handleViewTypeChange = (selected: 'left' | 'right') => {
+    const next: BottomBarViewType = selected === 'left' ? 'bubble' : 'list';
+    setViewType(next);
+    onViewTypeChange?.(next);
+  };
+
+  const handleSaveMap = () => {
+    if (!mapText) return;
+    onCreateMap?.(mapText);
+    setMode('mapEditAddBlock');
+  };
+
+  const handleAddBlock = () => {
+    onClearSelection();
+    setMode('selection');
+    setMapText('');
+  };
+
+  const content = (() => {
+    if (mode === 'mapEdit') {
+      return (
+        <MapEditBar
+          mapText={mapText}
+          onMapTextChange={setMapText}
+          onBack={backToView}
+          onSave={handleSaveMap}
+          className={className}
+        />
+      );
+    }
+
+    if (mode === 'mapEditAddBlock') {
+      return (
+        <MapEditAddBlockBar
+          mapText={mapText}
+          onAddBlock={handleAddBlock}
+          className={className}
+        />
+      );
+    }
+
+    if (mode === 'selection') {
+      return (
+        <SelectionBar
+          selectedCount={selectedCount}
+          onClearSelection={onClearSelection}
+          onBack={backToView}
+          onCreateMap={() => setMode('mapEdit')}
+          className={className}
+        />
+      );
+    }
+
+    return viewType === 'bubble' ? (
+      <BubbleViewBar
+        onViewTypeChange={handleViewTypeChange}
+        onStartSelection={() => setMode('selection')}
+        className={className}
+      />
+    ) : (
+      <ListViewBar
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+        onViewTypeChange={handleViewTypeChange}
+        className={className}
+      />
+    );
+  })();
+
+  return content;
+}

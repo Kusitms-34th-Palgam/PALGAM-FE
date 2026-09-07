@@ -1,0 +1,457 @@
+import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { BottomBar } from '@/widgets/seed-pool/BottomBar';
+
+// label만 있고 text prop이 없는 BottombatItem은 접근성 이름이 아이콘뿐이라
+// tooltip 텍스트(role="tooltip")를 찾아 상위 button으로 클릭한다.
+// text와 label이 같은 문자열인 경우(예: "추가 블록 선택") tooltip span과 시각적 <p>가
+// 모두 매칭되므로, 시각적 텍스트인 <p> 태그를 우선한다.
+function getBarButtonByLabel(label: string) {
+  const candidates = screen.getAllByText(label);
+  const target = candidates.find((el) => el.tagName === 'P') ?? candidates[0];
+  const button = target.closest('button');
+  if (!button) throw new Error(`"${label}" 버튼을 찾을 수 없습니다.`);
+  return button;
+}
+
+describe('BottomBar', () => {
+  describe('BubbleView (기본 상태)', () => {
+    it('기본 렌더 시 확대/전체 보기/코멘트/북마크/세그먼트/포지셔닝 맵 아이템이 모두 렌더된다', () => {
+      render(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+        />
+      );
+
+      expect(screen.getByText('확대')).toBeInTheDocument();
+      expect(screen.getByText('전체 보기')).toBeInTheDocument();
+      expect(screen.getByText('코멘트')).toBeInTheDocument();
+      expect(screen.getByText('북마크')).toBeInTheDocument();
+      expect(screen.getByText('트렌드 맵')).toBeInTheDocument();
+      expect(screen.getByText('리스트')).toBeInTheDocument();
+      expect(screen.getByText('포지셔닝 맵')).toBeInTheDocument();
+    });
+
+    it("'리스트' 세그먼트 클릭 시 onViewTypeChange가 'list'로 호출되고 ListView 레이아웃으로 전환된다", async () => {
+      const user = userEvent.setup();
+      const handleViewTypeChange = vi.fn();
+      render(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onViewTypeChange={handleViewTypeChange}
+        />
+      );
+
+      await user.click(screen.getByRole('button', { name: '리스트' }));
+
+      expect(handleViewTypeChange).toHaveBeenCalledTimes(1);
+      expect(handleViewTypeChange).toHaveBeenCalledWith('list');
+      expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
+    });
+
+    it("'포지셔닝 맵' 클릭 시 Selection 화면으로 전환된다", async () => {
+      const user = userEvent.setup();
+      render(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+        />
+      );
+
+      await user.click(getBarButtonByLabel('포지셔닝 맵'));
+
+      // Selection 화면 전환 시 트렌드 맵/리스트 세그먼트가 사라진다.
+      expect(screen.queryByText('트렌드 맵')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('ListView', () => {
+    function renderListView(props: {
+      currentPage: number;
+      totalPages: number;
+      onPageChange: (page: number) => void;
+      onViewTypeChange?: (viewType: 'bubble' | 'list') => void;
+    }) {
+      const result = render(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={props.currentPage}
+          totalPages={props.totalPages}
+          onPageChange={props.onPageChange}
+          onViewTypeChange={props.onViewTypeChange}
+        />
+      );
+      return result;
+    }
+
+    async function switchToListView() {
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('button', { name: '리스트' }));
+      return user;
+    }
+
+    it('currentPage=2, totalPages=10일 때 페이지 번호 1,2,3,4가 렌더된다', async () => {
+      renderListView({
+        currentPage: 2,
+        totalPages: 10,
+        onPageChange: () => {},
+      });
+      await switchToListView();
+
+      expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '2' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '3' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '4' })).toBeInTheDocument();
+    });
+
+    it('페이지 번호 클릭 시 onPageChange가 해당 번호로 호출된다', async () => {
+      const handlePageChange = vi.fn();
+      renderListView({
+        currentPage: 2,
+        totalPages: 10,
+        onPageChange: handlePageChange,
+      });
+      const user = await switchToListView();
+
+      await user.click(screen.getByRole('button', { name: '3' }));
+
+      expect(handlePageChange).toHaveBeenCalledTimes(1);
+      expect(handlePageChange).toHaveBeenCalledWith(3);
+    });
+
+    it('첫 윈도우에서 이전 페이지 클릭해도 onPageChange가 호출되지 않는다', async () => {
+      const handlePageChange = vi.fn();
+      renderListView({
+        currentPage: 2,
+        totalPages: 10,
+        onPageChange: handlePageChange,
+      });
+      const user = await switchToListView();
+
+      await user.click(getBarButtonByLabel('이전으로'));
+
+      expect(handlePageChange).not.toHaveBeenCalled();
+    });
+
+    it('중간 윈도우에서 이전 페이지 클릭 시 onPageChange가 windowStart-4로 호출된다', async () => {
+      const handlePageChange = vi.fn();
+      // currentPage=6 -> windowStart=5, windowEnd=8
+      renderListView({
+        currentPage: 6,
+        totalPages: 10,
+        onPageChange: handlePageChange,
+      });
+      const user = await switchToListView();
+
+      await user.click(getBarButtonByLabel('이전으로'));
+
+      expect(handlePageChange).toHaveBeenCalledTimes(1);
+      expect(handlePageChange).toHaveBeenCalledWith(1);
+    });
+
+    it('마지막 윈도우에서 다음 페이지 클릭해도 onPageChange가 호출되지 않는다', async () => {
+      const handlePageChange = vi.fn();
+      // currentPage=9, totalPages=10 -> windowStart=9, windowEnd=10 (마지막 윈도우)
+      renderListView({
+        currentPage: 9,
+        totalPages: 10,
+        onPageChange: handlePageChange,
+      });
+      const user = await switchToListView();
+
+      await user.click(getBarButtonByLabel('다음으로'));
+
+      expect(handlePageChange).not.toHaveBeenCalled();
+    });
+
+    it('마지막이 아닌 윈도우에서 다음 페이지 클릭 시 onPageChange가 windowStart+4로 호출된다', async () => {
+      const handlePageChange = vi.fn();
+      // currentPage=1 -> windowStart=1, windowEnd=4
+      renderListView({
+        currentPage: 1,
+        totalPages: 10,
+        onPageChange: handlePageChange,
+      });
+      const user = await switchToListView();
+
+      await user.click(getBarButtonByLabel('다음으로'));
+
+      expect(handlePageChange).toHaveBeenCalledTimes(1);
+      expect(handlePageChange).toHaveBeenCalledWith(5);
+    });
+
+    it("ListView에서 '트렌드 맵' 세그먼트 클릭 시 onViewTypeChange가 'bubble'로 호출되고 BubbleView로 복귀한다", async () => {
+      const handleViewTypeChange = vi.fn();
+      renderListView({
+        currentPage: 1,
+        totalPages: 10,
+        onPageChange: () => {},
+        onViewTypeChange: handleViewTypeChange,
+      });
+      const user = await switchToListView();
+      handleViewTypeChange.mockClear();
+
+      await user.click(screen.getByRole('button', { name: '트렌드 맵' }));
+
+      expect(handleViewTypeChange).toHaveBeenCalledTimes(1);
+      expect(handleViewTypeChange).toHaveBeenCalledWith('bubble');
+      expect(screen.getByText('포지셔닝 맵')).toBeInTheDocument();
+    });
+  });
+
+  describe('Selection 화면', () => {
+    async function enterSelection(selectedCount: number) {
+      const user = userEvent.setup();
+      render(
+        <BottomBar
+          selectedCount={selectedCount}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+        />
+      );
+      await user.click(getBarButtonByLabel('포지셔닝 맵'));
+      return user;
+    }
+
+    it('selectedCount=0일 때 카운트 헤더와 전체 취소 버튼이 렌더되지 않는다', async () => {
+      await enterSelection(0);
+
+      expect(screen.queryByText('/10개 선택됨')).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: '전체 취소' })
+      ).not.toBeInTheDocument();
+    });
+
+    it('selectedCount=0일 때 포지셔닝 맵 만들기 클릭해도 MapEdit 화면(TextField)으로 전환되지 않는다', async () => {
+      const user = await enterSelection(0);
+
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+
+      expect(
+        screen.queryByPlaceholderText('내용을 입력하세요')
+      ).not.toBeInTheDocument();
+    });
+
+    it('selectedCount>0일 때 카운트 헤더 텍스트와 전체 취소 버튼이 렌더된다', async () => {
+      await enterSelection(3);
+
+      expect(screen.getByText('3')).toBeInTheDocument();
+      expect(screen.getByText('/10개 선택됨')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: '전체 취소' })
+      ).toBeInTheDocument();
+    });
+
+    it('전체 취소 클릭 시 onClearSelection이 호출된다', async () => {
+      const user = userEvent.setup();
+      const handleClearSelection = vi.fn();
+      render(
+        <BottomBar
+          selectedCount={3}
+          onClearSelection={handleClearSelection}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+        />
+      );
+      await user.click(getBarButtonByLabel('포지셔닝 맵'));
+
+      await user.click(screen.getByRole('button', { name: '전체 취소' }));
+
+      expect(handleClearSelection).toHaveBeenCalledTimes(1);
+    });
+
+    it('Selection 화면에서 뒤로가기 클릭 시 BubbleView로 복귀한다', async () => {
+      const user = await enterSelection(3);
+
+      await user.click(getBarButtonByLabel('뒤로가기'));
+
+      expect(screen.getByText('트렌드 맵')).toBeInTheDocument();
+      expect(screen.getByText('포지셔닝 맵')).toBeInTheDocument();
+    });
+
+    it('selectedCount>0일 때 포지셔닝 맵 만들기 클릭 시 MapEdit 화면(TextField)으로 전환된다', async () => {
+      const user = await enterSelection(3);
+
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+
+      expect(
+        screen.getByPlaceholderText('내용을 입력하세요')
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('MapEdit 화면', () => {
+    async function enterMapEdit() {
+      const user = userEvent.setup();
+      render(
+        <BottomBar
+          selectedCount={3}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+        />
+      );
+      await user.click(getBarButtonByLabel('포지셔닝 맵'));
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+      return user;
+    }
+
+    it('진입 직후 맵 저장 버튼이 disabled라 클릭해도 onCreateMap이 호출되지 않는다', async () => {
+      const handleCreateMap = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <BottomBar
+          selectedCount={3}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onCreateMap={handleCreateMap}
+        />
+      );
+      await user.click(getBarButtonByLabel('포지셔닝 맵'));
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+
+      await user.click(screen.getByRole('button', { name: '맵 저장' }));
+
+      expect(handleCreateMap).not.toHaveBeenCalled();
+    });
+
+    it('텍스트를 입력했다가 다시 지우면 맵 저장 버튼이 계속 disabled로 유지된다', async () => {
+      const handleCreateMap = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <BottomBar
+          selectedCount={3}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onCreateMap={handleCreateMap}
+        />
+      );
+      await user.click(getBarButtonByLabel('포지셔닝 맵'));
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+      const textField = screen.getByPlaceholderText('내용을 입력하세요');
+
+      await user.type(textField, '신규 맵');
+      await user.clear(textField);
+      await user.click(screen.getByRole('button', { name: '맵 저장' }));
+
+      expect(handleCreateMap).not.toHaveBeenCalled();
+    });
+
+    it('텍스트 입력 후 맵 저장 클릭 시 onCreateMap이 입력한 텍스트로 호출되고 MapEditAddBlock 화면으로 전환된다', async () => {
+      const handleCreateMap = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <BottomBar
+          selectedCount={3}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onCreateMap={handleCreateMap}
+        />
+      );
+      await user.click(getBarButtonByLabel('포지셔닝 맵'));
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+      const textField = screen.getByPlaceholderText('내용을 입력하세요');
+      await user.type(textField, '신규 맵');
+
+      await user.click(screen.getByRole('button', { name: '맵 저장' }));
+
+      expect(handleCreateMap).toHaveBeenCalledTimes(1);
+      expect(handleCreateMap).toHaveBeenCalledWith('신규 맵');
+      expect(getBarButtonByLabel('추가 블록 선택')).toBeInTheDocument();
+    });
+
+    it('MapEdit 화면에서 뒤로가기 클릭 시 BubbleView로 복귀한다', async () => {
+      const user = await enterMapEdit();
+
+      await user.click(getBarButtonByLabel('뒤로가기'));
+
+      expect(screen.getByText('트렌드 맵')).toBeInTheDocument();
+      expect(screen.getByText('포지셔닝 맵')).toBeInTheDocument();
+    });
+  });
+
+  describe('MapEditAddBlock 화면', () => {
+    it('추가 블록 선택 클릭 시 onClearSelection이 호출되고 Selection 화면으로 복귀한다', async () => {
+      const handleClearSelection = vi.fn();
+      const user = userEvent.setup();
+      const { rerender } = render(
+        <BottomBar
+          selectedCount={3}
+          onClearSelection={handleClearSelection}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+        />
+      );
+      await user.click(getBarButtonByLabel('포지셔닝 맵'));
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+      const textField = screen.getByPlaceholderText('내용을 입력하세요');
+      await user.type(textField, '신규 맵');
+      await user.click(screen.getByRole('button', { name: '맵 저장' }));
+
+      await user.click(getBarButtonByLabel('추가 블록 선택'));
+
+      expect(handleClearSelection).toHaveBeenCalledTimes(1);
+      // MapEditAddBlock 화면을 벗어나 Selection 화면으로 돌아온다.
+      expect(
+        screen.queryAllByText('추가 블록 선택').find((el) => el.tagName === 'P')
+      ).toBeUndefined();
+      expect(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      ).toBeInTheDocument();
+
+      // selectedCount는 상위가 소유하는 controlled prop이라, 컴포넌트가 스스로 0으로
+      // 되돌리지 않는다. onClearSelection에 응답해 상위가 0으로 갱신했다고 가정하고
+      // 카운트 헤더가 사라지는 순수 렌더 분기를 리렌더로 검증한다.
+      rerender(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={handleClearSelection}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+        />
+      );
+      expect(screen.queryByText('/10개 선택됨')).not.toBeInTheDocument();
+    });
+  });
+});
