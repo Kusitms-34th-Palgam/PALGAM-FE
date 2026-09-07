@@ -24,7 +24,7 @@ export function SegmentedControl({
   return (
     <div
       className={cn(
-        'bg-background-secondary-darker flex h-12 items-center rounded-md p-1',
+        'bg-background-secondary-darker flex h-12 w-fit items-center rounded-md p-1',
         className
       )}
     >
