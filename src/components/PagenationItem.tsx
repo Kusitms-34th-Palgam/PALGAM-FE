@@ -20,14 +20,16 @@ export function PagenationItem({
       onClick={onClick}
       className={cn(
         'flex items-center justify-center rounded p-2.5',
-        active ? 'bg-red-100' : 'hover:bg-background-tetiary',
+        active
+          ? 'bg-background-primary-lighter'
+          : 'hover:bg-background-tetiary',
         className
       )}
     >
       <span
         className={cn(
           'text-body-2 flex size-5 items-center justify-center',
-          active ? 'text-red-500' : 'text-foreground-normal'
+          active ? 'text-foreground-primary' : 'text-foreground-normal'
         )}
       >
         {page}

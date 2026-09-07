@@ -43,7 +43,7 @@ export function Header({
             <h1 className="text-title-2 text-foreground-normal">{title}</h1>
             {isSeedPool && (
               <span className="text-title-5 text-foreground-secondary-lighter">
-                · {seedCount}개
+                · {seedCount ?? 0}개
               </span>
             )}
           </div>

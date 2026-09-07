@@ -111,8 +111,9 @@ function ListViewBar({
   onViewTypeChange,
   className,
 }: ListViewBarProps) {
+  const safePage = Math.max(currentPage, 1);
   const windowStart =
-    Math.floor((currentPage - 1) / PAGE_WINDOW_SIZE) * PAGE_WINDOW_SIZE + 1;
+    Math.floor((safePage - 1) / PAGE_WINDOW_SIZE) * PAGE_WINDOW_SIZE + 1;
   const windowEnd = Math.min(windowStart + PAGE_WINDOW_SIZE - 1, totalPages);
   const pageNumbers = Array.from(
     { length: Math.max(windowEnd - windowStart + 1, 0) },
@@ -304,6 +305,7 @@ function MapEditAddBlockBar({
       <Divider />
       <TextField className="flex-1" icon={false} value={mapText} readOnly />
       <Divider />
+      {/* 맵 저장 API 미구현 — API 나오면 onClick 연결 필요 */}
       <SolidButton size="M" leftIcon={false} rightIcon={false}>
         맵 저장
       </SolidButton>

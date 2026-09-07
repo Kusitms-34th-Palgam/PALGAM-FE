@@ -18,14 +18,14 @@ describe('PagenationItem', () => {
     expect(button).toHaveClass('hover:bg-background-tetiary');
   });
 
-  it('active=true일 때 aria-current="page"와 bg-red-100/text-red-500 클래스가 적용된다', () => {
+  it('active=true일 때 aria-current="page"와 primary 토큰 클래스가 적용된다', () => {
     render(<PagenationItem page={1} active />);
 
     const button = screen.getByRole('button');
 
     expect(button).toHaveAttribute('aria-current', 'page');
-    expect(button).toHaveClass('bg-red-100');
-    expect(screen.getByText('1')).toHaveClass('text-red-500');
+    expect(button).toHaveClass('bg-background-primary-lighter');
+    expect(screen.getByText('1')).toHaveClass('text-foreground-primary');
   });
 
   it('클릭 시 onClick이 정확히 1번 호출된다', async () => {

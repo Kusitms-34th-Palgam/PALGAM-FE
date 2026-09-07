@@ -8,7 +8,11 @@ type ProfileProps = {
   className?: string;
 };
 
-const PROFILE_COLORS = ['bg-red-400', 'bg-gray-800', 'bg-gray-600'] as const;
+const PROFILE_COLORS = [
+  'bg-background-primary',
+  'bg-foreground-normal-lighter',
+  'bg-foreground-secondary-lighter',
+] as const;
 
 const sizeStyles: Record<ProfileSize, string> = {
   M: 'size-[32px] text-title-5',

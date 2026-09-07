@@ -14,7 +14,7 @@ type BadgeProps = {
 
 const sizeStyles: Record<BadgeSize, string> = {
   M: 'h-8 text-body-1',
-  S: 'h-6 text-body-5',
+  S: 'h-6 text-body-4',
 };
 
 const backgroundStyles: Record<BadgeTone, Record<BadgeColor, string>> = {

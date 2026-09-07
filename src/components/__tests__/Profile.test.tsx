@@ -42,18 +42,18 @@ describe('Profile', () => {
     expect(profile).toHaveClass('text-foreground-normal-reverse');
   });
 
-  it('이름 해시가 0번 색상에 대응하면 red-400 배경 클래스가 배정된다', () => {
+  it('이름 해시가 0번 색상에 대응하면 primary 배경 토큰 클래스가 배정된다', () => {
     const { container } = render(<Profile name="Ann" />);
     const profile = container.firstElementChild as HTMLElement;
 
-    expect(profile).toHaveClass('bg-red-400');
+    expect(profile).toHaveClass('bg-background-primary');
   });
 
-  it('이름 해시가 1번 색상에 대응하면 gray-800 배경 클래스가 배정된다', () => {
+  it('이름 해시가 1번 색상에 대응하면 foreground-normal-lighter 배경 토큰 클래스가 배정된다', () => {
     const { container } = render(<Profile name="Kim" />);
     const profile = container.firstElementChild as HTMLElement;
 
-    expect(profile).toHaveClass('bg-gray-800');
+    expect(profile).toHaveClass('bg-foreground-normal-lighter');
   });
 
   it('동일한 이름은 다시 렌더링해도 같은 배경색 클래스를 유지한다', () => {
