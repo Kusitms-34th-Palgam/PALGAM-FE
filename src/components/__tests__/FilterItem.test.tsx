@@ -37,6 +37,16 @@ describe('FilterItem', () => {
     expect(outer.className).toContain('bg-background-secondary');
   });
 
+  it('selected=false(default)일 때 최상위 div에 normal 배경 클래스가 적용된다', () => {
+    const { container } = render(<FilterItem text="전자레인지" />);
+    const outer = container.firstElementChild as HTMLElement;
+    const classes = outer.className.split(' ');
+
+    expect(classes).toContain('bg-background-normal');
+    expect(classes).not.toContain('bg-background-secondary');
+    expect(classes).toContain('hover:bg-background-secondary');
+  });
+
   it('size="S"일 때 selected 여부에 따라 텍스트 클래스가 달라진다', () => {
     const { rerender } = render(
       <FilterItem text="전자레인지" size="S" selected />
@@ -82,12 +92,13 @@ describe('FilterItem', () => {
     expect(handleChange).toHaveBeenCalledWith(true);
   });
 
-  it('텍스트 영역 클릭 시 onSelectedChange가 반전된 selected 값과 함께 정확히 1번 호출된다', async () => {
+  it('size="S"일 때 텍스트 영역 클릭 시 onSelectedChange가 반전된 selected 값과 함께 정확히 1번 호출된다', async () => {
     const user = userEvent.setup();
     const handleChange = vi.fn();
     render(
       <FilterItem
         text="전자레인지"
+        size="S"
         selected={false}
         onSelectedChange={handleChange}
       />
@@ -97,5 +108,52 @@ describe('FilterItem', () => {
 
     expect(handleChange).toHaveBeenCalledTimes(1);
     expect(handleChange).toHaveBeenCalledWith(true);
+  });
+
+  it('size="M"일 때 텍스트 영역 클릭은 onSelectedChange를 호출하지 않고 onExpandedChange를 반전된 값과 함께 호출한다', async () => {
+    const user = userEvent.setup();
+    const handleSelectedChange = vi.fn();
+    const handleExpandedChange = vi.fn();
+    render(
+      <FilterItem
+        text="전자레인지"
+        size="M"
+        selected={false}
+        expanded={false}
+        onSelectedChange={handleSelectedChange}
+        onExpandedChange={handleExpandedChange}
+      />
+    );
+
+    await user.click(screen.getByText('전자레인지'));
+
+    expect(handleSelectedChange).not.toHaveBeenCalled();
+    expect(handleExpandedChange).toHaveBeenCalledTimes(1);
+    expect(handleExpandedChange).toHaveBeenCalledWith(true);
+  });
+
+  it('size="M"이고 onExpandedChange가 없을 때 텍스트를 클릭해도 에러 없이 동작한다', async () => {
+    const user = userEvent.setup();
+    render(<FilterItem text="전자레인지" size="M" />);
+
+    await expect(
+      user.click(screen.getByText('전자레인지'))
+    ).resolves.not.toThrow();
+  });
+
+  it('expanded 여부에 따라 chevron 아이콘이 바뀐다', () => {
+    const { container, rerender } = render(
+      <FilterItem text="전자레인지" size="M" expanded={false} />
+    );
+    const collapsedPath = container
+      .querySelector('svg path')
+      ?.getAttribute('d');
+
+    rerender(<FilterItem text="전자레인지" size="M" expanded />);
+    const expandedPath = container.querySelector('svg path')?.getAttribute('d');
+
+    expect(collapsedPath).toBeTruthy();
+    expect(expandedPath).toBeTruthy();
+    expect(expandedPath).not.toBe(collapsedPath);
   });
 });

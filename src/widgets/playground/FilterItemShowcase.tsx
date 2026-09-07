@@ -3,6 +3,7 @@ import { FilterItem } from '@/components/FilterItem';
 
 export function FilterItemShowcase() {
   const [mSelected, setMSelected] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [sSelected, setSSelected] = useState(true);
 
   return (
@@ -12,14 +13,18 @@ export function FilterItemShowcase() {
         text="텍스트"
         selected={mSelected}
         onSelectedChange={setMSelected}
+        expanded={expanded}
+        onExpandedChange={setExpanded}
       />
-      <FilterItem
-        size="S"
-        text="텍스트"
-        count={5}
-        selected={sSelected}
-        onSelectedChange={setSSelected}
-      />
+      {expanded && (
+        <FilterItem
+          size="S"
+          text="텍스트"
+          count={5}
+          selected={sSelected}
+          onSelectedChange={setSSelected}
+        />
+      )}
     </div>
   );
 }
