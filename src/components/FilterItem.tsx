@@ -1,5 +1,4 @@
 import ChevronDownSIcon from '@/assets/icons/ChevronDownS.svg?react';
-import ChevronUpSIcon from '@/assets/icons/ChevronUpS.svg?react';
 import { Checkbox } from '@/components/Checkbox';
 import { cn } from '@/utils/cn';
 
@@ -63,17 +62,13 @@ export function FilterItem({
           {text}
         </p>
         {isM ? (
-          expanded ? (
-            <ChevronUpSIcon
-              aria-hidden="true"
-              className="text-foreground-secondary-lighter size-4 shrink-0"
-            />
-          ) : (
-            <ChevronDownSIcon
-              aria-hidden="true"
-              className="text-foreground-secondary-lighter size-4 shrink-0"
-            />
-          )
+          <ChevronDownSIcon
+            aria-hidden="true"
+            className={cn(
+              'text-foreground-secondary-lighter size-4 shrink-0 transition-transform duration-200 ease-in-out',
+              expanded && 'rotate-180'
+            )}
+          />
         ) : (
           count !== undefined && (
             <span

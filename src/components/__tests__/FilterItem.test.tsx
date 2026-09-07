@@ -141,19 +141,19 @@ describe('FilterItem', () => {
     ).resolves.not.toThrow();
   });
 
-  it('expanded 여부에 따라 chevron 아이콘이 바뀐다', () => {
+  it('expanded 여부에 따라 chevron 아이콘 회전 클래스가 바뀐다', () => {
     const { container, rerender } = render(
       <FilterItem text="전자레인지" size="M" expanded={false} />
     );
-    const collapsedPath = container
-      .querySelector('svg path')
-      ?.getAttribute('d');
+
+    expect(container.querySelector('svg')?.className.baseVal).not.toContain(
+      'rotate-180'
+    );
 
     rerender(<FilterItem text="전자레인지" size="M" expanded />);
-    const expandedPath = container.querySelector('svg path')?.getAttribute('d');
 
-    expect(collapsedPath).toBeTruthy();
-    expect(expandedPath).toBeTruthy();
-    expect(expandedPath).not.toBe(collapsedPath);
+    expect(container.querySelector('svg')?.className.baseVal).toContain(
+      'rotate-180'
+    );
   });
 });

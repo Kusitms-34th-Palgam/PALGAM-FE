@@ -20,6 +20,11 @@ function getCheckboxByLabel(label: string) {
   return within(outer).getByRole('checkbox');
 }
 
+/** 펼침 애니메이션을 위해 접힌 하위 품목도 DOM에는 남아있고 inert로 접근을 차단한다 */
+function isCollapsed(label: string) {
+  return screen.getByText(label).closest('[inert]') !== null;
+}
+
 describe('SideFilter', () => {
   it('초기 렌더 시 사업부(M) 항목만 보이고 하위 품목(S)은 전부 접혀 있다', () => {
     render(<SideFilter />);
@@ -29,7 +34,7 @@ describe('SideFilter', () => {
     expect(screen.getByText('빌트인/쿠킹사업부')).toBeInTheDocument();
     expect(screen.getByText('부품솔루션사업부')).toBeInTheDocument();
     KITCHEN_CHILDREN.forEach((label) => {
-      expect(screen.queryByText(label)).not.toBeInTheDocument();
+      expect(isCollapsed(label)).toBe(true);
     });
   });
 
@@ -40,7 +45,7 @@ describe('SideFilter', () => {
     await user.click(screen.getByText('키친솔루션사업부'));
 
     KITCHEN_CHILDREN.forEach((label) => {
-      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(isCollapsed(label)).toBe(false);
     });
   });
 
@@ -52,7 +57,7 @@ describe('SideFilter', () => {
     await user.click(screen.getByText('키친솔루션사업부'));
 
     KITCHEN_CHILDREN.forEach((label) => {
-      expect(screen.queryByText(label)).not.toBeInTheDocument();
+      expect(isCollapsed(label)).toBe(true);
     });
   });
 
@@ -116,8 +121,20 @@ describe('SideFilter', () => {
     await user.click(toggleButton);
 
     KITCHEN_CHILDREN.forEach((label) => {
-      expect(screen.queryByText(label)).not.toBeInTheDocument();
+      expect(isCollapsed(label)).toBe(true);
     });
     expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
+  });
+
+  it('체크 상태가 바뀔 때마다 onSelectedIdsChange가 선택된 id 목록과 함께 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleSelectedIdsChange = vi.fn();
+    render(<SideFilter onSelectedIdsChange={handleSelectedIdsChange} />);
+
+    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
+
+    expect(handleSelectedIdsChange).toHaveBeenLastCalledWith([
+      'living-solution',
+    ]);
   });
 });
