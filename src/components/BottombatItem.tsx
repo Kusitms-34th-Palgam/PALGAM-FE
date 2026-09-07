@@ -27,7 +27,8 @@ export function BottombatItem({
     <button
       type="button"
       aria-pressed={selected}
-      aria-describedby={tooltipId}
+      aria-labelledby={text ? undefined : tooltipId}
+      aria-describedby={text ? tooltipId : undefined}
       onClick={onClick}
       className={cn(
         'group hover:bg-background-secondary-darker relative flex items-center rounded',
