@@ -309,8 +309,12 @@ API 응답, 서버 조회 목록, 그 loading·error 상태를 관리한다. 조
 
 - 시드풀의 필터 선택 상태 (LG 제품 카테고리, LG 연관성 사분면, 키워드 검색) (§7.3, §7.4)
 - 선택된 블록(상세 사이드패널에 표시 중인 트렌드 id) (§7.5)
+- **[확정]** BottomBar 뷰 모드 (트렌드맵 / 리스트) — 렌더링 자체가 바뀌는 값이므로 동일하게 URL로 관리한다.
+- **[미정]** 사이드바 open/close 상태 — 화면의 일부이니 URL 후보이나, 공유할 가치가 있는 상태인지 기획 확인 필요.
 
 라우트의 `validateSearch`에 Zod 스키마를 지정해 파싱·기본값·타입을 보장하고, 값을 읽을 때는 `Route.useSearch()`, 값을 바꿀 때는 `navigate({ search })`를 사용한다. 이 상태는 Zustand에 중복 저장하지 않는다.
+
+상태 종류가 늘면서 URL이 길어지는 것을 막기 위해 Zod 스키마의 쿼리 파라미터 키는 짧게 쓰고(예: `cat`, `quad`, `kw`, `id`, `view`), 값이 default와 같으면 직렬화하지 않는다. 필터의 UI 표시 이름과 URL 파라미터 키는 별개로 취급한다. 근거는 [seed_pool_state_url_vs_zustand.md](decisions/seed_pool_state_url_vs_zustand.md) 참고.
 
 ### 클라이언트 상태 — Zustand
 
