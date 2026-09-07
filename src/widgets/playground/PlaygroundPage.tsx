@@ -1,6 +1,7 @@
 import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
+import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
 import { ProfileShowcase } from '@/widgets/playground/ProfileShowcase';
@@ -27,6 +28,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="CheckboxGroup">
         <CheckboxGroupShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="FilterItem">
+        <FilterItemShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="Toast">
         <ToastShowcase />
