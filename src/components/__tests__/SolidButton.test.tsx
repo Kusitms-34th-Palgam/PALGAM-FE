@@ -62,6 +62,16 @@ describe('SolidButton', () => {
     expect(container.querySelector('svg')).not.toBeInTheDocument();
   });
 
+  it('leftIcon에 커스텀 아이콘을 전달하면 기본 아이콘 대신 그 아이콘이 렌더된다', () => {
+    render(
+      <SolidButton leftIcon={<span data-testid="custom-icon" />}>
+        버튼
+      </SolidButton>
+    );
+
+    expect(screen.getByTestId('custom-icon')).toBeInTheDocument();
+  });
+
   it('disabled=true이면 variant와 무관하게 disabled 전용 배경 클래스가 적용된다', () => {
     render(
       <SolidButton variant="primary" disabled>

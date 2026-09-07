@@ -1,11 +1,24 @@
 import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
+import { BadgeShowcase } from '@/widgets/playground/BadgeShowcase';
+import { BottomBarShowcase } from '@/widgets/playground/BottomBarShowcase';
+import { BottombatItemShowcase } from '@/widgets/playground/BottombatItemShowcase';
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
+import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
+import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
+import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
+import { PagenationItemShowcase } from '@/widgets/playground/PagenationItemShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
+import { ProfileShowcase } from '@/widgets/playground/ProfileShowcase';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
+import { SegmentedControlShowcase } from '@/widgets/playground/SegmentedControlShowcase';
+import { SegmentItemShowcase } from '@/widgets/playground/SegmentItemShowcase';
+import { SideFilterShowcase } from '@/widgets/playground/SideFilterShowcase';
+import { SingleBadgeShowcase } from '@/widgets/playground/SingleBadgeShowcase';
 import { SolidButtonShowcase } from '@/widgets/playground/SolidButtonShowcase';
 import { TextButtonShowcase } from '@/widgets/playground/TextButtonShowcase';
+import { TextFieldShowcase } from '@/widgets/playground/TextFieldShowcase';
 import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
 import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
 
@@ -25,6 +38,15 @@ export function PlaygroundPage() {
       <PlaygroundSection title="CheckboxGroup">
         <CheckboxGroupShowcase />
       </PlaygroundSection>
+      <PlaygroundSection title="FilterChip">
+        <FilterChipShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="FilterItem">
+        <FilterItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="SideFilter">
+        <SideFilterShowcase />
+      </PlaygroundSection>
       <PlaygroundSection title="Toast">
         <ToastShowcase />
       </PlaygroundSection>
@@ -39,6 +61,36 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="BadgeDot">
         <BadgeDotShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="Badge">
+        <BadgeShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="SingleBadge">
+        <SingleBadgeShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="Profile">
+        <ProfileShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="NavItem">
+        <NavItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="TextField">
+        <TextFieldShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="SegmentItem">
+        <SegmentItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="SegmentedControl">
+        <SegmentedControlShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="PagenationItem">
+        <PagenationItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="BottombatItem">
+        <BottombatItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="BottomBar">
+        <BottomBarShowcase />
       </PlaygroundSection>
     </div>
   );

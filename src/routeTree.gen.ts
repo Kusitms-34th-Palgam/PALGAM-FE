@@ -13,7 +13,6 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppInsightRouteImport } from './routes/_app/insight'
 import { Route as AppSeedPoolRouteImport } from './routes/_app/seed-pool'
 
 const AppRoute = AppRouteImport.update({
@@ -35,11 +34,6 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppInsightRoute = AppInsightRouteImport.update({
-  id: '/insight',
-  path: '/insight',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppSeedPoolRoute = AppSeedPoolRouteImport.update({
   id: '/seed-pool',
   path: '/seed-pool',
@@ -50,13 +44,11 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/playground': typeof PlaygroundRoute
-  '/insight': typeof AppInsightRoute
   '/seed-pool': typeof AppSeedPoolRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/playground': typeof PlaygroundRoute
-  '/insight': typeof AppInsightRoute
   '/seed-pool': typeof AppSeedPoolRoute
   '/': typeof AppIndexRoute
 }
@@ -65,21 +57,19 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/playground': typeof PlaygroundRoute
-  '/_app/insight': typeof AppInsightRoute
   '/_app/seed-pool': typeof AppSeedPoolRoute
   '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/playground' | '/insight' | '/seed-pool'
+  fullPaths: '/' | '/login' | '/playground' | '/seed-pool'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/playground' | '/insight' | '/seed-pool' | '/'
+  to: '/login' | '/playground' | '/seed-pool' | '/'
   id:
     | '__root__'
     | '/_app'
     | '/login'
     | '/playground'
-    | '/_app/insight'
     | '/_app/seed-pool'
     | '/_app/'
   fileRoutesById: FileRoutesById
@@ -120,13 +110,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/insight': {
-      id: '/_app/insight'
-      path: '/insight'
-      fullPath: '/insight'
-      preLoaderRoute: typeof AppInsightRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/seed-pool': {
       id: '/_app/seed-pool'
       path: '/seed-pool'
@@ -138,13 +121,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppInsightRoute: typeof AppInsightRoute
   AppSeedPoolRoute: typeof AppSeedPoolRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppInsightRoute: AppInsightRoute,
   AppSeedPoolRoute: AppSeedPoolRoute,
   AppIndexRoute: AppIndexRoute,
 }

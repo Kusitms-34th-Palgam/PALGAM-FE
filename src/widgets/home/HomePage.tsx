@@ -1,3 +1,3 @@
 export function HomePage() {
-  return <div>Home</div>;
+  return <div className="h-full bg-gray-200" />;
 }

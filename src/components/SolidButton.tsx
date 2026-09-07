@@ -9,7 +9,7 @@ type SolidButtonProps = {
   variant?: SolidButtonVariant;
   size?: SolidButtonSize;
   selected?: boolean;
-  leftIcon?: boolean;
+  leftIcon?: React.ReactNode;
   rightIcon?: boolean;
 } & React.ComponentProps<'button'>;
 
@@ -83,10 +83,18 @@ export function SolidButton({
       {...rest}
     >
       {leftIcon && (
-        <AddPlusIcon
-          aria-hidden="true"
-          className={cn('shrink-0', iconBoxStyles[size])}
-        />
+        <span
+          className={cn(
+            'flex shrink-0 items-center justify-center',
+            iconBoxStyles[size]
+          )}
+        >
+          {leftIcon === true ? (
+            <AddPlusIcon aria-hidden="true" className="size-full" />
+          ) : (
+            leftIcon
+          )}
+        </span>
       )}
       {children}
       {rightIcon && (
