@@ -7,6 +7,7 @@ import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
 import { ProfileShowcase } from '@/widgets/playground/ProfileShowcase';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
+import { SideFilterShowcase } from '@/widgets/playground/SideFilterShowcase';
 import { SolidButtonShowcase } from '@/widgets/playground/SolidButtonShowcase';
 import { TextButtonShowcase } from '@/widgets/playground/TextButtonShowcase';
 import { TextFieldShowcase } from '@/widgets/playground/TextFieldShowcase';
@@ -31,6 +32,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="FilterItem">
         <FilterItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="SideFilter">
+        <SideFilterShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="Toast">
         <ToastShowcase />
