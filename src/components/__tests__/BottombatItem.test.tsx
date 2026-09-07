@@ -58,14 +58,14 @@ describe('BottombatItem', () => {
     expect(button).toHaveClass('text-foreground-primary');
   });
 
-  it('selected 미지정(기본값 false)일 때 aria-pressed="false"이고 선택 배경 클래스가 없다', () => {
+  it('selected 미지정일 때 aria-pressed가 렌더되지 않고 선택 배경 클래스가 없다', () => {
     render(
       <BottombatItem icon={<span>icon</span>} text="탐색" label="탐색하기" />
     );
 
     const button = screen.getByRole('button');
 
-    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(button).not.toHaveAttribute('aria-pressed');
     expect(button).not.toHaveClass('bg-background-primary-lighter');
   });
 

@@ -16,7 +16,7 @@ export function BottombatItem({
   text,
   label,
   type = 'General',
-  selected = false,
+  selected,
   onClick,
   className,
 }: BottombatItemProps) {
