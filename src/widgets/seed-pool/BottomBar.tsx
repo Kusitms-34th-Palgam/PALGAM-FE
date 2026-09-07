@@ -46,6 +46,36 @@ function Divider() {
   );
 }
 
+type ViewTypeTailProps = {
+  selected: 'left' | 'right';
+  onViewTypeChange: (selected: 'left' | 'right') => void;
+};
+
+function ViewTypeTail({ selected, onViewTypeChange }: ViewTypeTailProps) {
+  return (
+    <>
+      <Divider />
+      <BottombatItem
+        icon={<ChatCircleDotsIcon className="size-5" />}
+        label="코멘트"
+      />
+      <BottombatItem
+        icon={<BookmarkIcon className="size-5" />}
+        label="북마크"
+      />
+      <Divider />
+      <SegmentedControl
+        leftIcon={<MoreGridSmallIcon className="size-5" />}
+        leftText="트렌드 맵"
+        rightIcon={<HamburgerIcon className="size-5" />}
+        rightText="리스트"
+        selected={selected}
+        onSelectedChange={onViewTypeChange}
+      />
+    </>
+  );
+}
+
 type BubbleViewBarProps = {
   onViewTypeChange: (selected: 'left' | 'right') => void;
   onStartSelection: () => void;
@@ -67,24 +97,7 @@ function BubbleViewBar({
         icon={<ShrinkIcon className="size-5" />}
         label="전체 보기"
       />
-      <Divider />
-      <BottombatItem
-        icon={<ChatCircleDotsIcon className="size-5" />}
-        label="코멘트"
-      />
-      <BottombatItem
-        icon={<BookmarkIcon className="size-5" />}
-        label="북마크"
-      />
-      <Divider />
-      <SegmentedControl
-        leftIcon={<MoreGridSmallIcon className="size-5" />}
-        leftText="트렌드 맵"
-        rightIcon={<HamburgerIcon className="size-5" />}
-        rightText="리스트"
-        selected="left"
-        onSelectedChange={onViewTypeChange}
-      />
+      <ViewTypeTail selected="left" onViewTypeChange={onViewTypeChange} />
       <Divider />
       <BottombatItem
         type="PositioningMap"
@@ -111,7 +124,7 @@ function ListViewBar({
   onViewTypeChange,
   className,
 }: ListViewBarProps) {
-  const safePage = Math.max(currentPage, 1);
+  const safePage = Math.min(Math.max(currentPage, 1), Math.max(totalPages, 1));
   const windowStart =
     Math.floor((safePage - 1) / PAGE_WINDOW_SIZE) * PAGE_WINDOW_SIZE + 1;
   const windowEnd = Math.min(windowStart + PAGE_WINDOW_SIZE - 1, totalPages);
@@ -148,24 +161,7 @@ function ListViewBar({
         }
         className={cn(!hasNextWindow && 'pointer-events-none opacity-40')}
       />
-      <Divider />
-      <BottombatItem
-        icon={<ChatCircleDotsIcon className="size-5" />}
-        label="코멘트"
-      />
-      <BottombatItem
-        icon={<BookmarkIcon className="size-5" />}
-        label="북마크"
-      />
-      <Divider />
-      <SegmentedControl
-        leftIcon={<MoreGridSmallIcon className="size-5" />}
-        leftText="트렌드 맵"
-        rightIcon={<HamburgerIcon className="size-5" />}
-        rightText="리스트"
-        selected="right"
-        onSelectedChange={onViewTypeChange}
-      />
+      <ViewTypeTail selected="right" onViewTypeChange={onViewTypeChange} />
     </div>
   );
 }
@@ -274,7 +270,7 @@ function MapEditBar({
         size="M"
         leftIcon={false}
         rightIcon={false}
-        disabled={!mapText}
+        disabled={!mapText.trim()}
         onClick={onSave}
       >
         맵 저장
@@ -351,7 +347,7 @@ export function BottomBar({
   };
 
   const handleSaveMap = () => {
-    if (!mapText) return;
+    if (!mapText.trim()) return;
     onCreateMap?.(mapText);
     setMode('mapEditAddBlock');
   };
@@ -362,57 +358,53 @@ export function BottomBar({
     setMapText('');
   };
 
-  const content = (() => {
-    if (mode === 'mapEdit') {
-      return (
-        <MapEditBar
-          mapText={mapText}
-          onMapTextChange={setMapText}
-          onBack={backToView}
-          onSave={handleSaveMap}
-          className={className}
-        />
-      );
-    }
-
-    if (mode === 'mapEditAddBlock') {
-      return (
-        <MapEditAddBlockBar
-          mapText={mapText}
-          onAddBlock={handleAddBlock}
-          className={className}
-        />
-      );
-    }
-
-    if (mode === 'selection') {
-      return (
-        <SelectionBar
-          selectedCount={selectedCount}
-          onClearSelection={onClearSelection}
-          onBack={backToView}
-          onCreateMap={() => setMode('mapEdit')}
-          className={className}
-        />
-      );
-    }
-
-    return viewType === 'bubble' ? (
-      <BubbleViewBar
-        onViewTypeChange={handleViewTypeChange}
-        onStartSelection={() => setMode('selection')}
-        className={className}
-      />
-    ) : (
-      <ListViewBar
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={onPageChange}
-        onViewTypeChange={handleViewTypeChange}
+  if (mode === 'mapEdit') {
+    return (
+      <MapEditBar
+        mapText={mapText}
+        onMapTextChange={setMapText}
+        onBack={backToView}
+        onSave={handleSaveMap}
         className={className}
       />
     );
-  })();
+  }
 
-  return content;
+  if (mode === 'mapEditAddBlock') {
+    return (
+      <MapEditAddBlockBar
+        mapText={mapText}
+        onAddBlock={handleAddBlock}
+        className={className}
+      />
+    );
+  }
+
+  if (mode === 'selection') {
+    return (
+      <SelectionBar
+        selectedCount={selectedCount}
+        onClearSelection={onClearSelection}
+        onBack={backToView}
+        onCreateMap={() => setMode('mapEdit')}
+        className={className}
+      />
+    );
+  }
+
+  return viewType === 'bubble' ? (
+    <BubbleViewBar
+      onViewTypeChange={handleViewTypeChange}
+      onStartSelection={() => setMode('selection')}
+      className={className}
+    />
+  ) : (
+    <ListViewBar
+      currentPage={currentPage}
+      totalPages={totalPages}
+      onPageChange={onPageChange}
+      onViewTypeChange={handleViewTypeChange}
+      className={className}
+    />
+  );
 }

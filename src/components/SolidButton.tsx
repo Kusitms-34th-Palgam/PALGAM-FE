@@ -9,7 +9,7 @@ type SolidButtonProps = {
   variant?: SolidButtonVariant;
   size?: SolidButtonSize;
   selected?: boolean;
-  leftIcon?: boolean | React.ReactNode;
+  leftIcon?: React.ReactNode;
   rightIcon?: boolean;
 } & React.ComponentProps<'button'>;
 

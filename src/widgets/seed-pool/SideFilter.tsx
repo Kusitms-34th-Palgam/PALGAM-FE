@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ListSIcon from '@/assets/icons/ListS.svg?react';
 import WindowSidebarMIcon from '@/assets/icons/WindowSidebarM.svg?react';
 import { FilterItem } from '@/components/FilterItem';
@@ -27,27 +27,34 @@ export function SideFilter({
       ? category.children.every((child) => selectedIds.has(child.id))
       : selectedIds.has(category.id);
 
+  useEffect(() => {
+    onSelectedIdsChange?.(Array.from(selectedIds));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedIds]);
+
   const toggleCategory = (category: SeedPoolCategory, next: boolean) => {
     const ids =
       category.children.length > 0
         ? category.children.map((child) => child.id)
         : [category.id];
 
-    const updated = new Set(selectedIds);
-    ids.forEach((id) => (next ? updated.add(id) : updated.delete(id)));
-    setSelectedIds(updated);
-    onSelectedIdsChange?.(Array.from(updated));
+    setSelectedIds((prev) => {
+      const updated = new Set(prev);
+      ids.forEach((id) => (next ? updated.add(id) : updated.delete(id)));
+      return updated;
+    });
   };
 
   const toggleChild = (childId: string, next: boolean) => {
-    const updated = new Set(selectedIds);
-    if (next) {
-      updated.add(childId);
-    } else {
-      updated.delete(childId);
-    }
-    setSelectedIds(updated);
-    onSelectedIdsChange?.(Array.from(updated));
+    setSelectedIds((prev) => {
+      const updated = new Set(prev);
+      if (next) {
+        updated.add(childId);
+      } else {
+        updated.delete(childId);
+      }
+      return updated;
+    });
   };
 
   const toggleExpanded = (categoryId: string) => {
