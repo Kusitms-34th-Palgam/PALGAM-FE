@@ -4,6 +4,7 @@ import { BottomBarShowcase } from '@/widgets/playground/BottomBarShowcase';
 import { BottombatItemShowcase } from '@/widgets/playground/BottombatItemShowcase';
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
+import { ChipButtonShowcase } from '@/widgets/playground/ChipButtonShowcase';
 import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
 import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
@@ -41,6 +42,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="FilterChip">
         <FilterChipShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ChipButton">
+        <ChipButtonShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="FilterItem">
         <FilterItemShowcase />
