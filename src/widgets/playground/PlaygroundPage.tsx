@@ -6,6 +6,7 @@ import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcas
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
 import { ChipButtonShowcase } from '@/widgets/playground/ChipButtonShowcase';
 import { CommentFieldShowcase } from '@/widgets/playground/CommentFieldShowcase';
+import { DialogShowcase } from '@/widgets/playground/DialogShowcase';
 import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
 import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
 import { HoverInformationShowcase } from '@/widgets/playground/HoverInformationShowcase';
@@ -111,6 +112,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="HoverInformation">
         <HoverInformationShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="Dialog">
+        <DialogShowcase />
       </PlaygroundSection>
     </div>
   );
