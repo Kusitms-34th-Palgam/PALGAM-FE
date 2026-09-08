@@ -19,6 +19,7 @@ import { SingleBadgeShowcase } from '@/widgets/playground/SingleBadgeShowcase';
 import { SolidButtonShowcase } from '@/widgets/playground/SolidButtonShowcase';
 import { TextButtonShowcase } from '@/widgets/playground/TextButtonShowcase';
 import { TextFieldShowcase } from '@/widgets/playground/TextFieldShowcase';
+import { TextareaShowcase } from '@/widgets/playground/TextareaShowcase';
 import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
 import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
 
@@ -76,6 +77,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="TextField">
         <TextFieldShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="Textarea">
+        <TextareaShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="SegmentItem">
         <SegmentItemShowcase />
