@@ -1,4 +1,5 @@
 import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
+import { BadgeNumberShowcase } from '@/widgets/playground/BadgeNumberShowcase';
 import { BadgeShowcase } from '@/widgets/playground/BadgeShowcase';
 import { BottomBarShowcase } from '@/widgets/playground/BottomBarShowcase';
 import { BottombatItemShowcase } from '@/widgets/playground/BottombatItemShowcase';
@@ -10,6 +11,7 @@ import { DialogShowcase } from '@/widgets/playground/DialogShowcase';
 import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
 import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
 import { HoverInformationShowcase } from '@/widgets/playground/HoverInformationShowcase';
+import { IconButtonShowcase } from '@/widgets/playground/IconButtonShowcase';
 import { InfoBarShowcase } from '@/widgets/playground/InfoBarShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
 import { PagenationItemShowcase } from '@/widgets/playground/PagenationItemShowcase';
@@ -75,6 +77,9 @@ export function PlaygroundPage() {
       <PlaygroundSection title="Badge">
         <BadgeShowcase />
       </PlaygroundSection>
+      <PlaygroundSection title="BadgeNumber">
+        <BadgeNumberShowcase />
+      </PlaygroundSection>
       <PlaygroundSection title="SingleBadge">
         <SingleBadgeShowcase />
       </PlaygroundSection>
@@ -116,6 +121,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="Dialog">
         <DialogShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="IconButton">
+        <IconButtonShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="TextLink">
         <TextLinkShowcase />
