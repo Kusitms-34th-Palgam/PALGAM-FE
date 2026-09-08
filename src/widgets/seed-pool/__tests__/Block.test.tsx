@@ -69,14 +69,22 @@ describe('Block', () => {
     }
   );
 
-  it('selected이면 aria-pressed가 true이고 뱃지 배경만 회색으로 바뀐다 (텍스트 색은 유지)', () => {
+  it('selected이면 aria-current가 붙고 뱃지 배경만 회색으로 바뀐다 (텍스트 색은 유지)', () => {
     render(<Block property="미래사업" score={96} product="건조기" selected />);
 
-    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+    const button = screen.getByRole('button');
+    expect(button).toHaveAttribute('aria-current', 'true');
+    expect(button).not.toHaveAttribute('aria-pressed');
     expect(screen.getByText('건조기')).toHaveClass(
       'bg-foreground-tetiary-lighter',
       'text-foreground-pink'
     );
+  });
+
+  it('checked prop이 없으면 aria-pressed를 렌더하지 않는다', () => {
+    render(<Block property="미래사업" score={96} item="살균건조기" />);
+
+    expect(screen.getByRole('button')).not.toHaveAttribute('aria-pressed');
   });
 
   it('기본 상태에서 hover 시 뱃지 배경이 quanternary로 바뀌는 클래스를 갖는다', () => {
@@ -88,12 +96,14 @@ describe('Block', () => {
     );
   });
 
-  it('checked이면 6px 바깥 아웃라인과 체크 아이콘을 렌더한다', () => {
+  it('checked이면 aria-pressed=true, 6px 바깥 아웃라인, 체크 아이콘을 렌더한다', () => {
     const { container } = render(
       <Block property="미래사업" score={96} item="살균건조기" checked />
     );
 
-    expect(screen.getByRole('button').className).toContain('outline:6px_solid');
+    const button = screen.getByRole('button');
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(button.className).toContain('outline:6px_solid');
     expect(container.querySelector('svg')).toBeInTheDocument();
   });
 
