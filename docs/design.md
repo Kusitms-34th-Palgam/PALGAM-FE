@@ -28,5 +28,5 @@ Figma의 `Placeholder` 컴포넌트(`filled: true/false` × `size: m/s` variant)
 - 색상 팔레트 (primary / secondary / semantic)
 - 타이포그래피 스케일, 사용 폰트 (`src/assets/fonts/`)
 - Button 등 원자 컴포넌트의 variant · size 체계
-- 간격·radius·shadow 토큰
+- 간격·radius·shadow 토큰 — 토큰 체계가 확정되기 전까지, Figma 값이 있는 컴포넌트는 그 px 값을 arbitrary Tailwind class(`p-[12px]`, `rounded-[20px]`)로 정확히 반영한다. 근사치로 뭉뚱그리지 말 것. `tokens.css`에 새 토큰을 추가 확정하는 것만 팀 결정 사항이다.
 - 참고하는 외부 디자인 가이드가 있다면 그 출처와 적용 범위
