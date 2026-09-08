@@ -8,6 +8,7 @@ import { ChipButtonShowcase } from '@/widgets/playground/ChipButtonShowcase';
 import { CommentFieldShowcase } from '@/widgets/playground/CommentFieldShowcase';
 import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
 import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
+import { InfoBarShowcase } from '@/widgets/playground/InfoBarShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
 import { PagenationItemShowcase } from '@/widgets/playground/PagenationItemShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
@@ -103,6 +104,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="CommentField">
         <CommentFieldShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="InfoBar">
+        <InfoBarShowcase />
       </PlaygroundSection>
     </div>
   );
