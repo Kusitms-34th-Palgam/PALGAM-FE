@@ -18,7 +18,7 @@ Figma 디자인 또는 스크린샷을 분석해 이 프로젝트의 UI 규칙�
 - [docs/design.md](../../../docs/design.md)
 - [.claude/rules/code_style.md](../../rules/code_style.md)
 
-**주의**: design.md의 "확정 필요" 섹션은 색상 팔레트·타이포그래피에 대해서는 stale하다 — 두 값 모두 이미 [src/styles/tokens.css](../../../src/styles/tokens.css)에 상세히 구현되어 있으므로 색상·폰트는 반드시 tokens.css를 기준으로 삼는다. 반면 간격·radius·shadow 토큰은 실제로 tokens.css에 없으므로, 이 값들은 **Figma 실제 px 값을 arbitrary Tailwind class(`p-[12px]`, `rounded-[20px]` 등)로 정확히 반영**한다. 근사치로 뭉뚱그리지 않는다. 단, tokens.css에 새 토큰을 추가 확정하는 것은 팀 결정 사항이므로 하지 않는다.
+**주의**: design.md의 "확정 필요" 섹션은 색상 팔레트·타이포그래피에 대해서는 stale하다 — 두 값 모두 이미 [src/styles/tokens.css](../../../src/styles/tokens.css)에 상세히 구현되어 있으므로 색상·폰트는 반드시 tokens.css를 기준으로 삼는다. 반면 간격·radius·shadow 토큰은 tokens.css에 없으므로, Figma px 값을 **정확히** 반영한다: Tailwind 기본 스케일에 정확히 일치하는 값이 있으면 이름있는 클래스(`rounded-xl`=12px, `p-3`=12px, `gap-2.5`=10px), 없으면 arbitrary(`rounded-[20px]`, `p-[22px]`). 가까운 스케일로 근사 금지. tokens.css에 새 토큰 추가 확정은 팀 결정 사항이라 하지 않는다.
 
 ## 절차
 
@@ -32,12 +32,12 @@ Figma 디자인 또는 스크린샷을 분석해 이 프로젝트의 UI 규칙�
   - 데이터 의존성: 정적 UI, API 연결 UI, form submit UI
 - 매핑표를 작성한다.
 
-  | Figma 속성 | 값       | 프로젝트 매핑                                                                                                          |
-  | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-  | Color      | `#...`   | `src/styles/tokens.css`의 색상 변수 (`--color-*`)                                                                      |
-  | Icon       | 아이콘명 | `src/assets/icons/` 매칭 여부                                                                                          |
-  | Spacing    | `...px`  | Figma px 값을 arbitrary class(`p-[12px]`, `gap-[10px]`)로 정확 반영 (tokens.css에 토큰 없음 — 새 토큰은 추가하지 않음) |
-  | Radius     | `...px`  | Figma px 값을 arbitrary class(`rounded-[20px]`)로 정확 반영 (새 토큰은 추가하지 않음)                                  |
+  | Figma 속성 | 값       | 프로젝트 매핑                                                                                             |
+  | ---------- | -------- | --------------------------------------------------------------------------------------------------------- |
+  | Color      | `#...`   | `src/styles/tokens.css`의 색상 변수 (`--color-*`)                                                         |
+  | Icon       | 아이콘명 | `src/assets/icons/` 매칭 여부                                                                             |
+  | Spacing    | `...px`  | 스케일에 정확히 일치하면 이름있는 클래스(`p-3`, `gap-2.5`), 없으면 `p-[22px]` (근사 금지, 새 토큰 금지)   |
+  | Radius     | `...px`  | 스케일에 정확히 일치하면 이름있는 클래스(`rounded-xl`), 없으면 `rounded-[20px]` (근사 금지, 새 토큰 금지) |
 
 - 아이콘 파이프라인 확인:
   - 단색 아이콘: `src/assets/icons/`에 두고 `import Icon from '@/assets/icons/X.svg?react'`로 불러온다. svgr이 fill/stroke를 `currentColor`로 치환하므로 부모 `text-*` 색을 상속한다.
@@ -90,7 +90,7 @@ Figma 디자인 또는 스크린샷을 분석해 이 프로젝트의 UI 규칙�
 
 ## 금지
 
-- 색상은 하드코딩하지 않고 `src/styles/tokens.css` 변수만 쓴다. 토큰이 있는 간격·radius는 토큰을, 토큰이 없으면 Figma px 값을 arbitrary Tailwind class(`p-[12px]`, `rounded-[20px]`)로 정확히 반영한다 — 근사치로 뭉뚱그리지 않는다.
+- 색상은 하드코딩하지 않고 `src/styles/tokens.css` 변수만 쓴다. 간격·radius는 Tailwind 스케일에 정확히 일치하는 이름있는 클래스(`rounded-xl`, `p-3`)를 우선 쓰고, 일치하는 값이 없을 때만 arbitrary(`rounded-[20px]`)로 명시한다 — 가까운 스케일로 근사하지 않는다.
 - 사용자 승인 없이 새 아이콘/폼 라이브러리를 설치하지 않는다.
-- `docs/design.md`의 "확정 필요" 항목(간격·radius·shadow)을 임의로 `tokens.css`에 새 토큰으로 추가 확정하지 않는다 — arbitrary class로 정확값을 넣고, 토큰화가 필요하면 보고만 한다.
+- `docs/design.md`의 "확정 필요" 항목(간격·radius·shadow)을 임의로 `tokens.css`에 새 토큰으로 추가 확정하지 않는다 — 위 규칙대로 정확값을 넣고, 토큰화가 필요하면 보고만 한다.
 - 체크포인트 승인 전에 4단계(구현)로 넘어가지 않는다.
