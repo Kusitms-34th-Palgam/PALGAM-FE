@@ -1,0 +1,139 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Block } from '@/widgets/seed-pool/Block';
+
+describe('Block', () => {
+  it('size가 m이면 score·점·item·product 텍스트를 렌더한다', () => {
+    render(
+      <Block
+        property="미래사업"
+        score={96}
+        product="건조기"
+        item="살균건조기"
+      />
+    );
+
+    expect(screen.getByText('96')).toBeInTheDocument();
+    expect(screen.getByText('점')).toBeInTheDocument();
+    expect(screen.getByText('건조기')).toBeInTheDocument();
+    expect(screen.getByText('살균건조기')).toBeInTheDocument();
+  });
+
+  it.each(['xs', 's'] as const)(
+    'size가 %s이면 내용을 렌더하지 않고 item을 접근 가능한 이름으로 노출한다',
+    (size) => {
+      render(
+        <Block property="미래사업" size={size} score={96} item="살균건조기" />
+      );
+
+      expect(screen.queryByText('96')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: '살균건조기' })
+      ).toBeInTheDocument();
+    }
+  );
+
+  it.each([
+    ['미래사업', 'bg-background-pink'],
+    ['혁신사업', 'bg-background-green'],
+    ['안정사업', 'bg-background-yellow'],
+    ['확장사업', 'bg-background-blue'],
+  ] as const)(
+    'size가 xs이면 property가 %s일 때 배경 이미지 없이 %s 단색 클래스가 적용된다',
+    (property, expectedClass) => {
+      const { container } = render(
+        <Block property={property} size="xs" item="살균건조기" />
+      );
+
+      expect(screen.getByRole('button')).toHaveClass(expectedClass);
+      expect(container.querySelector('img')).not.toBeInTheDocument();
+    }
+  );
+
+  // 각 그라데이션 SVG의 첫 stop 색 (Figma 원본). property별로 다른 배경이 깔리는지 확인.
+  it.each([
+    ['미래사업', 'FF919E'],
+    ['혁신사업', '41E295'],
+    ['안정사업', 'FFA747'],
+    ['확장사업', 'A5E8F8'],
+  ] as const)(
+    'size가 m이면 property가 %s일 때 해당 색(%s) 배경 이미지가 깔린다',
+    (property, stopColor) => {
+      const { container } = render(
+        <Block property={property} item="살균건조기" />
+      );
+
+      const bg = container.querySelector('img');
+      expect(bg).toHaveAttribute('alt', '');
+      expect(bg?.getAttribute('src')?.toUpperCase()).toContain(stopColor);
+    }
+  );
+
+  it('selected이면 aria-pressed가 true이고 뱃지 배경만 회색으로 바뀐다 (텍스트 색은 유지)', () => {
+    render(<Block property="미래사업" score={96} product="건조기" selected />);
+
+    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('건조기')).toHaveClass(
+      'bg-foreground-tetiary-lighter',
+      'text-foreground-pink'
+    );
+  });
+
+  it('기본 상태에서 hover 시 뱃지 배경이 quanternary로 바뀌는 클래스를 갖는다', () => {
+    render(<Block property="미래사업" score={96} product="건조기" />);
+
+    expect(screen.getByText('건조기')).toHaveClass(
+      'bg-background-normal',
+      'group-hover:bg-foreground-quanternary'
+    );
+  });
+
+  it('checked이면 6px 바깥 아웃라인과 체크 아이콘을 렌더한다', () => {
+    const { container } = render(
+      <Block property="미래사업" score={96} item="살균건조기" checked />
+    );
+
+    expect(screen.getByRole('button').className).toContain('outline:6px_solid');
+    expect(container.querySelector('svg')).toBeInTheDocument();
+  });
+
+  it.each(['xs', 's'] as const)(
+    'size가 %s이고 checked이면 체크 아이콘을 렌더한다',
+    (size) => {
+      const { container } = render(
+        <Block property="미래사업" size={size} item="살균건조기" checked />
+      );
+
+      expect(container.querySelector('svg')).toBeInTheDocument();
+    }
+  );
+
+  it('size가 xl이면 로고 워터마크 SVG가 추가로 렌더된다', () => {
+    const { container: containerL } = render(
+      <Block property="미래사업" score={96} item="살균건조기" size="l" />
+    );
+    const { container: containerXl } = render(
+      <Block property="미래사업" score={96} item="살균건조기" size="xl" />
+    );
+
+    expect(containerL.querySelectorAll('svg')).toHaveLength(0);
+    expect(containerXl.querySelectorAll('svg')).toHaveLength(1);
+  });
+
+  it('클릭하면 onClick이 호출된다', async () => {
+    const onClick = vi.fn();
+    render(<Block property="미래사업" item="살균건조기" onClick={onClick} />);
+
+    await userEvent.click(screen.getByRole('button'));
+
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('className prop 전달 시 해당 클래스가 포함된다', () => {
+    render(
+      <Block property="미래사업" item="살균건조기" className="custom-class" />
+    );
+
+    expect(screen.getByRole('button')).toHaveClass('custom-class');
+  });
+});
