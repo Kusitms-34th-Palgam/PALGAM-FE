@@ -5,6 +5,7 @@ import { BottombatItemShowcase } from '@/widgets/playground/BottombatItemShowcas
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
 import { ChipButtonShowcase } from '@/widgets/playground/ChipButtonShowcase';
+import { CommentFieldShowcase } from '@/widgets/playground/CommentFieldShowcase';
 import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
 import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
@@ -99,6 +100,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="BottomBar">
         <BottomBarShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="CommentField">
+        <CommentFieldShowcase />
       </PlaygroundSection>
     </div>
   );

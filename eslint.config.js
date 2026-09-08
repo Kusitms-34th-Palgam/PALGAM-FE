@@ -15,6 +15,13 @@ export default tseslint.config(
       ecmaVersion: 2022,
       globals: globals.browser,
     },
+    rules: {
+      // input/textarea 겸용 컴포넌트에서 판별 필드(예: multiline)를 rest 분해로 제외할 때 필요
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { ignoreRestSiblings: true },
+      ],
+    },
   },
   {
     // Claude Code 훅은 브라우저가 아닌 Node에서 실행된다.

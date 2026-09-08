@@ -66,4 +66,50 @@ describe('TextField', () => {
 
     expect(screen.getByRole('textbox')).not.toHaveAttribute('placeholder');
   });
+
+  it('multiline={true}이면 input이 아닌 textarea가 렌더된다', () => {
+    const { container } = render(<TextField multiline />);
+
+    expect(container.querySelector('textarea')).toBeInTheDocument();
+    expect(container.querySelector('input')).not.toBeInTheDocument();
+  });
+
+  it('multiline을 생략(기본값 false)하면 input이 렌더된다', () => {
+    const { container } = render(<TextField />);
+
+    expect(container.querySelector('input')).toBeInTheDocument();
+    expect(container.querySelector('textarea')).not.toBeInTheDocument();
+  });
+
+  it('containerClassName을 전달하면 외곽 컨테이너에 해당 클래스가 적용된다', () => {
+    const { container } = render(
+      <TextField containerClassName="custom-container" />
+    );
+
+    expect(container.firstChild).toHaveClass('custom-container');
+  });
+
+  it('containerClassName을 생략하면 외곽 컨테이너에 기본 클래스(w-76)가 적용된다', () => {
+    const { container } = render(<TextField />);
+
+    expect(container.firstChild).toHaveClass('w-76');
+  });
+
+  it('multiline={true}에서도 placeholder/value/onChange 계약이 input과 동일하게 보장된다', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    render(
+      <TextField
+        multiline
+        placeholder="의견을 남겨주세요"
+        value="에어컨"
+        onChange={handleChange}
+      />
+    );
+    const textarea = screen.getByPlaceholderText('의견을 남겨주세요');
+
+    expect(textarea).toHaveValue('에어컨');
+    await user.type(textarea, 'a');
+    expect(handleChange).toHaveBeenCalled();
+  });
 });
