@@ -1,9 +1,13 @@
 import type { BlockSize } from '@/types/seed-pool/seed';
 
-// xs 50px + 거터 8px (plan_spec §7.1). 블록 렌더 크기 = CELL_PX × (변 셀 수) − 8.
+// xs 50px + 거터 8px (plan_spec §7.1). 블록 렌더 크기 = CELL_PX × (변 셀 수) − GUTTER_PX.
 export const CELL_PX = 58;
+export const GUTTER_PX = 8;
 
-export type SeedPoolLayoutMode = 'default' | 'category';
+// 격자 셀 수 → 렌더 px. 빈 레이아웃(cells 0)이면 0.
+export function seedPoolContentPx(cells: number): number {
+  return Math.max(0, cells * CELL_PX - GUTTER_PX);
+}
 
 export type LayoutItem = { id: string; size: BlockSize; score: number };
 
@@ -23,10 +27,8 @@ export type SeedPoolLayout = {
 const SIDE: Record<BlockSize, number> = { xs: 1, s: 2, m: 3, l: 5, xl: 8 };
 
 // 그리디 최근접 슬롯 패킹 (plan_spec §7.2). 격자 좌표는 정수·음수 허용, 결과는 결정적.
-export function packSeedPool(
-  items: LayoutItem[],
-  mode: SeedPoolLayoutMode
-): SeedPoolLayout {
+// 제품 카테고리 필터 모드(대각선 배치)는 별도 이슈 — §7.2 참고.
+export function packSeedPool(items: LayoutItem[]): SeedPoolLayout {
   const sorted = [...items].sort(
     (a, b) =>
       SIDE[b.size] - SIDE[a.size] ||
@@ -78,12 +80,11 @@ export function packSeedPool(
     maxRow = Math.max(maxRow, r + k - 1);
   };
 
-  // category: 가장 큰 블록(먼저 배치)이 좌하단 앵커로 남도록, 이후 블록은 우상단(cy-cx 최소)으로 민다
-  const cost = (c: number, r: number, k: number): [number, number] => {
+  // 비용 = 블록 중심의 원점 거리². 강한 블록(먼저 배치)이 중앙, 약할수록 바깥.
+  const cost = (c: number, r: number, k: number) => {
     const cx = c + k / 2;
     const cy = r + k / 2;
-    if (mode === 'category') return [cy - cx, cx + cy];
-    return [cx * cx + cy * cy, 0];
+    return cx * cx + cy * cy;
   };
 
   sorted.forEach((item, index) => {
@@ -96,25 +97,26 @@ export function packSeedPool(
     }
 
     let best: { c: number; r: number } | null = null;
-    let bestCost: [number, number] = [Infinity, Infinity];
+    let bestCost = Infinity;
 
     for (let r = minRow - k; r <= maxRow + 1; r++) {
       for (let c = minCol - k; c <= maxCol + 1; c++) {
         if (!fits(c, r, k) || !touches(c, r, k)) continue;
         const cur = cost(c, r, k);
-        if (
-          cur[0] < bestCost[0] ||
-          (cur[0] === bestCost[0] && cur[1] < bestCost[1])
-        ) {
+        if (cur < bestCost) {
           best = { c, r };
           bestCost = cur;
         }
       }
     }
 
-    // ponytail: 오목 케이스에서 전수 스캔이 후보를 못 찾으면 오른쪽 끝에 붙인다
-    commit(item, best?.c ?? maxCol + 1, best?.r ?? 0);
+    // 스캔 범위가 맞닿는 모든 후보를 덮으므로 첫 블록 이후엔 best가 항상 존재한다.
+    if (!best)
+      throw new Error('packSeedPool: 배치 슬롯을 찾지 못함 (도달 불가)');
+    commit(item, best.c, best.r);
   });
+
+  if (!placed.length) return { blocks: [], cols: 0, rows: 0 };
 
   return {
     blocks: placed.map((b) => ({

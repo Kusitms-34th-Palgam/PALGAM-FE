@@ -5,6 +5,8 @@ type Transform = { x: number; y: number; scale: number };
 const IDENTITY: Transform = { x: 0, y: 0, scale: 1 };
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 2;
+// 이 거리를 넘겨야 팬으로 인정 — 블록 클릭(§7.5)이 미세한 흔들림에 팬으로 삼켜지는 것을 막는다
+const DRAG_THRESHOLD_PX = 4;
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(Math.max(v, lo), hi);
@@ -57,24 +59,31 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
       });
     };
 
-    let drag: { x: number; y: number } | null = null;
+    let origin: { x: number; y: number; id: number } | null = null;
+    let panning = false;
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
-      drag = { x: e.clientX, y: e.clientY };
-      // 포인터 캡처는 있으면 좋은 정도 — 미지원 환경(jsdom 등)에서도 드래그는 동작한다
-      if (typeof el.setPointerCapture === 'function') {
-        el.setPointerCapture(e.pointerId);
-      }
+      origin = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      panning = false;
     };
     const onPointerMove = (e: PointerEvent) => {
-      if (!drag) return;
-      const dx = e.clientX - drag.x;
-      const dy = e.clientY - drag.y;
-      drag = { x: e.clientX, y: e.clientY };
+      if (!origin) return;
+      const dx = e.clientX - origin.x;
+      const dy = e.clientY - origin.y;
+      if (!panning) {
+        if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+        panning = true;
+        // 임계값을 넘은 시점에만 캡처 — 그 전 클릭은 안쪽 요소로 그대로 전달된다
+        if (typeof el.setPointerCapture === 'function') {
+          el.setPointerCapture(origin.id);
+        }
+      }
+      origin = { ...origin, x: e.clientX, y: e.clientY };
       setTransform((t) => ({ ...t, x: t.x + dx, y: t.y + dy }));
     };
     const endDrag = () => {
-      drag = null;
+      origin = null;
+      panning = false;
     };
 
     el.addEventListener('wheel', onWheel, { passive: false });

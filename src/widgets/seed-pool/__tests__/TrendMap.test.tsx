@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import type { Seed } from '@/types/seed-pool/seed';
+import { CELL_PX } from '@/utils/seedPoolLayout';
 import { TrendMap } from '@/widgets/seed-pool/TrendMap';
 
 function makeSeed(over: Partial<Seed>): Seed {
@@ -38,5 +39,30 @@ describe('TrendMap', () => {
 
     expect(screen.getByText('96')).toBeInTheDocument();
     expect(screen.getByText('살균 건조기')).toBeInTheDocument();
+  });
+
+  it('블록 래퍼는 격자(CELL_PX 배수)에 스냅되고 서로 다른 셀에 놓인다', () => {
+    const { container } = render(
+      <TrendMap
+        seeds={[
+          makeSeed({ id: 'a', score: 96 }),
+          makeSeed({ id: 'b', score: 40 }),
+          makeSeed({ id: 'c', score: 40 }),
+        ]}
+      />
+    );
+    const wrappers = [
+      ...container.querySelectorAll<HTMLElement>('div.absolute'),
+    ];
+    const positions = wrappers
+      .filter((el) => el.style.left !== '')
+      .map((el) => `${parseInt(el.style.left)},${parseInt(el.style.top)}`);
+
+    expect(positions).toHaveLength(3);
+    expect(new Set(positions).size).toBe(3); // 셀 중복 없음
+    for (const el of wrappers.filter((w) => w.style.left !== '')) {
+      expect(parseInt(el.style.left) % CELL_PX).toBe(0);
+      expect(parseInt(el.style.top) % CELL_PX).toBe(0);
+    }
   });
 });

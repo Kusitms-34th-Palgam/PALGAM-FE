@@ -64,6 +64,28 @@ describe('useCanvasPanZoom', () => {
     expect(readTransform().scale).toBeGreaterThan(1);
   });
 
+  it('Alt+휠 확대 후에도 커서 아래 지점이 화면상 같은 위치에 남는다', () => {
+    render(<Harness />);
+    const viewport = screen.getByTestId('viewport');
+    stubRect(viewport, 1000, 1000);
+    // 뷰포트 중심(500,500) 기준 커서 오프셋
+    const px = 250 - 500;
+    const py = 700 - 500;
+
+    fireEvent.wheel(viewport, {
+      deltaY: -240,
+      altKey: true,
+      clientX: 250,
+      clientY: 700,
+    });
+
+    // 초기 transform이 identity라 커서 아래 월드 좌표는 (px, py).
+    // 변환 후 screen = scale·world + translate 가 다시 (px, py)여야 한다.
+    const { scale, x, y } = readTransform();
+    expect(scale * px + x).toBeCloseTo(px);
+    expect(scale * py + y).toBeCloseTo(py);
+  });
+
   it('Alt+휠 확대를 반복해도 scale은 2를 넘지 않는다', () => {
     render(<Harness />);
     const viewport = screen.getByTestId('viewport');
@@ -102,6 +124,20 @@ describe('useCanvasPanZoom', () => {
       clientX: 200,
       clientY: 200,
     });
+    expect(readTransform()).toEqual({ scale: 1, x: 0, y: 0 });
+  });
+
+  it('임계값(4px) 미만으로 움직이면 팬으로 처리하지 않는다', () => {
+    render(<Harness />);
+    const viewport = screen.getByTestId('viewport');
+    fireEvent.pointerDown(viewport, {
+      button: 0,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+    });
+    fireEvent.pointerMove(viewport, { clientX: 102, clientY: 101 });
+    fireEvent.pointerUp(viewport, { pointerId: 1 });
     expect(readTransform()).toEqual({ scale: 1, x: 0, y: 0 });
   });
 

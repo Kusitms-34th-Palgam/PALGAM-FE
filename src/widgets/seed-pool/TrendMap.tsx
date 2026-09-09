@@ -5,16 +5,15 @@ import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import {
   CELL_PX,
   packSeedPool,
-  type SeedPoolLayoutMode,
+  seedPoolContentPx,
 } from '@/utils/seedPoolLayout';
 import { Block } from '@/widgets/seed-pool/Block';
 
 type TrendMapProps = {
   seeds: Seed[];
-  mode?: SeedPoolLayoutMode;
 };
 
-export function TrendMap({ seeds, mode = 'default' }: TrendMapProps) {
+export function TrendMap({ seeds }: TrendMapProps) {
   const layout = useMemo(
     () =>
       packSeedPool(
@@ -22,17 +21,16 @@ export function TrendMap({ seeds, mode = 'default' }: TrendMapProps) {
           id: seed.id,
           size: scoreToBlockSize(seed.score),
           score: seed.score,
-        })),
-        mode
+        }))
       ),
-    [seeds, mode]
+    [seeds]
   );
   const seedById = useMemo(
     () => new Map(seeds.map((seed) => [seed.id, seed])),
     [seeds]
   );
-  const contentWidth = layout.cols * CELL_PX - 8;
-  const contentHeight = layout.rows * CELL_PX - 8;
+  const contentWidth = seedPoolContentPx(layout.cols);
+  const contentHeight = seedPoolContentPx(layout.rows);
   const { ref, transform } = useCanvasPanZoom(contentWidth, contentHeight);
 
   return (
@@ -51,8 +49,8 @@ export function TrendMap({ seeds, mode = 'default' }: TrendMapProps) {
           style={{ width: contentWidth, height: contentHeight }}
         >
           {layout.blocks.map((block) => {
-            const seed = seedById.get(block.id);
-            if (!seed) return null;
+            // block.id는 seeds에서 그대로 온 값이라 항상 매칭된다
+            const seed = seedById.get(block.id)!;
             return (
               <div
                 key={block.id}
