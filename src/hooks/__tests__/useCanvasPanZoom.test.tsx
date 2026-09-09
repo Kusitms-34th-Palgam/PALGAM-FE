@@ -1,0 +1,129 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
+
+function Harness({ w = 1000, h = 1000 }: { w?: number; h?: number }) {
+  const { ref, transform, reset } = useCanvasPanZoom(w, h);
+  return (
+    <div data-testid="viewport" ref={ref}>
+      <span data-testid="transform">
+        {transform.scale}|{transform.x}|{transform.y}
+      </span>
+      <button type="button" onClick={reset}>
+        reset
+      </button>
+    </div>
+  );
+}
+
+function readTransform() {
+  const [scale, x, y] = screen
+    .getByTestId('transform')
+    .textContent!.split('|')
+    .map(Number);
+  return { scale, x, y };
+}
+
+function stubRect(el: Element, width: number, height: number) {
+  el.getBoundingClientRect = () =>
+    ({
+      width,
+      height,
+      left: 0,
+      top: 0,
+      right: width,
+      bottom: height,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    }) as DOMRect;
+}
+
+describe('useCanvasPanZoom', () => {
+  it('초기 transform은 scale 1, x 0, y 0이다 (뷰포트 크기를 못 재면 fit은 no-op)', () => {
+    render(<Harness />);
+    expect(readTransform()).toEqual({ scale: 1, x: 0, y: 0 });
+  });
+
+  it('Alt 없는 휠은 transform을 바꾸지 않는다', () => {
+    render(<Harness />);
+    fireEvent.wheel(screen.getByTestId('viewport'), {
+      deltaY: -200,
+      altKey: false,
+    });
+    expect(readTransform()).toEqual({ scale: 1, x: 0, y: 0 });
+  });
+
+  it('Alt+휠을 위로 굴리면 scale이 커진다', () => {
+    render(<Harness />);
+    fireEvent.wheel(screen.getByTestId('viewport'), {
+      deltaY: -100,
+      altKey: true,
+      clientX: 0,
+      clientY: 0,
+    });
+    expect(readTransform().scale).toBeGreaterThan(1);
+  });
+
+  it('Alt+휠 확대를 반복해도 scale은 2를 넘지 않는다', () => {
+    render(<Harness />);
+    const viewport = screen.getByTestId('viewport');
+    for (let i = 0; i < 6; i++) {
+      fireEvent.wheel(viewport, { deltaY: -600, altKey: true });
+    }
+    expect(readTransform().scale).toBe(2);
+  });
+
+  it('Alt+휠 축소를 반복해도 scale은 0.2 미만으로 내려가지 않는다', () => {
+    render(<Harness />);
+    const viewport = screen.getByTestId('viewport');
+    for (let i = 0; i < 6; i++) {
+      fireEvent.wheel(viewport, { deltaY: 600, altKey: true });
+    }
+    expect(readTransform().scale).toBe(0.2);
+  });
+
+  it('포인터 드래그로 이동한 만큼 transform.x/y가 움직인다', () => {
+    render(<Harness />);
+    const viewport = screen.getByTestId('viewport');
+    fireEvent.pointerDown(viewport, {
+      button: 0,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+    });
+    fireEvent.pointerMove(viewport, { clientX: 140, clientY: 180 });
+    fireEvent.pointerUp(viewport, { pointerId: 1 });
+    expect(readTransform()).toMatchObject({ x: 40, y: 80 });
+  });
+
+  it('포인터 down 없이 move만 하면 transform은 그대로다', () => {
+    render(<Harness />);
+    fireEvent.pointerMove(screen.getByTestId('viewport'), {
+      clientX: 200,
+      clientY: 200,
+    });
+    expect(readTransform()).toEqual({ scale: 1, x: 0, y: 0 });
+  });
+
+  it('드래그로 이동시킨 뒤 reset()하면 팬이 원점으로 돌아간다', () => {
+    render(<Harness />);
+    const viewport = screen.getByTestId('viewport');
+    stubRect(viewport, 1200, 900);
+
+    fireEvent.pointerDown(viewport, {
+      button: 0,
+      pointerId: 1,
+      clientX: 0,
+      clientY: 0,
+    });
+    fireEvent.pointerMove(viewport, { clientX: 50, clientY: 50 });
+    fireEvent.pointerUp(viewport, { pointerId: 1 });
+    expect(readTransform()).toMatchObject({ x: 50, y: 50 });
+
+    fireEvent.click(screen.getByText('reset'));
+    const after = readTransform();
+    expect(after.x).toBe(0);
+    expect(after.y).toBe(0);
+    expect(after.scale).toBeLessThan(1);
+  });
+});
