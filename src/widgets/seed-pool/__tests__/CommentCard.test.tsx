@@ -36,7 +36,7 @@ describe('CommentCard', () => {
       <CommentCard name="" date="2024.01.01" content="댓글" isMine={false} />
     );
 
-    expect(container.querySelector('.size-8 span')).toHaveTextContent('');
+    expect(container.querySelector('.rounded-full')).toHaveTextContent('');
   });
 
   it('content가 빈 문자열이어도 에러 없이 렌더된다', () => {
@@ -181,29 +181,6 @@ describe('CommentCard', () => {
     expect(
       screen.getByRole('button', { name: '댓글 삭제' })
     ).toBeInTheDocument();
-  });
-
-  it('isMine=true면 avatar에 bg-red-400 클래스가 적용된다', () => {
-    const { container } = render(
-      <CommentCard name="김철수" date="2024.01.01" content="댓글" isMine />
-    );
-
-    expect(container.querySelector('.size-8')).toHaveClass('bg-red-400');
-  });
-
-  it('isMine=false면 avatar에 bg-background-normal-inverse 클래스가 적용된다', () => {
-    const { container } = render(
-      <CommentCard
-        name="김철수"
-        date="2024.01.01"
-        content="댓글"
-        isMine={false}
-      />
-    );
-
-    expect(container.querySelector('.size-8')).toHaveClass(
-      'bg-background-normal-inverse'
-    );
   });
 
   it('surface 미지정(기본값)이면 wrapper에 Card 스타일 클래스가 적용된다', () => {

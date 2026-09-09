@@ -95,8 +95,11 @@ export function InformationCard({
               />
             </div>
             <div className="text-body-4 text-foreground-secondary-lighter flex items-center gap-2">
-              {hashtags.map((hashtag) => (
-                <span key={hashtag} className="inline-flex items-center">
+              {hashtags.map((hashtag, index) => (
+                <span
+                  key={`${index}-${hashtag}`}
+                  className="inline-flex items-center"
+                >
                   <span className="text-foreground-tetiary">#</span>
                   {hashtag}
                 </span>

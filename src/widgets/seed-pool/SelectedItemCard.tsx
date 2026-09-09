@@ -72,8 +72,8 @@ export function SelectedItemCard({
                   : 'text-foreground-secondary-lighter'
               )}
             >
-              {hashtags.map((tag) => (
-                <span key={tag}>#{tag}</span>
+              {hashtags.map((tag, index) => (
+                <span key={`${index}-${tag}`}>#{tag}</span>
               ))}
             </div>
           </div>

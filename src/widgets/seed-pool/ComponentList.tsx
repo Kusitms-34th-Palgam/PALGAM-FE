@@ -73,8 +73,8 @@ export function ComponentList({
           </div>
           <div className="flex w-full items-center justify-between">
             <div className="text-body-5 flex min-w-0 items-center gap-2 truncate">
-              {hashtags.map((tag) => (
-                <span key={tag} className="flex items-center">
+              {hashtags.map((tag, index) => (
+                <span key={`${index}-${tag}`} className="flex items-center">
                   <span className="text-foreground-tetiary">#</span>
                   <span className="text-foreground-secondary-lighter">
                     {tag}

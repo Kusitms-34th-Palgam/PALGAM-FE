@@ -47,8 +47,11 @@ export function ComponentBookmarkList({
           <p className="text-title-4 text-foreground-normal w-full">{title}</p>
           <div className="flex w-full items-center justify-between">
             <div className="text-body-4 text-foreground-secondary-lighter flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap">
-              {hashtags.map((hashtag) => (
-                <span key={hashtag} className="inline-flex items-center">
+              {hashtags.map((hashtag, index) => (
+                <span
+                  key={`${index}-${hashtag}`}
+                  className="inline-flex items-center"
+                >
                   <span className="text-foreground-tetiary">#</span>
                   {hashtag}
                 </span>

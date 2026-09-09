@@ -35,9 +35,9 @@ export function HoverInformation({
           {title}
         </p>
         <div className="flex flex-wrap gap-1">
-          {hashtags.map((hashtag) => (
+          {hashtags.map((hashtag, index) => (
             <span
-              key={hashtag}
+              key={`${index}-${hashtag}`}
               className="text-body-4 text-foreground-tetiary whitespace-nowrap"
             >
               #{hashtag}
