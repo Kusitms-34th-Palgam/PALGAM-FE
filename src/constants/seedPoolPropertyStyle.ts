@@ -1,5 +1,13 @@
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 
+// 미래사업->혁신사업->확장사업->안정사업(pink->green->blue->yellow) 순서로 나열해야 하는 화면에서 공통으로 사용한다.
+export const SEED_POOL_PROPERTY_ORDER: SeedPoolProperty[] = [
+  '미래사업',
+  '혁신사업',
+  '확장사업',
+  '안정사업',
+];
+
 // Tailwind는 정적 클래스 문자열만 스캔하므로 색상별 전체 클래스명을 그대로 나열한다.
 export const SEED_POOL_PROPERTY_STYLE: Record<
   SeedPoolProperty,

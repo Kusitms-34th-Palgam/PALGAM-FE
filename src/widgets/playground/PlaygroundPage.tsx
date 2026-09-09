@@ -1,25 +1,40 @@
 import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
+import { BadgeNumberShowcase } from '@/widgets/playground/BadgeNumberShowcase';
 import { BadgeShowcase } from '@/widgets/playground/BadgeShowcase';
 import { BlockShowcase } from '@/widgets/playground/BlockShowcase';
 import { BottomBarShowcase } from '@/widgets/playground/BottomBarShowcase';
 import { BottombatItemShowcase } from '@/widgets/playground/BottombatItemShowcase';
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
+import { ChipButtonShowcase } from '@/widgets/playground/ChipButtonShowcase';
+import { ComponentBookmarkListShowcase } from '@/widgets/playground/ComponentBookmarkListShowcase';
+import { ComponentListShowcase } from '@/widgets/playground/ComponentListShowcase';
+import { CommentCardShowcase } from '@/widgets/playground/CommentCardShowcase';
+import { CommentFieldShowcase } from '@/widgets/playground/CommentFieldShowcase';
+import { DialogShowcase } from '@/widgets/playground/DialogShowcase';
 import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
 import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
+import { HoverInformationShowcase } from '@/widgets/playground/HoverInformationShowcase';
+import { IconButtonShowcase } from '@/widgets/playground/IconButtonShowcase';
+import { InfoBarShowcase } from '@/widgets/playground/InfoBarShowcase';
+import { InformationCardShowcase } from '@/widgets/playground/InformationCardShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
 import { PagenationItemShowcase } from '@/widgets/playground/PagenationItemShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
+import { PositioningMapShowcase } from '@/widgets/playground/PositioningMapShowcase';
 import { ProfileShowcase } from '@/widgets/playground/ProfileShowcase';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
 import { SegmentedControlShowcase } from '@/widgets/playground/SegmentedControlShowcase';
 import { SegmentItemShowcase } from '@/widgets/playground/SegmentItemShowcase';
+import { SelectedItemCardShowcase } from '@/widgets/playground/SelectedItemCardShowcase';
 import { SideFilterShowcase } from '@/widgets/playground/SideFilterShowcase';
 import { SingleBadgeShowcase } from '@/widgets/playground/SingleBadgeShowcase';
 import { SolidButtonShowcase } from '@/widgets/playground/SolidButtonShowcase';
 import { TextButtonShowcase } from '@/widgets/playground/TextButtonShowcase';
 import { TextFieldShowcase } from '@/widgets/playground/TextFieldShowcase';
+import { TextLinkShowcase } from '@/widgets/playground/TextLinkShowcase';
+import { TextareaShowcase } from '@/widgets/playground/TextareaShowcase';
 import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
 import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
 
@@ -41,6 +56,12 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="FilterChip">
         <FilterChipShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="SelectedItemCard">
+        <SelectedItemCardShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ChipButton">
+        <ChipButtonShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="FilterItem">
         <FilterItemShowcase />
@@ -66,6 +87,9 @@ export function PlaygroundPage() {
       <PlaygroundSection title="Badge">
         <BadgeShowcase />
       </PlaygroundSection>
+      <PlaygroundSection title="BadgeNumber">
+        <BadgeNumberShowcase />
+      </PlaygroundSection>
       <PlaygroundSection title="Block">
         <BlockShowcase />
       </PlaygroundSection>
@@ -81,6 +105,9 @@ export function PlaygroundPage() {
       <PlaygroundSection title="TextField">
         <TextFieldShowcase />
       </PlaygroundSection>
+      <PlaygroundSection title="Textarea">
+        <TextareaShowcase />
+      </PlaygroundSection>
       <PlaygroundSection title="SegmentItem">
         <SegmentItemShowcase />
       </PlaygroundSection>
@@ -95,6 +122,39 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="BottomBar">
         <BottomBarShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="CommentField">
+        <CommentFieldShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="CommentCard">
+        <CommentCardShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="InfoBar">
+        <InfoBarShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="HoverInformation">
+        <HoverInformationShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="Dialog">
+        <DialogShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="IconButton">
+        <IconButtonShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="TextLink">
+        <TextLinkShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ComponentBookmarkList">
+        <ComponentBookmarkListShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ComponentList">
+        <ComponentListShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="PositioningMap">
+        <PositioningMapShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="InformationCard">
+        <InformationCardShowcase />
       </PlaygroundSection>
     </div>
   );

@@ -50,6 +50,7 @@ export function Header({
         </div>
         {isSeedPool && (
           <TextField
+            containerClassName="w-76"
             placeholder="신호검색"
             value={searchValue}
             onChange={(event) => onSearchChange?.(event.target.value)}
