@@ -6,6 +6,7 @@ import { BottombatItemShowcase } from '@/widgets/playground/BottombatItemShowcas
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
 import { ChipButtonShowcase } from '@/widgets/playground/ChipButtonShowcase';
+import { ComponentBookmarkListShowcase } from '@/widgets/playground/ComponentBookmarkListShowcase';
 import { CommentFieldShowcase } from '@/widgets/playground/CommentFieldShowcase';
 import { DialogShowcase } from '@/widgets/playground/DialogShowcase';
 import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
@@ -131,6 +132,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="TextLink">
         <TextLinkShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ComponentBookmarkList">
+        <ComponentBookmarkListShowcase />
       </PlaygroundSection>
     </div>
   );
