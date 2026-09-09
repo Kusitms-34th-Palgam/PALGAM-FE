@@ -18,6 +18,7 @@ import { InfoBarShowcase } from '@/widgets/playground/InfoBarShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
 import { PagenationItemShowcase } from '@/widgets/playground/PagenationItemShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
+import { PositioningMapShowcase } from '@/widgets/playground/PositioningMapShowcase';
 import { ProfileShowcase } from '@/widgets/playground/ProfileShowcase';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
@@ -139,6 +140,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="ComponentBookmarkList">
         <ComponentBookmarkListShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="PositioningMap">
+        <PositioningMapShowcase />
       </PlaygroundSection>
     </div>
   );
