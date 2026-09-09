@@ -1,5 +1,6 @@
 import TrashFullSIcon from '@/assets/icons/TrashFullS.svg?react';
 import { BadgeDot } from '@/components/BadgeDot';
+import { MentionText } from '@/components/MentionText';
 import { TextLink } from '@/components/TextLink';
 import { cn } from '@/utils/cn';
 
@@ -17,18 +18,6 @@ type CommentCardProps = {
   linkText?: string;
   className?: string;
 };
-
-function renderContent(content: string) {
-  return content.split(/(@\S+)/g).map((part, index) =>
-    part.startsWith('@') ? (
-      <span key={index} className="text-foreground-primary font-bold">
-        {part}
-      </span>
-    ) : (
-      part
-    )
-  );
-}
 
 export function CommentCard({
   name,
@@ -84,7 +73,7 @@ export function CommentCard({
           )}
         </div>
         <p className="text-body-4 text-foreground-secondary w-full">
-          {renderContent(content)}
+          <MentionText text={content} />
         </p>
       </div>
       {url && linkText && <TextLink text={linkText} link={url} />}

@@ -1,0 +1,68 @@
+import { useState } from 'react';
+import { InformationCard } from '@/widgets/seed-pool/InformationCard';
+
+const HASHTAGS = ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조'];
+const WHY_TRENDING = [
+  '러닝·아웃도어 인구 증가로 신발 관리 니즈 확대',
+  '장마철 신발 습기·냄새 관련 불편 언급 급증',
+  '원룸·소형주택 증가로 신발 건조 공간 부족',
+  '히트펌프 저온건조 기술 소형화',
+];
+const COMPETITOR_STARTUP = [
+  'N사, UV살균 기능 신발건조기 출시',
+  '스타트업 D, 신발 전용 미니 드라이 크라우드펀딩 목표액 320% 달성',
+];
+const LATEST_COMMENT = {
+  id: '1',
+  nickname: '이름이름',
+  date: '26.08.27',
+  content:
+    '내용내용내용내용내용내용내용내용내용내용내용내용내용내용내용내용 @이름이름',
+};
+
+export function InformationCardShowcase() {
+  const [bookmarked, setBookmarked] = useState(true);
+
+  return (
+    <div className="flex flex-wrap items-start gap-6">
+      <InformationCard
+        variant="trendMap"
+        property="혁신사업"
+        title="신발 전용 소형 건조기"
+        url="https://example.com"
+        score={82}
+        hashtags={HASHTAGS}
+        commentCount={12}
+        latestComment={LATEST_COMMENT}
+        onViewAllCommentsClick={() => alert('전체보기 클릭')}
+        connectionBadgeText="기회"
+        technology="히트펌프 저온건조 기술 (트롬 건조기 라인 적용 중)"
+        product="없음. 신발 전용 소형 건조기 제품은 아직 없음"
+        whyTrending={WHY_TRENDING}
+        competitorStartup={COMPETITOR_STARTUP}
+        bookmarked={bookmarked}
+        onBookmarkClick={() => setBookmarked((prev) => !prev)}
+      />
+      <div className="h-[950px] w-[375px]">
+        <InformationCard
+          variant="list"
+          property="혁신사업"
+          title="신발 전용 소형 건조기"
+          url="https://example.com"
+          score={82}
+          hashtags={HASHTAGS}
+          commentCount={12}
+          latestComment={LATEST_COMMENT}
+          onViewAllCommentsClick={() => alert('전체보기 클릭')}
+          connectionBadgeText="기회"
+          technology="히트펌프 저온건조 기술 (트롬 건조기 라인 적용 중)"
+          product="없음. 신발 전용 소형 건조기 제품은 아직 없음"
+          whyTrending={WHY_TRENDING}
+          competitorStartup={COMPETITOR_STARTUP}
+          bookmarked={bookmarked}
+          onBookmarkClick={() => setBookmarked((prev) => !prev)}
+        />
+      </div>
+    </div>
+  );
+}

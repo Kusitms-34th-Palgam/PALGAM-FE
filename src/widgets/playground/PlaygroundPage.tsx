@@ -16,6 +16,7 @@ import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
 import { HoverInformationShowcase } from '@/widgets/playground/HoverInformationShowcase';
 import { IconButtonShowcase } from '@/widgets/playground/IconButtonShowcase';
 import { InfoBarShowcase } from '@/widgets/playground/InfoBarShowcase';
+import { InformationCardShowcase } from '@/widgets/playground/InformationCardShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
 import { PagenationItemShowcase } from '@/widgets/playground/PagenationItemShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
@@ -147,6 +148,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="PositioningMap">
         <PositioningMapShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="InformationCard">
+        <InformationCardShowcase />
       </PlaygroundSection>
     </div>
   );
