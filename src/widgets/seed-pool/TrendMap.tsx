@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useImperativeHandle, useMemo, type Ref } from 'react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 import type { Seed } from '@/types/seed-pool/seed';
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
@@ -9,11 +9,14 @@ import {
 } from '@/utils/seedPoolLayout';
 import { Block } from '@/widgets/seed-pool/Block';
 
+export type TrendMapHandle = { resetView: () => void };
+
 type TrendMapProps = {
   seeds: Seed[];
+  ref?: Ref<TrendMapHandle>;
 };
 
-export function TrendMap({ seeds }: TrendMapProps) {
+export function TrendMap({ seeds, ref }: TrendMapProps) {
   const layout = useMemo(
     () =>
       packSeedPool(
@@ -31,11 +34,16 @@ export function TrendMap({ seeds }: TrendMapProps) {
   );
   const contentWidth = seedPoolContentPx(layout.cols);
   const contentHeight = seedPoolContentPx(layout.rows);
-  const { ref, transform } = useCanvasPanZoom(contentWidth, contentHeight);
+  const {
+    ref: canvasRef,
+    transform,
+    reset,
+  } = useCanvasPanZoom(contentWidth, contentHeight);
+  useImperativeHandle(ref, () => ({ resetView: reset }), [reset]);
 
   return (
     <div
-      ref={ref}
+      ref={canvasRef}
       className="absolute inset-0 cursor-grab touch-none overflow-hidden active:cursor-grabbing"
     >
       <div

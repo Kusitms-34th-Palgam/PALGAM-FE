@@ -79,12 +79,14 @@ function ViewTypeTail({ selected, onViewTypeChange }: ViewTypeTailProps) {
 type BubbleViewBarProps = {
   onViewTypeChange: (selected: 'left' | 'right') => void;
   onStartSelection: () => void;
+  onFitView?: () => void;
   className?: string;
 };
 
 function BubbleViewBar({
   onViewTypeChange,
   onStartSelection,
+  onFitView,
   className,
 }: BubbleViewBarProps) {
   return (
@@ -96,6 +98,7 @@ function BubbleViewBar({
       <BottombatItem
         icon={<ShrinkIcon className="size-5" />}
         label="전체 보기"
+        onClick={onFitView}
       />
       <ViewTypeTail selected="left" onViewTypeChange={onViewTypeChange} />
       <Divider />
@@ -171,6 +174,7 @@ type SelectionBarProps = {
   onClearSelection: () => void;
   onBack: () => void;
   onCreateMap: () => void;
+  onFitView?: () => void;
   className?: string;
 };
 
@@ -179,6 +183,7 @@ function SelectionBar({
   onClearSelection,
   onBack,
   onCreateMap,
+  onFitView,
   className,
 }: SelectionBarProps) {
   const isActive = selectedCount > 0;
@@ -218,6 +223,7 @@ function SelectionBar({
         <BottombatItem
           icon={<ShrinkIcon className="size-5" />}
           label="전체 보기"
+          onClick={onFitView}
         />
         <Divider />
         <SolidButton
@@ -318,6 +324,8 @@ type BottomBarProps = {
   onPageChange: (page: number) => void;
   onViewTypeChange?: (viewType: BottomBarViewType) => void;
   onCreateMap?: (mapName: string) => void;
+  /** 「전체 보기」 클릭 — 트렌드 맵을 화면에 맞춰 재정렬 */
+  onFitView?: () => void;
   className?: string;
 };
 
@@ -329,6 +337,7 @@ export function BottomBar({
   onPageChange,
   onViewTypeChange,
   onCreateMap,
+  onFitView,
   className,
 }: BottomBarProps) {
   const [mode, setMode] = useState<BottomBarMode>('view');
@@ -387,6 +396,7 @@ export function BottomBar({
         onClearSelection={onClearSelection}
         onBack={backToView}
         onCreateMap={() => setMode('mapEdit')}
+        onFitView={onFitView}
         className={className}
       />
     );
@@ -396,6 +406,7 @@ export function BottomBar({
     <BubbleViewBar
       onViewTypeChange={handleViewTypeChange}
       onStartSelection={() => setMode('selection')}
+      onFitView={onFitView}
       className={className}
     />
   ) : (
