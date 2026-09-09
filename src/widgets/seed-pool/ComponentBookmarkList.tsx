@@ -41,7 +41,12 @@ export function ComponentBookmarkList({
       <div className="flex w-full flex-col items-start gap-2">
         <div className="flex w-full items-center justify-between">
           <SingleBadge property={property} size="S" tone="Strong" />
-          <IconButton selected={bookmarked} onClick={onBookmarkClick} />
+          <IconButton
+            selected={bookmarked}
+            onClick={onBookmarkClick}
+            aria-label={bookmarked ? '북마크 해제' : '북마크 추가'}
+            aria-pressed={bookmarked}
+          />
         </div>
         <div className="flex w-full flex-col items-start gap-1">
           <p className="text-title-4 text-foreground-normal w-full">{title}</p>
