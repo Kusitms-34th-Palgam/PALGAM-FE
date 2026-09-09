@@ -21,6 +21,7 @@ import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
 import { SegmentedControlShowcase } from '@/widgets/playground/SegmentedControlShowcase';
 import { SegmentItemShowcase } from '@/widgets/playground/SegmentItemShowcase';
+import { SelectedItemCardShowcase } from '@/widgets/playground/SelectedItemCardShowcase';
 import { SideFilterShowcase } from '@/widgets/playground/SideFilterShowcase';
 import { SingleBadgeShowcase } from '@/widgets/playground/SingleBadgeShowcase';
 import { SolidButtonShowcase } from '@/widgets/playground/SolidButtonShowcase';
@@ -49,6 +50,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="FilterChip">
         <FilterChipShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="SelectedItemCard">
+        <SelectedItemCardShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="ChipButton">
         <ChipButtonShowcase />
