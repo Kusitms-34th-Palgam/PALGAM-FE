@@ -61,6 +61,10 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
 
     let origin: { x: number; y: number; id: number } | null = null;
     let panning = false;
+    const endDrag = () => {
+      origin = null;
+      panning = false;
+    };
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
       origin = { x: e.clientX, y: e.clientY, id: e.pointerId };
@@ -68,6 +72,11 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
     };
     const onPointerMove = (e: PointerEvent) => {
       if (!origin) return;
+      // 임계값 미만 드래그를 캔버스 밖에서 release하면 pointerup을 놓친다 — 다음 move에서 복구
+      if (e.buttons === 0) {
+        endDrag();
+        return;
+      }
       const dx = e.clientX - origin.x;
       const dy = e.clientY - origin.y;
       if (!panning) {
@@ -80,10 +89,6 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
       }
       origin = { ...origin, x: e.clientX, y: e.clientY };
       setTransform((t) => ({ ...t, x: t.x + dx, y: t.y + dy }));
-    };
-    const endDrag = () => {
-      origin = null;
-      panning = false;
     };
 
     el.addEventListener('wheel', onWheel, { passive: false });

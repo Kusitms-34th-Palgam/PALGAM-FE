@@ -113,9 +113,25 @@ describe('useCanvasPanZoom', () => {
       clientX: 100,
       clientY: 100,
     });
-    fireEvent.pointerMove(viewport, { clientX: 140, clientY: 180 });
+    fireEvent.pointerMove(viewport, { buttons: 1, clientX: 140, clientY: 180 });
     fireEvent.pointerUp(viewport, { pointerId: 1 });
     expect(readTransform()).toMatchObject({ x: 40, y: 80 });
+  });
+
+  it('임계값 미만에서 캔버스 밖 release로 pointerup을 놓쳐도 다음 move에서 팬 상태가 풀린다', () => {
+    render(<Harness />);
+    const viewport = screen.getByTestId('viewport');
+    fireEvent.pointerDown(viewport, {
+      button: 0,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+    });
+    // 임계값 미만 이동(캡처 없음) → 밖에서 버튼 뗌 → pointerup 못 받음 → 버튼 없이 다시 이동
+    fireEvent.pointerMove(viewport, { buttons: 1, clientX: 101, clientY: 101 });
+    fireEvent.pointerMove(viewport, { buttons: 0, clientX: 400, clientY: 400 });
+    fireEvent.pointerMove(viewport, { buttons: 0, clientX: 300, clientY: 300 });
+    expect(readTransform()).toEqual({ scale: 1, x: 0, y: 0 });
   });
 
   it('포인터 down 없이 move만 하면 transform은 그대로다', () => {
@@ -136,7 +152,7 @@ describe('useCanvasPanZoom', () => {
       clientX: 100,
       clientY: 100,
     });
-    fireEvent.pointerMove(viewport, { clientX: 102, clientY: 101 });
+    fireEvent.pointerMove(viewport, { buttons: 1, clientX: 102, clientY: 101 });
     fireEvent.pointerUp(viewport, { pointerId: 1 });
     expect(readTransform()).toEqual({ scale: 1, x: 0, y: 0 });
   });
@@ -152,7 +168,7 @@ describe('useCanvasPanZoom', () => {
       clientX: 0,
       clientY: 0,
     });
-    fireEvent.pointerMove(viewport, { clientX: 50, clientY: 50 });
+    fireEvent.pointerMove(viewport, { buttons: 1, clientX: 50, clientY: 50 });
     fireEvent.pointerUp(viewport, { pointerId: 1 });
     expect(readTransform()).toMatchObject({ x: 50, y: 50 });
 
