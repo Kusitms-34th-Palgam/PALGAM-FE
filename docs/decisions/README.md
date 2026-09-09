@@ -28,6 +28,8 @@ plan_spec은 _현재 상태_(도메인 모델·데이터 모델·페이지 사�
 | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | 리뷰 스킬(`/test`·`/security-review`·`/quality-review`) 자동 실행을 GitHub Actions로 옮기면 안 되나 | [review_skill_automation.md](review_skill_automation.md)               |
 | 시드풀 필터·선택 블록을 URL 대신 Zustand로 관리하면 안 되나                                         | [seed_pool_state_url_vs_zustand.md](seed_pool_state_url_vs_zustand.md) |
+| 시드풀 블록 배치를 백엔드 좌표나 고정 프리셋으로 하면 안 되나 / 그리디 패킹 말고 다른 방식은        | [seed_pool_layout_algorithm.md](seed_pool_layout_algorithm.md)         |
+| 서버와 무관한 UI 훅(pan/zoom 등)을 위젯 폴더나 utils에 두면 안 되나                                 | [ui_hooks_location.md](ui_hooks_location.md)                           |
 
 ## 폐기 — 뒤집혔거나 무효가 된 결정
 

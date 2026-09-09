@@ -6,9 +6,8 @@ import pinkGradient from '@/assets/images/PinkGradient.svg';
 import yellowGradient from '@/assets/images/YellowGradient.svg';
 import { SEED_POOL_PROPERTY_STYLE } from '@/constants/seedPoolPropertyStyle';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BlockSize } from '@/types/seed-pool/seed';
 import { cn } from '@/utils/cn';
-
-type BlockSize = 'xs' | 's' | 'm' | 'l' | 'xl';
 
 // 사분면 색상별 블록 배경 (src/assets/images/*Gradient.svg 원본, blob 하이라이트 포함)
 const GRADIENT_SRC: Record<SeedPoolProperty, string> = {
