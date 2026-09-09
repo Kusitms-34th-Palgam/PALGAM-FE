@@ -7,6 +7,7 @@ import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcas
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
 import { ChipButtonShowcase } from '@/widgets/playground/ChipButtonShowcase';
 import { ComponentBookmarkListShowcase } from '@/widgets/playground/ComponentBookmarkListShowcase';
+import { ComponentListShowcase } from '@/widgets/playground/ComponentListShowcase';
 import { CommentCardShowcase } from '@/widgets/playground/CommentCardShowcase';
 import { CommentFieldShowcase } from '@/widgets/playground/CommentFieldShowcase';
 import { DialogShowcase } from '@/widgets/playground/DialogShowcase';
@@ -140,6 +141,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="ComponentBookmarkList">
         <ComponentBookmarkListShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ComponentList">
+        <ComponentListShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="PositioningMap">
         <PositioningMapShowcase />
