@@ -41,6 +41,6 @@
 ## 영향
 
 - plan_spec.md §7.1(격자·블록 크기 표), §7.2(배치 알고리즘), §7.6([미정] 2건 해소)을 갱신했다.
-- 배치 로직은 `src/utils/seedPoolLayout.ts`(순수 함수)에, 렌더·zoom/pan은 `src/widgets/seed-pool/`에 둔다. 아키텍처 의존성 규칙(§9) 준수 — utils에 React 로직 없음.
-- 트렌드 강도 → 5단계 구간 경계는 여전히 [미정](§2). 프론트 상수로 임시 정의하고 백엔드 계약 확정 시 교체한다.
+- 배치 로직은 `src/utils/seedPoolLayout.ts`(순수 함수), 렌더는 `src/widgets/seed-pool/TrendMap.tsx`, 캔버스 pan/zoom은 `src/hooks/useCanvasPanZoom.ts`([ui_hooks_location.md](ui_hooks_location.md)). 아키텍처 의존성 규칙(§9) 준수 — utils에 React 로직 없음.
+- 트렌드 강도 → 5단계 구간 경계는 여전히 [미정](§2). `src/utils/seedPoolBlockSize.ts`에 임시 정의하고 백엔드 계약 확정 시 교체한다.
 - `.claude/rules/`로 승격한 줄 없음 — 스펙 세부라 plan_spec.md §7.2를 단일 출처로 둔다.
