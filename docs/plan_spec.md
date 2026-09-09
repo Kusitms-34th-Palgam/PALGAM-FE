@@ -243,10 +243,10 @@ E2E: `e2e/login.spec.ts`
 
 - **[확정]** 배치 계산 주체 — **프론트 런타임 계산**. 순수 함수 `src/utils/seedPoolLayout.ts`(React 무관)가 목록 데이터로부터 격자 좌표를 계산한다. 계산이 결정적(§7.2)이라 좌표를 URL·백엔드에 실을 필요 없이 "데이터가 같으면 화면도 같다"가 성립한다. 근거·버린 대안은 [decisions/seed_pool_layout_algorithm.md](decisions/seed_pool_layout_algorithm.md).
 - **[확정]** 블록 크기 단위 — **격자 셀 배수**. 변 길이 `1 / 2 / 3 / 5 / 8` 셀(§7.1). 강도에 정확히 비례하는 연속값은 테트리스 패킹이 불가능해 버렸다.
-- **[확정]** 확대/축소/화면 드래그 — 캔버스 전체에 `transform: scale() translate()`를 거는 **커스텀 훅**(라이브러리 미도입). 블록은 이동 불가라 요구가 캔버스 전체 변환뿐이다.
-- **[미정]** 트렌드 강도 → 5단계 크기 매핑의 구간 경계 — §2. 백엔드 협의 전까지 프론트 상수(`src/constants/`)에 임시 구간을 두고, 계약 확정 시 교체한다.
+- **[확정]** 확대/축소/화면 드래그 — 캔버스 전체에 `transform: scale() translate()`를 거는 **커스텀 훅**(`src/hooks/useCanvasPanZoom.ts`, 라이브러리 미도입). 블록은 이동 불가라 요구가 캔버스 전체 변환뿐이다.
+- **[미정]** 트렌드 강도 → 5단계 크기 매핑의 구간 경계 — §2. 백엔드 협의 전까지 `src/utils/seedPoolBlockSize.ts`에 임시 구간을 두고, 계약 확정 시 교체한다.
 
-렌더는 `src/widgets/seed-pool/`의 트렌드맵 컴포넌트가 담당한다(격자 좌표 → absolute 배치, `Block` 재사용, 초기 뷰포트는 배치 bounding box 중앙 정렬).
+렌더는 `src/widgets/seed-pool/`의 트렌드맵 컴포넌트가 담당한다(격자 좌표 → absolute 배치, `Block` 재사용, 마운트 시 배치 bounding box를 뷰포트에 맞춰 축소·중앙 정렬).
 
 E2E: `e2e/seed-pool.spec.ts`
 
