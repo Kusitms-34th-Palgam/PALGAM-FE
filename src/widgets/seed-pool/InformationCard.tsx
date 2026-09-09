@@ -119,13 +119,15 @@ export function InformationCard({
               <span>코멘트</span>
               <span className="text-title-6">{commentCount}개</span>
             </div>
-            <button
-              type="button"
-              onClick={onViewAllCommentsClick}
-              className="text-body-4 text-foreground-primary underline hover:cursor-pointer"
-            >
-              전체보기
-            </button>
+            {commentCount > 1 && (
+              <button
+                type="button"
+                onClick={onViewAllCommentsClick}
+                className="text-body-4 text-foreground-primary underline hover:cursor-pointer"
+              >
+                전체보기
+              </button>
+            )}
           </div>
           {latestComment && (
             <div className="flex w-full items-start gap-2">
