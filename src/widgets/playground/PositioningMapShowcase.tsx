@@ -9,12 +9,22 @@ const SAMPLE_SIGNALS_BY_PROPERTY = {
 
 export function PositioningMapShowcase() {
   return (
-    <div className="w-[396px]">
+    <div className="flex w-[396px] flex-col gap-4">
       <PositioningMap
         title="09051230 포지셔닝 맵"
         date="2026.09.03"
         signal={9}
         signalsByProperty={SAMPLE_SIGNALS_BY_PROPERTY}
+        onDetailClick={() => alert('자세히 클릭')}
+        onCopyClick={() => alert('복사 클릭')}
+        onDeleteClick={() => alert('삭제 클릭')}
+      />
+      <PositioningMap
+        title="09051230 포지셔닝 맵"
+        date="2026.09.03"
+        signal={9}
+        signalsByProperty={SAMPLE_SIGNALS_BY_PROPERTY}
+        selected
         onDetailClick={() => alert('자세히 클릭')}
         onCopyClick={() => alert('복사 클릭')}
         onDeleteClick={() => alert('삭제 클릭')}

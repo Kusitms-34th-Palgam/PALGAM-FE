@@ -158,4 +158,16 @@ describe('PositioningMap', () => {
 
     expect(screen.getByText('· 3개 신호')).toBeInTheDocument();
   });
+
+  it('selected가 true이면 "열람중" 텍스트가 렌더된다', () => {
+    render(<PositioningMap {...defaultProps} selected />);
+
+    expect(screen.getByText('열람중')).toBeInTheDocument();
+  });
+
+  it('selected를 넘기지 않으면 "열람중" 텍스트가 렌더되지 않는다', () => {
+    render(<PositioningMap {...defaultProps} />);
+
+    expect(screen.queryByText('열람중')).not.toBeInTheDocument();
+  });
 });

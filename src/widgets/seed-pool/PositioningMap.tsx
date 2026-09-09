@@ -17,6 +17,8 @@ type PositioningMapProps = {
    * 백엔드 응답 구조를 아직 확인하지 못해 임시로 가정한 형태이므로, 실제 API 스펙 확정 후 수정 필요.
    */
   signalsByProperty: Record<SeedPoolProperty, string[]>;
+  selected?: boolean;
+  onClick?: () => void;
   onDetailClick?: () => void;
   onCopyClick?: () => void;
   onDeleteClick?: () => void;
@@ -28,6 +30,8 @@ export function PositioningMap({
   date,
   signal,
   signalsByProperty,
+  selected = false,
+  onClick,
   onDetailClick,
   onCopyClick,
   onDeleteClick,
@@ -35,15 +39,27 @@ export function PositioningMap({
 }: PositioningMapProps) {
   return (
     <div
+      onClick={onClick}
       className={cn(
-        'bg-background-normal flex items-start gap-4 rounded-tl rounded-tr px-4 py-3',
+        'bg-background-normal group hover:bg-background-secondary flex items-start gap-4 rounded-tl rounded-tr px-4 py-3 hover:rounded',
+        selected && 'h-[121px] items-center',
         className
       )}
     >
       <div className="bg-background-tetiary size-[73px] shrink-0 rounded" />
-      <div className="flex h-[73px] w-[275px] shrink-0 flex-col items-start gap-2">
+      <div
+        className={cn(
+          'flex w-[275px] shrink-0 flex-col items-start gap-2',
+          !selected && 'h-[73px]'
+        )}
+      >
         <div className="flex w-full items-start justify-between">
           <div className="flex flex-col items-start gap-1">
+            {selected && (
+              <p className="text-title-6 text-background-green whitespace-nowrap">
+                열람중
+              </p>
+            )}
             <p className="text-title-4 text-foreground-normal whitespace-nowrap">
               {title}
             </p>
@@ -56,7 +72,11 @@ export function PositioningMap({
             size="S"
             leftIcon={false}
             rightIcon={false}
-            onClick={onDetailClick}
+            className="group-hover:bg-background-tetiary"
+            onClick={(event) => {
+              event.stopPropagation();
+              onDetailClick?.();
+            }}
           >
             자세히
           </SolidButton>
@@ -79,16 +99,22 @@ export function PositioningMap({
             <button
               type="button"
               aria-label="복사"
-              onClick={onCopyClick}
-              className="text-foreground-tetiary size-5 shrink-0"
+              onClick={(event) => {
+                event.stopPropagation();
+                onCopyClick?.();
+              }}
+              className="text-foreground-tetiary size-5 shrink-0 hover:cursor-pointer"
             >
               <CopyIcon className="size-full" />
             </button>
             <button
               type="button"
               aria-label="삭제"
-              onClick={onDeleteClick}
-              className="text-foreground-tetiary size-5 shrink-0"
+              onClick={(event) => {
+                event.stopPropagation();
+                onDeleteClick?.();
+              }}
+              className="text-foreground-tetiary size-5 shrink-0 hover:cursor-pointer"
             >
               <TrashFullIcon className="size-full" />
             </button>
