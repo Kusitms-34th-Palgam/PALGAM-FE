@@ -1,6 +1,9 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg overflow="visible" style="display: block;" width="42.2109" height="44.9519" viewBox="0 0 42.2109 44.9519" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Fill/Icon-M/circle-check">
-<path id="Vector" d="M2.5 10C2.5 14.1421 5.85786 17.5 10 17.5C14.1421 17.5 17.5 14.1421 17.5 10C17.5 5.85786 14.1421 2.5 10 2.5C5.85786 2.5 2.5 5.85786 2.5 10Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path id="Vector_2" d="M12.5 8.33203L9.16667 11.6654L7.5 9.9987" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="Vector">
+<path d="M8.22291 22.7263C8.22291 30.1308 14.2254 36.1333 21.6299 36.1333C29.0344 36.1333 35.0369 30.1308 35.0369 22.7263C35.0369 15.3218 29.0344 9.3193 21.6299 9.3193C14.2254 9.3193 8.22291 15.3218 8.22291 22.7263Z" fill="white"/>
+<path d="M26.0989 19.747L20.1403 25.7056L17.1609 22.7263M21.6299 36.1333C14.2254 36.1333 8.22291 30.1308 8.22291 22.7263C8.22291 15.3218 14.2254 9.3193 21.6299 9.3193C29.0344 9.3193 35.0369 15.3218 35.0369 22.7263C35.0369 30.1308 29.0344 36.1333 21.6299 36.1333Z" stroke="white" stroke-width="2.19278" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path id="Vector_2" d="M26.0989 19.6873L20.1402 25.646L17.1609 22.6667" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </svg>

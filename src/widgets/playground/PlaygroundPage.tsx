@@ -1,6 +1,7 @@
 import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
 import { BadgeNumberShowcase } from '@/widgets/playground/BadgeNumberShowcase';
 import { BadgeShowcase } from '@/widgets/playground/BadgeShowcase';
+import { BlockShowcase } from '@/widgets/playground/BlockShowcase';
 import { BottomBarShowcase } from '@/widgets/playground/BottomBarShowcase';
 import { BottombatItemShowcase } from '@/widgets/playground/BottombatItemShowcase';
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
@@ -88,6 +89,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="BadgeNumber">
         <BadgeNumberShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="Block">
+        <BlockShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="SingleBadge">
         <SingleBadgeShowcase />

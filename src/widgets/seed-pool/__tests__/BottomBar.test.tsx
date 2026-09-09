@@ -57,6 +57,25 @@ describe('BottomBar', () => {
       expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
     });
 
+    it("'전체 보기' 클릭 시 onFitView가 호출된다", async () => {
+      const user = userEvent.setup();
+      const handleFitView = vi.fn();
+      render(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onFitView={handleFitView}
+        />
+      );
+
+      await user.click(getBarButtonByLabel('전체 보기'));
+
+      expect(handleFitView).toHaveBeenCalledTimes(1);
+    });
+
     it("'포지셔닝 맵' 클릭 시 Selection 화면으로 전환된다", async () => {
       const user = userEvent.setup();
       render(
