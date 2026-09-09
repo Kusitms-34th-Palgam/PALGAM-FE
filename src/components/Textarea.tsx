@@ -1,10 +1,21 @@
 import { useId } from 'react';
 import { cn } from '@/utils/cn';
 
-type TextareaProps = {
+type TextareaBaseProps = {
   label?: string;
   containerClassName?: string;
-} & React.ComponentProps<'textarea'>;
+};
+
+type TextareaProps = TextareaBaseProps &
+  (
+    | (Omit<React.ComponentProps<'textarea'>, 'maxLength' | 'value'> & {
+        maxLength: number;
+        value: string;
+      })
+    | (Omit<React.ComponentProps<'textarea'>, 'maxLength'> & {
+        maxLength?: undefined;
+      })
+  );
 
 export function Textarea({
   label,
