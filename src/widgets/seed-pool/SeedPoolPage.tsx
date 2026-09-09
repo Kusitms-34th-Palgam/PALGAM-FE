@@ -16,7 +16,7 @@ export function SeedPoolPage() {
       <div className="relative flex-1 overflow-hidden">
         <TrendMap seeds={SEED_POOL_MOCK_SEEDS} />
         <BottomBar
-          className="absolute bottom-20 left-1/2 -translate-x-1/2"
+          className="absolute bottom-4 left-1/2 -translate-x-1/2"
           selectedCount={selectedCount}
           onClearSelection={() => setSelectedCount(0)}
           currentPage={currentPage}
