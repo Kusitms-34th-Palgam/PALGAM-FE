@@ -4,6 +4,7 @@ import BookmarkIcon from '@/assets/icons/BookmarkM.svg?react';
 import ChatCircleDotsIcon from '@/assets/icons/ChatCircleDotsM.svg?react';
 import ChevronLeftIcon from '@/assets/icons/ChevronLeftM.svg?react';
 import ChevronRightIcon from '@/assets/icons/ChevronRightM.svg?react';
+import ClockIcon from '@/assets/icons/ClockM.svg?react';
 import HamburgerIcon from '@/assets/icons/HamburgerM.svg?react';
 import MoreGridSmallIcon from '@/assets/icons/MoreGridSmallM.svg?react';
 import PositioningMapIcon from '@/assets/icons/PositioningMapM.svg?react';
@@ -16,7 +17,7 @@ import { SolidButton } from '@/components/SolidButton';
 import { TextField } from '@/components/TextField';
 import { cn } from '@/utils/cn';
 
-export type BottomBarViewType = 'bubble' | 'list';
+export type BottomBarViewType = 'trendMap' | 'list';
 
 type BottomBarMode = 'view' | 'selection' | 'mapEdit' | 'mapEditAddBlock';
 
@@ -63,6 +64,7 @@ function ViewTypeTail({ selected, onViewTypeChange }: ViewTypeTailProps) {
         icon={<BookmarkIcon className="size-5" />}
         label="북마크"
       />
+      <BottombatItem icon={<ClockIcon className="size-5" />} label="최근 본" />
       <Divider />
       <SegmentedControl
         leftIcon={<MoreGridSmallIcon className="size-5" />}
@@ -341,7 +343,7 @@ export function BottomBar({
   className,
 }: BottomBarProps) {
   const [mode, setMode] = useState<BottomBarMode>('view');
-  const [viewType, setViewType] = useState<BottomBarViewType>('bubble');
+  const [viewType, setViewType] = useState<BottomBarViewType>('trendMap');
   const [mapText, setMapText] = useState('');
 
   const backToView = () => {
@@ -350,7 +352,7 @@ export function BottomBar({
   };
 
   const handleViewTypeChange = (selected: 'left' | 'right') => {
-    const next: BottomBarViewType = selected === 'left' ? 'bubble' : 'list';
+    const next: BottomBarViewType = selected === 'left' ? 'trendMap' : 'list';
     setViewType(next);
     onViewTypeChange?.(next);
   };
@@ -402,7 +404,7 @@ export function BottomBar({
     );
   }
 
-  return viewType === 'bubble' ? (
+  return viewType === 'trendMap' ? (
     <BubbleViewBar
       onViewTypeChange={handleViewTypeChange}
       onStartSelection={() => setMode('selection')}
