@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { BottomBar } from './BottomBar';
+import { FilterBar } from './FilterBar';
 import { resolveBusinessView } from './helpers';
 import { SideFilter } from './SideFilter';
 import { TrendMap, type TrendMapHandle } from './TrendMap';
@@ -39,6 +40,7 @@ export function SeedPoolPage() {
             <TrendMap ref={mapRef} seeds={SEED_POOL_MOCK_SEEDS} />
           )}
         </div>
+        <FilterBar className="absolute top-0 left-0" />
         <BottomBar
           className="absolute bottom-4 left-1/2 -translate-x-1/2"
           selectedCount={selectedCount}

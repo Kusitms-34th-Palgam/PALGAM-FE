@@ -12,6 +12,7 @@ import { ComponentListShowcase } from '@/widgets/playground/ComponentListShowcas
 import { CommentCardShowcase } from '@/widgets/playground/CommentCardShowcase';
 import { CommentFieldShowcase } from '@/widgets/playground/CommentFieldShowcase';
 import { DialogShowcase } from '@/widgets/playground/DialogShowcase';
+import { FilterBarShowcase } from '@/widgets/playground/FilterBarShowcase';
 import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
 import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
 import { HoverInformationShowcase } from '@/widgets/playground/HoverInformationShowcase';
@@ -56,6 +57,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="FilterChip">
         <FilterChipShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="FilterBar">
+        <FilterBarShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="SelectedItemCard">
         <SelectedItemCardShowcase />
