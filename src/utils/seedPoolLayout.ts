@@ -26,9 +26,18 @@ export type SeedPoolLayout = {
 
 const SIDE: Record<BlockSize, number> = { xs: 1, s: 2, m: 3, l: 5, xl: 8 };
 
+export type SeedPoolLayoutMode = 'centered' | 'business';
+
+// business 모드에서 y축 비용 가중치. 원점 응집(cx²)은 유지하면서 바닥 편향만 더한다 —
+// 낮을수록 우상단 대각선, 높을수록 한 줄 사슬. 2.5는 Figma UT 차트 형태에 맞춘 값이다.
+const BUSINESS_Y_WEIGHT = 2.5;
+
 // 그리디 최근접 슬롯 패킹 (plan_spec §7.2). 격자 좌표는 정수·음수 허용, 결과는 결정적.
-// 제품 카테고리 필터 모드(대각선 배치)는 별도 이슈 — §7.2 참고.
-export function packSeedPool(items: LayoutItem[]): SeedPoolLayout {
+// centered: 강한 블록이 중앙. business: 가장 큰 블록이 좌측하단, 우상단으로 갈수록 작아짐(사업부 뷰).
+export function packSeedPool(
+  items: LayoutItem[],
+  mode: SeedPoolLayoutMode = 'centered'
+): SeedPoolLayout {
   const sorted = [...items].sort(
     (a, b) =>
       SIDE[b.size] - SIDE[a.size] ||
@@ -80,19 +89,28 @@ export function packSeedPool(items: LayoutItem[]): SeedPoolLayout {
     maxRow = Math.max(maxRow, r + k - 1);
   };
 
-  // 비용 = 블록 중심의 원점 거리². 강한 블록(먼저 배치)이 중앙, 약할수록 바깥.
+  // 비용 = 블록 중심의 원점 거리². centered는 원점=배치 중앙(강한 블록이 중앙),
+  // business는 원점=좌측하단 바닥 모서리라 강한 블록이 좌측하단에 모인다.
   const cost = (c: number, r: number, k: number) => {
     const cx = c + k / 2;
     const cy = r + k / 2;
-    return cx * cx + cy * cy;
+    return mode === 'business'
+      ? cx * cx + BUSINESS_Y_WEIGHT * cy * cy
+      : cx * cx + cy * cy;
   };
 
   sorted.forEach((item, index) => {
     const k = SIDE[item.size];
 
     if (index === 0) {
-      const start = -Math.floor(k / 2);
-      commit(item, start, start);
+      if (mode === 'business') {
+        // 첫 블록 바닥선을 row -1로 두고(위로만 쌓임) bounding box가 빈 행을 안 만들게 한다
+        maxRow = -1;
+        commit(item, 0, -k);
+      } else {
+        const start = -Math.floor(k / 2);
+        commit(item, start, start);
+      }
       return;
     }
 
@@ -101,6 +119,8 @@ export function packSeedPool(items: LayoutItem[]): SeedPoolLayout {
 
     for (let r = minRow - k; r <= maxRow + 1; r++) {
       for (let c = minCol - k; c <= maxCol + 1; c++) {
+        // business: 좌측하단 앵커의 우상단 사분면에만 배치 (바닥선 아래·왼쪽으로 안 샘)
+        if (mode === 'business' && (c < 0 || r > -k)) continue;
         if (!fits(c, r, k) || !touches(c, r, k)) continue;
         const cur = cost(c, r, k);
         if (cur < bestCost) {
