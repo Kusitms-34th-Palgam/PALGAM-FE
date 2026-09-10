@@ -17,7 +17,7 @@
 
 - **배치 좌표는 프론트가 런타임에 계산한다.** 순수 함수 `src/utils/seedPoolLayout.ts`가 목록 데이터를 받아 격자 좌표를 반환한다.
 - **알고리즘은 그리디 최근접 슬롯 패킹.** `변 길이 desc → 강도 desc → id asc`로 정렬 후, 각 블록을 "이미 놓인 블록과 맞닿는 비겹침 후보 위치 중 비용(`cx²+cy²`) 최소"에 배치. 세부는 [plan_spec.md §7.2](../plan_spec.md#72-배치-규칙).
-- **기본 모드(중앙 집중)만 구현한다.** 제품 카테고리 필터의 대각선 배치는 `cy−cx` 단순 비용이 1블록 폭 사슬(밀도 ~5%)을 만들어 §7.1과 충돌 — 유계 비용함수 설계를 별도 이슈로 분리했다.
+- **기본 모드(중앙 집중)만 구현한다.** 제품 카테고리 필터의 대각선 배치는 `cy−cx` 단순 비용이 1블록 폭 사슬(밀도 ~5%)을 만들어 §7.1과 충돌 — 유계 비용함수 설계를 별도 이슈로 분리했다. → 2026-09-10 [seed_pool_business_view.md](seed_pool_business_view.md)에서 `business` 모드(`cx² + 2.5·cy²`)로 해소.
 - **블록 크기는 격자 셀 배수**(변 `1/2/3/5/8`), 강도 비례 연속값이 아니다.
 
 ## 근거
@@ -44,5 +44,5 @@
 - plan_spec.md §7.1(격자·블록 크기 표), §7.2(배치 알고리즘), §7.6([미정] 2건 해소)을 갱신했다.
 - 배치 로직은 `src/utils/seedPoolLayout.ts`(순수 함수), 렌더는 `src/widgets/seed-pool/TrendMap.tsx`, 캔버스 pan/zoom은 `src/hooks/useCanvasPanZoom.ts`([ui_hooks_location.md](ui_hooks_location.md)). 아키텍처 의존성 규칙(§9) 준수 — utils에 React 로직 없음.
 - 트렌드 강도 → 5단계 구간 경계는 여전히 [미정](§2). `src/utils/seedPoolBlockSize.ts`에 임시 정의하고 백엔드 계약 확정 시 교체한다.
-- 제품 카테고리 필터의 대각선 배치 알고리즘은 [미정] — 별도 이슈. 그때 이 문서와 §7.2를 함께 갱신한다.
+- 제품 카테고리 필터의 대각선 배치(= `business` 모드)는 [seed_pool_business_view.md](seed_pool_business_view.md)에서 확정됨.
 - `.claude/rules/`로 승격한 줄 없음 — 스펙 세부라 plan_spec.md §7.2를 단일 출처로 둔다.
