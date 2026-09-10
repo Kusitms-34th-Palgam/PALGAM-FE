@@ -35,8 +35,9 @@ export function BusinessFrame({
     >
       <div
         ref={chipRef}
+        // top-7.5 left-7.5 = BUSINESS_FRAME_PAD(30px). 프레임 안쪽 여백과 같이 움직여야 한다
         className="bg-background-normal absolute top-7.5 left-7.5 z-10 flex flex-wrap items-center gap-x-3 rounded-[10px] px-5 py-2.5 shadow-[2px_2px_5px_rgba(0,0,0,0.05)]"
-        style={{ maxWidth: Math.max(width - 60, 160) }}
+        style={{ maxWidth: Math.max(width - BUSINESS_FRAME_PAD * 2, 160) }}
       >
         <span className="text-body-1 text-foreground-secondary whitespace-nowrap">
           {label}

@@ -177,6 +177,12 @@ describe('packSeedPool - business 모드', () => {
       bs.reduce((s, b) => s + distToOrigin(b), 0) / bs.length;
     expect(avg(large)).toBeLessThan(avg(small));
   });
+
+  it('면적 점유율이 50%를 넘는다 (BUSINESS_Y_WEIGHT를 낮추면 1블록 폭 사슬로 무너짐)', () => {
+    const layout = packSeedPool(items, 'business');
+    const filled = layout.blocks.reduce((s, b) => s + SIDE[b.size] ** 2, 0);
+    expect(filled / (layout.cols * layout.rows)).toBeGreaterThan(0.5);
+  });
 });
 
 describe('seedPoolContentPx', () => {

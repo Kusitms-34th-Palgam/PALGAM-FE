@@ -71,4 +71,10 @@ describe('Checkbox', () => {
 
     expect(handleChange).not.toHaveBeenCalled();
   });
+
+  it('label을 주면 sr-only input의 접근 가능한 이름이 된다', () => {
+    const { getByRole } = render(<Checkbox label="냉장고" />);
+
+    expect(getByRole('checkbox', { name: '냉장고' })).toBeInTheDocument();
+  });
 });

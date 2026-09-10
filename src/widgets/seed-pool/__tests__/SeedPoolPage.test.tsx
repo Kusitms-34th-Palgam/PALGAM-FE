@@ -1,11 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
 
 function getCheckboxByLabel(label: string) {
-  const outer = screen.getByText(label).parentElement
-    ?.parentElement as HTMLElement;
-  return within(outer).getByRole('checkbox');
+  return screen.getByRole('checkbox', { name: label });
 }
 
 describe('SeedPoolPage', () => {

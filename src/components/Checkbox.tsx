@@ -7,6 +7,8 @@ type CheckboxProps = {
   checked?: boolean;
   disabled?: boolean;
   onChange?: (checked: boolean) => void;
+  /** sr-only input의 접근 가능한 이름 (라벨 텍스트가 별도 요소일 때) */
+  label?: string;
   className?: string;
 };
 
@@ -15,6 +17,7 @@ export function Checkbox({
   checked = false,
   disabled = false,
   onChange,
+  label,
   className,
 }: CheckboxProps) {
   const isS = size === 'S';
@@ -38,6 +41,7 @@ export function Checkbox({
         type="checkbox"
         checked={checked}
         disabled={disabled}
+        aria-label={label}
         onChange={(e) => onChange?.(e.target.checked)}
         className="sr-only"
       />

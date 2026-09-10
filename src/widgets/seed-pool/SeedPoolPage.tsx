@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { BottomBar } from './BottomBar';
 import { FilterBar } from './FilterBar';
@@ -14,7 +14,11 @@ export function SeedPoolPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const mapRef = useRef<TrendMapHandle>(null);
 
-  const view = resolveBusinessView(selectedIds);
+  // packSeedPool은 초선형이라 페이지네이션·카운트 리렌더마다 다시 돌지 않게 memo한다
+  const view = useMemo(
+    () => resolveBusinessView(selectedIds, SEED_POOL_MOCK_SEEDS),
+    [selectedIds]
+  );
 
   return (
     <div className="flex h-full bg-gray-200">

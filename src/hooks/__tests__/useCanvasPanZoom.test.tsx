@@ -178,4 +178,23 @@ describe('useCanvasPanZoom', () => {
     expect(after.y).toBe(0);
     expect(after.scale).toBeLessThan(1);
   });
+
+  it('팬 이동 후 콘텐츠 크기가 바뀌어도 fit이 다시 돌지 않아 팬이 유지된다', () => {
+    const { rerender } = render(<Harness w={1000} h={1000} />);
+    const viewport = screen.getByTestId('viewport');
+    stubRect(viewport, 1200, 900);
+
+    fireEvent.pointerDown(viewport, {
+      button: 0,
+      pointerId: 1,
+      clientX: 0,
+      clientY: 0,
+    });
+    fireEvent.pointerMove(viewport, { buttons: 1, clientX: 50, clientY: 50 });
+    fireEvent.pointerUp(viewport, { pointerId: 1 });
+    expect(readTransform()).toMatchObject({ x: 50, y: 50 });
+
+    rerender(<Harness w={1000} h={1400} />);
+    expect(readTransform()).toMatchObject({ x: 50, y: 50 });
+  });
 });

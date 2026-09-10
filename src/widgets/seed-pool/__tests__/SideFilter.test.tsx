@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { SideFilter } from '@/widgets/seed-pool/SideFilter';
 
@@ -15,9 +15,7 @@ const KITCHEN_CHILDREN = [
 ];
 
 function getCheckboxByLabel(label: string) {
-  const outer = screen.getByText(label).parentElement
-    ?.parentElement as HTMLElement;
-  return within(outer).getByRole('checkbox');
+  return screen.getByRole('checkbox', { name: label });
 }
 
 /** 펼침 애니메이션을 위해 접힌 하위 품목도 DOM에는 남아있고 inert로 접근을 차단한다 */

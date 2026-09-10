@@ -21,12 +21,10 @@ const PROPERTIES: SeedPoolProperty[] = [
 ];
 
 // children(하위 품목)이 있는 사업부는 키친솔루션뿐 → 하위 품목 필터 데모가 되도록 대부분을 여기
-// 배정하고, 나머지는 다른 사업부에 고루 나눠 어느 사업부를 골라도 뷰가 비지 않게 한다. 결정적.
-const OTHER_CATEGORIES = [
-  'living-solution',
-  'built-in-cooking',
-  'parts-solution',
-];
+// 배정하고, 나머지는 하위 품목이 없는 사업부에 고루 나눠 어느 사업부를 골라도 뷰가 비지 않게 한다.
+const OTHER_CATEGORIES = SEED_POOL_CATEGORIES.filter(
+  (category) => category.children.length === 0
+).map((category) => category.id);
 
 function categoryForIndex(index: number): string {
   if (index === 0 || index % 3 !== 0) return 'kitchen-solution';

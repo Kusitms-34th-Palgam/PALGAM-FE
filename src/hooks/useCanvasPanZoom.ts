@@ -17,8 +17,16 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
   const ref = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState<Transform>(IDENTITY);
 
+  // fit이 마운트·reset 시에만 돌도록 크기는 ref로 읽는다 — 콘텐츠 크기가 바뀌었다고
+  // (칩 줄바꿈 등) 사용자의 팬/줌을 초기화하지 않는다
+  const sizeRef = useRef({ contentWidth, contentHeight });
+  useEffect(() => {
+    sizeRef.current = { contentWidth, contentHeight };
+  }, [contentWidth, contentHeight]);
+
   const fit = useCallback(() => {
     const el = ref.current;
+    const { contentWidth, contentHeight } = sizeRef.current;
     if (!el || !contentWidth || !contentHeight) return;
     const { width, height } = el.getBoundingClientRect();
     if (!width || !height) return;
@@ -28,7 +36,7 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
       1
     );
     setTransform({ x: 0, y: 0, scale });
-  }, [contentWidth, contentHeight]);
+  }, []);
 
   useEffect(() => {
     fit();

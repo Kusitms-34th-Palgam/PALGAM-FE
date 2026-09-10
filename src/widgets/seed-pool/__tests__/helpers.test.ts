@@ -1,4 +1,8 @@
-import { resolveBusinessView } from '@/widgets/seed-pool/helpers';
+import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
+import { resolveBusinessView as resolve } from '@/widgets/seed-pool/helpers';
+
+const resolveBusinessView = (ids: string[]) =>
+  resolve(ids, SEED_POOL_MOCK_SEEDS);
 
 describe('resolveBusinessView', () => {
   it('선택이 없으면 null (전체 트렌드)', () => {
