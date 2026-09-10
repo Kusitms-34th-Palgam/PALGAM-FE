@@ -144,6 +144,16 @@ describe('packSeedPool - business 모드', () => {
     }
   });
 
+  it('쌓임 높이가 고정 상한(xl 블록 변 = 8칸)을 넘지 않는다', () => {
+    // 작은 블록을 잔뜩 넣어도 가장 큰 블록 위로 쌓이지 않고 우측으로 흐른다
+    const many = packSeedPool(
+      makeItems(['xl', ...Array<LayoutItem['size']>(24).fill('s')]),
+      'business'
+    );
+    expect(many.rows).toBe(SIDE.xl);
+    expect(many.cols).toBeGreaterThan(SIDE.xl);
+  });
+
   it('겹치지 않고 모든 블록이 [0,cols)×[0,rows) 안에 들어간다', () => {
     const layout = packSeedPool(items, 'business');
     expect(hasOverlap(layout)).toBe(false);

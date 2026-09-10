@@ -28,12 +28,17 @@ const SIDE: Record<BlockSize, number> = { xs: 1, s: 2, m: 3, l: 5, xl: 8 };
 
 export type SeedPoolLayoutMode = 'centered' | 'business';
 
-// business 모드에서 y축 비용 가중치. 원점 응집(cx²)은 유지하면서 바닥 편향만 더한다 —
-// 낮을수록 우상단 대각선, 높을수록 한 줄 사슬. 2.5는 Figma UT 차트 형태에 맞춘 값이다.
+// business 모드에서 y축 비용 가중치. 띠 안에서 바닥부터 채우는 편향 — 낮을수록 위(띠 천장)로
+// 붙고, 높을수록 바닥 한 줄에 몰린다. 2.5는 Figma UT 차트 형태에 맞춘 값이다.
 const BUSINESS_Y_WEIGHT = 2.5;
 
+// business 뷰에서 블록이 쌓일 수 있는 최대 높이(격자 셀) = xl 블록 변(8칸) 고정.
+// 트렌드 구성·실제 최대 블록 크기와 무관한 상수라 프레임 높이가 예측 가능해진다.
+const BUSINESS_MAX_STACK = SIDE.xl;
+
 // 그리디 최근접 슬롯 패킹 (plan_spec §7.2). 격자 좌표는 정수·음수 허용, 결과는 결정적.
-// centered: 강한 블록이 중앙. business: 가장 큰 블록이 좌측하단, 우상단으로 갈수록 작아짐(사업부 뷰).
+// centered: 강한 블록이 중앙. business: 가장 큰 블록이 좌측하단에 앵커되고, 나머지는 고정 높이
+// 띠(BUSINESS_MAX_STACK) 안에서 우측으로 채워지며 작아진다(사업부 뷰).
 export function packSeedPool(
   items: LayoutItem[],
   mode: SeedPoolLayoutMode = 'centered'
@@ -104,7 +109,7 @@ export function packSeedPool(
 
     if (index === 0) {
       if (mode === 'business') {
-        // 첫 블록 바닥선을 row -1로 두고(위로만 쌓임) bounding box가 빈 행을 안 만들게 한다
+        // 첫(가장 큰) 블록을 바닥선 row -1에 붙여 좌측하단에 앵커한다
         maxRow = -1;
         commit(item, 0, -k);
       } else {
@@ -119,8 +124,13 @@ export function packSeedPool(
 
     for (let r = minRow - k; r <= maxRow + 1; r++) {
       for (let c = minCol - k; c <= maxCol + 1; c++) {
-        // business: 좌측하단 앵커의 우상단 사분면에만 배치 (바닥선 아래·왼쪽으로 안 샘)
-        if (mode === 'business' && (c < 0 || r > -k)) continue;
+        // business: 좌측하단 앵커 기준 c≥0, 바닥선(row -1) 위, 고정 띠 높이 이내
+        if (
+          mode === 'business' &&
+          (c < 0 || r > -k || r < -BUSINESS_MAX_STACK)
+        ) {
+          continue;
+        }
         if (!fits(c, r, k) || !touches(c, r, k)) continue;
         const cur = cost(c, r, k);
         if (cur < bestCost) {
@@ -130,9 +140,12 @@ export function packSeedPool(
       }
     }
 
-    // 스캔 범위가 맞닿는 모든 후보를 덮으므로 첫 블록 이후엔 best가 항상 존재한다.
-    if (!best)
-      throw new Error('packSeedPool: 배치 슬롯을 찾지 못함 (도달 불가)');
+    // centered는 맞닿는 후보를 스캔이 전부 덮어 best가 항상 존재한다. business는 띠 제약
+    // 때문에 맞닿는 슬롯이 없을 수 있어, 그때는 우측 새 열 바닥에 이어 붙인다.
+    if (!best) {
+      if (mode === 'business') best = { c: maxCol + 1, r: -k };
+      else throw new Error('packSeedPool: 배치 슬롯을 찾지 못함 (도달 불가)');
+    }
     commit(item, best.c, best.r);
   });
 
