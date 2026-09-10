@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { SideFilter } from '@/widgets/seed-pool/SideFilter';
 
@@ -15,9 +15,7 @@ const KITCHEN_CHILDREN = [
 ];
 
 function getCheckboxByLabel(label: string) {
-  const outer = screen.getByText(label).parentElement
-    ?.parentElement as HTMLElement;
-  return within(outer).getByRole('checkbox');
+  return screen.getByRole('checkbox', { name: label });
 }
 
 /** 펼침 애니메이션을 위해 접힌 하위 품목도 DOM에는 남아있고 inert로 접근을 차단한다 */
@@ -97,6 +95,33 @@ describe('SideFilter', () => {
     expect(getCheckboxByLabel('리빙솔루션사업부')).toBeChecked();
     expect(getCheckboxByLabel('빌트인/쿠킹사업부')).not.toBeChecked();
     expect(getCheckboxByLabel('부품솔루션사업부')).not.toBeChecked();
+  });
+
+  it('다른 사업부를 선택하면 이전 사업부 선택이 해제된다 (사업부 단일 선택)', async () => {
+    const user = userEvent.setup();
+    render(<SideFilter />);
+
+    await user.click(getCheckboxByLabel('키친솔루션사업부'));
+    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
+
+    expect(getCheckboxByLabel('리빙솔루션사업부')).toBeChecked();
+    KITCHEN_CHILDREN.forEach((label) => {
+      expect(getCheckboxByLabel(label)).not.toBeChecked();
+    });
+  });
+
+  it('하위 품목 선택 중 다른 사업부를 켜면 하위 품목 선택도 비워진다', async () => {
+    const user = userEvent.setup();
+    const handleSelectedIdsChange = vi.fn();
+    render(<SideFilter onSelectedIdsChange={handleSelectedIdsChange} />);
+
+    await user.click(screen.getByText('키친솔루션사업부'));
+    await user.click(getCheckboxByLabel('냉장고'));
+    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
+
+    expect(handleSelectedIdsChange).toHaveBeenLastCalledWith([
+      'living-solution',
+    ]);
   });
 
   it('counts로 특정 품목 id에 값을 주면 해당 품목에만 뱃지가 표시된다', async () => {

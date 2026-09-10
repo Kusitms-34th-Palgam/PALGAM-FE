@@ -2,6 +2,10 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
 
+function getCheckboxByLabel(label: string) {
+  return screen.getByRole('checkbox', { name: label });
+}
+
 describe('SeedPoolPage', () => {
   it('기본 렌더 시 SideFilter의 사업부 항목과 BottomBar의 BubbleView 아이템이 함께 렌더된다', () => {
     render(<SeedPoolPage />);
@@ -32,5 +36,21 @@ describe('SeedPoolPage', () => {
     expect(
       screen.queryByRole('button', { name: '전체 취소' })
     ).not.toBeInTheDocument();
+  });
+
+  it('사업부를 선택하면 사업부 뷰 프레임 칩이 나타나고, 해제하면 사라진다', async () => {
+    const user = userEvent.setup();
+    render(<SeedPoolPage />);
+
+    // 처음엔 사이드바에만 사업부 이름이 있다
+    expect(screen.getAllByText('키친솔루션사업부')).toHaveLength(1);
+    const kitchenCheckbox = getCheckboxByLabel('키친솔루션사업부');
+
+    await user.click(kitchenCheckbox);
+    // 사이드바 + 프레임 칩 두 곳에 나타난다
+    expect(screen.getAllByText('키친솔루션사업부')).toHaveLength(2);
+
+    await user.click(kitchenCheckbox);
+    expect(screen.getAllByText('키친솔루션사업부')).toHaveLength(1);
   });
 });

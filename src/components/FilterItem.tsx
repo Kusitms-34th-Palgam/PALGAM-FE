@@ -41,6 +41,7 @@ export function FilterItem({
         size={isM ? 'M' : 'S'}
         checked={selected}
         onChange={onSelectedChange}
+        label={text}
         className="shrink-0"
       />
       <div

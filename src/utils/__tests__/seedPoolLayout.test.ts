@@ -125,6 +125,76 @@ describe('packSeedPool', () => {
   });
 });
 
+describe('packSeedPool - business 모드', () => {
+  const items = makeItems(['xl', ...MIXED]);
+  const biggest = (layout: ReturnType<typeof packSeedPool>) =>
+    layout.blocks.find((b) => b.size === 'xl')!;
+
+  it('가장 큰 블록이 좌측(col 0)·바닥(row+변 = rows)에 앵커된다', () => {
+    const layout = packSeedPool(items, 'business');
+    const xl = biggest(layout);
+    expect(xl.col).toBe(0);
+    expect(xl.row + SIDE.xl).toBe(layout.rows);
+  });
+
+  it('어떤 블록도 바닥선 아래로 내려가지 않는다 (전부 바닥 정렬 이하)', () => {
+    const layout = packSeedPool(items, 'business');
+    for (const b of layout.blocks) {
+      expect(b.row + SIDE[b.size]).toBeLessThanOrEqual(layout.rows);
+    }
+  });
+
+  it('쌓임 높이가 고정 상한(xl 블록 변 = 8칸)을 넘지 않는다', () => {
+    // 작은 블록을 잔뜩 넣어도 가장 큰 블록 위로 쌓이지 않고 우측으로 흐른다
+    const many = packSeedPool(
+      makeItems(['xl', ...Array<LayoutItem['size']>(24).fill('s')]),
+      'business'
+    );
+    expect(many.rows).toBe(SIDE.xl);
+    expect(many.cols).toBeGreaterThan(SIDE.xl);
+  });
+
+  it('겹치지 않고 모든 블록이 [0,cols)×[0,rows) 안에 들어간다', () => {
+    const layout = packSeedPool(items, 'business');
+    expect(hasOverlap(layout)).toBe(false);
+    for (const b of layout.blocks) {
+      const k = SIDE[b.size];
+      expect(b.col).toBeGreaterThanOrEqual(0);
+      expect(b.row).toBeGreaterThanOrEqual(0);
+      expect(b.col + k).toBeLessThanOrEqual(layout.cols);
+      expect(b.row + k).toBeLessThanOrEqual(layout.rows);
+    }
+  });
+
+  it('입력 순서가 달라도 같은 집합이면 동일한 배치를 반환한다', () => {
+    const shuffled = [...items].reverse();
+    expect(packSeedPool(shuffled, 'business')).toEqual(
+      packSeedPool(items, 'business')
+    );
+  });
+
+  it('작은 블록일수록 좌측하단 원점에서 멀다', () => {
+    const layout = packSeedPool(items, 'business');
+    const distToOrigin = (b: Placed) => {
+      const [x, y] = center(b);
+      return x * x + (layout.rows - y) ** 2;
+    };
+    const large = layout.blocks.filter(
+      (b) => b.size === 'l' || b.size === 'xl'
+    );
+    const small = layout.blocks.filter((b) => b.size === 'xs');
+    const avg = (bs: Placed[]) =>
+      bs.reduce((s, b) => s + distToOrigin(b), 0) / bs.length;
+    expect(avg(large)).toBeLessThan(avg(small));
+  });
+
+  it('면적 점유율이 50%를 넘는다 (BUSINESS_Y_WEIGHT를 낮추면 1블록 폭 사슬로 무너짐)', () => {
+    const layout = packSeedPool(items, 'business');
+    const filled = layout.blocks.reduce((s, b) => s + SIDE[b.size] ** 2, 0);
+    expect(filled / (layout.cols * layout.rows)).toBeGreaterThan(0.5);
+  });
+});
+
 describe('seedPoolContentPx', () => {
   // Block.tsx의 SIZE_STYLE px 값과 반드시 일치해야 한다 (한쪽만 바뀌면 격자가 어긋난다)
   it('셀 수 → 렌더 px 는 CELL_PX × n − GUTTER_PX', () => {

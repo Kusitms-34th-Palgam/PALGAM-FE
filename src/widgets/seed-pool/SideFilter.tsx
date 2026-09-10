@@ -32,6 +32,7 @@ export function SideFilter({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedIds]);
 
+  // 사업부는 단일 선택 — 새로 켜는 항목이 다른 사업부 소속이면 이전 선택을 비운다
   const toggleCategory = (category: SeedPoolCategory, next: boolean) => {
     const ids =
       category.children.length > 0
@@ -39,8 +40,9 @@ export function SideFilter({
         : [category.id];
 
     setSelectedIds((prev) => {
+      if (next) return new Set(ids);
       const updated = new Set(prev);
-      ids.forEach((id) => (next ? updated.add(id) : updated.delete(id)));
+      ids.forEach((id) => updated.delete(id));
       return updated;
     });
   };
@@ -49,6 +51,13 @@ export function SideFilter({
     setSelectedIds((prev) => {
       const updated = new Set(prev);
       if (next) {
+        const owner = SEED_POOL_CATEGORIES.find((category) =>
+          category.children.some((child) => child.id === childId)
+        );
+        const siblingIds = new Set(owner?.children.map((child) => child.id));
+        for (const id of updated) {
+          if (!siblingIds.has(id)) updated.delete(id);
+        }
         updated.add(childId);
       } else {
         updated.delete(childId);

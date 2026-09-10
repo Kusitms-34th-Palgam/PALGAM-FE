@@ -1,4 +1,11 @@
-import { useImperativeHandle, useMemo, type Ref } from 'react';
+import {
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from 'react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 import type { Seed } from '@/types/seed-pool/seed';
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
@@ -6,17 +13,36 @@ import {
   CELL_PX,
   packSeedPool,
   seedPoolContentPx,
+  type SeedPoolLayoutMode,
 } from '@/utils/seedPoolLayout';
 import { Block } from '@/widgets/seed-pool/Block';
+import {
+  BUSINESS_FRAME_PAD,
+  BUSINESS_FRAME_PAD_TOP,
+  BusinessFrame,
+} from '@/widgets/seed-pool/BusinessFrame';
 
 export type TrendMapHandle = { resetView: () => void };
 
+type TrendMapFrame = { label: string; products: string[]; count: number };
+
 type TrendMapProps = {
   seeds: Seed[];
+  layoutMode?: SeedPoolLayoutMode;
+  /** 있으면 사업부 뷰 — 배경 프레임 + 라벨 칩을 그린다 */
+  frame?: TrendMapFrame;
+  /** null/미전달이면 전부 표시. 배열이면 product가 목록에 없는 블록을 그 자리에서 숨긴다 */
+  visibleProducts?: string[] | null;
   ref?: Ref<TrendMapHandle>;
 };
 
-export function TrendMap({ seeds, ref }: TrendMapProps) {
+export function TrendMap({
+  seeds,
+  layoutMode = 'centered',
+  frame,
+  visibleProducts,
+  ref,
+}: TrendMapProps) {
   const layout = useMemo(
     () =>
       packSeedPool(
@@ -24,16 +50,34 @@ export function TrendMap({ seeds, ref }: TrendMapProps) {
           id: seed.id,
           size: scoreToBlockSize(seed.score),
           score: seed.score,
-        }))
+        })),
+        layoutMode
       ),
-    [seeds]
+    [seeds, layoutMode]
   );
   const seedById = useMemo(
     () => new Map(seeds.map((seed) => [seed.id, seed])),
     [seeds]
   );
-  const contentWidth = seedPoolContentPx(layout.cols);
-  const contentHeight = seedPoolContentPx(layout.rows);
+
+  const padX = frame ? BUSINESS_FRAME_PAD : 0;
+  const contentWidth = seedPoolContentPx(layout.cols) + padX * 2;
+
+  // 칩이 여러 줄로 늘어나면 그만큼 상단 여백을 키워 블록 위로 겹치지 않게 한다
+  const chipRef = useRef<HTMLDivElement>(null);
+  const [chipHeight, setChipHeight] = useState(0);
+  const productsKey = frame?.products.join('|') ?? '';
+  useLayoutEffect(() => {
+    const h = chipRef.current?.offsetHeight ?? 0;
+    setChipHeight((prev) => (prev === h ? prev : h));
+  }, [frame?.label, frame?.count, productsKey, contentWidth]);
+
+  const padTop = frame
+    ? Math.max(BUSINESS_FRAME_PAD_TOP, BUSINESS_FRAME_PAD * 2 + chipHeight)
+    : 0;
+  const contentHeight =
+    seedPoolContentPx(layout.rows) + padTop + (frame ? BUSINESS_FRAME_PAD : 0);
+
   const {
     ref: canvasRef,
     transform,
@@ -56,14 +100,31 @@ export function TrendMap({ seeds, ref }: TrendMapProps) {
           className="relative -translate-x-1/2 -translate-y-1/2"
           style={{ width: contentWidth, height: contentHeight }}
         >
+          {frame && (
+            <BusinessFrame
+              chipRef={chipRef}
+              label={frame.label}
+              products={frame.products}
+              count={frame.count}
+              width={contentWidth}
+              height={contentHeight}
+            />
+          )}
           {layout.blocks.map((block) => {
             // block.id는 seeds에서 그대로 온 값이라 항상 매칭된다
             const seed = seedById.get(block.id)!;
             return (
               <div
                 key={block.id}
+                hidden={
+                  visibleProducts != null &&
+                  !visibleProducts.includes(seed.product)
+                }
                 className="absolute"
-                style={{ left: block.col * CELL_PX, top: block.row * CELL_PX }}
+                style={{
+                  left: block.col * CELL_PX + padX,
+                  top: block.row * CELL_PX + padTop,
+                }}
               >
                 <Block
                   property={seed.property}

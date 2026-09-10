@@ -65,4 +65,34 @@ describe('TrendMap', () => {
       expect(parseInt(el.style.top) % CELL_PX).toBe(0);
     }
   });
+
+  it('frame prop을 주면 사업부 라벨과 개수 칩을 렌더한다', () => {
+    render(
+      <TrendMap
+        layoutMode="business"
+        seeds={[makeSeed({ id: 'a' }), makeSeed({ id: 'b' })]}
+        frame={{ label: '키친솔루션사업부', products: [], count: 2 }}
+      />
+    );
+
+    expect(screen.getByText('키친솔루션사업부')).toBeInTheDocument();
+    expect(screen.getByText('2개')).toBeInTheDocument();
+  });
+
+  it('visibleProducts에 없는 product의 블록은 접근 트리에서 숨긴다 (DOM에는 남음)', () => {
+    const { container } = render(
+      <TrendMap
+        layoutMode="business"
+        seeds={[
+          makeSeed({ id: 'a', product: '냉장고' }),
+          makeSeed({ id: 'b', product: '정수기' }),
+          makeSeed({ id: 'c', product: '정수기' }),
+        ]}
+        visibleProducts={['냉장고']}
+      />
+    );
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(container.querySelectorAll('div[hidden]')).toHaveLength(2);
+  });
 });

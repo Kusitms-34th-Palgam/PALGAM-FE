@@ -1,3 +1,4 @@
+import { SEED_POOL_CATEGORIES } from '@/constants/seedPoolCategories';
 import type { Seed } from '@/types/seed-pool/seed';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 
@@ -19,12 +20,16 @@ const PROPERTIES: SeedPoolProperty[] = [
   '확장사업',
 ];
 
-const CATEGORIES = [
-  'kitchen-solution',
-  'living-solution',
-  'built-in-cooking',
-  'parts-solution',
-];
+// children(하위 품목)이 있는 사업부는 키친솔루션뿐 → 하위 품목 필터 데모가 되도록 대부분을 여기
+// 배정하고, 나머지는 하위 품목이 없는 사업부에 고루 나눠 어느 사업부를 골라도 뷰가 비지 않게 한다.
+const OTHER_CATEGORIES = SEED_POOL_CATEGORIES.filter(
+  (category) => category.children.length === 0
+).map((category) => category.id);
+
+function categoryForIndex(index: number): string {
+  if (index === 0 || index % 3 !== 0) return 'kitchen-solution';
+  return OTHER_CATEGORIES[(index / 3 - 1) % OTHER_CATEGORIES.length];
+}
 
 const PRODUCTS = [
   '냉장고',
@@ -43,6 +48,16 @@ const PRODUCTS = [
   '청소기',
   '식물재배기',
 ];
+
+// 하위 품목 필터가 실제로 걸리도록 product를 사업부 하위 품목에서 뽑는다 (없으면 PRODUCTS 폴백)
+const CATEGORY_PRODUCTS: Record<string, string[]> = Object.fromEntries(
+  SEED_POOL_CATEGORIES.map((category) => [
+    category.id,
+    category.children.length > 0
+      ? category.children.map((child) => child.label)
+      : PRODUCTS,
+  ])
+);
 
 const THEMES = [
   '유아용품 살균',
@@ -75,17 +90,25 @@ function scoreForIndex(index: number, rng: () => number): number {
 
 const rng = mulberry32(20260908);
 
+// 키친솔루션 seed는 품목을 순환 배정해 9개 하위 품목이 모두 최소 1개씩 나오게 한다
+let kitchenSeq = 0;
+
 export const SEED_POOL_MOCK_SEEDS: Seed[] = Array.from(
   { length: TOTAL },
   (_, index) => {
     const score = scoreForIndex(index, rng);
-    const product = PRODUCTS[Math.floor(rng() * PRODUCTS.length)];
+    const category = categoryForIndex(index);
+    const products = CATEGORY_PRODUCTS[category];
+    const product =
+      category === 'kitchen-solution'
+        ? products[kitchenSeq++ % products.length]
+        : products[Math.floor(rng() * products.length)];
     const theme = THEMES[Math.floor(rng() * THEMES.length)];
     return {
       id: `seed-${String(index + 1).padStart(3, '0')}`,
       name: `${theme} ${product}`,
       score,
-      category: CATEGORIES[Math.floor(rng() * CATEGORIES.length)],
+      category,
       product,
       property: PROPERTIES[Math.floor(rng() * PROPERTIES.length)],
     };
