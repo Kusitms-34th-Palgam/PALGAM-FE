@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { BottomBar } from './BottomBar';
+import { resolveBusinessView } from './helpers';
 import { SideFilter } from './SideFilter';
 import { TrendMap, type TrendMapHandle } from './TrendMap';
 
@@ -9,13 +10,35 @@ import { TrendMap, type TrendMapHandle } from './TrendMap';
 export function SeedPoolPage() {
   const [selectedCount, setSelectedCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const mapRef = useRef<TrendMapHandle>(null);
+
+  const view = resolveBusinessView(selectedIds);
 
   return (
     <div className="flex h-full bg-gray-200">
-      <SideFilter />
+      <SideFilter onSelectedIdsChange={setSelectedIds} />
       <div className="relative flex-1 overflow-hidden">
-        <TrendMap ref={mapRef} seeds={SEED_POOL_MOCK_SEEDS} />
+        <div
+          key={view?.unit.id ?? 'all'}
+          className="absolute inset-0 animate-[seed-pool-fade-in_150ms_ease-out]"
+        >
+          {view ? (
+            <TrendMap
+              ref={mapRef}
+              seeds={view.seeds}
+              layoutMode="business"
+              frame={{
+                label: view.unit.label,
+                products: view.visibleProducts ?? [],
+                count: view.visibleCount,
+              }}
+              visibleProducts={view.visibleProducts}
+            />
+          ) : (
+            <TrendMap ref={mapRef} seeds={SEED_POOL_MOCK_SEEDS} />
+          )}
+        </div>
         <BottomBar
           className="absolute bottom-4 left-1/2 -translate-x-1/2"
           selectedCount={selectedCount}

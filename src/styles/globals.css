@@ -1,2 +1,9 @@
 @import 'tailwindcss';
 @import './tokens.css';
+
+/* 전체 트렌드 ↔ 사업부 뷰 전환 페이드 (SeedPoolPage) */
+@keyframes seed-pool-fade-in {
+  from {
+    opacity: 0;
+  }
+}
