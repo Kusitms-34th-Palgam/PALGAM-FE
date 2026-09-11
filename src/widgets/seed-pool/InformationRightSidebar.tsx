@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import ExternalLinkIcon from '@/assets/icons/ExternalLinkS.svg?react';
 import InfoIcon from '@/assets/icons/InfoL.svg?react';
 import { Badge } from '@/components/Badge';
 import { BulletList } from '@/components/BulletList';
 import { IconButton } from '@/components/IconButton';
 import { MentionText } from '@/components/MentionText';
+import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
+import { ModalComment } from './ModalComment';
 import { SingleBadge } from './SingleBadge';
 
 type InformationRightSidebarVariant = 'trendMap' | 'list';
@@ -57,6 +60,7 @@ export function InformationRightSidebar({
   className,
 }: InformationRightSidebarProps) {
   const isList = variant === 'list';
+  const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
 
   return (
     <div
@@ -114,19 +118,44 @@ export function InformationRightSidebar({
         </div>
 
         <div className="border-border-secondary flex w-full flex-col gap-3 border-b pb-3">
-          <div className="flex w-full items-center justify-between">
-            <div className="text-body-4 text-foreground-normal flex items-center gap-1">
-              <span>코멘트</span>
-              <span className="text-title-6">{commentCount}개</span>
+          {/* -mx-5/px-5로 sidebar의 px-5를 상쇄해, 이 wrapper의 바깥 경계가 sidebar 자체의 바깥 경계와 정확히 일치하도록 만든다 (ModalComment의 8px 겹침 기준을 row가 아닌 sidebar로 잡기 위함). */}
+          <div className="relative -mx-5 px-5">
+            <div
+              className={cn(
+                'flex w-full items-center justify-between',
+                isCommentModalOpen &&
+                  'bg-background-secondary rounded-lg px-2 py-1.5'
+              )}
+            >
+              <div className="text-body-4 text-foreground-normal flex items-center gap-1">
+                <span>코멘트</span>
+                <span className="text-title-6">{commentCount}개</span>
+              </div>
+              {commentCount > 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCommentModalOpen((prev) => {
+                      const next = !prev;
+                      if (next) onViewAllCommentsClick?.();
+                      return next;
+                    });
+                  }}
+                  className="text-body-4 text-foreground-primary underline hover:cursor-pointer"
+                >
+                  전체보기
+                </button>
+              )}
             </div>
-            {commentCount > 1 && (
-              <button
-                type="button"
-                onClick={onViewAllCommentsClick}
-                className="text-body-4 text-foreground-primary underline hover:cursor-pointer"
-              >
-                전체보기
-              </button>
+            {isCommentModalOpen && (
+              // 꼬리 중심(top-1/2 -translate-y-11)은 위 row와 같은 높이를 공유하는 이 wrapper 기준이라 그대로 유지된다.
+              // left는 ModalComment 오른쪽 끝(369px) 기준이 아니라, 꼬리 clip-path 꼭짓점(box 밖으로 약 25.4px 튀어나옴)이
+              // sidebar 바깥 경계와 8px 겹치도록 역산한 -386px로 고정.
+              <ModalComment
+                commentCount={commentCount}
+                comments={SEED_POOL_MOCK_COMMENTS}
+                className="absolute top-1/2 -left-96.5 z-10 max-h-[737px] -translate-y-11"
+              />
             )}
           </div>
           {latestComment && (

@@ -34,7 +34,6 @@ export function InformationRightSidebarShowcase() {
         hashtags={HASHTAGS}
         commentCount={12}
         latestComment={LATEST_COMMENT}
-        onViewAllCommentsClick={() => alert('전체보기 클릭')}
         connectionBadgeText="기회"
         technology="히트펌프 저온건조 기술 (트롬 건조기 라인 적용 중)"
         product="없음. 신발 전용 소형 건조기 제품은 아직 없음"
@@ -53,7 +52,6 @@ export function InformationRightSidebarShowcase() {
           hashtags={HASHTAGS}
           commentCount={12}
           latestComment={LATEST_COMMENT}
-          onViewAllCommentsClick={() => alert('전체보기 클릭')}
           connectionBadgeText="기회"
           technology="히트펌프 저온건조 기술 (트롬 건조기 라인 적용 중)"
           product="없음. 신발 전용 소형 건조기 제품은 아직 없음"
