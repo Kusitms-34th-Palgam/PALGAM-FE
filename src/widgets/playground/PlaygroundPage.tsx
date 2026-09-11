@@ -40,6 +40,7 @@ import { TextLinkShowcase } from '@/widgets/playground/TextLinkShowcase';
 import { TextareaShowcase } from '@/widgets/playground/TextareaShowcase';
 import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
 import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
+import { ViewCardShowcase } from '@/widgets/playground/ViewCardShowcase';
 
 export function PlaygroundPage() {
   return (
@@ -167,6 +168,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="MiniBar">
         <MiniBarShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ViewCard">
+        <ViewCardShowcase />
       </PlaygroundSection>
     </div>
   );

@@ -1,0 +1,55 @@
+import { IconButton } from '@/components/IconButton';
+import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import { cn } from '@/utils/cn';
+import { SingleBadge } from './SingleBadge';
+
+type ViewCardProps = {
+  property: SeedPoolProperty;
+  title: string;
+  hashtags: string[];
+  score: number;
+  date: string;
+  onIconClick?: () => void;
+  className?: string;
+};
+
+export function ViewCard({
+  property,
+  title,
+  hashtags,
+  score,
+  date,
+  onIconClick,
+  className,
+}: ViewCardProps) {
+  return (
+    <div
+      className={cn(
+        'bg-background-normal hover:bg-background-secondary flex w-full flex-col items-start gap-2 rounded px-5 py-3.5',
+        className
+      )}
+    >
+      <div className="flex w-full items-center justify-between">
+        <SingleBadge property={property} size="S" />
+        <IconButton onClick={onIconClick} />
+      </div>
+      <div className="flex w-full flex-col items-start gap-1">
+        <div className="flex items-center gap-2">
+          <p className="text-title-3 text-foreground-normal">{title}</p>
+          <p className="text-title-5 text-foreground-primary">{score}점</p>
+        </div>
+        <div className="flex w-full items-center justify-between">
+          <div className="text-body-4 flex items-center gap-2">
+            {hashtags.map((tag, index) => (
+              <span key={`${index}-${tag}`} className="flex items-center">
+                <span className="text-foreground-tetiary">#</span>
+                <span className="text-foreground-secondary-lighter">{tag}</span>
+              </span>
+            ))}
+          </div>
+          <p className="text-body-5 text-foreground-tetiary">{date}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
