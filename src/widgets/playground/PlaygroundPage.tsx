@@ -2,6 +2,7 @@ import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
 import { BadgeNumberShowcase } from '@/widgets/playground/BadgeNumberShowcase';
 import { BadgeShowcase } from '@/widgets/playground/BadgeShowcase';
 import { BlockShowcase } from '@/widgets/playground/BlockShowcase';
+import { BookmarkRightSidebarShowcase } from '@/widgets/playground/BookmarkRightSidebarShowcase';
 import { BottomBarShowcase } from '@/widgets/playground/BottomBarShowcase';
 import { BottombatItemShowcase } from '@/widgets/playground/BottombatItemShowcase';
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
@@ -169,6 +170,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="InformationRightSidebar">
         <InformationRightSidebarShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="BookmarkRightSidebar">
+        <BookmarkRightSidebarShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="MiniBar">
         <MiniBarShowcase />
