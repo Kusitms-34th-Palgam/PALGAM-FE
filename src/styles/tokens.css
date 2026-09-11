@@ -50,6 +50,7 @@
   --color-background-normal: var(--color-gray-000);
   --color-background-secondary: var(--color-gray-100);
   --color-background-secondary-darker: var(--color-gray-200);
+  --color-background-secondary-lighter: var(--color-gray-600);
   --color-background-tetiary: var(--color-gray-300);
   --color-background-tetiary-darker: var(--color-gray-400);
   --color-background-primary-lighter: var(--color-red-050);

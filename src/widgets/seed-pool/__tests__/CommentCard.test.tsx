@@ -89,40 +89,24 @@ describe('CommentCard', () => {
     expect(container.querySelectorAll('.font-bold')).toHaveLength(2);
   });
 
-  it('isMine=true면 삭제 버튼이 렌더되고 BadgeDot은 렌더되지 않는다', () => {
-    const { container } = render(
+  it('isMine=true이고 onDeleteClick이 있으면 삭제 버튼이 렌더된다', () => {
+    render(
       <CommentCard
         name="김철수"
         date="2024.01.01"
         content="댓글"
         isMine
-        isUnread
+        onDeleteClick={() => {}}
       />
     );
 
     expect(
       screen.getByRole('button', { name: '댓글 삭제' })
     ).toBeInTheDocument();
-    expect(container.querySelector('.size-1\\.5')).not.toBeInTheDocument();
   });
 
-  it('isMine=false, isUnread=true면 BadgeDot이 렌더되고 삭제 버튼은 렌더되지 않는다', () => {
-    const { container } = render(
-      <CommentCard
-        name="김철수"
-        date="2024.01.01"
-        content="댓글"
-        isMine={false}
-        isUnread
-      />
-    );
-
-    expect(container.querySelector('.size-1\\.5')).toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-  });
-
-  it('isMine=false, isUnread=false(기본값)면 삭제 버튼도 BadgeDot도 렌더되지 않는다', () => {
-    const { container } = render(
+  it('isMine=false면 삭제 버튼이 렌더되지 않는다', () => {
+    render(
       <CommentCard
         name="김철수"
         date="2024.01.01"
@@ -131,25 +115,7 @@ describe('CommentCard', () => {
       />
     );
 
-    expect(container.querySelector('.size-1\\.5')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-  });
-
-  it('isMine=true, isUnread=true여도 BadgeDot은 렌더되지 않고 삭제 버튼만 렌더된다', () => {
-    const { container } = render(
-      <CommentCard
-        name="김철수"
-        date="2024.01.01"
-        content="댓글"
-        isMine
-        isUnread
-      />
-    );
-
-    expect(
-      screen.getByRole('button', { name: '댓글 삭제' })
-    ).toBeInTheDocument();
-    expect(container.querySelector('.size-1\\.5')).not.toBeInTheDocument();
   });
 
   it('삭제 버튼 클릭 시 onDeleteClick이 호출된다', async () => {
@@ -170,20 +136,15 @@ describe('CommentCard', () => {
     expect(handleDeleteClick).toHaveBeenCalledTimes(1);
   });
 
-  it('isMine=true인데 onDeleteClick이 없으면 클릭해도 에러 없이 동작한다', async () => {
-    const user = userEvent.setup();
+  it('isMine=true인데 onDeleteClick이 없으면 삭제 버튼이 렌더되지 않는다', () => {
     render(
       <CommentCard name="김철수" date="2024.01.01" content="댓글" isMine />
     );
 
-    await user.click(screen.getByRole('button', { name: '댓글 삭제' }));
-
-    expect(
-      screen.getByRole('button', { name: '댓글 삭제' })
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('surface 미지정(기본값)이면 wrapper에 Card 스타일 클래스가 적용된다', () => {
+  it('wrapper에 hover 시 배경이 바뀌는 클래스가 적용된다', () => {
     const { container } = render(
       <CommentCard
         name="김철수"
@@ -194,26 +155,8 @@ describe('CommentCard', () => {
     );
 
     expect(container.firstChild).toHaveClass(
-      'bg-background-secondary',
-      'rounded-lg'
-    );
-  });
-
-  it('surface="Flat"이면 wrapper에 Flat 스타일 클래스가 적용된다', () => {
-    const { container } = render(
-      <CommentCard
-        name="김철수"
-        date="2024.01.01"
-        content="댓글"
-        isMine={false}
-        surface="Flat"
-      />
-    );
-
-    expect(container.firstChild).toHaveClass(
-      'bg-background-normal',
-      'border-background-secondary',
-      'border-b'
+      'rounded',
+      'hover:bg-background-secondary'
     );
   });
 

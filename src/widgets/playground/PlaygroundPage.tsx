@@ -2,6 +2,7 @@ import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
 import { BadgeNumberShowcase } from '@/widgets/playground/BadgeNumberShowcase';
 import { BadgeShowcase } from '@/widgets/playground/BadgeShowcase';
 import { BlockShowcase } from '@/widgets/playground/BlockShowcase';
+import { BookmarkRightSidebarShowcase } from '@/widgets/playground/BookmarkRightSidebarShowcase';
 import { BottomBarShowcase } from '@/widgets/playground/BottomBarShowcase';
 import { BottombatItemShowcase } from '@/widgets/playground/BottombatItemShowcase';
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
@@ -10,6 +11,7 @@ import { ChipButtonShowcase } from '@/widgets/playground/ChipButtonShowcase';
 import { ComponentBookmarkListShowcase } from '@/widgets/playground/ComponentBookmarkListShowcase';
 import { ComponentListShowcase } from '@/widgets/playground/ComponentListShowcase';
 import { CommentCardShowcase } from '@/widgets/playground/CommentCardShowcase';
+import { CommentCardRightSidebarShowcase } from '@/widgets/playground/CommentCardRightSidebarShowcase';
 import { CommentFieldShowcase } from '@/widgets/playground/CommentFieldShowcase';
 import { DialogShowcase } from '@/widgets/playground/DialogShowcase';
 import { FilterBarShowcase } from '@/widgets/playground/FilterBarShowcase';
@@ -18,12 +20,14 @@ import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
 import { HoverInformationShowcase } from '@/widgets/playground/HoverInformationShowcase';
 import { IconButtonShowcase } from '@/widgets/playground/IconButtonShowcase';
 import { InfoBarShowcase } from '@/widgets/playground/InfoBarShowcase';
-import { InformationCardShowcase } from '@/widgets/playground/InformationCardShowcase';
+import { InformationRightSidebarShowcase } from '@/widgets/playground/InformationRightSidebarShowcase';
+import { MiniBarShowcase } from '@/widgets/playground/MiniBarShowcase';
+import { ModalCommentShowcase } from '@/widgets/playground/ModalCommentShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
 import { PagenationItemShowcase } from '@/widgets/playground/PagenationItemShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
 import { PositioningMapShowcase } from '@/widgets/playground/PositioningMapShowcase';
-import { ProfileShowcase } from '@/widgets/playground/ProfileShowcase';
+import { UserAvatarShowcase } from '@/widgets/playground/UserAvatarShowcase';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
 import { SegmentedControlShowcase } from '@/widgets/playground/SegmentedControlShowcase';
@@ -38,6 +42,8 @@ import { TextLinkShowcase } from '@/widgets/playground/TextLinkShowcase';
 import { TextareaShowcase } from '@/widgets/playground/TextareaShowcase';
 import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
 import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
+import { ViewCardShowcase } from '@/widgets/playground/ViewCardShowcase';
+import { ViewCardRightSidebarShowcase } from '@/widgets/playground/ViewCardRightSidebarShowcase';
 
 export function PlaygroundPage() {
   return (
@@ -100,8 +106,8 @@ export function PlaygroundPage() {
       <PlaygroundSection title="SingleBadge">
         <SingleBadgeShowcase />
       </PlaygroundSection>
-      <PlaygroundSection title="Profile">
-        <ProfileShowcase />
+      <PlaygroundSection title="UserAvatar">
+        <UserAvatarShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="NavItem">
         <NavItemShowcase />
@@ -133,6 +139,12 @@ export function PlaygroundPage() {
       <PlaygroundSection title="CommentCard">
         <CommentCardShowcase />
       </PlaygroundSection>
+      <PlaygroundSection title="ModalComment">
+        <ModalCommentShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="CommentCardRightSidebar">
+        <CommentCardRightSidebarShowcase />
+      </PlaygroundSection>
       <PlaygroundSection title="InfoBar">
         <InfoBarShowcase />
       </PlaygroundSection>
@@ -157,8 +169,20 @@ export function PlaygroundPage() {
       <PlaygroundSection title="PositioningMap">
         <PositioningMapShowcase />
       </PlaygroundSection>
-      <PlaygroundSection title="InformationCard">
-        <InformationCardShowcase />
+      <PlaygroundSection title="InformationRightSidebar">
+        <InformationRightSidebarShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="BookmarkRightSidebar">
+        <BookmarkRightSidebarShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="MiniBar">
+        <MiniBarShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ViewCard">
+        <ViewCardShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ViewCardRightSidebar">
+        <ViewCardRightSidebarShowcase />
       </PlaygroundSection>
     </div>
   );

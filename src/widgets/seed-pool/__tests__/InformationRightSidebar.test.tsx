@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { InformationCard } from '@/widgets/seed-pool/InformationCard';
+import { InformationRightSidebar } from '@/widgets/seed-pool/InformationRightSidebar';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 
 const defaultProperty: SeedPoolProperty = '미래사업';
@@ -10,6 +10,9 @@ const defaultProps = {
   title: '스마트 냉장고 트렌드',
   url: 'https://example.com/source',
   score: 87,
+  repeatabilityScore: 90,
+  growthScore: 85,
+  sourceDiversityScore: 70,
   hashtags: ['가전', 'AI'],
   commentCount: 3,
   connectionBadgeText: '연결 가능',
@@ -19,12 +22,12 @@ const defaultProps = {
   competitorStartup: ['삼성전자', '스타트업 A'],
 };
 
-describe('InformationCard', () => {
+describe('InformationRightSidebar', () => {
   it('기본 props로 렌더 시 title, score, connectionBadgeText, technology, product가 화면에 표시된다', () => {
-    render(<InformationCard {...defaultProps} />);
+    render(<InformationRightSidebar {...defaultProps} />);
 
     expect(screen.getByText(defaultProps.title)).toBeInTheDocument();
-    expect(screen.getByText('87점')).toBeInTheDocument();
+    expect(screen.getAllByText('87점').length).toBeGreaterThan(0);
     expect(
       screen.getByText(defaultProps.connectionBadgeText)
     ).toBeInTheDocument();
@@ -33,7 +36,7 @@ describe('InformationCard', () => {
   });
 
   it('"원문 보기" 링크의 href가 url로 설정되고 target·rel이 적용된다', () => {
-    render(<InformationCard {...defaultProps} />);
+    render(<InformationRightSidebar {...defaultProps} />);
 
     const link = screen.getByRole('link', { name: /원문 보기/ });
     expect(link).toHaveAttribute('href', defaultProps.url);
@@ -42,14 +45,14 @@ describe('InformationCard', () => {
   });
 
   it('variant="trendMap"(기본값)이면 루트에 w-[501px], rounded-lg 클래스가 적용된다', () => {
-    const { container } = render(<InformationCard {...defaultProps} />);
+    const { container } = render(<InformationRightSidebar {...defaultProps} />);
 
     expect(container.firstChild).toHaveClass('w-[501px]', 'rounded-lg');
   });
 
   it('variant="list"이면 루트에 w-full, h-full, justify-between 클래스가 적용된다', () => {
     const { container } = render(
-      <InformationCard {...defaultProps} variant="list" />
+      <InformationRightSidebar {...defaultProps} variant="list" />
     );
 
     expect(container.firstChild).toHaveClass(
@@ -61,7 +64,10 @@ describe('InformationCard', () => {
 
   it('hashtags 배열의 각 항목이 # 접두사와 함께 렌더된다', () => {
     render(
-      <InformationCard {...defaultProps} hashtags={['가전', 'AI', '트렌드']} />
+      <InformationRightSidebar
+        {...defaultProps}
+        hashtags={['가전', 'AI', '트렌드']}
+      />
     );
 
     expect(screen.getByText('가전')).toBeInTheDocument();
@@ -71,7 +77,7 @@ describe('InformationCard', () => {
 
   it('hashtags가 빈 배열이면 해시태그 영역에 아무 항목도 렌더되지 않는다', () => {
     const { container } = render(
-      <InformationCard {...defaultProps} hashtags={[]} />
+      <InformationRightSidebar {...defaultProps} hashtags={[]} />
     );
 
     const hashtagMarkers = Array.from(
@@ -81,28 +87,30 @@ describe('InformationCard', () => {
   });
 
   it('whyTrending 배열 각 항목이 li로 렌더된다', () => {
-    render(<InformationCard {...defaultProps} />);
+    render(<InformationRightSidebar {...defaultProps} />);
 
     expect(screen.getByText('1인 가구 증가')).toBeInTheDocument();
     expect(screen.getByText('AI 신선도 관리 수요 증가')).toBeInTheDocument();
   });
 
   it('whyTrending이 빈 배열이면 li가 렌더되지 않는다', () => {
-    render(<InformationCard {...defaultProps} whyTrending={[]} />);
+    render(<InformationRightSidebar {...defaultProps} whyTrending={[]} />);
 
     expect(screen.getByText('Why Trending')).toBeInTheDocument();
     expect(screen.queryByText('1인 가구 증가')).not.toBeInTheDocument();
   });
 
   it('competitorStartup 배열 각 항목이 li로 렌더된다', () => {
-    render(<InformationCard {...defaultProps} />);
+    render(<InformationRightSidebar {...defaultProps} />);
 
     expect(screen.getByText('삼성전자')).toBeInTheDocument();
     expect(screen.getByText('스타트업 A')).toBeInTheDocument();
   });
 
   it('competitorStartup이 빈 배열이면 li가 렌더되지 않는다', () => {
-    render(<InformationCard {...defaultProps} competitorStartup={[]} />);
+    render(
+      <InformationRightSidebar {...defaultProps} competitorStartup={[]} />
+    );
 
     expect(screen.getByText('Competitor & Startup')).toBeInTheDocument();
     expect(screen.queryByText('삼성전자')).not.toBeInTheDocument();
@@ -110,7 +118,7 @@ describe('InformationCard', () => {
 
   it('latestComment가 있으면 닉네임/날짜/내용이 렌더된다', () => {
     render(
-      <InformationCard
+      <InformationRightSidebar
         {...defaultProps}
         latestComment={{
           id: '1',
@@ -127,14 +135,16 @@ describe('InformationCard', () => {
   });
 
   it('latestComment가 undefined이면 댓글 미리보기 섹션이 렌더되지 않는다', () => {
-    render(<InformationCard {...defaultProps} latestComment={undefined} />);
+    render(
+      <InformationRightSidebar {...defaultProps} latestComment={undefined} />
+    );
 
     expect(screen.queryByText('2024.01.01')).not.toBeInTheDocument();
   });
 
   it('latestComment.content에 "@닉네임" 패턴이 있으면 강조(font-bold) span으로 렌더된다', () => {
     render(
-      <InformationCard
+      <InformationRightSidebar
         {...defaultProps}
         latestComment={{
           id: '1',
@@ -150,7 +160,7 @@ describe('InformationCard', () => {
 
   it('latestComment.content에 @멘션이 없으면 강조 span 없이 그대로 렌더된다', () => {
     const { container } = render(
-      <InformationCard
+      <InformationRightSidebar
         {...defaultProps}
         latestComment={{
           id: '1',
@@ -169,7 +179,7 @@ describe('InformationCard', () => {
     const user = userEvent.setup();
     const handleViewAllCommentsClick = vi.fn();
     render(
-      <InformationCard
+      <InformationRightSidebar
         {...defaultProps}
         onViewAllCommentsClick={handleViewAllCommentsClick}
       />
@@ -184,7 +194,7 @@ describe('InformationCard', () => {
     const user = userEvent.setup();
     const handleBookmarkClick = vi.fn();
     render(
-      <InformationCard
+      <InformationRightSidebar
         {...defaultProps}
         onBookmarkClick={handleBookmarkClick}
       />
@@ -201,7 +211,7 @@ describe('InformationCard', () => {
 
   it('className prop 전달 시 커스텀 클래스가 기본 클래스와 함께 병합된다', () => {
     const { container } = render(
-      <InformationCard {...defaultProps} className="custom-class" />
+      <InformationRightSidebar {...defaultProps} className="custom-class" />
     );
 
     expect(container.firstChild).toHaveClass('custom-class');

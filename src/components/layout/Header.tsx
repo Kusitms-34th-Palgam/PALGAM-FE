@@ -1,6 +1,6 @@
 import { useMatches } from '@tanstack/react-router';
 import ReloadSIcon from '@/assets/icons/ReloadS.svg?react';
-import { Profile } from '@/components/Profile';
+import { UserAvatar } from '@/components/UserAvatar';
 import { TextField } from '@/components/TextField';
 import { cn } from '@/utils/cn';
 
@@ -59,7 +59,7 @@ export function Header({
       </div>
       <div className="flex items-center">
         {VIEWER_NAMES.map((name, index) => (
-          <Profile
+          <UserAvatar
             key={name}
             name={name}
             size="M"
