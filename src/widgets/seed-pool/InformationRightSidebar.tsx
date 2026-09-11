@@ -101,22 +101,26 @@ export function InformationRightSidebar({
                 <span className="text-body-5 whitespace-nowrap">원문 보기</span>
               </a>
             </div>
-            <div className="flex items-center gap-1">
-              <span className="text-title-1 text-foreground-primary underline">
-                {score}점
-              </span>
-              <InfoIcon
-                aria-hidden="true"
-                className="text-foreground-tetiary size-4"
+            {/* -mx-5/px-5로 sidebar의 px-5를 상쇄해, 이 wrapper의 바깥 경계가 sidebar 자체의 바깥 경계와 정확히 일치하도록 만든다 (ModalScore의 8px 겹침 기준을 div가 아닌 sidebar로 잡기 위함). */}
+            <div className="group relative -mx-5 px-5">
+              <div className="group-hover:bg-background-secondary -mx-2 flex w-fit items-center gap-1 px-2 py-1.5 group-hover:rounded-lg">
+                <span className="text-title-1 text-foreground-primary underline">
+                  {score}점
+                </span>
+                <InfoIcon
+                  aria-hidden="true"
+                  className="text-foreground-tetiary size-4"
+                />
+              </div>
+              {/* left는 ModalScore 꼬리 clip-path 꼭짓점(box 밖으로 약 28.4px 튀어나옴)이 sidebar 바깥 경계와 8px 겹치도록 역산한 -388px로 고정. 세로는 ModalScore 내부 꼬리가 이미 자체 중앙 정렬이라 박스만 div 중앙에 맞추면 된다. z-20은 ModalComment(z-10)보다 위에 뜨도록. */}
+              <ModalScore
+                trustScore={score}
+                repeatabilityScore={repeatabilityScore}
+                growthScore={growthScore}
+                sourceDiversityScore={sourceDiversityScore}
+                className="absolute top-1/2 -left-97 z-20 hidden -translate-y-1/2 group-hover:flex"
               />
             </div>
-            {/* TODO: 어떤 영역에 hover했을 때 나타나게 할지는 별도 작업에서 결정 */}
-            <ModalScore
-              trustScore={score}
-              repeatabilityScore={repeatabilityScore}
-              growthScore={growthScore}
-              sourceDiversityScore={sourceDiversityScore}
-            />
             <div className="text-body-4 text-foreground-secondary-lighter flex items-center gap-2">
               {hashtags.map((hashtag, index) => (
                 <span
@@ -136,9 +140,8 @@ export function InformationRightSidebar({
           <div className="relative -mx-5 px-5">
             <div
               className={cn(
-                'flex w-full items-center justify-between',
-                isCommentModalOpen &&
-                  'bg-background-secondary rounded-lg px-2 py-1.5'
+                '-mx-2 flex w-full items-center justify-between px-2 py-1.5',
+                isCommentModalOpen && 'bg-background-secondary rounded-lg'
               )}
             >
               <div className="text-body-4 text-foreground-normal flex items-center gap-1">
