@@ -63,6 +63,7 @@ function ViewTypeTail({ selected, onViewTypeChange }: ViewTypeTailProps) {
         icon={<BookmarkIcon className="size-5" />}
         label="북마크"
       />
+      {/* 최근 본 사이드바 API 미구현 — API 나오면 onClick 연결 필요 */}
       <BottombatItem icon={<ClockIcon className="size-5" />} label="최근 본" />
       <Divider />
       <SegmentedControl
