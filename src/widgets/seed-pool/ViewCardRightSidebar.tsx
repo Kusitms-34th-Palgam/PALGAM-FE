@@ -33,7 +33,7 @@ export function ViewCardRightSidebar({
           </p>
         </div>
         <div className="flex min-h-0 w-full flex-1 flex-col items-start gap-2 overflow-y-auto">
-          {items.map(({ id, ...item }) => (
+          {items.slice(0, 20).map(({ id, ...item }) => (
             <ViewCard key={id} {...item} />
           ))}
         </div>
