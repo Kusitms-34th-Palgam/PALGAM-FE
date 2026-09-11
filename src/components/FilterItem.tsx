@@ -32,7 +32,7 @@ export function FilterItem({
       className={cn(
         'flex w-full items-center gap-2 rounded px-2 py-3',
         selected
-          ? 'bg-background-secondary'
+          ? 'bg-background-secondary-lighter'
           : 'bg-background-normal hover:bg-background-secondary',
         className
       )}
