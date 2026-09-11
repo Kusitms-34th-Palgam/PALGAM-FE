@@ -9,7 +9,6 @@ const SAMPLE_COMMENTS: CommentItem[] = [
     date: '26.08.27',
     content: '남이 쓴 댓글입니다. @이름이름',
     isMine: false,
-    isUnread: true,
     url: 'https://example.com',
     linkText: '관련 시그널 보기',
   },

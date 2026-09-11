@@ -88,26 +88,6 @@ describe('ModalComment', () => {
     ).toBeInTheDocument();
   });
 
-  it('comment 항목의 isUnread=true가 CommentCard에 전달되어 안읽음 BadgeDot이 렌더된다', () => {
-    const { container } = render(
-      <ModalComment
-        commentCount={1}
-        comments={[
-          {
-            id: '1',
-            name: '김철수',
-            date: '2024.01.01',
-            content: '안읽은 댓글',
-            isMine: false,
-            isUnread: true,
-          },
-        ]}
-      />
-    );
-
-    expect(container.querySelector('.size-1\\.5')).toBeInTheDocument();
-  });
-
   it('comment 항목의 url, linkText가 CommentCard에 전달되어 링크가 렌더된다', () => {
     render(
       <ModalComment

@@ -9,7 +9,6 @@ export const SEED_POOL_MOCK_COMMENTS: CommentItem[] = [
     date: '26.08.27',
     content: '이 트렌드 관련해서 경쟁사 동향도 같이 보면 좋을 것 같아요.',
     isMine: false,
-    isUnread: true,
   },
   {
     id: '2',
@@ -33,7 +32,6 @@ export const SEED_POOL_MOCK_COMMENTS: CommentItem[] = [
     date: '26.08.25',
     content: '장마철 수요 데이터도 같이 확인해보면 좋겠습니다.',
     isMine: false,
-    isUnread: true,
   },
   {
     id: '5',

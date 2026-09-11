@@ -39,11 +39,9 @@ export function CommentCardRightSidebar({
               date={comment.date}
               content={comment.content}
               isMine={comment.isMine}
-              isUnread={comment.isUnread}
               onDeleteClick={comment.onDeleteClick}
               url={comment.url}
               linkText={comment.linkText}
-              surface="Flat"
               className="w-full"
             />
           ))}

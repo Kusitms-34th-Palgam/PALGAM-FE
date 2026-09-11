@@ -9,7 +9,6 @@ export type CommentItem = {
   date: string;
   content: string;
   isMine: boolean;
-  isUnread?: boolean;
   onDeleteClick?: () => void;
   url?: string;
   linkText?: string;
@@ -62,11 +61,9 @@ export function ModalComment({
             date={comment.date}
             content={comment.content}
             isMine={comment.isMine}
-            isUnread={comment.isUnread}
             onDeleteClick={comment.onDeleteClick}
             url={comment.url}
             linkText={comment.linkText}
-            surface="Flat"
           />
         ))}
       </div>
