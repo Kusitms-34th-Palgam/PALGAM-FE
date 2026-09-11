@@ -43,6 +43,7 @@ import { TextareaShowcase } from '@/widgets/playground/TextareaShowcase';
 import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
 import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
 import { ViewCardShowcase } from '@/widgets/playground/ViewCardShowcase';
+import { ViewCardRightSidebarShowcase } from '@/widgets/playground/ViewCardRightSidebarShowcase';
 
 export function PlaygroundPage() {
   return (
@@ -179,6 +180,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="ViewCard">
         <ViewCardShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ViewCardRightSidebar">
+        <ViewCardRightSidebarShowcase />
       </PlaygroundSection>
     </div>
   );

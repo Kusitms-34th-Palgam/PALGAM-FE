@@ -3,7 +3,7 @@ import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
 import { SingleBadge } from './SingleBadge';
 
-type ViewCardProps = {
+export type ViewCardProps = {
   property: SeedPoolProperty;
   title: string;
   hashtags: string[];
