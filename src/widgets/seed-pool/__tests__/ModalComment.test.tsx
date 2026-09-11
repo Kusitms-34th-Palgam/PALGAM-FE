@@ -67,7 +67,7 @@ describe('ModalComment', () => {
     expect(screen.getByText('두 번째 댓글')).toBeInTheDocument();
   });
 
-  it('comment 항목의 isMine=true가 CommentCard에 전달되어 삭제 버튼이 렌더된다', () => {
+  it('comment 항목의 isMine=true와 onDeleteClick이 CommentCard에 전달되어 삭제 버튼이 렌더된다', () => {
     render(
       <ModalComment
         commentCount={1}
@@ -78,6 +78,7 @@ describe('ModalComment', () => {
             date: '2024.01.01',
             content: '내 댓글',
             isMine: true,
+            onDeleteClick: () => {},
           },
         ]}
       />

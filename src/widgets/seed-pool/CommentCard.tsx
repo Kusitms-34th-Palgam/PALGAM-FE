@@ -43,7 +43,7 @@ export function CommentCard({
               {date}
             </p>
           </div>
-          {isMine && (
+          {isMine && onDeleteClick && (
             <button
               type="button"
               aria-label="댓글 삭제"
