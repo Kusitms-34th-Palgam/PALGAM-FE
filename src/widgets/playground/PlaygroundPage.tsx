@@ -27,7 +27,7 @@ import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
 import { PagenationItemShowcase } from '@/widgets/playground/PagenationItemShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
 import { PositioningMapShowcase } from '@/widgets/playground/PositioningMapShowcase';
-import { ProfileShowcase } from '@/widgets/playground/ProfileShowcase';
+import { UserAvatarShowcase } from '@/widgets/playground/UserAvatarShowcase';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
 import { SegmentedControlShowcase } from '@/widgets/playground/SegmentedControlShowcase';
@@ -106,8 +106,8 @@ export function PlaygroundPage() {
       <PlaygroundSection title="SingleBadge">
         <SingleBadgeShowcase />
       </PlaygroundSection>
-      <PlaygroundSection title="Profile">
-        <ProfileShowcase />
+      <PlaygroundSection title="UserAvatar">
+        <UserAvatarShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="NavItem">
         <NavItemShowcase />

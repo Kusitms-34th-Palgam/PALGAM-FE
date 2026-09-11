@@ -1,7 +1,7 @@
 import TrashFullSIcon from '@/assets/icons/TrashFullS.svg?react';
 import { BadgeDot } from '@/components/BadgeDot';
 import { MentionText } from '@/components/MentionText';
-import { Profile } from '@/components/Profile';
+import { UserAvatar } from '@/components/UserAvatar';
 import { TextLink } from '@/components/TextLink';
 import { cn } from '@/utils/cn';
 
@@ -45,7 +45,7 @@ export function CommentCard({
       <div className="flex w-full flex-col items-start gap-2">
         <div className="flex w-full items-center justify-between">
           <div className="flex items-center gap-2">
-            <Profile name={name} size="M" />
+            <UserAvatar name={name} size="M" />
             <p className="text-title-6 text-foreground-secondary">{name}</p>
             <p className="text-body-5 text-foreground-tetiary-lighter">
               {date}
