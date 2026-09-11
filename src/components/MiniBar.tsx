@@ -14,7 +14,7 @@ const fillStyles: Record<MiniBarColor, string> = {
 };
 
 export function MiniBar({ value, color = 'Red', className }: MiniBarProps) {
-  const width = Math.min(100, Math.max(0, value));
+  const width = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
 
   return (
     <div

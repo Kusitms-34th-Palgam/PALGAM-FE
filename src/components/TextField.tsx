@@ -54,7 +54,7 @@ export function TextField(props: TextFieldProps) {
   const {
     size = 'M',
     state = 'default',
-    icon = true,
+    icon,
     containerClassName,
     className,
     ...rest
@@ -88,7 +88,7 @@ export function TextField(props: TextFieldProps) {
     const { multiline, ...textareaProps } = rest;
     return (
       <div className={containerClassNames}>
-        {icon && (
+        {(icon ?? true) && (
           <SearchMagnifyingMIcon
             aria-hidden="true"
             className="text-foreground-tetiary size-5 shrink-0"
@@ -110,9 +110,10 @@ export function TextField(props: TextFieldProps) {
       ? 'text'
       : 'password'
     : (type ?? 'text');
+  const showIcon = icon ?? !passwordToggle;
   return (
     <div className={containerClassNames}>
-      {icon && (
+      {showIcon && (
         <SearchMagnifyingMIcon
           aria-hidden="true"
           className="text-foreground-tetiary size-5 shrink-0"

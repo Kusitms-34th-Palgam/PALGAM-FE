@@ -58,7 +58,8 @@ export function Checkbox({
     );
   }
 
-  const isS = size === 'S';
+  // square는 XS 디자인이 없어 S와 동일하게 취급한다 (그대로 두면 XS가 M보다 커 보이는 역전이 생김).
+  const isS = size === 'S' || size === 'XS';
   const CheckIcon = isS ? CheckSIcon : CheckMIcon;
 
   return (

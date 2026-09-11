@@ -68,6 +68,7 @@ export function InformationRightSidebar({
 }: InformationRightSidebarProps) {
   const isList = variant === 'list';
   const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
+  const [commentValue, setCommentValue] = useState('');
 
   return (
     <div
@@ -152,11 +153,8 @@ export function InformationRightSidebar({
                 <button
                   type="button"
                   onClick={() => {
-                    setIsCommentModalOpen((prev) => {
-                      const next = !prev;
-                      if (next) onViewAllCommentsClick?.();
-                      return next;
-                    });
+                    setIsCommentModalOpen((prev) => !prev);
+                    onViewAllCommentsClick?.();
                   }}
                   className="text-body-4 text-foreground-primary underline hover:cursor-pointer"
                 >
@@ -171,6 +169,9 @@ export function InformationRightSidebar({
               <ModalComment
                 commentCount={commentCount}
                 comments={SEED_POOL_MOCK_COMMENTS}
+                value={commentValue}
+                onChange={setCommentValue}
+                onSubmit={() => setCommentValue('')}
                 className="absolute top-1/2 -left-96.5 z-10 max-h-[737px] -translate-y-11"
               />
             )}
