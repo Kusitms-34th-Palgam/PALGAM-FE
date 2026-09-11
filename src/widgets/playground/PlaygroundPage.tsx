@@ -18,7 +18,7 @@ import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
 import { HoverInformationShowcase } from '@/widgets/playground/HoverInformationShowcase';
 import { IconButtonShowcase } from '@/widgets/playground/IconButtonShowcase';
 import { InfoBarShowcase } from '@/widgets/playground/InfoBarShowcase';
-import { InformationCardShowcase } from '@/widgets/playground/InformationCardShowcase';
+import { InformationRightSidebarShowcase } from '@/widgets/playground/InformationRightSidebarShowcase';
 import { MiniBarShowcase } from '@/widgets/playground/MiniBarShowcase';
 import { ModalCommentShowcase } from '@/widgets/playground/ModalCommentShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
@@ -162,8 +162,8 @@ export function PlaygroundPage() {
       <PlaygroundSection title="PositioningMap">
         <PositioningMapShowcase />
       </PlaygroundSection>
-      <PlaygroundSection title="InformationCard">
-        <InformationCardShowcase />
+      <PlaygroundSection title="InformationRightSidebar">
+        <InformationRightSidebarShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="MiniBar">
         <MiniBarShowcase />

@@ -8,7 +8,7 @@ import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
 import { SingleBadge } from './SingleBadge';
 
-type InformationCardVariant = 'trendMap' | 'list';
+type InformationRightSidebarVariant = 'trendMap' | 'list';
 
 type LatestComment = {
   id: string;
@@ -17,8 +17,8 @@ type LatestComment = {
   content: string;
 };
 
-type InformationCardProps = {
-  variant?: InformationCardVariant;
+type InformationRightSidebarProps = {
+  variant?: InformationRightSidebarVariant;
   property: SeedPoolProperty;
   title: string;
   url: string;
@@ -37,7 +37,7 @@ type InformationCardProps = {
   className?: string;
 };
 
-export function InformationCard({
+export function InformationRightSidebar({
   variant = 'trendMap',
   property,
   title,
@@ -55,7 +55,7 @@ export function InformationCard({
   bookmarked = false,
   onBookmarkClick,
   className,
-}: InformationCardProps) {
+}: InformationRightSidebarProps) {
   const isList = variant === 'list';
 
   return (

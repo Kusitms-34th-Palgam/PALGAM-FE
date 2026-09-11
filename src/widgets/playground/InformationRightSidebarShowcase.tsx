@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { InformationCard } from '@/widgets/seed-pool/InformationCard';
+import { InformationRightSidebar } from '@/widgets/seed-pool/InformationRightSidebar';
 
 const HASHTAGS = ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조'];
 const WHY_TRENDING = [
@@ -20,12 +20,12 @@ const LATEST_COMMENT = {
     '내용내용내용내용내용내용내용내용내용내용내용내용내용내용내용내용 @이름이름',
 };
 
-export function InformationCardShowcase() {
+export function InformationRightSidebarShowcase() {
   const [bookmarked, setBookmarked] = useState(true);
 
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <InformationCard
+      <InformationRightSidebar
         variant="trendMap"
         property="혁신사업"
         title="신발 전용 소형 건조기"
@@ -44,7 +44,7 @@ export function InformationCardShowcase() {
         onBookmarkClick={() => setBookmarked((prev) => !prev)}
       />
       <div className="h-[950px] w-[375px]">
-        <InformationCard
+        <InformationRightSidebar
           variant="list"
           property="혁신사업"
           title="신발 전용 소형 건조기"
