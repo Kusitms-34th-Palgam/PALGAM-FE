@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import ArrowUndoUpLeftIcon from '@/assets/icons/ArrowUndoUpLeftM.svg?react';
 import BookmarkIcon from '@/assets/icons/BookmarkM.svg?react';
 import ChatCircleDotsIcon from '@/assets/icons/ChatCircleDotsM.svg?react';
@@ -16,9 +15,8 @@ import { SegmentedControl } from '@/components/SegmentedControl';
 import { SolidButton } from '@/components/SolidButton';
 import { TextField } from '@/components/TextField';
 import type { ViewType } from '@/types/seed-pool/viewType';
+import { useBottomBarMode } from '@/hooks/useBottomBarMode';
 import { cn } from '@/utils/cn';
-
-type BottomBarMode = 'view' | 'selection' | 'mapEdit' | 'mapEditAddBlock';
 
 const PAGE_WINDOW_SIZE = 4;
 
@@ -342,32 +340,18 @@ export function BottomBar({
   onFitView,
   className,
 }: BottomBarProps) {
-  const [mode, setMode] = useState<BottomBarMode>('view');
-  const [viewType, setViewType] = useState<ViewType>('trendMap');
-  const [mapText, setMapText] = useState('');
-
-  const backToView = () => {
-    setMode('view');
-    setMapText('');
-  };
-
-  const handleViewTypeChange = (selected: 'left' | 'right') => {
-    const next: ViewType = selected === 'left' ? 'trendMap' : 'list';
-    setViewType(next);
-    onViewTypeChange?.(next);
-  };
-
-  const handleSaveMap = () => {
-    if (!mapText.trim()) return;
-    onCreateMap?.(mapText);
-    setMode('mapEditAddBlock');
-  };
-
-  const handleAddBlock = () => {
-    onClearSelection();
-    setMode('selection');
-    setMapText('');
-  };
+  const {
+    mode,
+    viewType,
+    mapText,
+    setMapText,
+    backToView,
+    startSelection,
+    startMapEdit,
+    handleViewTypeChange,
+    handleSaveMap,
+    handleAddBlock,
+  } = useBottomBarMode({ onViewTypeChange, onCreateMap, onClearSelection });
 
   if (mode === 'mapEdit') {
     return (
@@ -397,7 +381,7 @@ export function BottomBar({
         selectedCount={selectedCount}
         onClearSelection={onClearSelection}
         onBack={backToView}
-        onCreateMap={() => setMode('mapEdit')}
+        onCreateMap={startMapEdit}
         onFitView={onFitView}
         className={className}
       />
@@ -407,7 +391,7 @@ export function BottomBar({
   return viewType === 'trendMap' ? (
     <BubbleViewBar
       onViewTypeChange={handleViewTypeChange}
-      onStartSelection={() => setMode('selection')}
+      onStartSelection={startSelection}
       onFitView={onFitView}
       className={className}
     />
