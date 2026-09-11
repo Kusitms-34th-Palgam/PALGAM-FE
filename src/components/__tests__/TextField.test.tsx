@@ -112,4 +112,53 @@ describe('TextField', () => {
     await user.type(textarea, 'a');
     expect(handleChange).toHaveBeenCalled();
   });
+
+  it('state="error"이면 컨테이너에 에러 테두리 클래스가 적용된다', () => {
+    const { container } = render(<TextField state="error" />);
+
+    expect(container.firstChild).toHaveClass('border-border-primary');
+  });
+
+  it('state="select"이면 컨테이너에 select 테두리 클래스가 적용된다', () => {
+    const { container } = render(<TextField state="select" />);
+
+    expect(container.firstChild).toHaveClass('border-border-quanternary');
+  });
+
+  it('state 생략(기본값 default)이면 배경 클래스만 적용되고 테두리 클래스는 없다', () => {
+    const { container } = render(<TextField />);
+
+    expect(container.firstChild).toHaveClass('bg-background-secondary-darker');
+    expect(container.firstChild).not.toHaveClass('border');
+  });
+
+  it('passwordToggle=true이면 초기 렌더 시 type="password"이고 토글 버튼이 렌더된다', () => {
+    const { container } = render(<TextField passwordToggle />);
+
+    expect(container.querySelector('input')).toHaveAttribute(
+      'type',
+      'password'
+    );
+    expect(
+      screen.getByRole('button', { name: '비밀번호 보이기' })
+    ).toBeInTheDocument();
+  });
+
+  it('토글 버튼을 클릭하면 type이 "text"로 전환된다', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<TextField passwordToggle />);
+
+    await user.click(screen.getByRole('button', { name: '비밀번호 보이기' }));
+
+    expect(container.querySelector('input')).toHaveAttribute('type', 'text');
+    expect(
+      screen.getByRole('button', { name: '비밀번호 숨기기' })
+    ).toBeInTheDocument();
+  });
+
+  it('passwordToggle 생략(기본값 false)이면 토글 버튼이 렌더되지 않는다', () => {
+    render(<TextField />);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 });
