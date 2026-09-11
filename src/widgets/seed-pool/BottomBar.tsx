@@ -15,9 +15,8 @@ import { PagenationItem } from '@/components/PagenationItem';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { SolidButton } from '@/components/SolidButton';
 import { TextField } from '@/components/TextField';
+import type { ViewType } from '@/types/seed-pool/viewType';
 import { cn } from '@/utils/cn';
-
-export type BottomBarViewType = 'trendMap' | 'list';
 
 type BottomBarMode = 'view' | 'selection' | 'mapEdit' | 'mapEditAddBlock';
 
@@ -324,7 +323,7 @@ type BottomBarProps = {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-  onViewTypeChange?: (viewType: BottomBarViewType) => void;
+  onViewTypeChange?: (viewType: ViewType) => void;
   onCreateMap?: (mapName: string) => void;
   /** 「전체 보기」 클릭 — 트렌드 맵을 화면에 맞춰 재정렬 */
   onFitView?: () => void;
@@ -343,7 +342,7 @@ export function BottomBar({
   className,
 }: BottomBarProps) {
   const [mode, setMode] = useState<BottomBarMode>('view');
-  const [viewType, setViewType] = useState<BottomBarViewType>('trendMap');
+  const [viewType, setViewType] = useState<ViewType>('trendMap');
   const [mapText, setMapText] = useState('');
 
   const backToView = () => {
@@ -352,7 +351,7 @@ export function BottomBar({
   };
 
   const handleViewTypeChange = (selected: 'left' | 'right') => {
-    const next: BottomBarViewType = selected === 'left' ? 'trendMap' : 'list';
+    const next: ViewType = selected === 'left' ? 'trendMap' : 'list';
     setViewType(next);
     onViewTypeChange?.(next);
   };

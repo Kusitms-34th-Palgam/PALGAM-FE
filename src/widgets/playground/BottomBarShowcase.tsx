@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { TextButton } from '@/components/TextButton';
-import {
-  BottomBar,
-  type BottomBarViewType,
-} from '@/widgets/seed-pool/BottomBar';
+import type { ViewType } from '@/types/seed-pool/viewType';
+import { BottomBar } from '@/widgets/seed-pool/BottomBar';
 
 const TOTAL_PAGES = 12;
 const MAX_SELECTABLE_COUNT = 10;
@@ -11,7 +9,7 @@ const MAX_SELECTABLE_COUNT = 10;
 export function BottomBarShowcase() {
   const [selectedCount, setSelectedCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  const [viewType, setViewType] = useState<BottomBarViewType>('trendMap');
+  const [viewType, setViewType] = useState<ViewType>('trendMap');
   const [createdMapName, setCreatedMapName] = useState<string | null>(null);
 
   return (

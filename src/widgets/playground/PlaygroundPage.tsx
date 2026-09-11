@@ -10,6 +10,7 @@ import { ChipButtonShowcase } from '@/widgets/playground/ChipButtonShowcase';
 import { ComponentBookmarkListShowcase } from '@/widgets/playground/ComponentBookmarkListShowcase';
 import { ComponentListShowcase } from '@/widgets/playground/ComponentListShowcase';
 import { CommentCardShowcase } from '@/widgets/playground/CommentCardShowcase';
+import { CommentCardRightSidebarShowcase } from '@/widgets/playground/CommentCardRightSidebarShowcase';
 import { CommentFieldShowcase } from '@/widgets/playground/CommentFieldShowcase';
 import { DialogShowcase } from '@/widgets/playground/DialogShowcase';
 import { FilterBarShowcase } from '@/widgets/playground/FilterBarShowcase';
@@ -138,6 +139,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="ModalComment">
         <ModalCommentShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="CommentCardRightSidebar">
+        <CommentCardRightSidebarShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="InfoBar">
         <InfoBarShowcase />
