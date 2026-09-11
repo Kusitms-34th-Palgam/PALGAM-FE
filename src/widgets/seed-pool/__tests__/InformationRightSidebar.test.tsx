@@ -10,6 +10,9 @@ const defaultProps = {
   title: '스마트 냉장고 트렌드',
   url: 'https://example.com/source',
   score: 87,
+  repeatabilityScore: 90,
+  growthScore: 85,
+  sourceDiversityScore: 70,
   hashtags: ['가전', 'AI'],
   commentCount: 3,
   connectionBadgeText: '연결 가능',
@@ -24,7 +27,7 @@ describe('InformationRightSidebar', () => {
     render(<InformationRightSidebar {...defaultProps} />);
 
     expect(screen.getByText(defaultProps.title)).toBeInTheDocument();
-    expect(screen.getByText('87점')).toBeInTheDocument();
+    expect(screen.getAllByText('87점').length).toBeGreaterThan(0);
     expect(
       screen.getByText(defaultProps.connectionBadgeText)
     ).toBeInTheDocument();

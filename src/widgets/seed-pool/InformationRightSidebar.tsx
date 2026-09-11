@@ -9,6 +9,7 @@ import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
 import { ModalComment } from './ModalComment';
+import { ModalScore } from './ModalScore';
 import { SingleBadge } from './SingleBadge';
 
 type InformationRightSidebarVariant = 'trendMap' | 'list';
@@ -26,6 +27,9 @@ type InformationRightSidebarProps = {
   title: string;
   url: string;
   score: number;
+  repeatabilityScore: number;
+  growthScore: number;
+  sourceDiversityScore: number;
   hashtags: string[];
   commentCount: number;
   latestComment?: LatestComment;
@@ -46,6 +50,9 @@ export function InformationRightSidebar({
   title,
   url,
   score,
+  repeatabilityScore,
+  growthScore,
+  sourceDiversityScore,
   hashtags,
   commentCount,
   latestComment,
@@ -103,6 +110,13 @@ export function InformationRightSidebar({
                 className="text-foreground-tetiary size-4"
               />
             </div>
+            {/* TODO: 어떤 영역에 hover했을 때 나타나게 할지는 별도 작업에서 결정 */}
+            <ModalScore
+              trustScore={score}
+              repeatabilityScore={repeatabilityScore}
+              growthScore={growthScore}
+              sourceDiversityScore={sourceDiversityScore}
+            />
             <div className="text-body-4 text-foreground-secondary-lighter flex items-center gap-2">
               {hashtags.map((hashtag, index) => (
                 <span

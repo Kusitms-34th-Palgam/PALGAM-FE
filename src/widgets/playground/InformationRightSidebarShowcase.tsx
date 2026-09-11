@@ -31,6 +31,9 @@ export function InformationRightSidebarShowcase() {
         title="신발 전용 소형 건조기"
         url="https://example.com"
         score={82}
+        repeatabilityScore={90}
+        growthScore={85}
+        sourceDiversityScore={70}
         hashtags={HASHTAGS}
         commentCount={12}
         latestComment={LATEST_COMMENT}
@@ -49,6 +52,9 @@ export function InformationRightSidebarShowcase() {
           title="신발 전용 소형 건조기"
           url="https://example.com"
           score={82}
+          repeatabilityScore={90}
+          growthScore={85}
+          sourceDiversityScore={70}
           hashtags={HASHTAGS}
           commentCount={12}
           latestComment={LATEST_COMMENT}
