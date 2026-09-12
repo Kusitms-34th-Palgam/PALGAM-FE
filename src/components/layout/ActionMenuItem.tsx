@@ -5,11 +5,13 @@ import { cn } from '@/utils/cn';
 type ActionMenuItemProps = {
   icon: ReactNode;
   title: string;
+  rightText?: string;
 } & React.ComponentProps<'button'>;
 
 export function ActionMenuItem({
   icon,
   title,
+  rightText,
   type = 'button',
   className,
   ...rest
@@ -27,7 +29,14 @@ export function ActionMenuItem({
         <span className="text-foreground-secondary-lighter">{icon}</span>
         <span className="text-title-4 text-foreground-secondary">{title}</span>
       </span>
-      <ChevronIcon className="text-foreground-secondary-lighter size-4" />
+      <span className="flex items-center gap-1">
+        {rightText && (
+          <span className="text-body-5 text-foreground-secondary-lighter">
+            {rightText}
+          </span>
+        )}
+        <ChevronIcon className="text-foreground-secondary-lighter size-4" />
+      </span>
     </button>
   );
 }

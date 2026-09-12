@@ -24,6 +24,7 @@ import { InfoBarShowcase } from '@/widgets/playground/InfoBarShowcase';
 import { InformationRightSidebarShowcase } from '@/widgets/playground/InformationRightSidebarShowcase';
 import { MiniBarShowcase } from '@/widgets/playground/MiniBarShowcase';
 import { ModalCommentShowcase } from '@/widgets/playground/ModalCommentShowcase';
+import { MyProfilePopoverMainShowcase } from '@/widgets/playground/MyProfilePopoverMainShowcase';
 import { MyProfilePopoverSubMenuShowcase } from '@/widgets/playground/MyProfilePopoverSubMenuShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
 import { OptionItemShowcase } from '@/widgets/playground/OptionItemShowcase';
@@ -120,6 +121,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="ActionMenuItem">
         <ActionMenuItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="MyProfilePopoverMain">
+        <MyProfilePopoverMainShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="MyProfilePopoverSubMenu">
         <MyProfilePopoverSubMenuShowcase />
