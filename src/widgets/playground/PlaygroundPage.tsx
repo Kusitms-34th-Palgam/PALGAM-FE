@@ -25,6 +25,7 @@ import { InformationRightSidebarShowcase } from '@/widgets/playground/Informatio
 import { MiniBarShowcase } from '@/widgets/playground/MiniBarShowcase';
 import { ModalCommentShowcase } from '@/widgets/playground/ModalCommentShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
+import { OptionItemShowcase } from '@/widgets/playground/OptionItemShowcase';
 import { PagenationItemShowcase } from '@/widgets/playground/PagenationItemShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
 import { PositioningMapShowcase } from '@/widgets/playground/PositioningMapShowcase';
@@ -76,6 +77,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="FilterItem">
         <FilterItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="OptionItem">
+        <OptionItemShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="SideFilter">
         <SideFilterShowcase />
