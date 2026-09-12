@@ -1,3 +1,4 @@
+import { ActionMenuItemShowcase } from '@/widgets/playground/ActionMenuItemShowcase';
 import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
 import { BadgeNumberShowcase } from '@/widgets/playground/BadgeNumberShowcase';
 import { BadgeShowcase } from '@/widgets/playground/BadgeShowcase';
@@ -111,6 +112,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="NavItem">
         <NavItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="ActionMenuItem">
+        <ActionMenuItemShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="TextField">
         <TextFieldShowcase />
