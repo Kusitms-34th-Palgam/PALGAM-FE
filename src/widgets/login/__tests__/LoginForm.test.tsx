@@ -8,6 +8,7 @@ describe('LoginForm', () => {
     render(<LoginForm />);
 
     await user.type(screen.getByLabelText('이메일'), 'invalid-email');
+    await user.type(screen.getByLabelText('비밀번호'), 'password123');
     await user.click(screen.getByRole('button', { name: '로그인' }));
 
     expect(
@@ -20,6 +21,7 @@ describe('LoginForm', () => {
     render(<LoginForm />);
 
     await user.type(screen.getByLabelText('이메일'), 'test@example.com');
+    await user.type(screen.getByLabelText('비밀번호'), 'password123');
     await user.click(screen.getByRole('button', { name: '로그인' }));
 
     expect(
@@ -33,6 +35,7 @@ describe('LoginForm', () => {
     const emailInput = screen.getByLabelText('이메일');
 
     await user.type(emailInput, 'invalid-email');
+    await user.type(screen.getByLabelText('비밀번호'), 'password123');
     await user.click(screen.getByRole('button', { name: '로그인' }));
     expect(
       screen.getByText('형식에 맞는 이메일을 사용해 주세요')
@@ -45,55 +48,32 @@ describe('LoginForm', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('비밀번호가 빈 채로 로그인 버튼을 클릭하면 비밀번호 필드가 에러 상태 스타일로 바뀐다', async () => {
-    const user = userEvent.setup();
-    render(<LoginForm />);
-
-    await user.type(screen.getByLabelText('이메일'), 'test@example.com');
-    await user.click(screen.getByRole('button', { name: '로그인' }));
-
-    expect(screen.getByLabelText('비밀번호').parentElement).toHaveClass(
-      'border-border-primary'
-    );
-  });
-
-  it('비밀번호 에러 상태에서 비밀번호 값을 입력하면 에러 상태 스타일이 사라진다', async () => {
-    const user = userEvent.setup();
-    render(<LoginForm />);
-    const passwordInput = screen.getByLabelText('비밀번호');
-
-    await user.type(screen.getByLabelText('이메일'), 'test@example.com');
-    await user.click(screen.getByRole('button', { name: '로그인' }));
-    expect(passwordInput.parentElement).toHaveClass('border-border-primary');
-
-    await user.type(passwordInput, 'password123');
-
-    expect(passwordInput.parentElement).not.toHaveClass(
-      'border-border-primary'
-    );
-  });
-
-  it('이메일과 비밀번호가 모두 채워지면 로그인 버튼이 primary 배경 클래스를 갖는다', async () => {
+  it('이메일과 비밀번호가 모두 채워지면 로그인 버튼이 활성화된다', async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
 
     await user.type(screen.getByLabelText('이메일'), 'test@example.com');
     await user.type(screen.getByLabelText('비밀번호'), 'password123');
 
-    expect(screen.getByRole('button', { name: '로그인' })).toHaveClass(
-      'bg-background-primary'
-    );
+    expect(screen.getByRole('button', { name: '로그인' })).toBeEnabled();
   });
 
-  it('이메일 또는 비밀번호 중 하나라도 비어있으면 로그인 버튼이 비활성 배경 클래스를 갖는다', async () => {
+  it('이메일 또는 비밀번호 중 하나라도 비어있으면 로그인 버튼이 비활성화된다', async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
 
     await user.type(screen.getByLabelText('이메일'), 'test@example.com');
 
-    const loginButton = screen.getByRole('button', { name: '로그인' });
-    expect(loginButton).toHaveClass('bg-background-tetiary-darker');
-    expect(loginButton).not.toHaveClass('bg-background-primary');
+    expect(screen.getByRole('button', { name: '로그인' })).toBeDisabled();
+  });
+
+  it('입력 없이 로그인 버튼을 클릭해도 버튼이 비활성화 상태라 제출되지 않는다', async () => {
+    render(<LoginForm />);
+
+    expect(screen.getByRole('button', { name: '로그인' })).toBeDisabled();
+    expect(
+      screen.queryByText('형식에 맞는 이메일을 사용해 주세요')
+    ).not.toBeInTheDocument();
   });
 
   it('자동 로그인 버튼을 클릭할 때마다 텍스트 색상 클래스가 토글된다', async () => {
