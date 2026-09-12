@@ -36,7 +36,7 @@ export function UserAvatar({ name, size = 'M', className }: UserAvatarProps) {
         'border-border-normal inline-flex items-center justify-center rounded-full',
         sizeStyles[size],
         getColorByName(name),
-        'text-foreground-normal-reverse hover:border-border-quanternary hover:bg-background-primary-strong hover:text-foreground-tetiary-lighter',
+        'text-foreground-normal-reverse hover:border-border-quanternary',
         className
       )}
     >

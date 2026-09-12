@@ -69,4 +69,67 @@ describe('MyProfilePopoverMain', () => {
 
     expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(2);
   });
+
+  it('최초 렌더 시 사업부 변경 서브메뉴가 보이지 않는다', () => {
+    render(<MyProfilePopoverMain user={user} />);
+
+    expect(screen.queryByText('리빙솔루션사업부')).not.toBeInTheDocument();
+  });
+
+  it('사업부 변경 버튼 클릭 시 서브메뉴가 나타나고 4개 사업부 옵션이 모두 보인다', async () => {
+    const userEventInstance = userEvent.setup();
+    render(<MyProfilePopoverMain user={user} />);
+
+    await userEventInstance.click(
+      screen.getByRole('button', { name: /사업부 변경/ })
+    );
+
+    expect(screen.getByText('키친솔루션사업부')).toBeInTheDocument();
+    expect(screen.getByText('리빙솔루션사업부')).toBeInTheDocument();
+    expect(screen.getByText('빌트인/쿠킹사업부')).toBeInTheDocument();
+    expect(screen.getByText('부품솔루션사업부')).toBeInTheDocument();
+  });
+
+  it('서브메뉴가 열린 상태에서 사업부 변경 버튼을 다시 클릭하면 서브메뉴가 사라진다', async () => {
+    const userEventInstance = userEvent.setup();
+    render(<MyProfilePopoverMain user={user} />);
+    const changeDepartmentButton = screen.getByRole('button', {
+      name: /사업부 변경/,
+    });
+
+    await userEventInstance.click(changeDepartmentButton);
+    await userEventInstance.click(changeDepartmentButton);
+
+    expect(screen.queryByText('리빙솔루션사업부')).not.toBeInTheDocument();
+  });
+
+  it('서브메뉴가 열린 상태에서 서브메뉴 바깥을 클릭하면 서브메뉴만 사라지고 로그아웃 버튼은 그대로 남아있다', async () => {
+    const userEventInstance = userEvent.setup();
+    render(<MyProfilePopoverMain user={user} />);
+
+    await userEventInstance.click(
+      screen.getByRole('button', { name: /사업부 변경/ })
+    );
+    await userEventInstance.click(
+      screen.getByRole('button', { name: /로그아웃/ })
+    );
+
+    expect(screen.queryByText('리빙솔루션사업부')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /로그아웃/ })
+    ).toBeInTheDocument();
+  });
+
+  it('서브메뉴에서 옵션을 클릭하면 서브메뉴가 닫히고 MyProfilePopoverMain 자신은 언마운트되지 않는다', async () => {
+    const userEventInstance = userEvent.setup();
+    render(<MyProfilePopoverMain user={user} />);
+
+    await userEventInstance.click(
+      screen.getByRole('button', { name: /사업부 변경/ })
+    );
+    await userEventInstance.click(screen.getByText('리빙솔루션사업부'));
+
+    expect(screen.queryByText('리빙솔루션사업부')).not.toBeInTheDocument();
+    expect(screen.getByText(user.name)).toBeInTheDocument();
+  });
 });

@@ -49,15 +49,16 @@ describe('UserAvatar', () => {
     expect(avatar).toHaveClass('text-foreground-normal-reverse');
   });
 
-  it('hover 시 배경·테두리·텍스트 색상 클래스가 적용된다', () => {
+  it('hover 시 테두리 색상만 바뀌고 배정된 배경색은 유지된다', () => {
     const { container } = render(<UserAvatar name="Ann" />);
     const avatar = container.firstElementChild as HTMLElement;
 
-    expect(avatar).toHaveClass(
+    expect(avatar).toHaveClass('hover:border-border-quanternary');
+    expect(avatar).not.toHaveClass(
       'hover:bg-background-primary-strong',
-      'hover:border-border-quanternary',
       'hover:text-foreground-tetiary-lighter'
     );
+    expect(avatar).toHaveClass('bg-background-primary');
   });
 
   it('이름 해시가 0번 색상에 대응하면 primary 배경 토큰 클래스가 배정된다', () => {
