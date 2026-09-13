@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import HouseIcon from '@/assets/icons/HouseM.svg?react';
-import ChatIcon from '@/assets/icons/ChatM.svg?react';
+import FilterEnvironmentIcon from '@/assets/icons/FilterEnvironmentM.svg?react';
 import logoMark from '@/assets/images/LogoMark.svg';
 import { NavItem } from '@/components/NavItem';
 import { UserAvatar } from '@/components/UserAvatar';
@@ -9,7 +9,7 @@ import { useClickOutside } from '@/hooks/useClickOutside';
 
 const NAV_ITEMS = [
   { to: '/', icon: HouseIcon, ariaLabel: 'Home' },
-  { to: '/seed-pool', icon: ChatIcon, ariaLabel: 'Seed Pool' },
+  { to: '/seed-pool', icon: FilterEnvironmentIcon, ariaLabel: 'Seed Pool' },
 ] as const;
 
 type SideMenuProps = {
