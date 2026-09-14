@@ -1,10 +1,16 @@
 import { useMemo, useRef, useState } from 'react';
 import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
+import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { BottomBar } from './BottomBar';
 import { FilterBar } from './FilterBar';
-import { countVisibleSeeds, resolveBusinessView } from './helpers';
+import {
+  countVisibleSeeds,
+  resolveBusinessView,
+  toInformationCardProps,
+} from './helpers';
+import { InformationCard } from './InformationCard';
 import { SideFilter } from './SideFilter';
 import { TrendMap, type TrendMapHandle } from './TrendMap';
 
@@ -17,6 +23,8 @@ export function SeedPoolPage() {
   const [selectedProperties, setSelectedProperties] = useState<
     SeedPoolProperty[]
   >(SEED_POOL_PROPERTY_ORDER);
+  const [selectedSeedId, setSelectedSeedId] = useState<string | null>(null);
+  const [detailBookmarked, setDetailBookmarked] = useState(false);
   const mapRef = useRef<TrendMapHandle>(null);
 
   // packSeedPool은 초선형이라 페이지네이션·카운트 리렌더마다 다시 돌지 않게 memo한다
@@ -56,12 +64,18 @@ export function SeedPoolPage() {
               }}
               visibleProducts={view.visibleProducts}
               visibleProperties={selectedProperties}
+              selectedSeedId={selectedSeedId}
+              onSeedClick={setSelectedSeedId}
+              onEmptyClick={() => setSelectedSeedId(null)}
             />
           ) : (
             <TrendMap
               ref={mapRef}
               seeds={SEED_POOL_MOCK_SEEDS}
               visibleProperties={selectedProperties}
+              selectedSeedId={selectedSeedId}
+              onSeedClick={setSelectedSeedId}
+              onEmptyClick={() => setSelectedSeedId(null)}
             />
           )}
         </div>
@@ -78,6 +92,16 @@ export function SeedPoolPage() {
           onPageChange={setCurrentPage}
           onFitView={() => mapRef.current?.resetView()}
         />
+        {selectedSeedId && (
+          <InformationCard
+            className="absolute top-8 right-5 max-h-[calc(100%-48px)] overflow-y-auto"
+            {...toInformationCardProps(
+              SEED_POOL_MOCK_BLOCK_DETAIL,
+              detailBookmarked
+            )}
+            onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+          />
+        )}
       </div>
     </div>
   );

@@ -2,8 +2,12 @@ import {
   SEED_POOL_CATEGORIES,
   type SeedPoolCategory,
 } from '@/constants/seedPoolCategories';
+import { LG_CONNECTION_TYPE_TO_LABEL } from '@/constants/seedLgConnectionType';
+import { RELATION_TYPE_TO_PROPERTY } from '@/constants/seedRelationType';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
+import type { BlockDetail } from '@/types/blocks/blockDetail';
+import { formatDate } from '@/utils/formatDate';
 
 export type BusinessView = {
   unit: SeedPoolCategory;
@@ -58,4 +62,43 @@ export function countVisibleSeeds(
       (visibleProducts == null || visibleProducts.includes(seed.product)) &&
       visibleProperties.includes(seed.property)
   ).length;
+}
+
+// 상세 응답(§3) → InformationCard가 요구하는 props로 변환. 필요한 필드만 골라 쓴다.
+// TODO: 실제 상세 조회 훅(hooks/queries/seed-pool)을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
+export function toInformationCardProps(
+  detail: BlockDetail,
+  bookmarked: boolean
+) {
+  const latestComment = detail.comments.items[0];
+
+  return {
+    property: RELATION_TYPE_TO_PROPERTY[detail.relationType],
+    title: detail.title,
+    score: detail.overallScore,
+    hashtags: detail.keywords,
+    commentCount: detail.commentCount,
+    latestComment: latestComment
+      ? {
+          id: String(latestComment.id),
+          nickname: latestComment.authorName,
+          date: formatDate(latestComment.createdAt),
+          content: latestComment.content,
+        }
+      : undefined,
+    connectionBadgeText:
+      LG_CONNECTION_TYPE_TO_LABEL[detail.analysis.lgConnection.type],
+    // 보유 기술·제품이 여러 건일 수 있어 하나의 줄로 합친다 (Figma는 한 줄 표기)
+    technology: detail.analysis.lgConnection.ownedTechnologies.join(', '),
+    product: detail.analysis.lgConnection.ownedProducts.join(', '),
+    whyTrending: detail.analysis.whyTrending.map((item) => ({
+      text: item.text,
+      href: item.sourceUrl,
+    })),
+    competitorStartup: detail.analysis.competitorStartup.map((item) => ({
+      text: item.text,
+      href: item.sourceUrl,
+    })),
+    bookmarked,
+  };
 }

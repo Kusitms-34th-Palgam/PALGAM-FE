@@ -36,6 +36,11 @@ type TrendMapProps = {
   visibleProducts?: string[] | null;
   /** null/미전달이면 전부 표시. 배열이면 property가 목록에 없는 블록을 그 자리에서 숨긴다 */
   visibleProperties?: SeedPoolProperty[] | null;
+  /** 상세 패널에 표시 중인 블록 id (§7.5) */
+  selectedSeedId?: string | null;
+  onSeedClick?: (id: string) => void;
+  /** 블록이 아닌 빈 영역 클릭 시 (상세 패널 닫기) */
+  onEmptyClick?: () => void;
   ref?: Ref<TrendMapHandle>;
 };
 
@@ -45,6 +50,9 @@ export function TrendMap({
   frame,
   visibleProducts,
   visibleProperties,
+  selectedSeedId,
+  onSeedClick,
+  onEmptyClick,
   ref,
 }: TrendMapProps) {
   const layout = useMemo(
@@ -92,6 +100,11 @@ export function TrendMap({
   return (
     <div
       ref={canvasRef}
+      onClick={(e) => {
+        // 블록(버튼) 클릭은 그 자체 onClick으로 처리하고, 빈 영역 클릭만 상세 패널을 닫는다
+        if ((e.target as HTMLElement).closest('button')) return;
+        onEmptyClick?.();
+      }}
       className="absolute inset-0 cursor-grab touch-none overflow-hidden active:cursor-grabbing"
     >
       <div
@@ -138,6 +151,8 @@ export function TrendMap({
                   score={seed.score}
                   item={seed.name}
                   product={seed.product}
+                  selected={seed.id === selectedSeedId}
+                  onClick={() => onSeedClick?.(seed.id)}
                 />
               </div>
             );
