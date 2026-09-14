@@ -14,7 +14,7 @@ export const SEED_POOL_MOCK_BLOCK_DETAIL: BlockDetail = {
   overallScore: 82,
   scoreStatus: 'SCORED',
   bookmarked: false,
-  commentCount: 1,
+  commentCount: 2,
   analysis: {
     id: 1101,
     version: 1,
@@ -59,13 +59,20 @@ export const SEED_POOL_MOCK_BLOCK_DETAIL: BlockDetail = {
     ],
   },
   comments: {
-    totalCount: 1,
+    totalCount: 2,
     items: [
       {
         id: 1,
         authorName: '이름1',
         content: '내용내용내용내용내용내용내용내용내용',
         createdAt: '2026-08-27',
+        isDeletable: false,
+      },
+      {
+        id: 2,
+        authorName: '이름2',
+        content: '저도 이 트렌드 관심 있게 보고 있었는데 좋은 후보네요.',
+        createdAt: '2026-08-28',
         isDeletable: false,
       },
     ],

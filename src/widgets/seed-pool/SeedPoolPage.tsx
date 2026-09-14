@@ -101,8 +101,10 @@ export function SeedPoolPage() {
           <InformationRightSidebar
             // ponytail: 144px = 상단 32px + (BottomBar 기본 높이 64px + bottom-4 16px + 여유 32px).
             // BottomBar 기본(뷰) 모드 높이 기준 — 선택 모드 등 더 높아지는 상태에서는 여백이 줄어든다.
-            // BottomBar와 겹치는 문제가 실제로 생기면 BottomBar 높이를 ref로 측정해 반영한다.
-            className="absolute top-8 right-5 max-h-[calc(100%-144px)] overflow-y-auto"
+            // overflow-y-auto는 넣지 않는다 — overflow-y를 지정하면 CSS 스펙상 overflow-x도
+            // auto로 취급돼 ModalScore·ModalComment의 왼쪽으로 튀어나가는 팝오버가 잘린다.
+            // 지금까지 실측 데이터로는 내용이 max-height를 넘긴 적이 없어 당장은 손해가 적다.
+            className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
             {...toInformationRightSidebarProps(
               SEED_POOL_MOCK_BLOCK_DETAIL,
               detailBookmarked
