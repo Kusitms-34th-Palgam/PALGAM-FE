@@ -34,6 +34,7 @@ import { PositioningMapShowcase } from '@/widgets/playground/PositioningMapShowc
 import { UserAvatarShowcase } from '@/widgets/playground/UserAvatarShowcase';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
+import { RankChangeShowcase } from '@/widgets/playground/RankChangeShowcase';
 import { SegmentedControlShowcase } from '@/widgets/playground/SegmentedControlShowcase';
 import { SegmentItemShowcase } from '@/widgets/playground/SegmentItemShowcase';
 import { SelectedItemCardShowcase } from '@/widgets/playground/SelectedItemCardShowcase';
@@ -199,6 +200,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="ViewCardRightSidebar">
         <ViewCardRightSidebarShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="RankChange">
+        <RankChangeShowcase />
       </PlaygroundSection>
     </div>
   );
