@@ -57,6 +57,7 @@ import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
 import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
 import { ViewCardShowcase } from '@/widgets/playground/ViewCardShowcase';
 import { ViewCardRightSidebarShowcase } from '@/widgets/playground/ViewCardRightSidebarShowcase';
+import { WeeklyInsightShowcase } from '@/widgets/playground/WeeklyInsightShowcase';
 
 export function PlaygroundPage() {
   return (
@@ -235,6 +236,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="HeatmapItem">
         <HeatmapItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="WeeklyInsight">
+        <WeeklyInsightShowcase />
       </PlaygroundSection>
     </div>
   );
