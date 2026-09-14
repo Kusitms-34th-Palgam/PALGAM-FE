@@ -57,6 +57,7 @@ import { TextLinkShowcase } from '@/widgets/playground/TextLinkShowcase';
 import { TextareaShowcase } from '@/widgets/playground/TextareaShowcase';
 import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
 import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
+import { TopRankingShowcase } from '@/widgets/playground/TopRankingShowcase';
 import { TrendScoreDistributionShowcase } from '@/widgets/playground/TrendScoreDistributionShowcase';
 import { ViewCardShowcase } from '@/widgets/playground/ViewCardShowcase';
 import { ViewCardRightSidebarShowcase } from '@/widgets/playground/ViewCardRightSidebarShowcase';
@@ -231,6 +232,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="RankingBarItem">
         <RankingBarItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="TopRanking">
+        <TopRankingShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="MetricCard">
         <MetricCardShowcase />

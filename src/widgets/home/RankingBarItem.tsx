@@ -31,9 +31,13 @@ export function RankingBarItem({
         className
       )}
     >
-      <div className="flex shrink-0 items-center gap-3">
-        <p className="text-title-3 text-foreground-secondary">{rank}</p>
-        <p className="text-body-4 text-foreground-secondary">{label}</p>
+      <div className="flex w-29 shrink-0 items-center gap-3">
+        <p className="text-title-3 text-foreground-secondary shrink-0">
+          {rank}
+        </p>
+        <p className="text-body-4 text-foreground-secondary min-w-0 flex-1 truncate">
+          {label}
+        </p>
       </div>
       <BarItem {...barItemProps} className="min-w-0 flex-1" />
     </Wrapper>
