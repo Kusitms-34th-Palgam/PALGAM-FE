@@ -42,6 +42,7 @@ import { UserAvatarShowcase } from '@/widgets/playground/UserAvatarShowcase';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
 import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
 import { RankChangeShowcase } from '@/widgets/playground/RankChangeShowcase';
+import { RankingBarItemShowcase } from '@/widgets/playground/RankingBarItemShowcase';
 import { RankingListItemShowcase } from '@/widgets/playground/RankingListItemShowcase';
 import { SegmentedControlShowcase } from '@/widgets/playground/SegmentedControlShowcase';
 import { SegmentItemShowcase } from '@/widgets/playground/SegmentItemShowcase';
@@ -224,6 +225,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="RankingListItem">
         <RankingListItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="RankingBarItem">
+        <RankingBarItemShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="MetricCard">
         <MetricCardShowcase />

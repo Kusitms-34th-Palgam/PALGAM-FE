@@ -2,7 +2,7 @@ import { cn } from '@/utils/cn';
 
 type BarItemRank = 'Top' | 'Default';
 
-type BarItemProps = {
+export type BarItemProps = {
   value: number;
   maxValue: number;
   rank?: BarItemRank;
