@@ -29,7 +29,6 @@ export function InformationCardShowcase() {
         variant="trendMap"
         property="혁신사업"
         title="신발 전용 소형 건조기"
-        url="https://example.com"
         score={82}
         hashtags={HASHTAGS}
         commentCount={12}
@@ -48,7 +47,6 @@ export function InformationCardShowcase() {
           variant="list"
           property="혁신사업"
           title="신발 전용 소형 건조기"
-          url="https://example.com"
           score={82}
           hashtags={HASHTAGS}
           commentCount={12}

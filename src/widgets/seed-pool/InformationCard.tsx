@@ -1,7 +1,6 @@
-import ExternalLinkIcon from '@/assets/icons/ExternalLinkS.svg?react';
 import InfoIcon from '@/assets/icons/InfoL.svg?react';
 import { Badge } from '@/components/Badge';
-import { BulletList } from '@/components/BulletList';
+import { BulletList, type BulletItem } from '@/components/BulletList';
 import { IconButton } from '@/components/IconButton';
 import { MentionText } from '@/components/MentionText';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
@@ -21,17 +20,18 @@ type InformationCardProps = {
   variant?: InformationCardVariant;
   property: SeedPoolProperty;
   title: string;
-  url: string;
   score: number;
   hashtags: string[];
   commentCount: number;
   latestComment?: LatestComment;
   onViewAllCommentsClick?: () => void;
-  connectionBadgeText: string;
-  technology: string;
-  product: string;
-  whyTrending: string[];
-  competitorStartup: string[];
+  /** 셋 다 없으면 LG Connection 박스를 렌더하지 않는다 — 백엔드 필드 미확정 */
+  connectionBadgeText?: string;
+  technology?: string;
+  product?: string;
+  whyTrending: BulletItem[];
+  /** 없으면 Competitor & Startup 박스를 렌더하지 않는다 — 백엔드 필드 미확정 */
+  competitorStartup?: BulletItem[];
   bookmarked?: boolean;
   onBookmarkClick?: () => void;
   className?: string;
@@ -41,7 +41,6 @@ export function InformationCard({
   variant = 'trendMap',
   property,
   title,
-  url,
   score,
   hashtags,
   commentCount,
@@ -57,6 +56,7 @@ export function InformationCard({
   className,
 }: InformationCardProps) {
   const isList = variant === 'list';
+  const hasConnection = Boolean(connectionBadgeText || technology || product);
 
   return (
     <div
@@ -78,18 +78,7 @@ export function InformationCard({
             />
           </div>
           <div className="flex w-full flex-col gap-2">
-            <div className="flex w-full items-center justify-between">
-              <p className="text-title-2 text-foreground-normal">{title}</p>
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground-tetiary flex shrink-0 items-center gap-0.5"
-              >
-                <ExternalLinkIcon aria-hidden="true" className="size-4" />
-                <span className="text-body-5 whitespace-nowrap">원문 보기</span>
-              </a>
-            </div>
+            <p className="text-title-2 text-foreground-normal">{title}</p>
             <div className="flex items-center gap-1">
               <span className="text-title-1 text-foreground-primary underline">
                 {score}점
@@ -154,32 +143,36 @@ export function InformationCard({
         </div>
 
         <div className="flex w-full flex-col gap-3">
-          <div className="bg-background-primary-lighter flex w-full flex-col gap-2 rounded-lg p-3">
-            <div className="flex w-full items-center justify-between">
-              <p className="text-body-4 text-foreground-tetiary flex-1">
-                LG Connection
-              </p>
-              <Badge size="S">{connectionBadgeText}</Badge>
-            </div>
-            <div className="flex w-full flex-col gap-1">
-              <div className="flex w-full items-center gap-3">
-                <p className="text-body-4 text-foreground-tetiary shrink-0 whitespace-nowrap">
-                  보유 기술
+          {hasConnection && (
+            <div className="bg-background-primary-lighter flex w-full flex-col gap-2 rounded-lg p-3">
+              <div className="flex w-full items-center justify-between">
+                <p className="text-body-4 text-foreground-tetiary flex-1">
+                  LG Connection
                 </p>
-                <p className="text-body-4 text-foreground-secondary min-w-0 flex-1">
-                  {technology}
-                </p>
+                {connectionBadgeText && (
+                  <Badge size="S">{connectionBadgeText}</Badge>
+                )}
               </div>
-              <div className="flex w-full items-center gap-3">
-                <p className="text-body-4 text-foreground-tetiary shrink-0 whitespace-nowrap">
-                  보유 제품
-                </p>
-                <p className="text-body-4 text-foreground-secondary min-w-0 flex-1">
-                  {product}
-                </p>
+              <div className="flex w-full flex-col gap-1">
+                <div className="flex w-full items-center gap-3">
+                  <p className="text-body-4 text-foreground-tetiary shrink-0 whitespace-nowrap">
+                    보유 기술
+                  </p>
+                  <p className="text-body-4 text-foreground-secondary min-w-0 flex-1">
+                    {technology}
+                  </p>
+                </div>
+                <div className="flex w-full items-center gap-3">
+                  <p className="text-body-4 text-foreground-tetiary shrink-0 whitespace-nowrap">
+                    보유 제품
+                  </p>
+                  <p className="text-body-4 text-foreground-secondary min-w-0 flex-1">
+                    {product}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           <div className="bg-background-secondary flex w-full flex-col gap-2 rounded-lg p-3">
             <p className="text-body-4 text-foreground-tetiary w-full">
@@ -188,12 +181,14 @@ export function InformationCard({
             <BulletList items={whyTrending} />
           </div>
 
-          <div className="bg-background-secondary flex w-full flex-col gap-2 rounded-lg p-3">
-            <p className="text-body-4 text-foreground-tetiary w-full">
-              {`Competitor & Startup`}
-            </p>
-            <BulletList items={competitorStartup} />
-          </div>
+          {competitorStartup && (
+            <div className="bg-background-secondary flex w-full flex-col gap-2 rounded-lg p-3">
+              <p className="text-body-4 text-foreground-tetiary w-full">
+                {`Competitor & Startup`}
+              </p>
+              <BulletList items={competitorStartup} />
+            </div>
+          )}
         </div>
       </div>
 

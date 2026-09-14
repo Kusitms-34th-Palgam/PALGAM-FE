@@ -8,7 +8,6 @@ const defaultProperty: SeedPoolProperty = '미래사업';
 const defaultProps = {
   property: defaultProperty,
   title: '스마트 냉장고 트렌드',
-  url: 'https://example.com/source',
   score: 87,
   hashtags: ['가전', 'AI'],
   commentCount: 3,
@@ -32,13 +31,39 @@ describe('InformationCard', () => {
     expect(screen.getByText(defaultProps.product)).toBeInTheDocument();
   });
 
-  it('"원문 보기" 링크의 href가 url로 설정되고 target·rel이 적용된다', () => {
-    render(<InformationCard {...defaultProps} />);
+  it('whyTrending 항목에 href가 있으면 링크로 렌더되고 target·rel이 적용된다', () => {
+    render(
+      <InformationCard
+        {...defaultProps}
+        whyTrending={[
+          { text: '러닝 인구 증가', href: 'https://example.com/trend' },
+        ]}
+      />
+    );
 
-    const link = screen.getByRole('link', { name: /원문 보기/ });
-    expect(link).toHaveAttribute('href', defaultProps.url);
+    const link = screen.getByRole('link', { name: '러닝 인구 증가' });
+    expect(link).toHaveAttribute('href', 'https://example.com/trend');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('technology·product·connectionBadgeText가 모두 없으면 LG Connection 박스가 렌더되지 않는다', () => {
+    render(
+      <InformationCard
+        {...defaultProps}
+        technology={undefined}
+        product={undefined}
+        connectionBadgeText={undefined}
+      />
+    );
+
+    expect(screen.queryByText('LG Connection')).not.toBeInTheDocument();
+  });
+
+  it('competitorStartup이 undefined면 Competitor & Startup 박스가 렌더되지 않는다', () => {
+    render(<InformationCard {...defaultProps} competitorStartup={undefined} />);
+
+    expect(screen.queryByText('Competitor & Startup')).not.toBeInTheDocument();
   });
 
   it('variant="trendMap"(기본값)이면 루트에 w-[501px], rounded-lg 클래스가 적용된다', () => {
