@@ -7,6 +7,7 @@ import {
   type Ref,
 } from 'react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
+import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import {
@@ -33,6 +34,8 @@ type TrendMapProps = {
   frame?: TrendMapFrame;
   /** null/미전달이면 전부 표시. 배열이면 product가 목록에 없는 블록을 그 자리에서 숨긴다 */
   visibleProducts?: string[] | null;
+  /** null/미전달이면 전부 표시. 배열이면 property가 목록에 없는 블록을 그 자리에서 숨긴다 */
+  visibleProperties?: SeedPoolProperty[] | null;
   ref?: Ref<TrendMapHandle>;
 };
 
@@ -41,6 +44,7 @@ export function TrendMap({
   layoutMode = 'centered',
   frame,
   visibleProducts,
+  visibleProperties,
   ref,
 }: TrendMapProps) {
   const layout = useMemo(
@@ -117,8 +121,10 @@ export function TrendMap({
               <div
                 key={block.id}
                 hidden={
-                  visibleProducts != null &&
-                  !visibleProducts.includes(seed.product)
+                  (visibleProducts != null &&
+                    !visibleProducts.includes(seed.product)) ||
+                  (visibleProperties != null &&
+                    !visibleProperties.includes(seed.property))
                 }
                 className="absolute"
                 style={{

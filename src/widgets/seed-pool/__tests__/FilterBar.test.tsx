@@ -43,4 +43,41 @@ describe('FilterBar', () => {
       'true'
     );
   });
+
+  it('마운트 시 onSelectedPropertiesChange가 4개 전체를 담아 호출된다', () => {
+    const handleChange = vi.fn();
+    render(<FilterBar onSelectedPropertiesChange={handleChange} />);
+
+    expect(handleChange).toHaveBeenCalledWith([
+      '미래사업',
+      '혁신사업',
+      '확장사업',
+      '안정사업',
+    ]);
+  });
+
+  it('칩 하나를 해제하면 나머지 3개만 담아 onSelectedPropertiesChange를 호출한다', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    render(<FilterBar onSelectedPropertiesChange={handleChange} />);
+
+    await user.click(screen.getByRole('button', { name: '미래사업' }));
+
+    expect(handleChange).toHaveBeenLastCalledWith([
+      '혁신사업',
+      '확장사업',
+      '안정사업',
+    ]);
+  });
+
+  it('서로 다른 칩 2개를 해제하면 남은 2개만 담아 onSelectedPropertiesChange를 호출한다(다중 선택)', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    render(<FilterBar onSelectedPropertiesChange={handleChange} />);
+
+    await user.click(screen.getByRole('button', { name: '미래사업' }));
+    await user.click(screen.getByRole('button', { name: '확장사업' }));
+
+    expect(handleChange).toHaveBeenLastCalledWith(['혁신사업', '안정사업']);
+  });
 });

@@ -2,6 +2,7 @@ import {
   SEED_POOL_CATEGORIES,
   type SeedPoolCategory,
 } from '@/constants/seedPoolCategories';
+import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
 
 export type BusinessView = {
@@ -9,8 +10,6 @@ export type BusinessView = {
   seeds: Seed[];
   // null이면 전체 표시, 배열이면 그 품목 블록만 남기고 나머지는 그 자리에서 숨김
   visibleProducts: string[] | null;
-  // 현재 화면에 보이는 블록 수 (품목 필터 반영)
-  visibleCount: number;
 };
 
 // 사이드바 선택 → 사업부 뷰. 선택이 없으면 null(전체 트렌드). 사업부는 단일 선택이 보장된다.
@@ -42,13 +41,21 @@ export function resolveBusinessView(
     ? null
     : selectedChildren.map((child) => child.label);
 
-  return {
-    unit,
-    seeds: unitSeeds,
-    visibleProducts,
-    visibleCount: visibleProducts
-      ? unitSeeds.filter((seed) => visibleProducts.includes(seed.product))
-          .length
-      : unitSeeds.length,
-  };
+  return { unit, seeds: unitSeeds, visibleProducts };
+}
+
+// 현재 화면에 실제로 보이는 블록 수 (품목 필터 + LG 연관성 필터 모두 반영).
+// resolveBusinessView와 분리한 이유: 배치(packSeedPool) 입력인 view.seeds는
+// LG 연관성 필터가 바뀌어도 재생성되면 안 되므로(§7.3 — 배치는 바꾸지 않는다),
+// 이 개수 계산은 별도 useMemo로 걸어 배치 재계산과 무관하게 둔다.
+export function countVisibleSeeds(
+  seeds: Seed[],
+  visibleProducts: string[] | null,
+  visibleProperties: SeedPoolProperty[]
+): number {
+  return seeds.filter(
+    (seed) =>
+      (visibleProducts == null || visibleProducts.includes(seed.product)) &&
+      visibleProperties.includes(seed.property)
+  ).length;
 }

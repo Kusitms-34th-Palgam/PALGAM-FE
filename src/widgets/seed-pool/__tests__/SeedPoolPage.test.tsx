@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
 
 function getCheckboxByLabel(label: string) {
@@ -52,5 +53,55 @@ describe('SeedPoolPage', () => {
 
     await user.click(kitchenCheckbox);
     expect(screen.getAllByText('키친솔루션사업부')).toHaveLength(1);
+  });
+
+  it('전체뷰에서 상단 필터 칩을 해제하면 해당 LG 연관성 블록만 숨겨진다', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<SeedPoolPage />);
+    const futureCount = SEED_POOL_MOCK_SEEDS.filter(
+      (seed) => seed.property === '미래사업'
+    ).length;
+
+    await user.click(screen.getByRole('button', { name: '미래사업' }));
+
+    expect(container.querySelectorAll('div[hidden]')).toHaveLength(futureCount);
+  });
+
+  it('사업부 뷰에서도 상단 필터 칩 해제가 동일하게 동작한다', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<SeedPoolPage />);
+    const kitchenSeeds = SEED_POOL_MOCK_SEEDS.filter(
+      (seed) => seed.category === 'kitchen-solution'
+    );
+    const kitchenFutureCount = kitchenSeeds.filter(
+      (seed) => seed.property === '미래사업'
+    ).length;
+
+    await user.click(getCheckboxByLabel('키친솔루션사업부'));
+    await user.click(screen.getByRole('button', { name: '미래사업' }));
+
+    expect(container.querySelectorAll('div[hidden]')).toHaveLength(
+      kitchenFutureCount
+    );
+  });
+
+  it('사업부 뷰에서 상단 필터로 걸러지면 프레임의 N개 칩 숫자도 줄어든다', async () => {
+    const user = userEvent.setup();
+    render(<SeedPoolPage />);
+    const kitchenSeeds = SEED_POOL_MOCK_SEEDS.filter(
+      (seed) => seed.category === 'kitchen-solution'
+    );
+    const kitchenVisibleAfterFilter = kitchenSeeds.filter(
+      (seed) => seed.property !== '미래사업'
+    ).length;
+
+    await user.click(getCheckboxByLabel('키친솔루션사업부'));
+    expect(screen.getByText(`${kitchenSeeds.length}개`)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '미래사업' }));
+
+    expect(
+      screen.getByText(`${kitchenVisibleAfterFilter}개`)
+    ).toBeInTheDocument();
   });
 });
