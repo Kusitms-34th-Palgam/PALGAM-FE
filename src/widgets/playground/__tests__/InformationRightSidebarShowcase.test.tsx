@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { InformationCardShowcase } from '@/widgets/playground/InformationCardShowcase';
+import { InformationRightSidebarShowcase } from '@/widgets/playground/InformationRightSidebarShowcase';
 
-describe('InformationCardShowcase', () => {
-  it('초기 렌더 시 두 InformationCard(trendMap/list)의 북마크 버튼에 초기 bookmarked(true) 값이 동일하게 반영된다', () => {
-    render(<InformationCardShowcase />);
+describe('InformationRightSidebarShowcase', () => {
+  it('초기 렌더 시 두 InformationRightSidebar(trendMap/list)의 북마크 버튼에 초기 bookmarked(true) 값이 동일하게 반영된다', () => {
+    render(<InformationRightSidebarShowcase />);
 
     const bookmarkButtons = screen.getAllByRole('button', {
       name: '북마크 해제',
@@ -16,9 +16,9 @@ describe('InformationCardShowcase', () => {
     });
   });
 
-  it('한 카드의 북마크 버튼을 클릭하면 두 InformationCard 모두 상태가 함께 토글되고, 다시 클릭하면 원래 상태로 복귀한다', async () => {
+  it('한 카드의 북마크 버튼을 클릭하면 두 InformationRightSidebar 모두 상태가 함께 토글되고, 다시 클릭하면 원래 상태로 복귀한다', async () => {
     const user = userEvent.setup();
-    render(<InformationCardShowcase />);
+    render(<InformationRightSidebarShowcase />);
 
     const [firstBookmarkButton] = screen.getAllByRole('button', {
       name: '북마크 해제',
