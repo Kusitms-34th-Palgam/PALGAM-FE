@@ -24,6 +24,7 @@ import { IconButtonShowcase } from '@/widgets/playground/IconButtonShowcase';
 import { InfoBarShowcase } from '@/widgets/playground/InfoBarShowcase';
 import { InformationRightSidebarShowcase } from '@/widgets/playground/InformationRightSidebarShowcase';
 import { MenuItemShowcase } from '@/widgets/playground/MenuItemShowcase';
+import { MenuTriggerShowcase } from '@/widgets/playground/MenuTriggerShowcase';
 import { MetricCardShowcase } from '@/widgets/playground/MetricCardShowcase';
 import { MiniBarShowcase } from '@/widgets/playground/MiniBarShowcase';
 import { ModalCommentShowcase } from '@/widgets/playground/ModalCommentShowcase';
@@ -224,6 +225,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="MenuItem">
         <MenuItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="MenuTrigger">
+        <MenuTriggerShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="HeatmapItem">
         <HeatmapItemShowcase />
