@@ -9,11 +9,11 @@ type HeatmapItemProps = {
 };
 
 const backgroundStyles: Record<HeatmapItemLevel, string> = {
-  1: 'bg-foreground-quanternary',
-  2: 'bg-foreground-tetiary-lighter',
-  3: 'bg-foreground-tetiary',
-  4: 'bg-foreground-secondary-lighter',
-  5: 'bg-foreground-secondary',
+  1: 'bg-red-050',
+  2: 'bg-red-200',
+  3: 'bg-red-300',
+  4: 'bg-red-600',
+  5: 'bg-red-900',
 };
 
 const textStyles: Record<HeatmapItemLevel, string> = {
