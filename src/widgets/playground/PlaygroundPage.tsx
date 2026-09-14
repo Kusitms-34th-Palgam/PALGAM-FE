@@ -60,6 +60,7 @@ import { TrendScoreDistributionShowcase } from '@/widgets/playground/TrendScoreD
 import { ViewCardShowcase } from '@/widgets/playground/ViewCardShowcase';
 import { ViewCardRightSidebarShowcase } from '@/widgets/playground/ViewCardRightSidebarShowcase';
 import { WeeklyInsightShowcase } from '@/widgets/playground/WeeklyInsightShowcase';
+import { WeeklySummaryShowcase } from '@/widgets/playground/WeeklySummaryShowcase';
 
 export function PlaygroundPage() {
   return (
@@ -247,6 +248,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="TrendScoreDistribution">
         <TrendScoreDistributionShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="WeeklySummary">
+        <WeeklySummaryShowcase />
       </PlaygroundSection>
     </div>
   );

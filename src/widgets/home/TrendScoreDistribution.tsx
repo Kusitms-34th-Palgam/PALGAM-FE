@@ -1,6 +1,6 @@
 import { cn } from '@/utils/cn';
 
-type TrendScoreDistributionProps = {
+export type TrendScoreDistributionProps = {
   counts: [number, number, number, number, number];
   className?: string;
 };

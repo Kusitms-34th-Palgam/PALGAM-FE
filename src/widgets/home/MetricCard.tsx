@@ -2,7 +2,7 @@ import { Badge } from '@/components/Badge';
 import { RankChange } from '@/components/RankChange';
 import { cn } from '@/utils/cn';
 
-type MetricCardProps = {
+export type MetricCardProps = {
   badgeText: string;
   value: number;
   rankChangeDirection: 'up' | 'down' | 'none';

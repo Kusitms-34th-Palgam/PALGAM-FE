@@ -1,6 +1,6 @@
 import { cn } from '@/utils/cn';
 
-type WeeklyInsightProps = {
+export type WeeklyInsightProps = {
   title: string;
   description: string;
   className?: string;
