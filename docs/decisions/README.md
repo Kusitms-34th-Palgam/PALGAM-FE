@@ -31,6 +31,7 @@ plan_spec은 _현재 상태_(도메인 모델·데이터 모델·페이지 사�
 | 시드풀 블록 배치를 백엔드 좌표나 고정 프리셋으로 하면 안 되나 / 그리디 패킹 말고 다른 방식은        | [seed_pool_layout_algorithm.md](seed_pool_layout_algorithm.md)         |
 | 사업부 뷰를 다중 선택으로 / 하위 품목 필터를 재배치로 / 배치 y가중치(2.5)를 다르게 하면 안 되나     | [seed_pool_business_view.md](seed_pool_business_view.md)               |
 | 서버와 무관한 UI 훅(pan/zoom 등)을 위젯 폴더나 utils에 두면 안 되나                                 | [ui_hooks_location.md](ui_hooks_location.md)                           |
+| API 응답 타입 이름을 프론트 도메인 명칭(Seed 등)으로 쓰면 안 되나                                   | [api_type_naming_backend_domain.md](api_type_naming_backend_domain.md) |
 
 ## 폐기 — 뒤집혔거나 무효가 된 결정
 
