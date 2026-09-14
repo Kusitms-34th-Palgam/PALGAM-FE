@@ -35,10 +35,9 @@ export function SeedPoolPage() {
               layoutMode="business"
               frame={{
                 label: view.unit.label,
-                products: view.visibleProducts ?? [],
-                count: view.visibleCount,
+                products: [],
+                count: view.seeds.length,
               }}
-              visibleProducts={view.visibleProducts}
             />
           ) : (
             <TrendMap ref={mapRef} seeds={SEED_POOL_MOCK_SEEDS} />

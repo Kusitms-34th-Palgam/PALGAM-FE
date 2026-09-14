@@ -21,13 +21,10 @@ describe('FilterItem', () => {
     expect(screen.queryByText(/^\+/)).not.toBeInTheDocument();
   });
 
-  it('size="M"일 때는 count가 주어져도 뱃지 대신 chevron 아이콘이 렌더된다', () => {
-    const { container } = render(
-      <FilterItem text="전자레인지" size="M" count={3} />
-    );
+  it('size="M"이어도 count가 주어지면 +count 뱃지가 렌더된다', () => {
+    render(<FilterItem text="전자레인지" size="M" count={3} />);
 
-    expect(screen.queryByText('+3')).not.toBeInTheDocument();
-    expect(container.querySelector('svg')).toBeInTheDocument();
+    expect(screen.getByText('+3')).toBeInTheDocument();
   });
 
   it('selected=true일 때 최상위 div에 선택 배경 클래스가 적용된다', () => {
@@ -60,10 +57,9 @@ describe('FilterItem', () => {
   });
 
   it('props 생략 시 기본값(size=M, selected=false) 조합으로 렌더된다', () => {
-    const { container } = render(<FilterItem text="전자레인지" />);
+    render(<FilterItem text="전자레인지" />);
 
     expect(screen.getByText('전자레인지').className).toContain('text-title-5');
-    expect(container.querySelector('svg')).toBeInTheDocument();
   });
 
   it('className prop으로 전달한 커스텀 클래스가 최상위 div에 병합된다', () => {
@@ -110,50 +106,30 @@ describe('FilterItem', () => {
     expect(handleChange).toHaveBeenCalledWith(true);
   });
 
-  it('size="M"일 때 텍스트 영역 클릭은 onSelectedChange를 호출하지 않고 onExpandedChange를 반전된 값과 함께 호출한다', async () => {
+  it('size="M"일 때 텍스트 영역 클릭 시 onSelectedChange가 반전된 selected 값과 함께 정확히 1번 호출된다', async () => {
     const user = userEvent.setup();
-    const handleSelectedChange = vi.fn();
-    const handleExpandedChange = vi.fn();
+    const handleChange = vi.fn();
     render(
       <FilterItem
         text="전자레인지"
         size="M"
         selected={false}
-        expanded={false}
-        onSelectedChange={handleSelectedChange}
-        onExpandedChange={handleExpandedChange}
+        onSelectedChange={handleChange}
       />
     );
 
     await user.click(screen.getByText('전자레인지'));
 
-    expect(handleSelectedChange).not.toHaveBeenCalled();
-    expect(handleExpandedChange).toHaveBeenCalledTimes(1);
-    expect(handleExpandedChange).toHaveBeenCalledWith(true);
+    expect(handleChange).toHaveBeenCalledTimes(1);
+    expect(handleChange).toHaveBeenCalledWith(true);
   });
 
-  it('size="M"이고 onExpandedChange가 없을 때 텍스트를 클릭해도 에러 없이 동작한다', async () => {
+  it('onSelectedChange가 없을 때 텍스트를 클릭해도 에러 없이 동작한다', async () => {
     const user = userEvent.setup();
     render(<FilterItem text="전자레인지" size="M" />);
 
     await expect(
       user.click(screen.getByText('전자레인지'))
     ).resolves.not.toThrow();
-  });
-
-  it('expanded 여부에 따라 chevron 아이콘 회전 클래스가 바뀐다', () => {
-    const { container, rerender } = render(
-      <FilterItem text="전자레인지" size="M" expanded={false} />
-    );
-
-    expect(container.querySelector('svg')?.className.baseVal).not.toContain(
-      'rotate-180'
-    );
-
-    rerender(<FilterItem text="전자레인지" size="M" expanded />);
-
-    expect(container.querySelector('svg')?.className.baseVal).toContain(
-      'rotate-180'
-    );
   });
 });

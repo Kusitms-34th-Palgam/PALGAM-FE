@@ -1,4 +1,3 @@
-import ChevronDownSIcon from '@/assets/icons/ChevronDownS.svg?react';
 import { Checkbox } from '@/components/Checkbox';
 import { cn } from '@/utils/cn';
 
@@ -7,11 +6,7 @@ type FilterItemProps = {
   selected?: boolean;
   text: string;
   count?: number;
-  /** size='M'일 때만 의미 있음: 하위 Size=S 목록 펼침 여부 */
-  expanded?: boolean;
   onSelectedChange?: (selected: boolean) => void;
-  /** size='M'일 때만 의미 있음: 하위 Size=S 목록 펼침·접힘 토글 */
-  onExpandedChange?: (expanded: boolean) => void;
   className?: string;
 };
 
@@ -20,9 +15,7 @@ export function FilterItem({
   selected = false,
   text,
   count,
-  expanded = false,
   onSelectedChange,
-  onExpandedChange,
   className,
 }: FilterItemProps) {
   const isM = size === 'M';
@@ -45,9 +38,7 @@ export function FilterItem({
         className="shrink-0"
       />
       <div
-        onClick={() =>
-          isM ? onExpandedChange?.(!expanded) : onSelectedChange?.(!selected)
-        }
+        onClick={() => onSelectedChange?.(!selected)}
         className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2"
       >
         <p
@@ -62,27 +53,17 @@ export function FilterItem({
         >
           {text}
         </p>
-        {isM ? (
-          <ChevronDownSIcon
-            aria-hidden="true"
+        {count !== undefined && (
+          <span
             className={cn(
-              'text-foreground-secondary-lighter size-4 shrink-0 transition-transform duration-200 ease-in-out',
-              expanded && 'rotate-180'
+              'text-caption-1 flex h-[17px] shrink-0 items-center justify-center rounded px-2',
+              selected
+                ? 'bg-background-secondary-inverse text-foreground-normal-reverse'
+                : 'bg-background-tetiary text-foreground-secondary-lighter'
             )}
-          />
-        ) : (
-          count !== undefined && (
-            <span
-              className={cn(
-                'text-caption-1 flex h-[17px] shrink-0 items-center justify-center rounded px-2',
-                selected
-                  ? 'bg-background-secondary-inverse text-foreground-normal-reverse'
-                  : 'bg-background-tetiary text-foreground-secondary-lighter'
-              )}
-            >
-              +{count}
-            </span>
-          )
+          >
+            +{count}
+          </span>
         )}
       </div>
     </div>
