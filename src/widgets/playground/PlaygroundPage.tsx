@@ -7,6 +7,7 @@ import { BlockShowcase } from '@/widgets/playground/BlockShowcase';
 import { BookmarkRightSidebarShowcase } from '@/widgets/playground/BookmarkRightSidebarShowcase';
 import { BottomBarShowcase } from '@/widgets/playground/BottomBarShowcase';
 import { BottombatItemShowcase } from '@/widgets/playground/BottombatItemShowcase';
+import { CategoryHeatmapShowcase } from '@/widgets/playground/CategoryHeatmapShowcase';
 import { CheckboxGroupShowcase } from '@/widgets/playground/CheckboxGroupShowcase';
 import { CheckboxShowcase } from '@/widgets/playground/CheckboxShowcase';
 import { ChipButtonShowcase } from '@/widgets/playground/ChipButtonShowcase';
@@ -263,6 +264,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="SeedWatchList">
         <SeedWatchListShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="CategoryHeatmap">
+        <CategoryHeatmapShowcase />
       </PlaygroundSection>
     </div>
   );
