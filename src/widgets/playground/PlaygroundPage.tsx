@@ -18,6 +18,7 @@ import { DialogShowcase } from '@/widgets/playground/DialogShowcase';
 import { FilterBarShowcase } from '@/widgets/playground/FilterBarShowcase';
 import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
 import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
+import { HeatmapItemShowcase } from '@/widgets/playground/HeatmapItemShowcase';
 import { HoverInformationShowcase } from '@/widgets/playground/HoverInformationShowcase';
 import { IconButtonShowcase } from '@/widgets/playground/IconButtonShowcase';
 import { InfoBarShowcase } from '@/widgets/playground/InfoBarShowcase';
@@ -223,6 +224,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="MenuItem">
         <MenuItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="HeatmapItem">
+        <HeatmapItemShowcase />
       </PlaygroundSection>
     </div>
   );
