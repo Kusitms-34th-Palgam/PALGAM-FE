@@ -206,7 +206,7 @@ export function InformationRightSidebar({
                   <p className="text-body-4 text-foreground-tetiary shrink-0 whitespace-nowrap">
                     보유 기술
                   </p>
-                  <p className="text-body-4 text-foreground-secondary min-w-0 flex-1">
+                  <p className="text-body-3 text-foreground-secondary min-w-0 flex-1">
                     {technology}
                   </p>
                 </div>
@@ -214,7 +214,7 @@ export function InformationRightSidebar({
                   <p className="text-body-4 text-foreground-tetiary shrink-0 whitespace-nowrap">
                     보유 제품
                   </p>
-                  <p className="text-body-4 text-foreground-secondary min-w-0 flex-1">
+                  <p className="text-body-3 text-foreground-secondary min-w-0 flex-1">
                     {product}
                   </p>
                 </div>
