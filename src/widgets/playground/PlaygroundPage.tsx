@@ -27,9 +27,11 @@ import { ModalCommentShowcase } from '@/widgets/playground/ModalCommentShowcase'
 import { MyProfilePopoverMainShowcase } from '@/widgets/playground/MyProfilePopoverMainShowcase';
 import { MyProfilePopoverSubMenuShowcase } from '@/widgets/playground/MyProfilePopoverSubMenuShowcase';
 import { NavItemShowcase } from '@/widgets/playground/NavItemShowcase';
+import { NextButtonShowcase } from '@/widgets/playground/NextButtonShowcase';
 import { OptionItemShowcase } from '@/widgets/playground/OptionItemShowcase';
 import { PagenationItemShowcase } from '@/widgets/playground/PagenationItemShowcase';
 import { PlaygroundSection } from '@/widgets/playground/PlaygroundSection';
+import { PositioningMapLeftSidebarShowcase } from '@/widgets/playground/PositioningMapLeftSidebarShowcase';
 import { PositioningMapShowcase } from '@/widgets/playground/PositioningMapShowcase';
 import { UserAvatarShowcase } from '@/widgets/playground/UserAvatarShowcase';
 import { RadioButtonShowcase } from '@/widgets/playground/RadioButtonShowcase';
@@ -174,6 +176,9 @@ export function PlaygroundPage() {
       <PlaygroundSection title="IconButton">
         <IconButtonShowcase />
       </PlaygroundSection>
+      <PlaygroundSection title="NextButton">
+        <NextButtonShowcase />
+      </PlaygroundSection>
       <PlaygroundSection title="TextLink">
         <TextLinkShowcase />
       </PlaygroundSection>
@@ -185,6 +190,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="PositioningMap">
         <PositioningMapShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="PositioningMapLeftSidebar">
+        <PositioningMapLeftSidebarShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="InformationRightSidebar">
         <InformationRightSidebarShowcase />
