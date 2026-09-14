@@ -1,0 +1,390 @@
+import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import {
+  Outlet,
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+} from '@tanstack/react-router';
+import {
+  PositioningMapLeftSidebar,
+  type SelectedBlockItem,
+} from '@/widgets/seed-pool/PositioningMapLeftSidebar';
+
+function renderSidebar(
+  props: Partial<React.ComponentProps<typeof PositioningMapLeftSidebar>> = {}
+) {
+  const rootRoute = createRootRoute({
+    component: () => <Outlet />,
+  });
+  const indexRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/',
+    component: () => (
+      <PositioningMapLeftSidebar signalPath="/seed-pool" {...props} />
+    ),
+  });
+  const seedPoolRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/seed-pool',
+    component: () => <div>시드풀 페이지</div>,
+  });
+  const routeTree = rootRoute.addChildren([indexRoute, seedPoolRoute]);
+  const router = createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  });
+
+  return render(<RouterProvider router={router} />);
+}
+
+describe('PositioningMapLeftSidebar', () => {
+  it('초기 렌더링 시 "포지셔닝 맵" 탭이 활성, "저장 맵"은 비활성 상태다', async () => {
+    renderSidebar();
+
+    expect(
+      await screen.findByRole('button', { name: '포지셔닝 맵' })
+    ).toHaveClass('text-foreground-normal');
+    expect(screen.getByRole('button', { name: '저장 맵' })).toHaveClass(
+      'text-foreground-tetiary'
+    );
+  });
+
+  it('초기 렌더링 시 "선택 블럭"/"최근 본" 칩이 보이고 "선택 블럭"이 선택 상태다', async () => {
+    renderSidebar();
+
+    expect(
+      await screen.findByRole('button', { name: '선택 블럭' })
+    ).toHaveClass('bg-background-primary');
+    expect(screen.getByRole('button', { name: '최근 본' })).toHaveClass(
+      'bg-background-secondary'
+    );
+  });
+
+  it('안내 문구 "블록을 선택해 주세요."가 항상 렌더된다', async () => {
+    renderSidebar();
+
+    expect(
+      await screen.findByText('블록을 선택해 주세요.')
+    ).toBeInTheDocument();
+  });
+
+  it('"저장 맵" 탭 클릭 시 활성 탭이 전환되고 칩 버튼이 사라진다', async () => {
+    const user = userEvent.setup();
+    renderSidebar();
+
+    await user.click(await screen.findByRole('button', { name: '저장 맵' }));
+
+    expect(screen.getByRole('button', { name: '저장 맵' })).toHaveClass(
+      'text-foreground-normal'
+    );
+    expect(screen.getByRole('button', { name: '포지셔닝 맵' })).toHaveClass(
+      'text-foreground-tetiary'
+    );
+    expect(
+      screen.queryByRole('button', { name: '선택 블럭' })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '최근 본' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('"저장 맵"에서 다시 "포지셔닝 맵" 탭 클릭 시 칩 버튼이 다시 나타난다', async () => {
+    const user = userEvent.setup();
+    renderSidebar();
+
+    await user.click(await screen.findByRole('button', { name: '저장 맵' }));
+    await user.click(screen.getByRole('button', { name: '포지셔닝 맵' }));
+
+    expect(
+      screen.getByRole('button', { name: '선택 블럭' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '최근 본' })).toBeInTheDocument();
+  });
+
+  it('"최근 본" 칩 클릭 시 선택 상태가 "최근 본"으로 전환된다', async () => {
+    const user = userEvent.setup();
+    renderSidebar();
+
+    await user.click(await screen.findByRole('button', { name: '최근 본' }));
+
+    expect(screen.getByRole('button', { name: '최근 본' })).toHaveClass(
+      'bg-background-primary'
+    );
+    expect(screen.getByRole('button', { name: '선택 블럭' })).toHaveClass(
+      'bg-background-secondary'
+    );
+  });
+
+  it('닫기 버튼 클릭 시 onClose가 정확히 1번 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleClose = vi.fn();
+    const { container } = renderSidebar({ onClose: handleClose });
+    await screen.findByRole('button', { name: '포지셔닝 맵' });
+    const closeButton = container.querySelector('svg')?.closest('button');
+
+    expect(closeButton).not.toBeNull();
+    await user.click(closeButton!);
+
+    expect(handleClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('onClose를 전달하지 않으면 닫기 버튼을 클릭해도 에러 없이 동작한다', async () => {
+    const user = userEvent.setup();
+    const { container } = renderSidebar();
+    await screen.findByRole('button', { name: '포지셔닝 맵' });
+    const closeButton = container.querySelector('svg')?.closest('button');
+
+    expect(closeButton).not.toBeNull();
+    await expect(user.click(closeButton!)).resolves.not.toThrow();
+  });
+
+  it('className prop으로 전달한 커스텀 클래스가 기본 클래스와 함께 병합된다', async () => {
+    renderSidebar({ className: 'custom-class' });
+    await screen.findByRole('button', { name: '포지셔닝 맵' });
+    const wrapper = document.querySelector('.custom-class') as HTMLElement;
+
+    expect(wrapper).toHaveClass('custom-class');
+    expect(wrapper).toHaveClass('flex');
+  });
+
+  it('selectedBlocks에 데이터가 있으면 안내 문구 "블록을 선택해 주세요."가 사라진다', async () => {
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: '1',
+        title: '아이템1',
+        hashtags: ['태그1'],
+        score: 10,
+        property: '혁신사업',
+      },
+    ];
+    renderSidebar({ selectedBlocks: blocks });
+    await screen.findByRole('button', { name: '포지셔닝 맵' });
+
+    expect(screen.queryByText('블록을 선택해 주세요.')).not.toBeInTheDocument();
+  });
+
+  it('카테고리 그룹은 미래사업->혁신사업->확장사업->안정사업 순서로 렌더된다', async () => {
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: '1',
+        title: '혁신아이템',
+        hashtags: ['태그1'],
+        score: 10,
+        property: '혁신사업',
+      },
+      {
+        id: '2',
+        title: '미래아이템',
+        hashtags: ['태그2'],
+        score: 20,
+        property: '미래사업',
+      },
+    ];
+    renderSidebar({ selectedBlocks: blocks });
+
+    const future = await screen.findByText('미래사업');
+    const innovation = screen.getByText('혁신사업');
+
+    expect(
+      future.compareDocumentPosition(innovation) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it('데이터가 없는 카테고리는 그룹 자체가 렌더되지 않는다', async () => {
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: '1',
+        title: '미래아이템',
+        hashtags: ['태그1'],
+        score: 10,
+        property: '미래사업',
+      },
+    ];
+    renderSidebar({ selectedBlocks: blocks });
+    await screen.findByText('미래사업');
+
+    expect(screen.queryByText('혁신사업')).not.toBeInTheDocument();
+    expect(screen.queryByText('확장사업')).not.toBeInTheDocument();
+    expect(screen.queryByText('안정사업')).not.toBeInTheDocument();
+  });
+
+  it('카테고리 그룹 헤더 옆에 "N개" 형식으로 아이템 개수가 표시된다', async () => {
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: '1',
+        title: '아이템1',
+        hashtags: ['태그1'],
+        score: 10,
+        property: '미래사업',
+      },
+      {
+        id: '2',
+        title: '아이템2',
+        hashtags: ['태그2'],
+        score: 20,
+        property: '미래사업',
+      },
+    ];
+    renderSidebar({ selectedBlocks: blocks });
+
+    expect(await screen.findByText('2개')).toBeInTheDocument();
+  });
+
+  it('각 아이템은 SelectedItemCard로 렌더되어 title/hashtags/score가 그대로 보인다', async () => {
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: '1',
+        title: '냉장고 아이템',
+        hashtags: ['가전', '신제품'],
+        score: 99,
+        property: '안정사업',
+      },
+    ];
+    renderSidebar({ selectedBlocks: blocks });
+
+    expect(await screen.findByText('냉장고 아이템')).toBeInTheDocument();
+    expect(screen.getByText('#가전')).toBeInTheDocument();
+    expect(screen.getByText('#신제품')).toBeInTheDocument();
+    expect(screen.getByText('99점')).toBeInTheDocument();
+  });
+
+  it('recentBlocks에 데이터가 있으면 "최근 본" 칩 클릭 시 안내 문구가 사라진다', async () => {
+    const user = userEvent.setup();
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: '1',
+        title: '아이템1',
+        hashtags: ['태그1'],
+        score: 10,
+        property: '혁신사업',
+      },
+    ];
+    renderSidebar({ recentBlocks: blocks });
+
+    await user.click(await screen.findByRole('button', { name: '최근 본' }));
+
+    expect(screen.queryByText('블록을 선택해 주세요.')).not.toBeInTheDocument();
+  });
+
+  it('"최근 본" 칩에서는 recentBlocks 배열 순서 그대로(카테고리 그룹핑 없이) 렌더된다', async () => {
+    const user = userEvent.setup();
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: '1',
+        title: '안정아이템',
+        hashtags: ['태그1'],
+        score: 10,
+        property: '안정사업',
+      },
+      {
+        id: '2',
+        title: '미래아이템',
+        hashtags: ['태그2'],
+        score: 20,
+        property: '미래사업',
+      },
+    ];
+    renderSidebar({ recentBlocks: blocks });
+
+    await user.click(await screen.findByRole('button', { name: '최근 본' }));
+
+    const stable = screen.getByText('안정아이템');
+    const future = screen.getByText('미래아이템');
+
+    expect(
+      stable.compareDocumentPosition(future) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it('"최근 본" 칩에서는 카테고리 헤더("N개" 등)가 렌더되지 않는다', async () => {
+    const user = userEvent.setup();
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: '1',
+        title: '아이템1',
+        hashtags: ['태그1'],
+        score: 10,
+        property: '혁신사업',
+      },
+      {
+        id: '2',
+        title: '아이템2',
+        hashtags: ['태그2'],
+        score: 20,
+        property: '혁신사업',
+      },
+    ];
+    renderSidebar({ recentBlocks: blocks });
+
+    await user.click(await screen.findByRole('button', { name: '최근 본' }));
+
+    expect(screen.queryByText('2개')).not.toBeInTheDocument();
+  });
+
+  it('"최근 본" 칩에서 카드에 SingleBadge(사업부명)가 노출된다', async () => {
+    const user = userEvent.setup();
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: '1',
+        title: '아이템1',
+        hashtags: ['태그1'],
+        score: 10,
+        property: '혁신사업',
+      },
+    ];
+    renderSidebar({ recentBlocks: blocks });
+
+    await user.click(await screen.findByRole('button', { name: '최근 본' }));
+
+    expect(screen.getByText('혁신사업')).toBeInTheDocument();
+  });
+
+  it('recentBlocks가 비어 있으면 "최근 본" 칩에서 빈 상태 안내와 시그널 확인하기 버튼이 렌더된다', async () => {
+    const user = userEvent.setup();
+    renderSidebar();
+
+    await user.click(await screen.findByRole('button', { name: '최근 본' }));
+
+    expect(screen.queryByText('블록을 선택해 주세요.')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('시드풀에서 더 확인해 볼까요?')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '시그널 확인하기' })
+    ).toBeInTheDocument();
+  });
+
+  it('recentBlocks가 비어 있을 때 "시그널 확인하기" 버튼 클릭 시 signalPath로 이동한다', async () => {
+    const user = userEvent.setup();
+    renderSidebar({ signalPath: '/seed-pool' });
+
+    await user.click(await screen.findByRole('button', { name: '최근 본' }));
+    await user.click(screen.getByRole('button', { name: '시그널 확인하기' }));
+
+    expect(await screen.findByText('시드풀 페이지')).toBeInTheDocument();
+  });
+
+  it('"선택 블럭" 칩에서는 점수 색이 사업부색으로, "최근 본" 칩에서는 기본색으로 유지된다', async () => {
+    const user = userEvent.setup();
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: '1',
+        title: '공통아이템',
+        hashtags: ['태그1'],
+        score: 42,
+        property: '확장사업',
+      },
+    ];
+    renderSidebar({ selectedBlocks: blocks, recentBlocks: blocks });
+
+    expect(await screen.findByText('42점')).toHaveClass('text-foreground-blue');
+
+    await user.click(screen.getByRole('button', { name: '최근 본' }));
+
+    expect(screen.getByText('42점')).toHaveClass('text-foreground-primary');
+  });
+});

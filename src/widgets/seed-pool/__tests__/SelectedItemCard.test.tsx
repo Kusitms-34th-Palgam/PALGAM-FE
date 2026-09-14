@@ -85,7 +85,20 @@ describe('SelectedItemCard', () => {
     expect(screen.getByText('85점')).toHaveClass('text-foreground-primary');
   });
 
-  it('property가 있으면 점수에 해당 property의 텍스트 색 클래스가 적용된다', () => {
+  it('scoreColorProperty가 있으면 점수에 해당 property의 텍스트 색 클래스가 적용된다', () => {
+    render(
+      <SelectedItemCard
+        title="AI 냉장고"
+        hashtags={['가전']}
+        score={85}
+        scoreColorProperty="확장사업"
+      />
+    );
+
+    expect(screen.getByText('85점')).toHaveClass('text-foreground-blue');
+  });
+
+  it('property만 있고 scoreColorProperty가 없으면 점수는 기본 색 그대로다', () => {
     render(
       <SelectedItemCard
         title="AI 냉장고"
@@ -95,7 +108,7 @@ describe('SelectedItemCard', () => {
       />
     );
 
-    expect(screen.getByText('85점')).toHaveClass('text-foreground-blue');
+    expect(screen.getByText('85점')).toHaveClass('text-foreground-primary');
   });
 
   it('checked=true이면 체크 아이콘에 text-foreground-primary 클래스가 적용된다', () => {
