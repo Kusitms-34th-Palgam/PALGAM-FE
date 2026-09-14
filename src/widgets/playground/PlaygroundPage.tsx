@@ -22,6 +22,7 @@ import { HoverInformationShowcase } from '@/widgets/playground/HoverInformationS
 import { IconButtonShowcase } from '@/widgets/playground/IconButtonShowcase';
 import { InfoBarShowcase } from '@/widgets/playground/InfoBarShowcase';
 import { InformationRightSidebarShowcase } from '@/widgets/playground/InformationRightSidebarShowcase';
+import { MetricCardShowcase } from '@/widgets/playground/MetricCardShowcase';
 import { MiniBarShowcase } from '@/widgets/playground/MiniBarShowcase';
 import { ModalCommentShowcase } from '@/widgets/playground/ModalCommentShowcase';
 import { MyProfilePopoverMainShowcase } from '@/widgets/playground/MyProfilePopoverMainShowcase';
@@ -215,6 +216,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="RankingListItem">
         <RankingListItemShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="MetricCard">
+        <MetricCardShowcase />
       </PlaygroundSection>
     </div>
   );
