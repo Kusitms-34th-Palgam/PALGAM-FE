@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChipButton } from '@/components/ChipButton';
 
-const SIZES = ['L', 'M', 'S'] as const;
+const SIZES = ['L', 'M', 'S', 'XS'] as const;
 
 export function ChipButtonShowcase() {
   const [selected, setSelected] = useState(false);
