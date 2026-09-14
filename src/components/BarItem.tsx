@@ -10,7 +10,7 @@ export type BarItemProps = {
 };
 
 const fillStyles: Record<BarItemRank, string> = {
-  Top: 'bg-background-secondary-inverse',
+  Top: 'bg-background-primary group-hover:bg-background-primary-darker',
   Default: 'bg-background-tetiary-darker',
 };
 

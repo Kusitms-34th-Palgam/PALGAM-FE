@@ -24,7 +24,7 @@ export function RankingBarItem({
     <Wrapper
       {...(onClick ? { type: 'button' as const, onClick } : {})}
       className={cn(
-        'flex w-full items-center gap-2.5 rounded px-4 py-2 text-left',
+        'group flex w-full items-center gap-2.5 rounded px-4 py-2 text-left',
         selected
           ? 'bg-background-tetiary'
           : 'hover:bg-background-secondary-darker',
