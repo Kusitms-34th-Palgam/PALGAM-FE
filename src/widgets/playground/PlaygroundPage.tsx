@@ -2,6 +2,7 @@ import { ActionMenuItemShowcase } from '@/widgets/playground/ActionMenuItemShowc
 import { BadgeDotShowcase } from '@/widgets/playground/BadgeDotShowcase';
 import { BadgeNumberShowcase } from '@/widgets/playground/BadgeNumberShowcase';
 import { BadgeShowcase } from '@/widgets/playground/BadgeShowcase';
+import { BarItemShowcase } from '@/widgets/playground/BarItemShowcase';
 import { BlockShowcase } from '@/widgets/playground/BlockShowcase';
 import { BookmarkRightSidebarShowcase } from '@/widgets/playground/BookmarkRightSidebarShowcase';
 import { BottomBarShowcase } from '@/widgets/playground/BottomBarShowcase';
@@ -207,6 +208,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="MiniBar">
         <MiniBarShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="BarItem">
+        <BarItemShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="ViewCard">
         <ViewCardShowcase />
