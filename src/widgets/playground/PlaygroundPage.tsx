@@ -44,6 +44,7 @@ import { RadioGroupShowcase } from '@/widgets/playground/RadioGroupShowcase';
 import { RankChangeShowcase } from '@/widgets/playground/RankChangeShowcase';
 import { RankingBarItemShowcase } from '@/widgets/playground/RankingBarItemShowcase';
 import { RankingListItemShowcase } from '@/widgets/playground/RankingListItemShowcase';
+import { SeedWatchListShowcase } from '@/widgets/playground/SeedWatchListShowcase';
 import { SegmentedControlShowcase } from '@/widgets/playground/SegmentedControlShowcase';
 import { SegmentItemShowcase } from '@/widgets/playground/SegmentItemShowcase';
 import { SelectedItemCardShowcase } from '@/widgets/playground/SelectedItemCardShowcase';
@@ -251,6 +252,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="WeeklySummary">
         <WeeklySummaryShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="SeedWatchList">
+        <SeedWatchListShowcase />
       </PlaygroundSection>
     </div>
   );
