@@ -15,6 +15,7 @@ import { ComponentListShowcase } from '@/widgets/playground/ComponentListShowcas
 import { CommentCardShowcase } from '@/widgets/playground/CommentCardShowcase';
 import { CommentCardRightSidebarShowcase } from '@/widgets/playground/CommentCardRightSidebarShowcase';
 import { CommentFieldShowcase } from '@/widgets/playground/CommentFieldShowcase';
+import { CumulativeTrendShowcase } from '@/widgets/playground/CumulativeTrendShowcase';
 import { DialogShowcase } from '@/widgets/playground/DialogShowcase';
 import { FilterBarShowcase } from '@/widgets/playground/FilterBarShowcase';
 import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
@@ -256,6 +257,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="WeeklySummary">
         <WeeklySummaryShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="CumulativeTrend">
+        <CumulativeTrendShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="SeedWatchList">
         <SeedWatchListShowcase />
