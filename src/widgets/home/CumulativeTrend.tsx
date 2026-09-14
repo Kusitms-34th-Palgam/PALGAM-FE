@@ -139,7 +139,7 @@ export function CumulativeTrend({
     >
       <div className="flex w-full items-start justify-between">
         <div className="flex flex-col gap-0.5">
-          <p className="text-title-1 text-foreground-normal">누적추이</p>
+          <p className="text-title-1 text-foreground-normal">누적 추이</p>
           <p className="text-body-3 text-foreground-tetiary">
             최근 4주간 카테고리별 신규 급상승 시드 수
           </p>

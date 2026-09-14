@@ -27,7 +27,7 @@ export function SeedWatchList({ items, className }: SeedWatchListProps) {
   return (
     <div
       className={cn(
-        'flex h-111.75 w-109.5 flex-col rounded-[14px] bg-white px-6 py-5',
+        'flex w-109.5 flex-col rounded-[14px] bg-white px-6 py-5',
         className
       )}
     >

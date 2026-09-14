@@ -1,12 +1,12 @@
 import { HeatmapItem } from '@/components/HeatmapItem';
 import { cn } from '@/utils/cn';
 
-type HeatmapCell = {
+export type HeatmapCell = {
   level: 1 | 2 | 3 | 4 | 5;
   number: number;
 };
 
-type CategoryHeatmapProps = {
+export type CategoryHeatmapProps = {
   channels: [string, string, string, string, string, string];
   categories: [string, string, string, string, string];
   cells: [

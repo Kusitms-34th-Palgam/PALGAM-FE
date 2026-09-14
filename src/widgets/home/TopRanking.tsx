@@ -39,7 +39,7 @@ export function TopRanking({
   return (
     <div
       className={cn(
-        'bg-background-normal flex h-[447px] w-[484px] flex-col items-center justify-center rounded-[18px] px-6 py-5',
+        'bg-background-normal flex w-121 flex-col items-center justify-center rounded-[18px] px-6 py-5',
         className
       )}
     >
