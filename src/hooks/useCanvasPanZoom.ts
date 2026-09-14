@@ -42,6 +42,11 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
     fit();
   }, [fit]);
 
+  // 화면 px 단위로 팬 이동 (스케일과 무관 — translate는 스케일 이후 적용된다)
+  const panBy = useCallback((dx: number, dy: number) => {
+    setTransform((t) => ({ ...t, x: t.x + dx, y: t.y + dy }));
+  }, []);
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -113,5 +118,5 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
     };
   }, []);
 
-  return { ref, transform, reset: fit };
+  return { ref, transform, reset: fit, panBy };
 }

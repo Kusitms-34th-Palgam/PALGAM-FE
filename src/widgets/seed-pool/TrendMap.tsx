@@ -41,6 +41,8 @@ type TrendMapProps = {
   onSeedClick?: (id: string) => void;
   /** 블록이 아닌 빈 영역 클릭 시 (상세 패널 닫기) */
   onEmptyClick?: () => void;
+  /** 우측에 겹치는 패널 너비(px) — 있으면 블록 클릭 시 그만큼 뺀 가시 영역 중앙으로 이동 */
+  panelReservedWidth?: number;
   ref?: Ref<TrendMapHandle>;
 };
 
@@ -53,6 +55,7 @@ export function TrendMap({
   selectedSeedId,
   onSeedClick,
   onEmptyClick,
+  panelReservedWidth = 0,
   ref,
 }: TrendMapProps) {
   const layout = useMemo(
@@ -94,8 +97,24 @@ export function TrendMap({
     ref: canvasRef,
     transform,
     reset,
+    panBy,
   } = useCanvasPanZoom(contentWidth, contentHeight);
   useImperativeHandle(ref, () => ({ resetView: reset }), [reset]);
+
+  // 클릭한 블록을 (우측 패널을 뺀) 가시 영역 중앙으로 이동
+  const centerBlock = (blockEl: HTMLElement) => {
+    const canvasRect = canvasRef.current?.getBoundingClientRect();
+    if (!canvasRect) return;
+    const blockRect = blockEl.getBoundingClientRect();
+    panBy(
+      canvasRect.left +
+        (canvasRect.width - panelReservedWidth) / 2 -
+        (blockRect.left + blockRect.width / 2),
+      canvasRect.top +
+        canvasRect.height / 2 -
+        (blockRect.top + blockRect.height / 2)
+    );
+  };
 
   return (
     <div
@@ -152,7 +171,10 @@ export function TrendMap({
                   item={seed.name}
                   product={seed.product}
                   selected={seed.id === selectedSeedId}
-                  onClick={() => onSeedClick?.(seed.id)}
+                  onClick={(e) => {
+                    onSeedClick?.(seed.id);
+                    centerBlock(e.currentTarget);
+                  }}
                 />
               </div>
             );

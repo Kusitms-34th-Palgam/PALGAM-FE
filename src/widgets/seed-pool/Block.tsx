@@ -84,7 +84,7 @@ type BlockProps = {
   selected?: boolean;
   /** 인사이트 묶기 대상으로 담긴 블록 (§8) */
   checked?: boolean;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   className?: string;
 };
 
