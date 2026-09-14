@@ -98,6 +98,7 @@ export function TrendMap({
     transform,
     reset,
     panBy,
+    wasDragging,
   } = useCanvasPanZoom(contentWidth, contentHeight);
   useImperativeHandle(ref, () => ({ resetView: reset }), [reset]);
 
@@ -120,8 +121,11 @@ export function TrendMap({
     <div
       ref={canvasRef}
       onClick={(e) => {
-        // 블록(버튼) 클릭은 그 자체 onClick으로 처리하고, 빈 영역 클릭만 상세 패널을 닫는다
+        // 블록(버튼) 클릭은 그 자체 onClick으로 처리하고, 빈 영역 클릭만 상세 패널을 닫는다.
+        // 드래그(팬) 직후 발생하는 click은 제외 — 패널을 열어둔 채 캔버스를 둘러보다 손을
+        // 뗀 순간 패널이 닫혀버리는 것을 막는다.
         if ((e.target as HTMLElement).closest('button')) return;
+        if (wasDragging.current) return;
         onEmptyClick?.();
       }}
       className="absolute inset-0 cursor-grab touch-none overflow-hidden active:cursor-grabbing"
