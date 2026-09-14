@@ -56,6 +56,7 @@ import { TextLinkShowcase } from '@/widgets/playground/TextLinkShowcase';
 import { TextareaShowcase } from '@/widgets/playground/TextareaShowcase';
 import { ToastShowcase } from '@/widgets/playground/ToastShowcase';
 import { ToggleButtonShowcase } from '@/widgets/playground/ToggleButtonShowcase';
+import { TrendScoreDistributionShowcase } from '@/widgets/playground/TrendScoreDistributionShowcase';
 import { ViewCardShowcase } from '@/widgets/playground/ViewCardShowcase';
 import { ViewCardRightSidebarShowcase } from '@/widgets/playground/ViewCardRightSidebarShowcase';
 import { WeeklyInsightShowcase } from '@/widgets/playground/WeeklyInsightShowcase';
@@ -243,6 +244,9 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="WeeklyInsight">
         <WeeklyInsightShowcase />
+      </PlaygroundSection>
+      <PlaygroundSection title="TrendScoreDistribution">
+        <TrendScoreDistributionShowcase />
       </PlaygroundSection>
     </div>
   );
