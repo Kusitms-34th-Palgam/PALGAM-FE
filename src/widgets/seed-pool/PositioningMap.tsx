@@ -41,7 +41,7 @@ export function PositioningMap({
     <div
       onClick={onClick}
       className={cn(
-        'bg-background-normal group hover:bg-background-secondary hover: flex w-full cursor-pointer items-start gap-4 rounded-tl rounded-tr px-4 py-3 hover:rounded',
+        'bg-background-normal group hover:bg-background-secondary flex w-full cursor-pointer items-start gap-4 rounded-tl rounded-tr px-4 py-3 hover:rounded',
         selected && 'h-[121px] items-center',
         className
       )}
