@@ -1,7 +1,7 @@
 import { IconButton } from '@/components/IconButton';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
-import { SingleBadge } from './SingleBadge';
+import { SingleBadge } from '@/components/SingleBadge';
 
 export type ViewCardProps = {
   property: SeedPoolProperty;

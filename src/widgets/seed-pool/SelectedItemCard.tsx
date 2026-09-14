@@ -2,7 +2,7 @@ import CircleCheckIcon from '@/assets/icons/multicolor/CircleCheckM.svg?react';
 import { SEED_POOL_PROPERTY_STYLE } from '@/constants/seedPoolPropertyStyle';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
-import { SingleBadge } from './SingleBadge';
+import { SingleBadge } from '@/components/SingleBadge';
 
 type SelectedItemCardProps = {
   title: string;
