@@ -103,7 +103,7 @@ describe('BottomBar', () => {
       currentPage: number;
       totalPages: number;
       onPageChange: (page: number) => void;
-      onViewTypeChange?: (viewType: 'bubble' | 'list') => void;
+      onViewTypeChange?: (viewType: 'trendMap' | 'list') => void;
     }) {
       const result = render(
         <BottomBar
@@ -214,7 +214,7 @@ describe('BottomBar', () => {
       expect(handlePageChange).toHaveBeenCalledWith(5);
     });
 
-    it("ListView에서 '트렌드 맵' 세그먼트 클릭 시 onViewTypeChange가 'bubble'로 호출되고 BubbleView로 복귀한다", async () => {
+    it("ListView에서 '트렌드 맵' 세그먼트 클릭 시 onViewTypeChange가 'trendMap'으로 호출되고 BubbleView로 복귀한다", async () => {
       const handleViewTypeChange = vi.fn();
       renderListView({
         currentPage: 1,
@@ -228,7 +228,7 @@ describe('BottomBar', () => {
       await user.click(screen.getByRole('button', { name: '트렌드 맵' }));
 
       expect(handleViewTypeChange).toHaveBeenCalledTimes(1);
-      expect(handleViewTypeChange).toHaveBeenCalledWith('bubble');
+      expect(handleViewTypeChange).toHaveBeenCalledWith('trendMap');
       expect(screen.getByText('포지셔닝 맵')).toBeInTheDocument();
     });
   });

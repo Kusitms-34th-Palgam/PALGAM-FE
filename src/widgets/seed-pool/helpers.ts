@@ -64,9 +64,9 @@ export function countVisibleSeeds(
   ).length;
 }
 
-// 상세 응답(§3) → InformationCard가 요구하는 props로 변환. 필요한 필드만 골라 쓴다.
+// 상세 응답(§3) → InformationRightSidebar가 요구하는 props로 변환. 필요한 필드만 골라 쓴다.
 // TODO: 실제 상세 조회 훅(hooks/queries/seed-pool)을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
-export function toInformationCardProps(
+export function toInformationRightSidebarProps(
   detail: BlockDetail,
   bookmarked: boolean
 ) {
@@ -76,6 +76,11 @@ export function toInformationCardProps(
     property: RELATION_TYPE_TO_PROPERTY[detail.relationType],
     title: detail.title,
     score: detail.overallScore,
+    // ponytail: 반복성·증가성·출처 다양성 점수는 아직 API 계약에 없음 — 임시 고정값.
+    // 백엔드 필드가 정해지면 detail.analysis에서 매핑하도록 교체한다.
+    repeatabilityScore: 90,
+    growthScore: 85,
+    sourceDiversityScore: 70,
     hashtags: detail.keywords,
     commentCount: detail.commentCount,
     latestComment: latestComment

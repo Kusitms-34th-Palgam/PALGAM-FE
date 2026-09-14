@@ -77,4 +77,38 @@ describe('Checkbox', () => {
 
     expect(getByRole('checkbox', { name: '냉장고' })).toBeInTheDocument();
   });
+
+  it('shape="circle" + checked=false일 때 기본 색상 클래스가 적용되고 아이콘은 항상 렌더된다', () => {
+    const { container } = render(<Checkbox shape="circle" />);
+    const outer = container.firstElementChild as HTMLElement;
+
+    expect(outer.className).toContain('text-foreground-tetiary');
+    expect(container.querySelector('svg')).toBeInTheDocument();
+  });
+
+  it('shape="circle" + checked=true일 때 선택 색상 클래스가 적용된다', () => {
+    const { container } = render(
+      <Checkbox shape="circle" checked onChange={() => {}} />
+    );
+    const outer = container.firstElementChild as HTMLElement;
+
+    expect(outer.className).toContain('text-foreground-primary');
+  });
+
+  it('shape="circle" + disabled + checked=true일 때 disabled 전용 스타일이 없어 default와 동일하게 유지된다', () => {
+    const { container } = render(
+      <Checkbox shape="circle" disabled checked onChange={() => {}} />
+    );
+    const outer = container.firstElementChild as HTMLElement;
+
+    expect(outer.className).toContain('text-foreground-tetiary');
+    expect(outer.className).not.toContain('text-foreground-primary');
+  });
+
+  it('shape="circle" + size="XS"일 때 아이콘에 size-4 클래스가 적용된다', () => {
+    const { container } = render(<Checkbox shape="circle" size="XS" />);
+    const icon = container.querySelector('svg');
+
+    expect(icon).toHaveClass('size-4');
+  });
 });

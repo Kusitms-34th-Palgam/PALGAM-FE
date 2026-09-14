@@ -5,7 +5,7 @@ import ExternalLinkIcon from '@/assets/icons/ExternalLinkS.svg?react';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
 
-type ComponentBookmarkListProps = {
+export type ComponentBookmarkListProps = {
   property: SeedPoolProperty;
   title: string;
   hashtags: string[];

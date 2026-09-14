@@ -8,15 +8,15 @@ import { FilterBar } from './FilterBar';
 import {
   countVisibleSeeds,
   resolveBusinessView,
-  toInformationCardProps,
+  toInformationRightSidebarProps,
 } from './helpers';
-import { InformationCard } from './InformationCard';
+import { InformationRightSidebar } from './InformationRightSidebar';
 import { SideFilter } from './SideFilter';
 import { TrendMap, type TrendMapHandle } from './TrendMap';
 
 // ponytail: 목 데이터 직접 import — API 계약(§3) 확정 시 hooks/queries로 교체
 
-// InformationCard(trendMap variant) w-[501px] + right-5(20px)와 맞춰둔다 — 하나가 바뀌면 같이 바꿔야 한다
+// InformationRightSidebar(trendMap variant) w-[501px] + right-5(20px)와 맞춰둔다 — 하나가 바뀌면 같이 바꿔야 한다
 const DETAIL_PANEL_RESERVED_WIDTH = 521;
 
 export function SeedPoolPage() {
@@ -98,12 +98,12 @@ export function SeedPoolPage() {
           onFitView={() => mapRef.current?.resetView()}
         />
         {selectedSeedId && (
-          <InformationCard
+          <InformationRightSidebar
             // ponytail: 144px = 상단 32px + (BottomBar 기본 높이 64px + bottom-4 16px + 여유 32px).
             // BottomBar 기본(뷰) 모드 높이 기준 — 선택 모드 등 더 높아지는 상태에서는 여백이 줄어든다.
             // BottomBar와 겹치는 문제가 실제로 생기면 BottomBar 높이를 ref로 측정해 반영한다.
             className="absolute top-8 right-5 max-h-[calc(100%-144px)] overflow-y-auto"
-            {...toInformationCardProps(
+            {...toInformationRightSidebarProps(
               SEED_POOL_MOCK_BLOCK_DETAIL,
               detailBookmarked
             )}

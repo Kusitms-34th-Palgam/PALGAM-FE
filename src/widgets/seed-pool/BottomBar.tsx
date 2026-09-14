@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import ArrowUndoUpLeftIcon from '@/assets/icons/ArrowUndoUpLeftM.svg?react';
 import BookmarkIcon from '@/assets/icons/BookmarkM.svg?react';
 import ChatCircleDotsIcon from '@/assets/icons/ChatCircleDotsM.svg?react';
 import ChevronLeftIcon from '@/assets/icons/ChevronLeftM.svg?react';
 import ChevronRightIcon from '@/assets/icons/ChevronRightM.svg?react';
+import ClockIcon from '@/assets/icons/ClockM.svg?react';
 import HamburgerIcon from '@/assets/icons/HamburgerM.svg?react';
 import MoreGridSmallIcon from '@/assets/icons/MoreGridSmallM.svg?react';
 import PositioningMapIcon from '@/assets/icons/PositioningMapM.svg?react';
@@ -14,11 +14,9 @@ import { PagenationItem } from '@/components/PagenationItem';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { SolidButton } from '@/components/SolidButton';
 import { TextField } from '@/components/TextField';
+import type { ViewType } from '@/types/seed-pool/viewType';
+import { useBottomBarMode } from '@/hooks/useBottomBarMode';
 import { cn } from '@/utils/cn';
-
-export type BottomBarViewType = 'bubble' | 'list';
-
-type BottomBarMode = 'view' | 'selection' | 'mapEdit' | 'mapEditAddBlock';
 
 const PAGE_WINDOW_SIZE = 4;
 
@@ -63,6 +61,8 @@ function ViewTypeTail({ selected, onViewTypeChange }: ViewTypeTailProps) {
         icon={<BookmarkIcon className="size-5" />}
         label="북마크"
       />
+      {/* 최근 본 사이드바 API 미구현 — API 나오면 onClick 연결 필요 */}
+      <BottombatItem icon={<ClockIcon className="size-5" />} label="최근 본" />
       <Divider />
       <SegmentedControl
         leftIcon={<MoreGridSmallIcon className="size-5" />}
@@ -322,7 +322,7 @@ type BottomBarProps = {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-  onViewTypeChange?: (viewType: BottomBarViewType) => void;
+  onViewTypeChange?: (viewType: ViewType) => void;
   onCreateMap?: (mapName: string) => void;
   /** 「전체 보기」 클릭 — 트렌드 맵을 화면에 맞춰 재정렬 */
   onFitView?: () => void;
@@ -340,32 +340,18 @@ export function BottomBar({
   onFitView,
   className,
 }: BottomBarProps) {
-  const [mode, setMode] = useState<BottomBarMode>('view');
-  const [viewType, setViewType] = useState<BottomBarViewType>('bubble');
-  const [mapText, setMapText] = useState('');
-
-  const backToView = () => {
-    setMode('view');
-    setMapText('');
-  };
-
-  const handleViewTypeChange = (selected: 'left' | 'right') => {
-    const next: BottomBarViewType = selected === 'left' ? 'bubble' : 'list';
-    setViewType(next);
-    onViewTypeChange?.(next);
-  };
-
-  const handleSaveMap = () => {
-    if (!mapText.trim()) return;
-    onCreateMap?.(mapText);
-    setMode('mapEditAddBlock');
-  };
-
-  const handleAddBlock = () => {
-    onClearSelection();
-    setMode('selection');
-    setMapText('');
-  };
+  const {
+    mode,
+    viewType,
+    mapText,
+    setMapText,
+    backToView,
+    startSelection,
+    startMapEdit,
+    handleViewTypeChange,
+    handleSaveMap,
+    handleAddBlock,
+  } = useBottomBarMode({ onViewTypeChange, onCreateMap, onClearSelection });
 
   if (mode === 'mapEdit') {
     return (
@@ -395,17 +381,17 @@ export function BottomBar({
         selectedCount={selectedCount}
         onClearSelection={onClearSelection}
         onBack={backToView}
-        onCreateMap={() => setMode('mapEdit')}
+        onCreateMap={startMapEdit}
         onFitView={onFitView}
         className={className}
       />
     );
   }
 
-  return viewType === 'bubble' ? (
+  return viewType === 'trendMap' ? (
     <BubbleViewBar
       onViewTypeChange={handleViewTypeChange}
-      onStartSelection={() => setMode('selection')}
+      onStartSelection={startSelection}
       onFitView={onFitView}
       className={className}
     />

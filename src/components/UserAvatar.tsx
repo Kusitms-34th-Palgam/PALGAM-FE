@@ -1,22 +1,23 @@
 import { cn } from '@/utils/cn';
 
-type ProfileSize = 'S' | 'M';
+type UserAvatarSize = 'S' | 'M' | 'L';
 
-type ProfileProps = {
+type UserAvatarProps = {
   name: string;
-  size?: ProfileSize;
+  size?: UserAvatarSize;
   className?: string;
 };
 
-const PROFILE_COLORS = [
+const USER_AVATAR_COLORS = [
   'bg-background-primary',
   'bg-foreground-normal-lighter',
   'bg-foreground-secondary-lighter',
 ] as const;
 
-const sizeStyles: Record<ProfileSize, string> = {
-  M: 'size-[32px] text-title-5',
-  S: 'size-[25px] text-caption-1',
+const sizeStyles: Record<UserAvatarSize, string> = {
+  L: 'size-20 border-4 text-[28px] font-semibold',
+  M: 'size-10 border-[2.5px] text-title-5',
+  S: 'size-8 border-2 text-caption-1',
 };
 
 // 로그인 미구현 상태라 서버가 배정한 색이 없음 — 이름 해시로 3색 중 하나를 고정 배정해 리렌더링·재방문에도 같은 색 유지
@@ -25,17 +26,17 @@ function getColorByName(name: string) {
     (acc, char) => acc + char.charCodeAt(0),
     0
   );
-  return PROFILE_COLORS[hash % PROFILE_COLORS.length];
+  return USER_AVATAR_COLORS[hash % USER_AVATAR_COLORS.length];
 }
 
-export function Profile({ name, size = 'M', className }: ProfileProps) {
+export function UserAvatar({ name, size = 'M', className }: UserAvatarProps) {
   return (
     <div
       className={cn(
-        'inline-flex items-center justify-center rounded-full',
+        'border-border-normal inline-flex items-center justify-center rounded-full',
         sizeStyles[size],
         getColorByName(name),
-        'text-foreground-normal-reverse',
+        'text-foreground-normal-reverse hover:border-border-quanternary hover:bg-background-primary-strong hover:text-foreground-tetiary-lighter',
         className
       )}
     >

@@ -2,7 +2,7 @@ import HouseIcon from '@/assets/icons/HouseM.svg?react';
 import ChatIcon from '@/assets/icons/ChatM.svg?react';
 import logoMark from '@/assets/images/LogoMark.svg';
 import { NavItem } from '@/components/NavItem';
-import { Profile } from '@/components/Profile';
+import { UserAvatar } from '@/components/UserAvatar';
 
 const NAV_ITEMS = [
   { to: '/', icon: HouseIcon, ariaLabel: 'Home' },
@@ -42,7 +42,7 @@ export function SideMenu({
           ))}
         </div>
       </div>
-      <Profile name={userName} size="M" />
+      <UserAvatar name={userName} size="M" />
     </nav>
   );
 }
