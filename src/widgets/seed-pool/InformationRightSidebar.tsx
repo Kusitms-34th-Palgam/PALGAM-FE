@@ -7,6 +7,7 @@ import { MentionText } from '@/components/MentionText';
 import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
+import { toCommentItems } from './helpers';
 import { ModalComment } from './ModalComment';
 import { ModalScore } from './ModalScore';
 import { SingleBadge } from './SingleBadge';
@@ -157,7 +158,7 @@ export function InformationRightSidebar({
               // sidebar 바깥 경계와 8px 겹치도록 역산한 -386px로 고정.
               <ModalComment
                 commentCount={commentCount}
-                comments={SEED_POOL_MOCK_COMMENTS}
+                comments={toCommentItems(SEED_POOL_MOCK_COMMENTS.items)}
                 value={commentValue}
                 onChange={setCommentValue}
                 onSubmit={() => setCommentValue('')}

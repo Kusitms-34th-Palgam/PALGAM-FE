@@ -7,7 +7,9 @@ import { RELATION_TYPE_TO_PROPERTY } from '@/constants/seedRelationType';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
 import type { BlockDetail } from '@/types/blocks/blockDetail';
+import type { BlockComment } from '@/types/comments/comments';
 import { formatDate } from '@/utils/formatDate';
+import type { CommentItem } from './ModalComment';
 
 export type BusinessView = {
   unit: SeedPoolCategory;
@@ -106,4 +108,16 @@ export function toInformationRightSidebarProps(
     })),
     bookmarked,
   };
+}
+
+// 코멘트 목록 응답(§3) → ModalComment가 요구하는 CommentItem[]로 변환.
+// TODO: 실제 코멘트 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
+export function toCommentItems(items: BlockComment[]): CommentItem[] {
+  return items.map((item) => ({
+    id: String(item.id),
+    name: item.authorName,
+    date: formatDate(item.createdAt),
+    content: item.content,
+    isMine: item.isDeletable,
+  }));
 }

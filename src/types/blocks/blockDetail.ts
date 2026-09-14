@@ -1,3 +1,5 @@
+import type { BlockComment } from '@/types/comments/comments';
+
 // 블록(트렌드 후보) 상세 조회(GET /blocks/:id) 응답. 트렌드 맵 상세 패널 외에 다른 화면에서도
 // 재사용될 계약이라 전체를 선언하고, 각 화면은 필요한 필드만 골라 쓴다. 백엔드 도메인 명칭(block)에 맞춘다.
 export type BlockDetailResponse = {
@@ -64,12 +66,4 @@ export type AnalysisNote = {
 export type BlockComments = {
   totalCount: number;
   items: BlockComment[];
-};
-
-export type BlockComment = {
-  id: number;
-  authorName: string;
-  content: string;
-  createdAt: string;
-  isDeletable: boolean;
 };
