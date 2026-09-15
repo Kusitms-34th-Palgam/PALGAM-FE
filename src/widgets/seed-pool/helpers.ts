@@ -2,11 +2,13 @@ import {
   SEED_POOL_CATEGORIES,
   type SeedPoolCategory,
 } from '@/constants/seedPoolCategories';
+import { BUSINESS_DIVISION_TO_CATEGORY } from '@/constants/seedBusinessDivision';
 import { LG_CONNECTION_TYPE_TO_LABEL } from '@/constants/seedLgConnectionType';
 import { RELATION_TYPE_TO_PROPERTY } from '@/constants/seedRelationType';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
 import type { BlockDetail } from '@/types/blocks/blockDetail';
+import type { BlockListItem } from '@/types/blocks/blockList';
 import type { BlockComment } from '@/types/comments/comments';
 import { formatDate } from '@/utils/formatDate';
 import type { CommentItem } from './ModalComment';
@@ -108,6 +110,38 @@ export function toInformationRightSidebarProps(
     })),
     bookmarked,
   };
+}
+
+// 블록 목록 응답(§3) 아이템 → ComponentList가 요구하는 props로 변환.
+// TODO: 실제 블록 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
+export function toComponentListProps(item: BlockListItem) {
+  return {
+    property: RELATION_TYPE_TO_PROPERTY[item.relationType],
+    title: item.title,
+    score: item.overallScore,
+    hashtags: item.keywords,
+    // 블록 목록 API에 아직 없는 필드 — 확정되면 매핑한다
+    source: '',
+    date: '',
+    url: '',
+  };
+}
+
+// 상단 필터 칩(property) + 사이드바 사업부 선택으로 리스트 뷰 아이템을 걸러낸다.
+// categoryId가 null이면(사이드바 미선택) 사업부 필터는 걸지 않는다 — 트렌드맵의 "전체 트렌드"와 동일한 의미.
+export function filterBlockListItems(
+  items: BlockListItem[],
+  visibleProperties: SeedPoolProperty[],
+  categoryId: string | null
+): BlockListItem[] {
+  return items.filter(
+    (item) =>
+      visibleProperties.includes(
+        RELATION_TYPE_TO_PROPERTY[item.relationType]
+      ) &&
+      (categoryId == null ||
+        BUSINESS_DIVISION_TO_CATEGORY[item.businessDivision] === categoryId)
+  );
 }
 
 // 코멘트 목록 응답(§3) → ModalComment가 요구하는 CommentItem[]로 변환.

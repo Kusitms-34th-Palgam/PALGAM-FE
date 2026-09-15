@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
 
@@ -103,5 +104,73 @@ describe('SeedPoolPage', () => {
     expect(
       screen.getByText(`${kitchenVisibleAfterFilter}개`)
     ).toBeInTheDocument();
+  });
+
+  it("'리스트' 세그먼트 클릭 시 블록 목록 항목이 리스트 행으로 렌더된다", async () => {
+    const user = userEvent.setup();
+    render(<SeedPoolPage />);
+
+    await user.click(screen.getByRole('button', { name: '리스트' }));
+
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('리스트 뷰는 페이지당 20개씩 보여주고, 총 페이지 수만큼 페이지 버튼이 렌더된다', async () => {
+    const user = userEvent.setup();
+    render(<SeedPoolPage />);
+    const totalPages = Math.ceil(SEED_POOL_MOCK_BLOCK_LIST.length / 20);
+
+    await user.click(screen.getByRole('button', { name: '리스트' }));
+
+    expect(
+      screen.getByRole('button', { name: String(totalPages) })
+    ).toBeInTheDocument();
+  });
+
+  it('1페이지에는 20개, 2페이지에는 나머지 행이 렌더된다', async () => {
+    const user = userEvent.setup();
+    render(<SeedPoolPage />);
+
+    await user.click(screen.getByRole('button', { name: '리스트' }));
+    expect(screen.getAllByText('원문 보기')).toHaveLength(20);
+
+    await user.click(screen.getByRole('button', { name: '2' }));
+    expect(screen.getAllByText('원문 보기')).toHaveLength(
+      SEED_POOL_MOCK_BLOCK_LIST.length - 20
+    );
+  });
+
+  it('리스트 뷰에서 사이드바 사업부를 선택하면 businessDivision 매핑에 따라 걸러진다 (LIVING→리빙솔루션사업부는 남고, 키친솔루션사업부는 비워진다)', async () => {
+    const user = userEvent.setup();
+    render(<SeedPoolPage />);
+
+    await user.click(screen.getByRole('button', { name: '리스트' }));
+
+    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
+    ).toBeInTheDocument();
+
+    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
+    await user.click(getCheckboxByLabel('키친솔루션사업부'));
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
+    ).not.toBeInTheDocument();
+  });
+
+  it('리스트 뷰에서 상단 필터로 모든 항목이 걸러지면 빈 화면이 되고 총 페이지는 1로 보정된다', async () => {
+    const user = userEvent.setup();
+    render(<SeedPoolPage />);
+
+    await user.click(screen.getByRole('button', { name: '리스트' }));
+    // mock 블록은 전부 relationType 'INNOVATION'(혁신사업)이라, 이 칩을 끄면 리스트가 비어야 한다
+    await user.click(screen.getByRole('button', { name: '혁신사업' }));
+
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '2' })).not.toBeInTheDocument();
   });
 });

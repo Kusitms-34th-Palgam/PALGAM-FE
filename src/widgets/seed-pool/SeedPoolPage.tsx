@@ -1,13 +1,19 @@
 import { useMemo, useRef, useState } from 'react';
 import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
+import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { ViewType } from '@/types/seed-pool/viewType';
+import { cn } from '@/utils/cn';
 import { BottomBar } from './BottomBar';
+import { ComponentList } from './ComponentList';
 import { FilterBar } from './FilterBar';
 import {
   countVisibleSeeds,
+  filterBlockListItems,
   resolveBusinessView,
+  toComponentListProps,
   toInformationRightSidebarProps,
 } from './helpers';
 import { InformationRightSidebar } from './InformationRightSidebar';
@@ -19,9 +25,13 @@ import { TrendMap, type TrendMapHandle } from './TrendMap';
 // InformationRightSidebar(trendMap variant) w-[501px] + right-5(20px)와 맞춰둔다 — 하나가 바뀌면 같이 바꿔야 한다
 const DETAIL_PANEL_RESERVED_WIDTH = 521;
 
+// 블록 목록 API 응답 예시의 기본 페이지 크기(size: 20)에 맞춘 값
+const LIST_PAGE_SIZE = 20;
+
 export function SeedPoolPage() {
   const [selectedCount, setSelectedCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
+  const [viewType, setViewType] = useState<ViewType>('trendMap');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectedProperties, setSelectedProperties] = useState<
     SeedPoolProperty[]
@@ -47,15 +57,49 @@ export function SeedPoolPage() {
     [view, selectedProperties]
   );
 
+  const filteredListItems = useMemo(
+    () =>
+      filterBlockListItems(
+        SEED_POOL_MOCK_BLOCK_LIST,
+        selectedProperties,
+        view?.unit.id ?? null
+      ),
+    [selectedProperties, view]
+  );
+  const totalPages = Math.max(
+    Math.ceil(filteredListItems.length / LIST_PAGE_SIZE),
+    1
+  );
+  // 필터로 페이지 수가 줄어도 currentPage가 범위를 벗어나 빈 화면이 되지 않게 클램프
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedListItems = filteredListItems.slice(
+    (safePage - 1) * LIST_PAGE_SIZE,
+    safePage * LIST_PAGE_SIZE
+  );
+
   return (
     <div className="flex h-full bg-gray-200">
       <SideFilter onSelectedIdsChange={setSelectedIds} />
       <div className="relative flex-1 overflow-hidden">
         <div
-          key={view?.unit.id ?? 'all'}
-          className="absolute inset-0 animate-[seed-pool-fade-in_150ms_ease-out]"
+          // 리스트는 사업부 선택과 무관한 데이터라 key를 view.unit.id에 걸면 사업부를 바꿀
+          // 때마다 내용이 그대로인데도 매번 리마운트되어 페이드인이 깜빡인다 — 리스트일 땐
+          // 고정 key로 둬 필터 결과만 자연스럽게 갱신되게 한다.
+          key={
+            viewType === 'list' ? 'list' : `trendMap-${view?.unit.id ?? 'all'}`
+          }
+          className={cn(
+            'absolute inset-0 animate-[seed-pool-fade-in_150ms_ease-out]',
+            viewType === 'list' && 'bg-background-normal'
+          )}
         >
-          {view ? (
+          {viewType === 'list' ? (
+            <div className="h-full overflow-y-auto px-40 pt-15.25 pb-20.75">
+              {pagedListItems.map((item) => (
+                <ComponentList key={item.id} {...toComponentListProps(item)} />
+              ))}
+            </div>
+          ) : view ? (
             <TrendMap
               ref={mapRef}
               seeds={view.seeds}
@@ -85,19 +129,30 @@ export function SeedPoolPage() {
           )}
         </div>
         <FilterBar
-          className="absolute top-0 left-0"
+          // 생김새(패딩/gap/정렬/배경)는 FilterBar의 variant가 맡는다 — 여기서는 위치만 지정.
+          // 리스트는 Figma 컨텐츠 박스의 좌우 160px(px-40) 인셋 안에 위치(node 1919:24311).
+          variant={viewType === 'list' ? 'list' : 'trendMap'}
+          className={cn(
+            'absolute top-0',
+            viewType === 'list' ? 'right-40 left-40' : 'left-0'
+          )}
           onSelectedPropertiesChange={setSelectedProperties}
         />
         <BottomBar
           className="absolute bottom-4 left-1/2 -translate-x-1/2"
           selectedCount={selectedCount}
           onClearSelection={() => setSelectedCount(0)}
-          currentPage={currentPage}
-          totalPages={1}
+          currentPage={safePage}
+          totalPages={totalPages}
           onPageChange={setCurrentPage}
+          onViewTypeChange={(next) => {
+            setViewType(next);
+            // 트렌드맵의 상세보기(선택 상태)는 트렌드맵 전용 — 리스트로 전환하면 닫는다
+            setSelectedSeedId(null);
+          }}
           onFitView={() => mapRef.current?.resetView()}
         />
-        {selectedSeedId && (
+        {viewType === 'trendMap' && selectedSeedId && (
           <InformationRightSidebar
             // ponytail: 144px = 상단 32px + (BottomBar 기본 높이 64px + bottom-4 16px + 여유 32px).
             // BottomBar 기본(뷰) 모드 높이 기준 — 선택 모드 등 더 높아지는 상태에서는 여백이 줄어든다.
