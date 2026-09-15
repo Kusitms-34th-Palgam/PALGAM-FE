@@ -72,6 +72,16 @@ describe('ChipButton', () => {
     expect(screen.getByRole('button')).toHaveClass('p-2.5', 'text-body-4');
   });
 
+  it('size="XS"이면 XS 사이즈 클래스가 적용된다', () => {
+    render(<ChipButton size="XS">칩</ChipButton>);
+
+    expect(screen.getByRole('button')).toHaveClass(
+      'px-2.5',
+      'py-1',
+      'text-body-4'
+    );
+  });
+
   it('selected=false(기본)이면 비선택 배경·텍스트 클래스가 적용된다', () => {
     render(<ChipButton>칩</ChipButton>);
 

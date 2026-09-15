@@ -1,4 +1,4 @@
-import { SingleBadge } from '@/widgets/seed-pool/SingleBadge';
+import { SingleBadge } from '@/components/SingleBadge';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
 

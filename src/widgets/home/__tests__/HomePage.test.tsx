@@ -1,0 +1,97 @@
+import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+} from '@tanstack/react-router';
+import { HomePage } from '@/widgets/home/HomePage';
+
+// SeedWatchList가 useNavigate로 /seed-pool 이동을 시도하므로 RouterProvider 컨텍스트가 필요하다
+function renderHomePage() {
+  const rootRoute = createRootRoute({ component: HomePage });
+  const seedPoolRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/seed-pool',
+    component: () => <div>seed-pool page</div>,
+  });
+  const router = createRouter({
+    routeTree: rootRoute.addChildren([seedPoolRoute]),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  });
+
+  return render(<RouterProvider router={router} />);
+}
+
+describe('HomePage', () => {
+  it('HomeGreeting에 목 데이터가 전달되어 방문 문구와 마지막 방문일이 렌더된다', async () => {
+    renderHomePage();
+
+    expect(
+      await screen.findByText(
+        '지난 방문 이후 새롭게 주목할 시드가 6개 있습니다.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText('마지막 방문: 2026-08-29')).toBeInTheDocument();
+  });
+
+  it('WeeklySummary에 목 데이터가 전달되어 인사이트 제목과 Signal 배지 3종이 렌더된다', async () => {
+    renderHomePage();
+
+    expect(await screen.findByText('이번 주 동향')).toBeInTheDocument();
+    expect(screen.getByText('신규 Signal')).toBeInTheDocument();
+    expect(screen.getByText('급상승 Signal')).toBeInTheDocument();
+    expect(screen.getByText('고득점 Signal')).toBeInTheDocument();
+  });
+
+  it('SeedWatchList에 목 데이터 4개 항목이 전달되어 렌더된다', async () => {
+    renderHomePage();
+
+    expect(await screen.findByText('주목할 시드')).toBeInTheDocument();
+    expect(screen.getAllByText('반려동물 털 전용 캡슐 청소기')).toHaveLength(4);
+  });
+
+  it('TopRanking에 목 데이터가 전달되어 제목·탭 라벨·초기 탭 항목이 렌더된다', async () => {
+    renderHomePage();
+
+    expect(await screen.findByText('주요 순위')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /주요 제품/ })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /주요 키워드/ })
+    ).toBeInTheDocument();
+    expect(screen.getByText('건조기')).toBeInTheDocument();
+  });
+
+  it('CumulativeTrend에 목 데이터와 기본 periodUnit이 전달되어 렌더된다', async () => {
+    renderHomePage();
+
+    expect(
+      await screen.findByRole('button', { name: '주간' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('8월 1주')).toBeInTheDocument();
+    expect(screen.getByText('8월 4주')).toBeInTheDocument();
+  });
+
+  it('CategoryHeatmap에 목 데이터가 전달되어 카테고리와 채널이 렌더된다', async () => {
+    renderHomePage();
+
+    expect(await screen.findByText('카테고리 채널 히트맵')).toBeInTheDocument();
+    expect(screen.getByText('Care')).toBeInTheDocument();
+    expect(screen.getAllByText('와디즈')).toHaveLength(6);
+  });
+
+  it('CumulativeTrend 기간 단위를 변경하면 HomePage가 관리하는 state가 트리거 라벨에 반영된다', async () => {
+    const user = userEvent.setup();
+    renderHomePage();
+
+    const periodTrigger = await screen.findByRole('button', { name: '주간' });
+    await user.click(periodTrigger);
+    await user.click(screen.getByRole('menuitem', { name: '월간' }));
+
+    expect(screen.getByRole('button', { name: '월간' })).toBeInTheDocument();
+  });
+});

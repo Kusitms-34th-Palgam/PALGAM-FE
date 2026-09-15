@@ -3,7 +3,7 @@ import InfoIcon from '@/assets/icons/InfoL.svg?react';
 import { Checkbox } from '@/components/Checkbox';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
-import { SingleBadge } from './SingleBadge';
+import { SingleBadge } from '@/components/SingleBadge';
 
 type ComponentListProps = {
   property: SeedPoolProperty;

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { SingleBadge } from '@/widgets/seed-pool/SingleBadge';
+import { SingleBadge } from '@/components/SingleBadge';
 
 describe('SingleBadge', () => {
   it('property만 전달하면 기본값(size=M, tone=Strong) 클래스가 적용된다', () => {
