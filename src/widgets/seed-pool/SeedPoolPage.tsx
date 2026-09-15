@@ -51,6 +51,15 @@ export function SeedPoolPage() {
     [view, selectedProperties]
   );
 
+  // 사업부·상단 필터가 바뀌면 이전 필터 기준으로 보던 페이지가 아니라 1페이지부터 보여준다.
+  // (렌더 중 상태 조정 패턴 — effect로 setState하면 리렌더가 한 번 더 발생한다)
+  const filterKey = `${view?.unit.id ?? 'all'}|${selectedProperties.join(',')}`;
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (prevFilterKey !== filterKey) {
+    setPrevFilterKey(filterKey);
+    setCurrentPage(1);
+  }
+
   const filteredListItems = useMemo(
     () =>
       filterBlockListItems(

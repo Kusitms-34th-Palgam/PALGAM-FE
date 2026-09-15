@@ -170,6 +170,27 @@ describe('SeedPoolPage', () => {
     );
   });
 
+  it('리스트 뷰에서 2페이지를 보다가 사업부를 선택하면(페이지 수가 그대로여도) 1페이지로 리셋된다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByRole('button', { name: '2' }));
+    expect(screen.getByRole('button', { name: '2' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+
+    // 리빙솔루션사업부는 목 블록 전부(32개, 2페이지)와 매핑되어 페이지 수는 그대로다 —
+    // 그래도 필터가 바뀌었으니 1페이지로 돌아가야 한다 (범위 클램프만으로는 안 걸리는 경우)
+    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
+
+    expect(screen.getByRole('button', { name: '1' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+  });
+
   it('리스트 뷰에서 사이드바 사업부를 선택하면 businessDivision 매핑에 따라 걸러진다 (LIVING→리빙솔루션사업부는 남고, 키친솔루션사업부는 비워진다)', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
