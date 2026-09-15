@@ -9,6 +9,7 @@ import {
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
+import { centerRectOffset } from '@/utils/centerRectOffset';
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import {
   CELL_PX,
@@ -106,15 +107,12 @@ export function TrendMap({
   const centerBlock = (blockEl: HTMLElement) => {
     const canvasRect = canvasRef.current?.getBoundingClientRect();
     if (!canvasRect) return;
-    const blockRect = blockEl.getBoundingClientRect();
-    panBy(
-      canvasRect.left +
-        (canvasRect.width - panelReservedWidth) / 2 -
-        (blockRect.left + blockRect.width / 2),
-      canvasRect.top +
-        canvasRect.height / 2 -
-        (blockRect.top + blockRect.height / 2)
+    const { dx, dy } = centerRectOffset(
+      canvasRect,
+      blockEl.getBoundingClientRect(),
+      panelReservedWidth
     );
+    panBy(dx, dy);
   };
 
   return (
