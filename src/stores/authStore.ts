@@ -40,13 +40,21 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'auth-storage',
-      // autoLogin이 아니면 refreshToken은 저장소에 남기지 않고 메모리에만 둔다(탭 종료 시 소멸)
-      partialize: (state) => ({
-        accessToken: state.accessToken,
-        refreshToken: state.autoLogin ? state.refreshToken : null,
-        user: state.user,
-        autoLogin: state.autoLogin,
-      }),
+      // autoLogin이 아니면 아무것도 저장소에 남기지 않고 메모리에만 둔다(탭 종료 시 소멸)
+      partialize: (state) =>
+        state.autoLogin
+          ? {
+              accessToken: state.accessToken,
+              refreshToken: state.refreshToken,
+              user: state.user,
+              autoLogin: state.autoLogin,
+            }
+          : {
+              accessToken: null,
+              refreshToken: null,
+              user: null,
+              autoLogin: false,
+            },
     }
   )
 );
