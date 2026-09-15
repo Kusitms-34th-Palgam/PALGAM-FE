@@ -7,7 +7,9 @@ import {
   type Ref,
 } from 'react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
+import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
+import { centerRectOffset } from '@/utils/centerRectOffset';
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import {
   CELL_PX,
@@ -33,6 +35,15 @@ type TrendMapProps = {
   frame?: TrendMapFrame;
   /** null/미전달이면 전부 표시. 배열이면 product가 목록에 없는 블록을 그 자리에서 숨긴다 */
   visibleProducts?: string[] | null;
+  /** null/미전달이면 전부 표시. 배열이면 property가 목록에 없는 블록을 그 자리에서 숨긴다 */
+  visibleProperties?: SeedPoolProperty[] | null;
+  /** 상세 패널에 표시 중인 블록 id (§7.5) */
+  selectedSeedId?: string | null;
+  onSeedClick?: (id: string) => void;
+  /** 블록이 아닌 빈 영역 클릭 시 (상세 패널 닫기) */
+  onEmptyClick?: () => void;
+  /** 우측에 겹치는 패널 너비(px) — 있으면 블록 클릭 시 그만큼 뺀 가시 영역 중앙으로 이동 */
+  panelReservedWidth?: number;
   ref?: Ref<TrendMapHandle>;
 };
 
@@ -41,6 +52,11 @@ export function TrendMap({
   layoutMode = 'centered',
   frame,
   visibleProducts,
+  visibleProperties,
+  selectedSeedId,
+  onSeedClick,
+  onEmptyClick,
+  panelReservedWidth = 0,
   ref,
 }: TrendMapProps) {
   const layout = useMemo(
@@ -82,12 +98,34 @@ export function TrendMap({
     ref: canvasRef,
     transform,
     reset,
+    panBy,
+    wasDragging,
   } = useCanvasPanZoom(contentWidth, contentHeight);
   useImperativeHandle(ref, () => ({ resetView: reset }), [reset]);
+
+  // 클릭한 블록을 (우측 패널을 뺀) 가시 영역 중앙으로 이동
+  const centerBlock = (blockEl: HTMLElement) => {
+    const canvasRect = canvasRef.current?.getBoundingClientRect();
+    if (!canvasRect) return;
+    const { dx, dy } = centerRectOffset(
+      canvasRect,
+      blockEl.getBoundingClientRect(),
+      panelReservedWidth
+    );
+    panBy(dx, dy);
+  };
 
   return (
     <div
       ref={canvasRef}
+      onClick={(e) => {
+        // 블록(버튼) 클릭은 그 자체 onClick으로 처리하고, 빈 영역 클릭만 상세 패널을 닫는다.
+        // 드래그(팬) 직후 발생하는 click은 제외 — 패널을 열어둔 채 캔버스를 둘러보다 손을
+        // 뗀 순간 패널이 닫혀버리는 것을 막는다.
+        if ((e.target as HTMLElement).closest('button')) return;
+        if (wasDragging.current) return;
+        onEmptyClick?.();
+      }}
       className="absolute inset-0 cursor-grab touch-none overflow-hidden active:cursor-grabbing"
     >
       <div
@@ -117,8 +155,10 @@ export function TrendMap({
               <div
                 key={block.id}
                 hidden={
-                  visibleProducts != null &&
-                  !visibleProducts.includes(seed.product)
+                  (visibleProducts != null &&
+                    !visibleProducts.includes(seed.product)) ||
+                  (visibleProperties != null &&
+                    !visibleProperties.includes(seed.property))
                 }
                 className="absolute"
                 style={{
@@ -132,6 +172,11 @@ export function TrendMap({
                   score={seed.score}
                   item={seed.name}
                   product={seed.product}
+                  selected={seed.id === selectedSeedId}
+                  onClick={(e) => {
+                    onSeedClick?.(seed.id);
+                    centerBlock(e.currentTarget);
+                  }}
                 />
               </div>
             );

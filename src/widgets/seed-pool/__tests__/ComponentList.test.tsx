@@ -7,20 +7,17 @@ const baseProps = {
   title: 'AI 냉장고',
   score: 85,
   hashtags: ['가전', 'AI'],
-  source: '테크뉴스',
   date: '2026.09.01',
-  url: 'https://example.com/article',
 };
 
 describe('ComponentList', () => {
-  it('기본 props(title, score, hashtags, source, date)가 화면에 그대로 렌더된다', () => {
+  it('기본 props(title, score, hashtags, date)가 화면에 그대로 렌더된다', () => {
     render(<ComponentList {...baseProps} />);
 
     expect(screen.getByText('AI 냉장고')).toBeInTheDocument();
     expect(screen.getByText('85점')).toBeInTheDocument();
     expect(screen.getByText('가전')).toBeInTheDocument();
     expect(screen.getByText('AI')).toBeInTheDocument();
-    expect(screen.getByText('테크뉴스')).toBeInTheDocument();
     expect(screen.getByText('2026.09.01')).toBeInTheDocument();
   });
 
@@ -28,15 +25,6 @@ describe('ComponentList', () => {
     render(<ComponentList {...baseProps} property="혁신사업" />);
 
     expect(screen.getByText('혁신사업')).toBeInTheDocument();
-  });
-
-  it('url이 원문 보기 링크의 href로 연결되고 새 탭으로 열린다', () => {
-    render(<ComponentList {...baseProps} />);
-
-    const link = screen.getByRole('link', { name: /원문 보기/ });
-    expect(link).toHaveAttribute('href', baseProps.url);
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noreferrer');
   });
 
   it('select 기본값(false)이면 체크박스가 렌더되지 않는다', () => {

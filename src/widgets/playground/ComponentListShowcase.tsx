@@ -13,18 +13,14 @@ export function ComponentListShowcase() {
         title="1인 가구 소형 식기세척기 반복 검색 및 구매 전환"
         score={82}
         hashtags={HASHTAGS}
-        source="쿠팡"
         date="2026-08-27"
-        url="https://example.com"
       />
       <ComponentList
         property="혁신사업"
         title="1인 가구 소형 식기세척기 반복 검색 및 구매 전환"
         score={82}
         hashtags={HASHTAGS}
-        source="쿠팡"
         date="2026-08-27"
-        url="https://example.com"
         select
         checked={checked}
         onCheckedChange={setChecked}

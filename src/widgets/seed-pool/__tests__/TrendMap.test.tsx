@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import type { Seed } from '@/types/seed-pool/seed';
 import { CELL_PX } from '@/utils/seedPoolLayout';
 import { TrendMap } from '@/widgets/seed-pool/TrendMap';
@@ -94,5 +95,113 @@ describe('TrendMap', () => {
 
     expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(container.querySelectorAll('div[hidden]')).toHaveLength(2);
+  });
+
+  it('visibleProperties에 없는 property의 블록은 접근 트리에서 숨긴다 (DOM에는 남음)', () => {
+    const { container } = render(
+      <TrendMap
+        seeds={[
+          makeSeed({ id: 'a', property: '미래사업' }),
+          makeSeed({ id: 'b', property: '혁신사업' }),
+          makeSeed({ id: 'c', property: '혁신사업' }),
+        ]}
+        visibleProperties={['미래사업']}
+      />
+    );
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(container.querySelectorAll('div[hidden]')).toHaveLength(2);
+  });
+
+  it('visibleProducts·visibleProperties를 함께 주면 둘 중 하나라도 안 맞는 블록은 숨긴다', () => {
+    const { container } = render(
+      <TrendMap
+        seeds={[
+          makeSeed({ id: 'match', product: '냉장고', property: '미래사업' }),
+          makeSeed({
+            id: 'wrong-product',
+            product: '정수기',
+            property: '미래사업',
+          }),
+          makeSeed({
+            id: 'wrong-property',
+            product: '냉장고',
+            property: '혁신사업',
+          }),
+        ]}
+        visibleProducts={['냉장고']}
+        visibleProperties={['미래사업']}
+      />
+    );
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(container.querySelectorAll('div[hidden]')).toHaveLength(2);
+  });
+
+  it('블록을 클릭하면 onSeedClick이 해당 seed id로 호출되고 onEmptyClick은 호출되지 않는다', async () => {
+    const user = userEvent.setup();
+    const onSeedClick = vi.fn();
+    const onEmptyClick = vi.fn();
+    render(
+      <TrendMap
+        seeds={[makeSeed({ id: 'a' })]}
+        onSeedClick={onSeedClick}
+        onEmptyClick={onEmptyClick}
+      />
+    );
+
+    await user.click(screen.getByRole('button'));
+
+    expect(onSeedClick).toHaveBeenCalledWith('a');
+    expect(onEmptyClick).not.toHaveBeenCalled();
+  });
+
+  it('selectedSeedId와 일치하는 블록은 aria-current가 true다', () => {
+    render(
+      <TrendMap
+        seeds={[makeSeed({ id: 'a' }), makeSeed({ id: 'b' })]}
+        selectedSeedId="a"
+      />
+    );
+
+    expect(screen.getAllByRole('button')[0]).toHaveAttribute(
+      'aria-current',
+      'true'
+    );
+    expect(screen.getAllByRole('button')[1]).not.toHaveAttribute(
+      'aria-current'
+    );
+  });
+
+  it('블록이 아닌 빈 영역을 클릭하면 onEmptyClick이 호출된다', () => {
+    const onEmptyClick = vi.fn();
+    const { container } = render(
+      <TrendMap seeds={[makeSeed({ id: 'a' })]} onEmptyClick={onEmptyClick} />
+    );
+
+    fireEvent.click(container.firstChild as HTMLElement);
+
+    expect(onEmptyClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('캔버스를 드래그(팬)한 직후 발생하는 클릭은 onEmptyClick을 호출하지 않는다', () => {
+    // 회귀 테스트: 패널을 열어둔 채 캔버스를 둘러보다 손을 떼는 순간 상세 패널이 닫히는 버그 방지
+    const onEmptyClick = vi.fn();
+    const { container } = render(
+      <TrendMap seeds={[makeSeed({ id: 'a' })]} onEmptyClick={onEmptyClick} />
+    );
+    const canvas = container.firstChild as HTMLElement;
+
+    fireEvent.pointerDown(canvas, {
+      button: 0,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+    });
+    fireEvent.pointerMove(canvas, { buttons: 1, clientX: 140, clientY: 180 });
+    fireEvent.pointerUp(canvas, { pointerId: 1 });
+    fireEvent.click(canvas);
+
+    expect(onEmptyClick).not.toHaveBeenCalled();
   });
 });

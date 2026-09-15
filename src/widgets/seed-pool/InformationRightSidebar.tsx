@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import ExternalLinkIcon from '@/assets/icons/ExternalLinkS.svg?react';
 import InfoIcon from '@/assets/icons/InfoL.svg?react';
 import { Badge } from '@/components/Badge';
-import { BulletList } from '@/components/BulletList';
+import { BulletList, type BulletItem } from '@/components/BulletList';
 import { IconButton } from '@/components/IconButton';
 import { MentionText } from '@/components/MentionText';
 import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
+import { toCommentItems } from './helpers';
 import { ModalComment } from './ModalComment';
 import { ModalScore } from './ModalScore';
 import { SingleBadge } from '@/components/SingleBadge';
@@ -25,7 +25,6 @@ type InformationRightSidebarProps = {
   variant?: InformationRightSidebarVariant;
   property: SeedPoolProperty;
   title: string;
-  url: string;
   score: number;
   repeatabilityScore: number;
   growthScore: number;
@@ -34,11 +33,13 @@ type InformationRightSidebarProps = {
   commentCount: number;
   latestComment?: LatestComment;
   onViewAllCommentsClick?: () => void;
-  connectionBadgeText: string;
-  technology: string;
-  product: string;
-  whyTrending: string[];
-  competitorStartup: string[];
+  /** 셋 다 없으면 LG Connection 박스를 렌더하지 않는다 — 백엔드 필드 미확정 */
+  connectionBadgeText?: string;
+  technology?: string;
+  product?: string;
+  whyTrending: BulletItem[];
+  /** 없으면 Competitor & Startup 박스를 렌더하지 않는다 — 백엔드 필드 미확정 */
+  competitorStartup?: BulletItem[];
   bookmarked?: boolean;
   onBookmarkClick?: () => void;
   className?: string;
@@ -48,7 +49,6 @@ export function InformationRightSidebar({
   variant = 'trendMap',
   property,
   title,
-  url,
   score,
   repeatabilityScore,
   growthScore,
@@ -67,6 +67,7 @@ export function InformationRightSidebar({
   className,
 }: InformationRightSidebarProps) {
   const isList = variant === 'list';
+  const hasConnection = Boolean(connectionBadgeText || technology || product);
   const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
   const [commentValue, setCommentValue] = useState('');
 
@@ -90,18 +91,7 @@ export function InformationRightSidebar({
             />
           </div>
           <div className="flex w-full flex-col gap-2">
-            <div className="flex w-full items-center justify-between">
-              <p className="text-title-2 text-foreground-normal">{title}</p>
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground-tetiary flex shrink-0 items-center gap-0.5"
-              >
-                <ExternalLinkIcon aria-hidden="true" className="size-4" />
-                <span className="text-body-5 whitespace-nowrap">원문 보기</span>
-              </a>
-            </div>
+            <p className="text-title-2 text-foreground-normal">{title}</p>
             {/* -mx-5/px-5로 sidebar의 px-5를 상쇄해, 이 wrapper의 바깥 경계가 sidebar 자체의 바깥 경계와 정확히 일치하도록 만든다 (ModalScore의 8px 겹침 기준을 div가 아닌 sidebar로 잡기 위함). */}
             <div className="group relative -mx-5 px-5">
               <div className="group-hover:bg-background-secondary -mx-2 flex w-fit items-center gap-1 px-2 py-1.5 group-hover:rounded-lg">
@@ -168,7 +158,7 @@ export function InformationRightSidebar({
               // sidebar 바깥 경계와 8px 겹치도록 역산한 -386px로 고정.
               <ModalComment
                 commentCount={commentCount}
-                comments={SEED_POOL_MOCK_COMMENTS}
+                comments={toCommentItems(SEED_POOL_MOCK_COMMENTS.items)}
                 value={commentValue}
                 onChange={setCommentValue}
                 onSubmit={() => setCommentValue('')}
@@ -201,32 +191,36 @@ export function InformationRightSidebar({
         </div>
 
         <div className="flex w-full flex-col gap-3">
-          <div className="bg-background-primary-lighter flex w-full flex-col gap-2 rounded-lg p-3">
-            <div className="flex w-full items-center justify-between">
-              <p className="text-body-4 text-foreground-tetiary flex-1">
-                LG Connection
-              </p>
-              <Badge size="S">{connectionBadgeText}</Badge>
-            </div>
-            <div className="flex w-full flex-col gap-1">
-              <div className="flex w-full items-center gap-3">
-                <p className="text-body-4 text-foreground-tetiary shrink-0 whitespace-nowrap">
-                  보유 기술
+          {hasConnection && (
+            <div className="bg-background-primary-lighter flex w-full flex-col gap-2 rounded-lg p-3">
+              <div className="flex w-full items-center justify-between">
+                <p className="text-body-4 text-foreground-tetiary flex-1">
+                  LG Connection
                 </p>
-                <p className="text-body-4 text-foreground-secondary min-w-0 flex-1">
-                  {technology}
-                </p>
+                {connectionBadgeText && (
+                  <Badge size="S">{connectionBadgeText}</Badge>
+                )}
               </div>
-              <div className="flex w-full items-center gap-3">
-                <p className="text-body-4 text-foreground-tetiary shrink-0 whitespace-nowrap">
-                  보유 제품
-                </p>
-                <p className="text-body-4 text-foreground-secondary min-w-0 flex-1">
-                  {product}
-                </p>
+              <div className="flex w-full flex-col gap-1">
+                <div className="flex w-full items-center gap-3">
+                  <p className="text-body-4 text-foreground-tetiary shrink-0 whitespace-nowrap">
+                    보유 기술
+                  </p>
+                  <p className="text-body-3 text-foreground-secondary min-w-0 flex-1">
+                    {technology}
+                  </p>
+                </div>
+                <div className="flex w-full items-center gap-3">
+                  <p className="text-body-4 text-foreground-tetiary shrink-0 whitespace-nowrap">
+                    보유 제품
+                  </p>
+                  <p className="text-body-3 text-foreground-secondary min-w-0 flex-1">
+                    {product}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           <div className="bg-background-secondary flex w-full flex-col gap-2 rounded-lg p-3">
             <p className="text-body-4 text-foreground-tetiary w-full">
@@ -235,12 +229,14 @@ export function InformationRightSidebar({
             <BulletList items={whyTrending} />
           </div>
 
-          <div className="bg-background-secondary flex w-full flex-col gap-2 rounded-lg p-3">
-            <p className="text-body-4 text-foreground-tetiary w-full">
-              {`Competitor & Startup`}
-            </p>
-            <BulletList items={competitorStartup} />
-          </div>
+          {competitorStartup && (
+            <div className="bg-background-secondary flex w-full flex-col gap-2 rounded-lg p-3">
+              <p className="text-body-4 text-foreground-tetiary w-full">
+                {`Competitor & Startup`}
+              </p>
+              <BulletList items={competitorStartup} />
+            </div>
+          )}
         </div>
       </div>
 

@@ -42,6 +42,15 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
     fit();
   }, [fit]);
 
+  // 화면 px 단위로 팬 이동 (스케일과 무관 — translate는 스케일 이후 적용된다)
+  const panBy = useCallback((dx: number, dy: number) => {
+    setTransform((t) => ({ ...t, x: t.x + dx, y: t.y + dy }));
+  }, []);
+
+  // 직전 포인터 상호작용이 드래그(임계값 초과)였는지 — 빈 영역 click 핸들러가 드래그 후
+  // 발생하는 click까지 "빈 화면 클릭"으로 오인해 상세 패널을 닫아버리는 것을 막는 데 쓴다
+  const wasDragging = useRef(false);
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -77,6 +86,7 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
       if (e.button !== 0) return;
       origin = { x: e.clientX, y: e.clientY, id: e.pointerId };
       panning = false;
+      wasDragging.current = false;
     };
     const onPointerMove = (e: PointerEvent) => {
       if (!origin) return;
@@ -90,6 +100,7 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
       if (!panning) {
         if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
         panning = true;
+        wasDragging.current = true;
         // 임계값을 넘은 시점에만 캡처 — 그 전 클릭은 안쪽 요소로 그대로 전달된다
         if (typeof el.setPointerCapture === 'function') {
           el.setPointerCapture(origin.id);
@@ -113,5 +124,5 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
     };
   }, []);
 
-  return { ref, transform, reset: fit };
+  return { ref, transform, reset: fit, panBy, wasDragging };
 }

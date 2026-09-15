@@ -29,7 +29,6 @@ export function InformationRightSidebarShowcase() {
         variant="trendMap"
         property="혁신사업"
         title="신발 전용 소형 건조기"
-        url="https://example.com"
         score={82}
         repeatabilityScore={90}
         growthScore={85}
@@ -50,7 +49,6 @@ export function InformationRightSidebarShowcase() {
           variant="list"
           property="혁신사업"
           title="신발 전용 소형 건조기"
-          url="https://example.com"
           score={82}
           repeatabilityScore={90}
           growthScore={85}

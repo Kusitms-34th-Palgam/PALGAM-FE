@@ -1,15 +1,27 @@
+import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 
 function Harness({ w = 1000, h = 1000 }: { w?: number; h?: number }) {
-  const { ref, transform, reset } = useCanvasPanZoom(w, h);
+  const { ref, transform, reset, panBy, wasDragging } = useCanvasPanZoom(w, h);
+  const [draggingText, setDraggingText] = useState('unknown');
   return (
     <div data-testid="viewport" ref={ref}>
       <span data-testid="transform">
         {transform.scale}|{transform.x}|{transform.y}
       </span>
+      <span data-testid="dragging">{draggingText}</span>
       <button type="button" onClick={reset}>
         reset
+      </button>
+      <button type="button" onClick={() => panBy(30, -20)}>
+        panBy
+      </button>
+      <button
+        type="button"
+        onClick={() => setDraggingText(String(wasDragging.current))}
+      >
+        check-dragging
       </button>
     </div>
   );
@@ -196,5 +208,67 @@ describe('useCanvasPanZoom', () => {
 
     rerender(<Harness w={1000} h={1400} />);
     expect(readTransform()).toMatchObject({ x: 50, y: 50 });
+  });
+
+  it('panBy(dx, dy)를 호출하면 scale과 무관하게 x/y가 그만큼 더해진다', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByText('panBy'));
+    expect(readTransform()).toMatchObject({ x: 30, y: -20 });
+  });
+
+  it('임계값 미만으로 움직이면 wasDragging은 false로 유지된다', () => {
+    render(<Harness />);
+    const viewport = screen.getByTestId('viewport');
+    fireEvent.pointerDown(viewport, {
+      button: 0,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+    });
+    fireEvent.pointerMove(viewport, { buttons: 1, clientX: 102, clientY: 101 });
+    fireEvent.pointerUp(viewport, { pointerId: 1 });
+
+    fireEvent.click(screen.getByText('check-dragging'));
+    expect(screen.getByTestId('dragging')).toHaveTextContent('false');
+  });
+
+  it('임계값 이상으로 움직이면 wasDragging이 true가 되고 pointerup 후에도 유지된다', () => {
+    render(<Harness />);
+    const viewport = screen.getByTestId('viewport');
+    fireEvent.pointerDown(viewport, {
+      button: 0,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+    });
+    fireEvent.pointerMove(viewport, { buttons: 1, clientX: 140, clientY: 180 });
+    fireEvent.pointerUp(viewport, { pointerId: 1 });
+
+    fireEvent.click(screen.getByText('check-dragging'));
+    expect(screen.getByTestId('dragging')).toHaveTextContent('true');
+  });
+
+  it('드래그로 wasDragging이 true가 된 뒤에도 다음 pointerdown 시 false로 리셋된다', () => {
+    render(<Harness />);
+    const viewport = screen.getByTestId('viewport');
+    fireEvent.pointerDown(viewport, {
+      button: 0,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+    });
+    fireEvent.pointerMove(viewport, { buttons: 1, clientX: 140, clientY: 180 });
+    fireEvent.pointerUp(viewport, { pointerId: 1 });
+
+    // 새 상호작용 시작 — 클릭(블록 상세 열기 등)이 이전 드래그로 계속 삼켜지면 안 된다
+    fireEvent.pointerDown(viewport, {
+      button: 0,
+      pointerId: 2,
+      clientX: 200,
+      clientY: 200,
+    });
+
+    fireEvent.click(screen.getByText('check-dragging'));
+    expect(screen.getByTestId('dragging')).toHaveTextContent('false');
   });
 });
