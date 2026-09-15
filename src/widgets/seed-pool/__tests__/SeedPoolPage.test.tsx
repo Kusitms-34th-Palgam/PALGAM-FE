@@ -134,10 +134,10 @@ describe('SeedPoolPage', () => {
     render(<SeedPoolPage />);
 
     await user.click(screen.getByRole('button', { name: '리스트' }));
-    expect(screen.getAllByText('원문 보기')).toHaveLength(20);
+    expect(screen.getAllByText(/반복 검색 및 구매 전환/)).toHaveLength(20);
 
     await user.click(screen.getByRole('button', { name: '2' }));
-    expect(screen.getAllByText('원문 보기')).toHaveLength(
+    expect(screen.getAllByText(/반복 검색 및 구매 전환/)).toHaveLength(
       SEED_POOL_MOCK_BLOCK_LIST.length - 20
     );
   });

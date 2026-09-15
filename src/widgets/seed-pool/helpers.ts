@@ -120,10 +120,8 @@ export function toComponentListProps(item: BlockListItem) {
     title: item.title,
     score: item.overallScore,
     hashtags: item.keywords,
-    // 블록 목록 API에 아직 없는 필드 — 확정되면 매핑한다
-    source: '',
-    date: '',
-    url: '',
+    // analyzedAt은 ISO datetime('2026-09-14T03:30:00Z') — 날짜 부분만 표시
+    date: item.analyzedAt.slice(0, 10),
   };
 }
 

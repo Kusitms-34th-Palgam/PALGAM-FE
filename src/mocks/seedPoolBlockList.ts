@@ -31,6 +31,10 @@ const KEYWORD_POOL = [
 
 const TOTAL = 32;
 
+// analyzedAt은 백엔드 응답 예시 하나뿐이라 순서·간격에 의미를 지어내지 않고 전 항목 동일하게 둔다
+// (SEED_POOL_MOCK_BLOCK_DETAIL과 같은 이유).
+const ANALYZED_AT = '2026-09-14T03:30:00Z';
+
 export const SEED_POOL_MOCK_BLOCK_LIST: BlockListItem[] = Array.from(
   { length: TOTAL },
   (_, index) => {
@@ -55,6 +59,7 @@ export const SEED_POOL_MOCK_BLOCK_LIST: BlockListItem[] = Array.from(
       scoreStatus: 'SCORED',
       bookmarked: false,
       commentCount: 0,
+      analyzedAt: ANALYZED_AT,
     };
   }
 );

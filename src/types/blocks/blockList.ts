@@ -27,4 +27,5 @@ export type BlockListItem = {
   scoreStatus: string;
   bookmarked: boolean;
   commentCount: number;
+  analyzedAt: string;
 };

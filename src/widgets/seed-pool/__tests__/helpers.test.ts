@@ -110,18 +110,17 @@ const BLOCK_LIST_ITEM: BlockListItem = {
   scoreStatus: 'SCORED',
   bookmarked: false,
   commentCount: 0,
+  analyzedAt: '2026-09-14T03:30:00Z',
 };
 
 describe('toComponentListProps', () => {
-  it('relationType을 property로, overallScore/keywords를 score/hashtags로 매핑한다', () => {
+  it('relationType을 property로, overallScore/keywords를 score/hashtags로, analyzedAt 날짜 부분을 date로 매핑한다', () => {
     expect(toComponentListProps(BLOCK_LIST_ITEM)).toEqual({
       property: '혁신사업',
       title: BLOCK_LIST_ITEM.title,
       score: 82,
       hashtags: ['UV살균', '소형 송풍 모듈'],
-      source: '',
-      date: '',
-      url: '',
+      date: '2026-09-14',
     });
   });
 });
