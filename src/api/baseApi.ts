@@ -1,5 +1,9 @@
 import axios from 'axios';
-import type { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import type {
+  AxiosError,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from 'axios';
 import { useAuthStore } from '@/stores/authStore';
 
 type RetryableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
@@ -40,7 +44,17 @@ baseApi.interceptors.request.use((config) => {
 });
 
 // 401이 동시에 여러 건 발생해도 재발급 요청은 한 번만 나가도록 진행 중인 Promise를 공유한다 (rotation 정책에서 각자 재발급 시 서로의 토큰을 무효화하는 것 방지)
-let refreshPromise: Promise<RefreshResponse> | null = null;
+let refreshState: {
+  epoch: number;
+  promise: Promise<AxiosResponse<RefreshResponse>>;
+} | null = null;
+
+// user 참조는 로그인/로그아웃에서만 바뀌므로(재발급인 setTokens는 바뀌지 않음) 세션 전환 신호로 사용 —
+// 재발급 대기 중 로그아웃 후 다른 계정으로 재로그인하면 이전 세션의 응답이 새 세션에 덮어써지는 것을 막는다
+let sessionEpoch = 0;
+useAuthStore.subscribe((state, prevState) => {
+  if (state.user !== prevState.user) sessionEpoch += 1;
+});
 
 baseApi.interceptors.response.use(
   (response) => response,
@@ -57,26 +71,33 @@ baseApi.interceptors.response.use(
     }
     originalRequest._retry = true;
 
+    const requestEpoch = sessionEpoch;
     try {
       // authService를 거치면 baseApi ↔ authService 순환 참조가 생겨 인터셉터 내부에서 직접 axios로 재발급 요청
-      refreshPromise ??= axios
-        .post<RefreshResponse>(
-          '/auth/refresh',
-          { refreshToken },
-          {
-            baseURL: baseApi.defaults.baseURL,
-            timeout: baseApi.defaults.timeout,
-          }
-        )
-        .finally(() => {
-          refreshPromise = null;
-        });
-      const { data } = await refreshPromise;
+      if (!refreshState || refreshState.epoch !== requestEpoch) {
+        refreshState = {
+          epoch: requestEpoch,
+          promise: axios
+            .post<RefreshResponse>(
+              '/auth/refresh',
+              { refreshToken },
+              {
+                baseURL: baseApi.defaults.baseURL,
+                timeout: baseApi.defaults.timeout,
+              }
+            )
+            .finally(() => {
+              if (refreshState?.epoch === requestEpoch) refreshState = null;
+            }),
+        };
+      }
+      const { data } = await refreshState.promise;
+      if (sessionEpoch !== requestEpoch) return Promise.reject(error);
       setTokens(data.data);
       originalRequest.headers.Authorization = `Bearer ${data.data.accessToken}`;
       return baseApi(originalRequest);
     } catch (refreshError) {
-      clearAuth();
+      if (sessionEpoch === requestEpoch) clearAuth();
       return Promise.reject(refreshError);
     }
   }
