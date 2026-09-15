@@ -1,17 +1,29 @@
 import { MenuItem } from '@/components/MenuItem';
-import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
+import {
+  SEED_POOL_PROPERTY_ORDER,
+  SEED_POOL_PROPERTY_STYLE,
+} from '@/constants/seedPoolPropertyStyle';
 
 export function MenuItemShowcase() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         {SEED_POOL_PROPERTY_ORDER.map((property) => (
-          <MenuItem key={property} property={property} />
+          <MenuItem
+            key={property}
+            label={property}
+            indicatorClassName={SEED_POOL_PROPERTY_STYLE[property].base}
+          />
         ))}
       </div>
       <div className="flex items-center gap-2">
         {SEED_POOL_PROPERTY_ORDER.map((property) => (
-          <MenuItem key={property} property={property} selected />
+          <MenuItem
+            key={property}
+            label={property}
+            indicatorClassName={SEED_POOL_PROPERTY_STYLE[property].base}
+            selected
+          />
         ))}
       </div>
     </div>

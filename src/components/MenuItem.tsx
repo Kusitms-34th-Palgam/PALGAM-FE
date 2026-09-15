@@ -1,24 +1,22 @@
-import { SEED_POOL_PROPERTY_STYLE } from '@/constants/seedPoolPropertyStyle';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
 
 type MenuItemProps = {
-  property: SeedPoolProperty;
+  label: string;
+  indicatorClassName?: string;
   selected?: boolean;
   indicator?: boolean;
   className?: string;
 } & React.ComponentProps<'button'>;
 
 export function MenuItem({
-  property,
+  label,
+  indicatorClassName,
   selected = false,
   indicator = true,
   type = 'button',
   className,
   ...rest
 }: MenuItemProps) {
-  const style = SEED_POOL_PROPERTY_STYLE[property];
-
   return (
     <button
       type={type}
@@ -32,10 +30,12 @@ export function MenuItem({
       {...rest}
     >
       {indicator && (
-        <span className={cn('size-1.5 shrink-0 rounded-full', style.base)} />
+        <span
+          className={cn('size-1.5 shrink-0 rounded-full', indicatorClassName)}
+        />
       )}
       <p className="text-body-2 text-foreground-normal whitespace-nowrap">
-        {property}
+        {label}
       </p>
     </button>
   );
