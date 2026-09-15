@@ -60,9 +60,14 @@ baseApi.interceptors.response.use(
     try {
       // authService를 거치면 baseApi ↔ authService 순환 참조가 생겨 인터셉터 내부에서 직접 axios로 재발급 요청
       refreshPromise ??= axios
-        .post<RefreshResponse>(`${baseApi.defaults.baseURL}/auth/refresh`, {
-          refreshToken,
-        })
+        .post<RefreshResponse>(
+          '/auth/refresh',
+          { refreshToken },
+          {
+            baseURL: baseApi.defaults.baseURL,
+            timeout: baseApi.defaults.timeout,
+          }
+        )
         .finally(() => {
           refreshPromise = null;
         });
