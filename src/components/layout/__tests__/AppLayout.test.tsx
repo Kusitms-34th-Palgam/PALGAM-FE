@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import {
   RouterProvider,
@@ -26,7 +27,14 @@ describe('AppLayout', () => {
       history: createMemoryHistory({ initialEntries: ['/seed-pool'] }),
     });
 
-    render(<RouterProvider router={router} />);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    );
 
     expect(
       await screen.findByRole('link', { name: 'Seed Pool' })

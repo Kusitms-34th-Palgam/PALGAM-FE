@@ -33,6 +33,8 @@ plan_spec은 _현재 상태_(도메인 모델·데이터 모델·페이지 사�
 | 사업부 하위 품목 필터를 유지하면 안 되나                                                            | [seed_pool_business_view_no_item_filter.md](seed_pool_business_view_no_item_filter.md) |
 | 서버와 무관한 UI 훅(pan/zoom 등)을 위젯 폴더나 utils에 두면 안 되나                                 | [ui_hooks_location.md](ui_hooks_location.md)                                           |
 | 접근성(키보드·스크린리더)을 지금 구현 범위에 넣지 않아도 되나                                       | [mvp_accessibility_scope.md](mvp_accessibility_scope.md)                               |
+| 자동 로그인 미체크 시 토큰을 localStorage 대신 sessionStorage에 두면 안 되나                        | [auth_token_storage_dual.md](auth_token_storage_dual.md)                               |
+| vercel.json CSP connect-src를 지금 백엔드 origin으로 좁히면 안 되나                                 | [vercel_csp_connect_src_deferred.md](vercel_csp_connect_src_deferred.md)               |
 
 ## 폐기 — 뒤집혔거나 무효가 된 결정
 

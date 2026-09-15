@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import ChevronDownS from '@/assets/icons/ChevronDownS.svg?react';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { cn } from '@/utils/cn';
@@ -27,7 +27,8 @@ export function MenuTrigger({
     (item) => item.label === label
   )?.indicatorClassName;
 
-  useClickOutside([containerRef], () => setIsOpen(false), isOpen);
+  const closeMenu = useCallback(() => setIsOpen(false), []);
+  useClickOutside([containerRef], closeMenu, isOpen);
 
   function handleSelect(item: string) {
     onSelect?.(item);
