@@ -8,6 +8,7 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
+import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
 
@@ -132,6 +133,25 @@ describe('SeedPoolPage', () => {
     expect(
       screen.getByText(`${kitchenVisibleAfterFilter}개`)
     ).toBeInTheDocument();
+  });
+
+  it('선택한 블록이 상단 필터로 숨겨지면 상세 패널이 닫힌다', async () => {
+    const user = userEvent.setup();
+    const selectedSeed = SEED_POOL_MOCK_SEEDS[0];
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText(selectedSeed.name));
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: selectedSeed.property })
+    );
+
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+    ).not.toBeInTheDocument();
   });
 
   it("'리스트' 세그먼트 클릭 시 블록 목록 항목이 리스트 행으로 렌더된다", async () => {

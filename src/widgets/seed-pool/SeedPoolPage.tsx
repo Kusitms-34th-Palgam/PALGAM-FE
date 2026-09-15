@@ -60,6 +60,19 @@ export function SeedPoolPage() {
     setCurrentPage(1);
   }
 
+  const activeSeeds = view ? view.seeds : SEED_POOL_MOCK_SEEDS;
+  // 선택한 블록이 필터로 숨겨지면(사업부 변경·property 해제) 안 보이는 블록의 상세 패널이
+  // 계속 떠 있지 않게 선택을 해제한다
+  if (
+    selectedSeedId != null &&
+    !activeSeeds.some(
+      (seed) =>
+        seed.id === selectedSeedId && selectedProperties.includes(seed.property)
+    )
+  ) {
+    setSelectedSeedId(null);
+  }
+
   const filteredListItems = useMemo(
     () =>
       filterBlockListItems(
@@ -113,7 +126,7 @@ export function SeedPoolPage() {
             ) : view ? (
               <TrendMap
                 ref={mapRef}
-                seeds={view.seeds}
+                seeds={activeSeeds}
                 layoutMode="business"
                 frame={{
                   label: view.unit.label,
@@ -129,7 +142,7 @@ export function SeedPoolPage() {
             ) : (
               <TrendMap
                 ref={mapRef}
-                seeds={SEED_POOL_MOCK_SEEDS}
+                seeds={activeSeeds}
                 visibleProperties={selectedProperties}
                 selectedSeedId={selectedSeedId}
                 onSeedClick={setSelectedSeedId}
