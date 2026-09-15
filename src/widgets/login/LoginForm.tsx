@@ -4,6 +4,7 @@ import CircleCheckFilledIcon from '@/assets/icons/multicolor/CircleCheckFilled.s
 import Logo from '@/assets/images/Logo.svg';
 import { SolidButton } from '@/components/SolidButton';
 import { TextField } from '@/components/TextField';
+import { useLogin } from '@/hooks/mutations/auth/useLogin';
 import { cn } from '@/utils/cn';
 
 const emailSchema = z.email();
@@ -15,6 +16,7 @@ export function LoginForm() {
   const [password, setPassword] = useState('');
   const [emailState, setEmailState] = useState<FieldState>('default');
   const [autoLogin, setAutoLogin] = useState(false);
+  const { mutate: login, isPending } = useLogin();
 
   const isFormFilled = email.length > 0 && password.length > 0;
 
@@ -31,13 +33,19 @@ export function LoginForm() {
     e.preventDefault();
     const isEmailValid = emailSchema.safeParse(email).success;
     setEmailState(isEmailValid ? 'default' : 'error');
+    if (!isEmailValid) return;
+
+    login(
+      { lgUserId: email, password, autoLogin },
+      { onError: () => alert('아이디 또는 비밀번호가 잘못되었습니다.') }
+    );
   };
 
   return (
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex w-[513px] flex-col gap-13 rounded-2xl p-8"
+      className="bg-background-normal relative flex w-[513px] flex-col gap-13 rounded-2xl p-8"
     >
       <div className="flex w-full flex-col gap-8">
         <div className="flex w-full flex-col gap-4">
@@ -122,7 +130,7 @@ export function LoginForm() {
           variant="primary"
           leftIcon={false}
           rightIcon={false}
-          disabled={!isFormFilled}
+          disabled={!isFormFilled || isPending}
         >
           로그인
         </SolidButton>

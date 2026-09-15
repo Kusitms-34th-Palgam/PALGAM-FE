@@ -1,11 +1,24 @@
 import { Outlet } from '@tanstack/react-router';
 import { SideMenu } from '@/components/layout/SideMenu';
+import { useLogout } from '@/hooks/mutations/auth/useLogout';
+import { useAuthStore } from '@/stores/authStore';
+import { BUSINESS_DIVISION_LABELS } from '@/types/businessDivision';
 
 export function AppLayout() {
+  const user = useAuthStore((state) => state.user);
+  const { mutate: logout } = useLogout();
+
   return (
     <div className="flex min-h-screen">
-      {/* 로그인 미구현이라 유저명·사업부 임시 하드코딩 — 붙으면 유저 스토어 값으로 교체 */}
-      <SideMenu userName="김" department="키친솔루션사업부" />
+      <SideMenu
+        userName={user?.name ?? ''}
+        department={
+          user?.businessDivision
+            ? BUSINESS_DIVISION_LABELS[user.businessDivision]
+            : ''
+        }
+        onLogoutClick={() => logout()}
+      />
       <main className="flex flex-1 flex-col">
         <Outlet />
       </main>

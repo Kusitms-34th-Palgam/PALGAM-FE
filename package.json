@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && rm -f dist/mockServiceWorker.js",
+    "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test",

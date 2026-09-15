@@ -11,6 +11,14 @@ import { SEED_POOL_CATEGORIES } from '@/constants/seedPoolCategories';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { cn } from '@/utils/cn';
 
+// user.department(BUSINESS_DIVISION_LABELS 표기)와 SEED_POOL_CATEGORIES 표기가 어긋나는 예외만 변환
+const DEPARTMENT_TO_SEED_POOL_LABEL: Record<string, string> = {
+  빌트인쿠킹사업부: '빌트인/쿠킹사업부',
+};
+
+const toSeedPoolLabel = (department: string) =>
+  DEPARTMENT_TO_SEED_POOL_LABEL[department] ?? department;
+
 type MyProfilePopoverMainProps = {
   user: {
     name: string;
@@ -40,7 +48,9 @@ export function MyProfilePopoverMain({
     bottom: 0,
   });
   // 실제 사업부 변경 연동 전이라 시각적 선택 상태만 로컬로 유지
-  const [selectedDepartment, setSelectedDepartment] = useState(user.department);
+  const [selectedDepartment, setSelectedDepartment] = useState(
+    toSeedPoolLabel(user.department)
+  );
 
   const handleDepartmentClick = useCallback(() => {
     const mainRect = mainRef.current?.getBoundingClientRect();
