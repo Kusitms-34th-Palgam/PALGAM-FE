@@ -24,15 +24,16 @@ plan_spec은 _현재 상태_(도메인 모델·데이터 모델·페이지 사�
 
 ## 결정 — 다시 논쟁날 수 있는 것
 
-| 다시 나올 질문                                                                                      | 기록                                                                   |
-| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 리뷰 스킬(`/test`·`/security-review`·`/quality-review`) 자동 실행을 GitHub Actions로 옮기면 안 되나 | [review_skill_automation.md](review_skill_automation.md)               |
-| 시드풀 필터·선택 블록을 URL 대신 Zustand로 관리하면 안 되나                                         | [seed_pool_state_url_vs_zustand.md](seed_pool_state_url_vs_zustand.md) |
-| 시드풀 블록 배치를 백엔드 좌표나 고정 프리셋으로 하면 안 되나 / 그리디 패킹 말고 다른 방식은        | [seed_pool_layout_algorithm.md](seed_pool_layout_algorithm.md)         |
-| 사업부 뷰를 다중 선택으로 / 하위 품목 필터를 재배치로 / 배치 y가중치(2.5)를 다르게 하면 안 되나     | [seed_pool_business_view.md](seed_pool_business_view.md)               |
-| 서버와 무관한 UI 훅(pan/zoom 등)을 위젯 폴더나 utils에 두면 안 되나                                 | [ui_hooks_location.md](ui_hooks_location.md)                           |
-| API 응답 타입 이름을 프론트 도메인 명칭(Seed 등)으로 쓰면 안 되나                                   | [api_type_naming_backend_domain.md](api_type_naming_backend_domain.md) |
-| 접근성(키보드·스크린리더)을 지금 구현 범위에 넣지 않아도 되나                                       | [mvp_accessibility_scope.md](mvp_accessibility_scope.md)               |
+| 다시 나올 질문                                                                                      | 기록                                                                                   |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 리뷰 스킬(`/test`·`/security-review`·`/quality-review`) 자동 실행을 GitHub Actions로 옮기면 안 되나 | [review_skill_automation.md](review_skill_automation.md)                               |
+| 시드풀 필터·선택 블록을 URL 대신 Zustand로 관리하면 안 되나                                         | [seed_pool_state_url_vs_zustand.md](seed_pool_state_url_vs_zustand.md)                 |
+| 시드풀 블록 배치를 백엔드 좌표나 고정 프리셋으로 하면 안 되나 / 그리디 패킹 말고 다른 방식은        | [seed_pool_layout_algorithm.md](seed_pool_layout_algorithm.md)                         |
+| 사업부 뷰를 다중 선택으로 / 배치 y가중치(2.5)를 다르게 하면 안 되나                                 | [seed_pool_business_view.md](seed_pool_business_view.md)                               |
+| 사업부 하위 품목 필터를 유지하면 안 되나                                                            | [seed_pool_business_view_no_item_filter.md](seed_pool_business_view_no_item_filter.md) |
+| 서버와 무관한 UI 훅(pan/zoom 등)을 위젯 폴더나 utils에 두면 안 되나                                 | [ui_hooks_location.md](ui_hooks_location.md)                                           |
+| API 응답 타입 이름을 프론트 도메인 명칭(Seed 등)으로 쓰면 안 되나                                   | [api_type_naming_backend_domain.md](api_type_naming_backend_domain.md)                 |
+| 접근성(키보드·스크린리더)을 지금 구현 범위에 넣지 않아도 되나                                       | [mvp_accessibility_scope.md](mvp_accessibility_scope.md)                               |
 
 ## 폐기 — 뒤집혔거나 무효가 된 결정
 

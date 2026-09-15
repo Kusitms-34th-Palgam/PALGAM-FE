@@ -1,6 +1,6 @@
 import { cn } from '@/utils/cn';
 
-type ChipButtonSize = 'L' | 'M' | 'S';
+type ChipButtonSize = 'L' | 'M' | 'S' | 'XS';
 
 type ChipButtonProps = {
   size?: ChipButtonSize;
@@ -12,6 +12,7 @@ const sizeStyles: Record<ChipButtonSize, string> = {
   L: 'px-4 py-3 text-body-1',
   M: 'px-3.5 py-2.5 text-body-2',
   S: 'p-2.5 text-body-4',
+  XS: 'px-2.5 py-1 text-body-4',
 };
 
 export function ChipButton({

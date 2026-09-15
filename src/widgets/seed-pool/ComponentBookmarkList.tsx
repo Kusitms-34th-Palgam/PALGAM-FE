@@ -1,6 +1,6 @@
 import { Badge } from '@/components/Badge';
 import { IconButton } from '@/components/IconButton';
-import { SingleBadge } from '@/widgets/seed-pool/SingleBadge';
+import { SingleBadge } from '@/components/SingleBadge';
 import ExternalLinkIcon from '@/assets/icons/ExternalLinkS.svg?react';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';

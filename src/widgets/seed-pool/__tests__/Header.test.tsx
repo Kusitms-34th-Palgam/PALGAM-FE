@@ -7,7 +7,7 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
-import { Header } from '@/components/layout/Header';
+import { Header } from '@/widgets/seed-pool/Header';
 
 function renderAtPath(
   path: string,
@@ -67,18 +67,7 @@ describe('Header', () => {
     expect(heading).toHaveTextContent('');
   });
 
-  it('/seed-pool 경로가 아니면 새로고침 버튼·검색창·개수가 렌더되지 않는다', async () => {
-    renderAtPath('/');
-
-    await screen.findByRole('heading', { level: 1 });
-    expect(
-      screen.queryByRole('button', { name: '새로고침' })
-    ).not.toBeInTheDocument();
-    expect(screen.queryByPlaceholderText('신호검색')).not.toBeInTheDocument();
-    expect(screen.queryByText(/개$/)).not.toBeInTheDocument();
-  });
-
-  it('/seed-pool 경로면 새로고침 버튼·검색창·seedCount가 렌더된다', async () => {
+  it('새로고침 버튼·검색창·seedCount가 렌더된다', async () => {
     renderAtPath('/seed-pool', { seedCount: 12 });
 
     await screen.findByRole('heading', { level: 1 });

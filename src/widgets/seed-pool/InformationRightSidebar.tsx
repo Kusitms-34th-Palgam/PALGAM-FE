@@ -10,7 +10,7 @@ import { cn } from '@/utils/cn';
 import { toCommentItems } from './helpers';
 import { ModalComment } from './ModalComment';
 import { ModalScore } from './ModalScore';
-import { SingleBadge } from './SingleBadge';
+import { SingleBadge } from '@/components/SingleBadge';
 
 type InformationRightSidebarVariant = 'trendMap' | 'list';
 
