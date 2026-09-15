@@ -47,10 +47,17 @@ paths:
 - **`api/`**: 서버와의 HTTP 통신. 도메인별 service 파일로 배치, 신규 작성 전 기존 파일 확인
   - 예: `src/api/loginService.ts`, `src/api/seedPoolService.ts`
 - **`utils/`**: 도메인에 종속되지 않는 공통 순수 함수. React 상태·UI 로직 포함 금지
+- **`lib/`**: 특정 도메인에 속하지 않는 앱 전역 설정. 예: `src/lib/queryClient.ts`, `src/lib/router.ts`
 - **`constants/`**: 여러 파일에서 재사용하는 상수 값 테이블(색상 매핑, 카테고리 목록 등). 새로 작성하기 전 기존 파일에 이미 있는지 먼저 확인한다
 - **타입 관리**: 도메인 타입은 `src/types/{domain}/`에서 도메인별로 관리한다. 여러 도메인에서 공통으로 사용하는 타입은 `src/types/` 바로 아래에 정의한다. 컴포넌트·hooks·api 등 개별 파일 내부에서만 사용하는 타입은 해당 파일에 직접 정의할 수 있다
 
 의존성 금지: `api → widgets/components/hooks`, `hooks → widgets/components`, `components → api`, `components`·`widgets`에서 axios 직접 호출, `utils`에 React 기반 UI 로직. 자세한 허용/금지 목록은 plan_spec.md §9 참고.
+
+## TanStack Query
+
+- `queryFn`/`mutationFn`은 `api` service 함수를 직접 참조한다 (예: `mutationFn: authService.postLogin`). 훅 내부에서 axios를 직접 호출하지 않는다.
+- 훅은 API(엔드포인트) 단위로 1파일 1훅. `src/hooks/queries/{도메인}/use{Name}.ts`, `src/hooks/mutations/{도메인}/use{Name}.ts`에 위치한다.
+- `QueryClient`는 `src/lib/queryClient.ts`에서 생성한다. 전역 에러 처리는 `QueryCache`/`MutationCache`의 `onError`에서 처리하고, 화면별 예외가 필요하면 `meta: { skipGlobalError: true }` + 훅 자체 `onError`로 우회한다.
 
 ## 컴포넌트 재사용
 

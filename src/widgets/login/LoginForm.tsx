@@ -4,6 +4,7 @@ import CircleCheckFilledIcon from '@/assets/icons/multicolor/CircleCheckFilled.s
 import Logo from '@/assets/images/Logo.svg';
 import { SolidButton } from '@/components/SolidButton';
 import { TextField } from '@/components/TextField';
+import { useLogin } from '@/hooks/mutations/auth/useLogin';
 import { cn } from '@/utils/cn';
 
 const emailSchema = z.email();
@@ -15,6 +16,7 @@ export function LoginForm() {
   const [password, setPassword] = useState('');
   const [emailState, setEmailState] = useState<FieldState>('default');
   const [autoLogin, setAutoLogin] = useState(false);
+  const { mutate: login, isPending } = useLogin();
 
   const isFormFilled = email.length > 0 && password.length > 0;
 
@@ -31,6 +33,9 @@ export function LoginForm() {
     e.preventDefault();
     const isEmailValid = emailSchema.safeParse(email).success;
     setEmailState(isEmailValid ? 'default' : 'error');
+    if (!isEmailValid) return;
+
+    login({ lgUserId: email, password, autoLogin });
   };
 
   return (
@@ -122,7 +127,7 @@ export function LoginForm() {
           variant="primary"
           leftIcon={false}
           rightIcon={false}
-          disabled={!isFormFilled}
+          disabled={!isFormFilled || isPending}
         >
           로그인
         </SolidButton>
