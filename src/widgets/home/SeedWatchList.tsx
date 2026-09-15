@@ -48,7 +48,10 @@ export function SeedWatchList({ items, className }: SeedWatchListProps) {
       <div className="flex w-full flex-1 flex-col">
         {/* 로그인 미구현으로 사업부 필터링 불가 — segment 값과 무관하게 동일한 items를 렌더 */}
         {items.map((item) => (
-          <RankingListItem key={item.rank} {...item} />
+          <RankingListItem
+            key={`${item.rank}-${item.title}-${item.property}`}
+            {...item}
+          />
         ))}
       </div>
     </div>

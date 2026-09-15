@@ -57,7 +57,7 @@ export function TrendScoreDistribution({
               index === 0 && 'rounded-l-md',
               index === LEVELS.length - 1 && 'rounded-r-md'
             )}
-            style={{ flex: `${counts[index]} 0 0%` }}
+            style={{ flex: `${counts[index] || 1} 0 0%` }}
           >
             <p className={cn('text-body-4 whitespace-nowrap', level.text)}>
               {level.label} · {counts[index]}

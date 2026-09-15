@@ -67,6 +67,7 @@ export function MenuTrigger({
         />
       </button>
       <div
+        inert={!isOpen}
         className={cn(
           'absolute top-full left-0 z-10 grid w-full pt-1 transition-[grid-template-rows,opacity] duration-200 ease-out',
           isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'

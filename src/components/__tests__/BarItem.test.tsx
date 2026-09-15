@@ -36,7 +36,7 @@ describe('BarItem', () => {
     );
     const fill = container.firstElementChild!.firstElementChild as HTMLElement;
 
-    expect(fill).toHaveClass('bg-background-secondary-inverse');
+    expect(fill).toHaveClass('bg-background-primary');
     expect(fill).not.toHaveClass('bg-background-tetiary-darker');
   });
 

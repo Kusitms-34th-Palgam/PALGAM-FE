@@ -74,7 +74,7 @@ export function SideMenu({
       {isProfileOpen && (
         <div
           ref={popoverRef}
-          className="fixed left-5"
+          className="fixed left-5 z-10"
           style={{ bottom: popoverBottom }}
         >
           <MyProfilePopoverMain

@@ -26,7 +26,7 @@ describe('CumulativeTrend', () => {
       />
     );
 
-    expect(screen.getByText('누적추이')).toBeInTheDocument();
+    expect(screen.getByText('누적 추이')).toBeInTheDocument();
     expect(
       screen.getByText('최근 4주간 카테고리별 신규 급상승 시드 수')
     ).toBeInTheDocument();
@@ -167,7 +167,7 @@ describe('CumulativeTrend', () => {
         />
       )
     ).not.toThrow();
-    expect(screen.getByText('누적추이')).toBeInTheDocument();
+    expect(screen.getByText('누적 추이')).toBeInTheDocument();
   });
 
   it('periodUnit이 "월간"이면 하단 라벨이 현재 달 기준 최근 N개월로 표시된다', () => {

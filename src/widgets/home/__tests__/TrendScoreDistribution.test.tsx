@@ -29,12 +29,12 @@ describe('TrendScoreDistribution', () => {
     });
   });
 
-  it('count 값이 0인 레벨은 텍스트와 flex 스타일이 정상 렌더된다', () => {
+  it('count 값이 0인 레벨은 텍스트가 렌더되고 flex 하한(1)이 적용되어 폭이 0으로 붕괴하지 않는다', () => {
     render(<TrendScoreDistribution counts={[0, 20, 30, 25, 15]} />);
 
     expect(screen.getByText('1단계 · 0')).toBeInTheDocument();
     expect(screen.getByText('1단계 · 0').parentElement).toHaveStyle({
-      flex: '0 0 0%',
+      flex: '1 0 0%',
     });
   });
 

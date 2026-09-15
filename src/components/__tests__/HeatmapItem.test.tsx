@@ -30,7 +30,7 @@ describe('HeatmapItem', () => {
     render(<HeatmapItem number={1} level={1} />);
 
     const text = screen.getByText('1');
-    expect(text.closest('div')).toHaveClass('bg-foreground-quanternary');
+    expect(text.closest('div')).toHaveClass('bg-red-050');
     expect(text).toHaveClass('text-foreground-secondary');
   });
 
@@ -38,7 +38,7 @@ describe('HeatmapItem', () => {
     render(<HeatmapItem number={2} level={2} />);
 
     const text = screen.getByText('2');
-    expect(text.closest('div')).toHaveClass('bg-foreground-tetiary-lighter');
+    expect(text.closest('div')).toHaveClass('bg-red-200');
     expect(text).toHaveClass('text-foreground-secondary');
   });
 
@@ -46,7 +46,7 @@ describe('HeatmapItem', () => {
     render(<HeatmapItem number={3} level={3} />);
 
     const text = screen.getByText('3');
-    expect(text.closest('div')).toHaveClass('bg-foreground-tetiary');
+    expect(text.closest('div')).toHaveClass('bg-red-300');
     expect(text).toHaveClass('text-foreground-normal-reverse');
   });
 
@@ -54,7 +54,7 @@ describe('HeatmapItem', () => {
     render(<HeatmapItem number={4} level={4} />);
 
     const text = screen.getByText('4');
-    expect(text.closest('div')).toHaveClass('bg-foreground-secondary-lighter');
+    expect(text.closest('div')).toHaveClass('bg-red-600');
     expect(text).toHaveClass('text-foreground-normal-reverse');
   });
 
@@ -62,7 +62,7 @@ describe('HeatmapItem', () => {
     render(<HeatmapItem number={5} level={5} />);
 
     const text = screen.getByText('5');
-    expect(text.closest('div')).toHaveClass('bg-foreground-secondary');
+    expect(text.closest('div')).toHaveClass('bg-red-900');
     expect(text).toHaveClass('text-foreground-normal-reverse');
   });
 
