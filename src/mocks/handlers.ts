@@ -15,12 +15,9 @@ const MOCK_USER: User = {
 const MOCK_ACCESS_TOKEN = 'mock-access-token';
 const MOCK_REFRESH_TOKEN = 'mock-refresh-token';
 
-// MSW의 상대 경로 매칭은 location.origin 기준이라 axios가 절대 URL(baseURL)로 보내는
-// 요청과 어긋날 수 있어(특히 jsdom 테스트 환경) 절대 경로로 명시
-const baseUrl = import.meta.env.VITE_API_BASE_URL;
-
+// VITE_API_BASE_URL(origin)이 환경마다 달라도 항상 매칭되도록 경로만 와일드카드로 지정
 export const handlers: HttpHandler[] = [
-  http.post(`${baseUrl}/auth/login`, async ({ request }) => {
+  http.post('*/auth/login', async ({ request }) => {
     const body = (await request.json()) as {
       lgUserId: string;
       password: string;
@@ -43,11 +40,9 @@ export const handlers: HttpHandler[] = [
     });
   }),
 
-  http.post(`${baseUrl}/auth/logout`, () =>
-    HttpResponse.json({ success: true })
-  ),
+  http.post('*/auth/logout', () => HttpResponse.json({ success: true })),
 
-  http.post(`${baseUrl}/auth/refresh`, async ({ request }) => {
+  http.post('*/auth/refresh', async ({ request }) => {
     const body = (await request.json()) as { refreshToken: string };
 
     if (body.refreshToken !== MOCK_REFRESH_TOKEN) {

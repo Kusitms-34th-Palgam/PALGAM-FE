@@ -5,7 +5,8 @@ import App from './App.tsx';
 import { useAuthStore } from '@/stores/authStore';
 
 async function enableMocking() {
-  if (!import.meta.env.DEV) return;
+  // 배포 환경에서도 백엔드 완성 전까지는 MSW로 동작해야 해서 빌드 모드(DEV/PROD)가 아닌 별도 플래그로 제어
+  if (import.meta.env.VITE_ENABLE_MSW !== 'true') return;
 
   const { worker } = await import('./mocks/browser');
   return worker.start({ onUnhandledRequest: 'bypass' });
