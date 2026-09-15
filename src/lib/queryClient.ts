@@ -22,8 +22,10 @@ const handleGlobalError = (
   const status = error.response?.status;
 
   if (status === 401) {
-    // baseApi 인터셉터가 refresh까지 실패했을 때만 도달
-    alert(extractMessage(error) ?? '아이디 또는 비밀번호가 잘못되었습니다.');
+    // baseApi 인터셉터가 refresh까지 실패했을 때만 도달 (로그인 실패 문구는 LoginForm이 skipGlobalError로 별도 처리)
+    alert(
+      extractMessage(error) ?? '세션이 만료되었습니다. 다시 로그인해 주세요.'
+    );
     router.navigate({ to: '/login' });
     return;
   }

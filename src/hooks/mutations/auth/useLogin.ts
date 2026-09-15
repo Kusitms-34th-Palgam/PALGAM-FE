@@ -8,6 +8,8 @@ export const useLogin = () => {
 
   return useMutation({
     mutationFn: authService.postLogin,
+    // 로그인 실패(401)는 전역 세션 만료 문구가 아닌 LoginForm의 자체 문구로 안내
+    meta: { skipGlobalError: true },
     onSuccess: ({ accessToken, refreshToken, user }, variables) => {
       setAuth({
         accessToken,
