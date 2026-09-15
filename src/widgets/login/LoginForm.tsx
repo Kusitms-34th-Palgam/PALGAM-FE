@@ -37,7 +37,7 @@ export function LoginForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex w-[513px] flex-col gap-13 rounded-2xl p-8"
+      className="bg-background-normal relative flex w-[513px] flex-col gap-13 rounded-2xl p-8"
     >
       <div className="flex w-full flex-col gap-8">
         <div className="flex w-full flex-col gap-4">
