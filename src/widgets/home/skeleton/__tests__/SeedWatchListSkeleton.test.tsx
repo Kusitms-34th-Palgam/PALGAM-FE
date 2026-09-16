@@ -5,14 +5,14 @@ describe('SeedWatchListSkeleton', () => {
   it('스켈레톤 행 4개가 렌더된다', () => {
     const { container } = render(<SeedWatchListSkeleton />);
 
-    expect(container.querySelectorAll('.p-3')).toHaveLength(4);
+    expect(container.querySelectorAll('.p-3\\.5')).toHaveLength(4);
   });
 
-  it('행마다 ShimmerBar 5개씩 총 20개가 렌더된다', () => {
+  it('ShimmerBar가 헤더 2개 + 행마다 5개씩 20개, 총 22개 렌더된다', () => {
     const { container } = render(<SeedWatchListSkeleton />);
 
     expect(
       container.querySelectorAll('.bg-background-secondary-darker')
-    ).toHaveLength(20);
+    ).toHaveLength(22);
   });
 });

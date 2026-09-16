@@ -73,8 +73,10 @@ describe('HomePage', () => {
   it('SeedWatchList에 목 데이터 4개 항목이 전달되어 렌더된다', async () => {
     renderHomePage();
 
-    expect(await screen.findByText('주목할 시드')).toBeInTheDocument();
     // top-signals mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(
+      await screen.findByText('주목할 시드', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
     expect(
       await screen.findAllByText(
         '반려동물 털 전용 캡슐 청소기',
@@ -87,7 +89,10 @@ describe('HomePage', () => {
   it('TopRanking에 목 데이터가 전달되어 제목·탭 라벨·초기 탭 항목이 렌더된다', async () => {
     renderHomePage();
 
-    expect(await screen.findByText('주요 순위')).toBeInTheDocument();
+    // rankings mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(
+      await screen.findByText('주요 순위', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /주요 제품/ })
     ).toBeInTheDocument();
