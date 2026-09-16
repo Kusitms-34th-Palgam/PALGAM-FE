@@ -329,7 +329,10 @@ export const handlers: HttpHandler[] = [
     });
   }),
 
-  http.get('*/dashboard/trends', ({ request }) => {
+  http.get('*/dashboard/trends', async ({ request }) => {
+    // CumulativeTrend 스켈레톤 확인용 인위적 지연
+    await delaySeconds(2);
+
     const period = new URL(request.url).searchParams.get('period');
     const items =
       period === 'DAILY'

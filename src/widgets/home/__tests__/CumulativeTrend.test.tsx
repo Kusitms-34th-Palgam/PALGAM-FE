@@ -19,7 +19,8 @@ describe('CumulativeTrend', () => {
   it('고정 헤더 문구가 렌더된다', async () => {
     renderCumulativeTrend();
 
-    expect(await screen.findByText('8월 1째주'));
+    // trends mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(await screen.findByText('8월 1째주', {}, { timeout: 3000 }));
     expect(screen.getByText('누적 추이')).toBeInTheDocument();
     expect(
       screen.getByText('최근 4주간 카테고리별 신규 급상승 시드 수')
@@ -29,7 +30,9 @@ describe('CumulativeTrend', () => {
   it("초기 렌더 시 트리거 라벨 '주간'/'전체 사업'과 WEEKLY 기간 라벨 4개가 표시된다", async () => {
     renderCumulativeTrend();
 
-    expect(await screen.findByText('8월 1째주')).toBeInTheDocument();
+    expect(
+      await screen.findByText('8월 1째주', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
     expect(screen.getByText('8월 2째주')).toBeInTheDocument();
     expect(screen.getByText('8월 3째주')).toBeInTheDocument();
     expect(screen.getByText('8월 4째주')).toBeInTheDocument();
@@ -43,7 +46,7 @@ describe('CumulativeTrend', () => {
     const user = userEvent.setup();
     renderCumulativeTrend();
 
-    await screen.findByText('8월 1째주');
+    await screen.findByText('8월 1째주', {}, { timeout: 3000 });
     await user.click(screen.getByRole('button', { name: '전체 사업' }));
 
     expect(
@@ -72,11 +75,15 @@ describe('CumulativeTrend', () => {
       const user = userEvent.setup();
       renderCumulativeTrend();
 
-      await screen.findByText('8월 1째주');
+      await screen.findByText('8월 1째주', {}, { timeout: 3000 });
       await user.click(screen.getByRole('button', { name: '주간' }));
       await user.click(screen.getByRole('menuitem', { name: '일간' }));
 
-      const dailyLabels = await screen.findAllByText(/^\d+월 \d+일$/);
+      const dailyLabels = await screen.findAllByText(
+        /^\d+월 \d+일$/,
+        {},
+        { timeout: 3000 }
+      );
       expect(dailyLabels).toHaveLength(7);
       expect(screen.getByText('9월 16일')).toBeInTheDocument();
     } finally {
@@ -88,7 +95,7 @@ describe('CumulativeTrend', () => {
     const user = userEvent.setup();
     const { container } = renderCumulativeTrend();
 
-    await screen.findByText('8월 1째주');
+    await screen.findByText('8월 1째주', {}, { timeout: 3000 });
     expect(container.querySelectorAll('path[fill="none"]')).toHaveLength(4);
 
     await user.click(screen.getByRole('button', { name: '전체 사업' }));
@@ -103,7 +110,7 @@ describe('CumulativeTrend', () => {
   it('className prop 전달 시 최상위 컨테이너에 해당 클래스가 포함된다', async () => {
     const { container } = renderCumulativeTrend({ className: 'custom-class' });
 
-    await screen.findByText('8월 1째주');
+    await screen.findByText('8월 1째주', {}, { timeout: 3000 });
     expect(container.firstChild).toHaveClass('custom-class');
   });
 });

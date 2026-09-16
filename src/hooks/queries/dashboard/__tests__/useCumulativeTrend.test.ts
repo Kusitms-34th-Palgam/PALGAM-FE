@@ -29,7 +29,10 @@ describe('useCumulativeTrend', () => {
       wrapper: createWrapper(),
     });
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    // trends mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    await waitFor(() => expect(result.current.isSuccess).toBe(true), {
+      timeout: 3000,
+    });
 
     expect(result.current.data?.items).toHaveLength(4);
     expect(result.current.data?.items[0].period).toBe('8월 1째주');
@@ -46,7 +49,9 @@ describe('useCumulativeTrend', () => {
         { wrapper: createWrapper() }
       );
 
-      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      await waitFor(() => expect(result.current.isSuccess).toBe(true), {
+        timeout: 3000,
+      });
 
       expect(result.current.data?.items).toHaveLength(7);
       expect(result.current.data?.items.at(-1)?.period).toBe('9월 16일');

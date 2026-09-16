@@ -100,8 +100,9 @@ describe('HomePage', () => {
   it('CumulativeTrend가 기본 기간(주간)으로 목 데이터를 가져와 렌더된다', async () => {
     renderHomePage();
 
+    // trends mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     expect(
-      await screen.findByRole('button', { name: '주간' })
+      await screen.findByRole('button', { name: '주간' }, { timeout: 3000 })
     ).toBeInTheDocument();
     expect(screen.getByText('8월 1째주')).toBeInTheDocument();
     expect(screen.getByText('8월 4째주')).toBeInTheDocument();
@@ -119,10 +120,16 @@ describe('HomePage', () => {
     const user = userEvent.setup();
     renderHomePage();
 
-    const periodTrigger = await screen.findByRole('button', { name: '주간' });
+    const periodTrigger = await screen.findByRole(
+      'button',
+      { name: '주간' },
+      { timeout: 3000 }
+    );
     await user.click(periodTrigger);
     await user.click(screen.getByRole('menuitem', { name: '일간' }));
 
-    expect(screen.getByRole('button', { name: '일간' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: '일간' }, { timeout: 3000 })
+    ).toBeInTheDocument();
   });
 });

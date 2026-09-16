@@ -19,7 +19,10 @@ describe('CumulativeTrendShowcase', () => {
   it("초기 렌더 시 트리거 라벨 '주간'/'전체 사업'과 축 라벨 '8월 1째주'가 표시된다", async () => {
     renderShowcase();
 
-    expect(await screen.findByText('8월 1째주')).toBeInTheDocument();
+    // trends mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(
+      await screen.findByText('8월 1째주', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '주간' })).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: '전체 사업' })
@@ -35,11 +38,15 @@ describe('CumulativeTrendShowcase', () => {
       const user = userEvent.setup();
       renderShowcase();
 
-      await screen.findByText('8월 1째주');
+      await screen.findByText('8월 1째주', {}, { timeout: 3000 });
       await user.click(screen.getByRole('button', { name: '주간' }));
       await user.click(screen.getByRole('menuitem', { name: '일간' }));
 
-      const dailyLabels = await screen.findAllByText(/^\d+월 \d+일$/);
+      const dailyLabels = await screen.findAllByText(
+        /^\d+월 \d+일$/,
+        {},
+        { timeout: 3000 }
+      );
       expect(dailyLabels).toHaveLength(7);
       expect(screen.getByText('9월 16일')).toBeInTheDocument();
     } finally {
@@ -51,7 +58,7 @@ describe('CumulativeTrendShowcase', () => {
     const user = userEvent.setup();
     const { container } = renderShowcase();
 
-    await screen.findByText('8월 1째주');
+    await screen.findByText('8월 1째주', {}, { timeout: 3000 });
     expect(container.querySelectorAll('path[fill="none"]')).toHaveLength(4);
 
     await user.click(screen.getByRole('button', { name: '전체 사업' }));

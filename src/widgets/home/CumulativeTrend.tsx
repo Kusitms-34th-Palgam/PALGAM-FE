@@ -10,6 +10,7 @@ import type { CumulativeTrendPeriod } from '@/types/dashboard/cumulativeTrend';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
 import { toCumulativeTrendDataPoints } from '@/widgets/home/helpers';
+import { CumulativeTrendSkeleton } from '@/widgets/home/skeleton/CumulativeTrendSkeleton';
 
 export type CumulativeTrendDataPoint = {
   label: string;
@@ -131,7 +132,7 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
     if (property) setBusinessFilter(property);
   }
 
-  if (!response) return null;
+  if (!response) return <CumulativeTrendSkeleton className={className} />;
 
   const data = toCumulativeTrendDataPoints(response.items);
 
