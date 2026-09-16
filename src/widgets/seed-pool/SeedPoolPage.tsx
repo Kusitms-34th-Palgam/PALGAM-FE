@@ -67,7 +67,7 @@ export function SeedPoolPage() {
   );
   const mapRef = useRef<TrendMapHandle>(null);
 
-  const commentItems = toCommentItems(comments).map((item) => ({
+  const commentItems = toCommentItems(comments, true).map((item) => ({
     ...item,
     onDeleteClick: item.isMine
       ? () =>

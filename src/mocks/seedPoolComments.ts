@@ -6,6 +6,8 @@ export const SEED_POOL_MOCK_COMMENTS: BlockCommentListResponse['data'] = {
   items: [
     {
       id: 1,
+      blockId: 101,
+      blockTitle: '블록 제목1',
       authorName: '이름1',
       content: '내용내용내용내용내용내용내용내용내용',
       createdAt: '2026-08-27',
@@ -13,6 +15,8 @@ export const SEED_POOL_MOCK_COMMENTS: BlockCommentListResponse['data'] = {
     },
     {
       id: 2,
+      blockId: 102,
+      blockTitle: '블록 제목2',
       authorName: '이름1',
       content: '내용내용내용내용내용내용내용내용내용',
       createdAt: '2026-08-27',

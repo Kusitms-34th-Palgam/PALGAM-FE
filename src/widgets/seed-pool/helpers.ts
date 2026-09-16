@@ -154,15 +154,20 @@ export function filterBlockListItems(
 
 // 코멘트 목록 응답(§3) → ModalComment가 요구하는 CommentItem[]로 변환.
 // TODO: 실제 코멘트 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
-// url/linkText는 일부러 비워둔다 — BlockComment에 blockId/blockTitle이 생기기 전까지는 원본
-// 블록으로 이동할 수 없다. 필드가 추가되면 여기서 url 대신 blockId를 넘기고, CommentCard 클릭도
-// (외부 링크 이동이 아니라) SeedPoolPage의 setSelectedSeedId(String(blockId)) 호출로 바꿔야 한다.
-export function toCommentItems(items: BlockComment[]): CommentItem[] {
+// TODO: url은 실제 라우팅 전까지의 placeholder다 — 원본 블록 이동은 외부 링크가 아니라 클릭 시
+// SeedPoolPage의 setSelectedSeedId(String(item.blockId)) 호출로 구현해야 한다. 그때 CommentCard의
+// TextLink(앵커)도 버튼 onClick 방식으로 바꿔야 한다.
+export function toCommentItems(
+  items: BlockComment[],
+  showBlockLink = false
+): CommentItem[] {
   return items.map((item) => ({
     id: String(item.id),
     name: item.authorName,
     date: formatDate(item.createdAt),
     content: item.content,
     isMine: item.isDeletable,
+    linkText: showBlockLink ? item.blockTitle : undefined,
+    url: showBlockLink ? '#' : undefined,
   }));
 }
