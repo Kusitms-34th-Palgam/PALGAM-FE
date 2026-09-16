@@ -31,10 +31,13 @@ describe('useChannelCategoryHeatmap', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(result.current.data?.rows).toHaveLength(2);
+    expect(result.current.data?.rows).toHaveLength(5);
     expect(result.current.data?.rows.map((row) => row.megaTrend)).toEqual([
       'Care',
       'Pet',
+      'Compact',
+      'Energy',
+      'Wellness',
     ]);
     expect(result.current.data?.rows[0].cells).toHaveLength(6);
     expect(result.current.data?.columnTotals).toHaveLength(6);
