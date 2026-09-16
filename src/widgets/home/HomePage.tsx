@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useDashboardSummary } from '@/hooks/queries/dashboard/useDashboardSummary';
+import { useRankings } from '@/hooks/queries/dashboard/useRankings';
 import { useTopSignals } from '@/hooks/queries/dashboard/useTopSignals';
 import { useLastVisitDate } from '@/hooks/useLastVisitDate';
 import {
   HOME_CATEGORY_HEATMAP_MOCK,
   HOME_CUMULATIVE_TREND_MOCK,
-  HOME_TOP_RANKING_MOCK,
 } from '@/mocks/homeData';
 import { CategoryHeatmap } from '@/widgets/home/CategoryHeatmap';
 import { CumulativeTrend } from '@/widgets/home/CumulativeTrend';
@@ -13,6 +13,7 @@ import {
   toMetricCardProps,
   toScoreDistributionCounts,
   toSeedWatchListItems,
+  toTopRankingItems,
 } from '@/widgets/home/helpers';
 import { HomeGreeting } from '@/widgets/home/HomeGreeting';
 import { SeedWatchList } from '@/widgets/home/SeedWatchList';
@@ -26,9 +27,18 @@ export function HomePage() {
   const { data: allDivisionTopSignals } = useTopSignals({
     businessScope: 'ALL',
   });
+  const { data: productRankings } = useRankings({ type: 'PRODUCT' });
+  const { data: keywordRankings } = useRankings({ type: 'KEYWORD' });
   const lastVisitDate = useLastVisitDate();
 
-  if (!data || !myDivisionTopSignals || !allDivisionTopSignals) return null;
+  if (
+    !data ||
+    !myDivisionTopSignals ||
+    !allDivisionTopSignals ||
+    !productRankings ||
+    !keywordRankings
+  )
+    return null;
 
   return (
     <div className="bg-background-secondary flex flex-1 justify-center px-8 pt-16.75 pb-8">
@@ -64,7 +74,12 @@ export function HomePage() {
             myDivisionItems={toSeedWatchListItems(myDivisionTopSignals.items)}
             allDivisionItems={toSeedWatchListItems(allDivisionTopSignals.items)}
           />
-          <TopRanking {...HOME_TOP_RANKING_MOCK} />
+          <TopRanking
+            leftTabLabel="주요 제품"
+            rightTabLabel="주요 키워드"
+            leftItems={toTopRankingItems(productRankings.items)}
+            rightItems={toTopRankingItems(keywordRankings.items)}
+          />
         </div>
         <div className="flex w-full items-center gap-3.5">
           <CumulativeTrend

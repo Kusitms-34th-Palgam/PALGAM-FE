@@ -1,6 +1,10 @@
 import { baseApi } from '@/api/baseApi';
 import type { DashboardSummaryResponse } from '@/types/dashboard/dashboardSummary';
 import type {
+  RankingsParams,
+  RankingsResponse,
+} from '@/types/dashboard/rankings';
+import type {
   TopSignalsParams,
   TopSignalsResponse,
 } from '@/types/dashboard/topSignals';
@@ -14,5 +18,10 @@ export const dashboardService = {
   getTopSignals: (params: TopSignalsParams) =>
     baseApi
       .get<TopSignalsResponse>('/dashboard/top-signals', { params })
+      .then((res) => res.data.data),
+
+  getRankings: (params: RankingsParams) =>
+    baseApi
+      .get<RankingsResponse>('/dashboard/rankings', { params })
       .then((res) => res.data.data),
 };

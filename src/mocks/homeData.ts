@@ -3,35 +3,8 @@ import type {
   HeatmapCell,
 } from '@/widgets/home/CategoryHeatmap';
 import type { CumulativeTrendDataPoint } from '@/widgets/home/CumulativeTrend';
-import type { TopRankingItem } from '@/widgets/home/TopRanking';
 
 // 목 데이터 — 홈 API 계약 확정 전까지 사용
-
-const TOP_RANKING_PRODUCT_ITEMS: TopRankingItem[] = [
-  { id: 'dryer', label: '건조기', value: 20, maxValue: 32 },
-  { id: 'styler', label: '스타일러', value: 20, maxValue: 32 },
-  { id: 'dishwasher', label: '식기세척기', value: 20, maxValue: 32 },
-  { id: 'fridge', label: '냉장고', value: 20, maxValue: 32 },
-  { id: 'robot-cleaner', label: '로봇청소기', value: 20, maxValue: 32 },
-  { id: 'plant-grower', label: '식물재배기', value: 20, maxValue: 32 },
-  { id: 'food-waste', label: '음식물처리기', value: 20, maxValue: 32 },
-  { id: 'air-purifier', label: '공기청정기', value: 20, maxValue: 32 },
-];
-
-const TOP_RANKING_KEYWORD_ITEMS: TopRankingItem[] = [
-  { id: 'pet', label: '반려동물', value: 28, maxValue: 32 },
-  { id: 'shoe-care', label: '신발관리', value: 24, maxValue: 32 },
-  { id: 'compact', label: '소형가전', value: 21, maxValue: 32 },
-  { id: 'hygiene', label: '위생', value: 18, maxValue: 32 },
-  { id: 'dehumidify', label: '제습', value: 15, maxValue: 32 },
-];
-
-export const HOME_TOP_RANKING_MOCK = {
-  leftTabLabel: '주요 제품',
-  rightTabLabel: '주요 키워드',
-  leftItems: TOP_RANKING_PRODUCT_ITEMS,
-  rightItems: TOP_RANKING_KEYWORD_ITEMS,
-};
 
 export const HOME_CUMULATIVE_TREND_MOCK: CumulativeTrendDataPoint[] = [
   {

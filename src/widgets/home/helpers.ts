@@ -1,6 +1,8 @@
+import type { RankingsResponse } from '@/types/dashboard/rankings';
 import type { TopSignalsResponse } from '@/types/dashboard/topSignals';
 import type { MetricCardProps } from '@/widgets/home/MetricCard';
 import type { SeedWatchListItem } from '@/widgets/home/SeedWatchList';
+import type { TopRankingItem } from '@/widgets/home/TopRanking';
 
 export function toMetricCardProps(
   value: number,
@@ -28,6 +30,18 @@ export function toSeedWatchListItems(
       rankChangeCount: Math.abs(scoreChange),
     })
   );
+}
+
+export function toTopRankingItems(
+  items: RankingsResponse['data']['items']
+): TopRankingItem[] {
+  const maxValue = Math.max(...items.map(({ count }) => count));
+  return items.map(({ name, count }) => ({
+    id: name,
+    label: name,
+    value: count,
+    maxValue,
+  }));
 }
 
 export function toScoreDistributionCounts(
