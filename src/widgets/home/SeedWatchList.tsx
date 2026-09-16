@@ -33,6 +33,10 @@ export function SeedWatchList({
   const navigate = useNavigate();
   const items = segment === 'left' ? myDivisionItems : allDivisionItems;
 
+  if (isLoading) {
+    return <SeedWatchListSkeleton className={className} />;
+  }
+
   return (
     <div
       className={cn(
@@ -54,18 +58,14 @@ export function SeedWatchList({
         />
         <NextButton onClick={() => navigate({ to: '/seed-pool' })} />
       </div>
-      {isLoading ? (
-        <SeedWatchListSkeleton />
-      ) : (
-        <div className="flex w-full flex-1 flex-col">
-          {items.map((item) => (
-            <RankingListItem
-              key={`${item.rank}-${item.title}-${item.property}`}
-              {...item}
-            />
-          ))}
-        </div>
-      )}
+      <div className="flex w-full flex-1 flex-col">
+        {items.map((item) => (
+          <RankingListItem
+            key={`${item.rank}-${item.title}-${item.property}`}
+            {...item}
+          />
+        ))}
+      </div>
     </div>
   );
 }
