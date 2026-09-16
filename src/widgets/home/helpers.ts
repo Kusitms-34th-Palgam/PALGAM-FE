@@ -68,6 +68,16 @@ export function toCumulativeTrendDataPoints(
   }));
 }
 
+export function isValidChannelCategoryHeatmap(
+  data: ChannelCategoryHeatmapResponse['data']
+): boolean {
+  const cellCount = data.rows[0]?.cells.length;
+  return (
+    data.rows.length > 0 &&
+    data.rows.every((row) => row.cells.length === cellCount)
+  );
+}
+
 export function toCategoryHeatmapProps(
   data: ChannelCategoryHeatmapResponse['data']
 ): CategoryHeatmapProps {

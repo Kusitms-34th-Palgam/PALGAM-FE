@@ -1,4 +1,6 @@
+import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import {
+  isValidChannelCategoryHeatmap,
   toMetricCardProps,
   toScoreDistributionCounts,
 } from '@/widgets/home/helpers';
@@ -37,5 +39,71 @@ describe('toScoreDistributionCounts', () => {
         { level: 5, count: 9 },
       ])
     ).toEqual([0, 5, 0, 0, 9]);
+  });
+});
+
+describe('isValidChannelCategoryHeatmap', () => {
+  it('모든 row의 cells 길이가 동일하고 rows가 비어있지 않으면 true를 반환한다', () => {
+    const data: ChannelCategoryHeatmapResponse['data'] = {
+      rows: [
+        {
+          megaTrend: '뷰티',
+          cells: [
+            { channel: '유튜브', count: 3 },
+            { channel: '인스타그램', count: 5 },
+          ],
+          rowTotal: 8,
+        },
+        {
+          megaTrend: '푸드',
+          cells: [
+            { channel: '유튜브', count: 1 },
+            { channel: '인스타그램', count: 2 },
+          ],
+          rowTotal: 3,
+        },
+      ],
+      columnTotals: [
+        { channel: '유튜브', total: 4 },
+        { channel: '인스타그램', total: 7 },
+      ],
+    };
+
+    expect(isValidChannelCategoryHeatmap(data)).toBe(true);
+  });
+
+  it('rows가 빈 배열이면 false를 반환한다', () => {
+    const data: ChannelCategoryHeatmapResponse['data'] = {
+      rows: [],
+      columnTotals: [],
+    };
+
+    expect(isValidChannelCategoryHeatmap(data)).toBe(false);
+  });
+
+  it('row마다 cells 길이가 다르면(ragged) false를 반환한다', () => {
+    const data: ChannelCategoryHeatmapResponse['data'] = {
+      rows: [
+        {
+          megaTrend: '뷰티',
+          cells: [
+            { channel: '유튜브', count: 3 },
+            { channel: '인스타그램', count: 5 },
+          ],
+          rowTotal: 8,
+        },
+        {
+          megaTrend: '푸드',
+          cells: [{ channel: '유튜브', count: 1 }],
+          rowTotal: 1,
+        },
+      ],
+      columnTotals: [
+        { channel: '유튜브', total: 4 },
+        { channel: '인스타그램', total: 5 },
+      ],
+    };
+
+    expect(isValidChannelCategoryHeatmap(data)).toBe(false);
   });
 });

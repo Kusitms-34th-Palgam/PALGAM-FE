@@ -7,6 +7,7 @@ import { useLastVisitDate } from '@/hooks/useLastVisitDate';
 import { CategoryHeatmap } from '@/widgets/home/CategoryHeatmap';
 import { CumulativeTrend } from '@/widgets/home/CumulativeTrend';
 import {
+  isValidChannelCategoryHeatmap,
   toCategoryHeatmapProps,
   toMetricCardProps,
   toScoreDistributionCounts,
@@ -88,7 +89,8 @@ export function HomePage() {
         </div>
         <div className="flex w-full items-center gap-3.5">
           <CumulativeTrend />
-          {channelCategoryHeatmap ? (
+          {channelCategoryHeatmap &&
+          isValidChannelCategoryHeatmap(channelCategoryHeatmap) ? (
             <CategoryHeatmap
               {...toCategoryHeatmapProps(channelCategoryHeatmap)}
             />
