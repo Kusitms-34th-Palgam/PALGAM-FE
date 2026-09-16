@@ -8,6 +8,8 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
+import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
+import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
@@ -241,5 +243,66 @@ describe('SeedPoolPage', () => {
       screen.queryByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '2' })).not.toBeInTheDocument();
+  });
+
+  it('북마크 버튼 클릭 시 북마크 패널이 열리고 목 데이터의 북마크 제목이 렌더된다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('북마크'));
+
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('코멘트 패널이 열려있을 때 북마크 버튼을 클릭하면 코멘트 패널이 닫히고 북마크 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('코멘트'));
+    expect(
+      screen.getAllByText(SEED_POOL_MOCK_COMMENTS.items[0].content).length
+    ).toBeGreaterThan(0);
+
+    await user.click(screen.getByText('북마크'));
+
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_COMMENTS.items[0].content)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('상세 패널이 열려있을 때 북마크 버튼을 클릭하면 상세 패널이 닫히고 북마크 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    const selectedSeed = SEED_POOL_MOCK_SEEDS[0];
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText(selectedSeed.name));
+    // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.title이
+    // 우연히 SEED_POOL_MOCK_BOOKMARKS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
+    expect(screen.getByText('Why Trending')).toBeInTheDocument();
+
+    await user.click(screen.getByText('북마크'));
+
+    expect(screen.queryByText('Why Trending')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('북마크 패널에서 북마크 해제를 클릭하면 해당 항목이 목록에서 사라진다', async () => {
+    const user = userEvent.setup();
+    const firstBookmark = SEED_POOL_MOCK_BOOKMARKS.items[0];
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('북마크'));
+    expect(screen.getByText(firstBookmark.title)).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('button', { name: '북마크 해제' })[0]);
+
+    expect(screen.queryByText(firstBookmark.title)).not.toBeInTheDocument();
   });
 });

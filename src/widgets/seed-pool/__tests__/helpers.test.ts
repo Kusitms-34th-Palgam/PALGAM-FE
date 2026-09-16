@@ -1,10 +1,12 @@
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import type { BlockListItem } from '@/types/blocks/blockList';
+import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import {
   countVisibleSeeds,
   filterBlockListItems,
   resolveBusinessView as resolve,
+  toBookmarkListProps,
   toComponentListProps,
 } from '@/widgets/seed-pool/helpers';
 
@@ -80,6 +82,51 @@ describe('toComponentListProps', () => {
       hashtags: ['UV살균', '소형 송풍 모듈'],
       date: '2026-09-14',
     });
+  });
+});
+
+const BOOKMARK: Bookmark = {
+  id: 201,
+  title: '반려동물 전용 소형 공기청정기',
+  relationType: 'EXPANSION',
+  keywords: ['펫가전', '소형 공기청정기'],
+  lgConnection: {
+    type: 'OPPORTUNITY',
+    ownedTechnologies: ['소형 모터 기술', '집진 필터 기술'],
+    ownedProducts: ['퓨리케어 미니'],
+  },
+};
+
+describe('toBookmarkListProps', () => {
+  it('relationType을 property로, keywords를 hashtags로, lgConnection을 badgeText/technology/product로 매핑한다', () => {
+    expect(toBookmarkListProps(BOOKMARK)).toEqual({
+      property: '확장사업',
+      title: BOOKMARK.title,
+      hashtags: ['펫가전', '소형 공기청정기'],
+      badgeText: '기회',
+      technology: '소형 모터 기술, 집진 필터 기술',
+      product: '퓨리케어 미니',
+    });
+  });
+
+  it('keywords가 빈 배열이면 hashtags도 빈 배열이다', () => {
+    expect(toBookmarkListProps({ ...BOOKMARK, keywords: [] }).hashtags).toEqual(
+      []
+    );
+  });
+
+  it('ownedTechnologies·ownedProducts가 빈 배열이면 technology·product가 빈 문자열이다', () => {
+    const result = toBookmarkListProps({
+      ...BOOKMARK,
+      lgConnection: {
+        ...BOOKMARK.lgConnection,
+        ownedTechnologies: [],
+        ownedProducts: [],
+      },
+    });
+
+    expect(result.technology).toBe('');
+    expect(result.product).toBe('');
   });
 });
 
