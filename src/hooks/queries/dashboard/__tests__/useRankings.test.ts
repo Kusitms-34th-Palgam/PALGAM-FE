@@ -29,7 +29,10 @@ describe('useRankings', () => {
       wrapper: createWrapper(),
     });
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    // rankings mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    await waitFor(() => expect(result.current.isSuccess).toBe(true), {
+      timeout: 3000,
+    });
 
     expect(result.current.data?.items[0]).toEqual({
       rank: 1,
@@ -43,7 +46,10 @@ describe('useRankings', () => {
       wrapper: createWrapper(),
     });
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    // rankings mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    await waitFor(() => expect(result.current.isSuccess).toBe(true), {
+      timeout: 3000,
+    });
 
     expect(result.current.data?.items[0]).toEqual({
       rank: 1,
