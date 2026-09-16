@@ -1,7 +1,10 @@
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { RelationType } from '@/types/relationType';
 
-// relationType 영문 코드는 INNOVATION만 백엔드에서 확인됨 — 나머지 3개 코드 확정되면 채운다.
-export const RELATION_TYPE_TO_PROPERTY: Record<'INNOVATION', SeedPoolProperty> =
+export const RELATION_TYPE_TO_PROPERTY: Record<RelationType, SeedPoolProperty> =
   {
+    FUTURE: '미래사업',
     INNOVATION: '혁신사업',
+    STABLE: '안정사업',
+    EXPANSION: '확장사업',
   };

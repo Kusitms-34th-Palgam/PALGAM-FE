@@ -49,6 +49,8 @@ type ViewTypeTailProps = {
   onViewTypeChange: (selected: 'left' | 'right') => void;
   isCommentPanelOpen: boolean;
   onCommentClick?: () => void;
+  isBookmarkPanelOpen: boolean;
+  onBookmarkClick?: () => void;
 };
 
 function ViewTypeTail({
@@ -56,6 +58,8 @@ function ViewTypeTail({
   onViewTypeChange,
   isCommentPanelOpen,
   onCommentClick,
+  isBookmarkPanelOpen,
+  onBookmarkClick,
 }: ViewTypeTailProps) {
   return (
     <>
@@ -69,6 +73,8 @@ function ViewTypeTail({
       <BottombatItem
         icon={<BookmarkIcon className="size-5" />}
         label="북마크"
+        selected={isBookmarkPanelOpen}
+        onClick={onBookmarkClick}
       />
       {/* 최근 본 사이드바 API 미구현 — API 나오면 onClick 연결 필요 */}
       <BottombatItem icon={<ClockIcon className="size-5" />} label="최근 본" />
@@ -91,6 +97,8 @@ type BubbleViewBarProps = {
   onFitView?: () => void;
   isCommentPanelOpen: boolean;
   onCommentClick?: () => void;
+  isBookmarkPanelOpen: boolean;
+  onBookmarkClick?: () => void;
   className?: string;
 };
 
@@ -100,6 +108,8 @@ function BubbleViewBar({
   onFitView,
   isCommentPanelOpen,
   onCommentClick,
+  isBookmarkPanelOpen,
+  onBookmarkClick,
   className,
 }: BubbleViewBarProps) {
   return (
@@ -118,6 +128,8 @@ function BubbleViewBar({
         onViewTypeChange={onViewTypeChange}
         isCommentPanelOpen={isCommentPanelOpen}
         onCommentClick={onCommentClick}
+        isBookmarkPanelOpen={isBookmarkPanelOpen}
+        onBookmarkClick={onBookmarkClick}
       />
       <Divider />
       <BottombatItem
@@ -137,6 +149,8 @@ type ListViewBarProps = {
   onViewTypeChange: (selected: 'left' | 'right') => void;
   isCommentPanelOpen: boolean;
   onCommentClick?: () => void;
+  isBookmarkPanelOpen: boolean;
+  onBookmarkClick?: () => void;
   className?: string;
 };
 
@@ -147,6 +161,8 @@ function ListViewBar({
   onViewTypeChange,
   isCommentPanelOpen,
   onCommentClick,
+  isBookmarkPanelOpen,
+  onBookmarkClick,
   className,
 }: ListViewBarProps) {
   const safePage = Math.min(Math.max(currentPage, 1), Math.max(totalPages, 1));
@@ -191,6 +207,8 @@ function ListViewBar({
         onViewTypeChange={onViewTypeChange}
         isCommentPanelOpen={isCommentPanelOpen}
         onCommentClick={onCommentClick}
+        isBookmarkPanelOpen={isBookmarkPanelOpen}
+        onBookmarkClick={onBookmarkClick}
       />
     </div>
   );
@@ -356,6 +374,9 @@ type BottomBarProps = {
   /** 우측 코멘트 패널이 열려있는지 — 코멘트 버튼 강조 표시에 쓰인다 */
   isCommentPanelOpen?: boolean;
   onCommentClick?: () => void;
+  /** 우측 북마크 패널이 열려있는지 — 북마크 버튼 강조 표시에 쓰인다 */
+  isBookmarkPanelOpen?: boolean;
+  onBookmarkClick?: () => void;
   className?: string;
 };
 
@@ -370,6 +391,8 @@ export function BottomBar({
   onFitView,
   isCommentPanelOpen = false,
   onCommentClick,
+  isBookmarkPanelOpen = false,
+  onBookmarkClick,
   className,
 }: BottomBarProps) {
   const {
@@ -427,6 +450,8 @@ export function BottomBar({
       onFitView={onFitView}
       isCommentPanelOpen={isCommentPanelOpen}
       onCommentClick={onCommentClick}
+      isBookmarkPanelOpen={isBookmarkPanelOpen}
+      onBookmarkClick={onBookmarkClick}
       className={className}
     />
   ) : (
@@ -437,6 +462,8 @@ export function BottomBar({
       onViewTypeChange={handleViewTypeChange}
       isCommentPanelOpen={isCommentPanelOpen}
       onCommentClick={onCommentClick}
+      isBookmarkPanelOpen={isBookmarkPanelOpen}
+      onBookmarkClick={onBookmarkClick}
       className={className}
     />
   );

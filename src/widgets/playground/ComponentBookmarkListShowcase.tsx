@@ -58,7 +58,6 @@ export function ComponentBookmarkListShowcase() {
           property={item.property}
           title={item.title}
           hashtags={item.hashtags}
-          sourceUrl="https://example.com"
           badgeText={item.badgeText}
           technology={item.technology}
           product={item.product}

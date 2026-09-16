@@ -1,7 +1,6 @@
 import { Badge } from '@/components/Badge';
 import { IconButton } from '@/components/IconButton';
 import { SingleBadge } from '@/components/SingleBadge';
-import ExternalLinkIcon from '@/assets/icons/ExternalLinkS.svg?react';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
 
@@ -9,7 +8,6 @@ export type ComponentBookmarkListProps = {
   property: SeedPoolProperty;
   title: string;
   hashtags: string[];
-  sourceUrl: string;
   badgeText: string;
   technology: string;
   product: string;
@@ -22,7 +20,6 @@ export function ComponentBookmarkList({
   property,
   title,
   hashtags,
-  sourceUrl,
   badgeText,
   technology,
   product,
@@ -50,27 +47,16 @@ export function ComponentBookmarkList({
         </div>
         <div className="flex w-full flex-col items-start gap-1">
           <p className="text-title-4 text-foreground-normal w-full">{title}</p>
-          <div className="flex w-full items-center justify-between">
-            <div className="text-body-4 text-foreground-secondary-lighter flex min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap">
-              {hashtags.map((hashtag, index) => (
-                <span
-                  key={`${index}-${hashtag}`}
-                  className="inline-flex items-center"
-                >
-                  <span className="text-foreground-tetiary">#</span>
-                  {hashtag}
-                </span>
-              ))}
-            </div>
-            <a
-              href={sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground-tetiary flex shrink-0 items-center gap-0.5"
-            >
-              <ExternalLinkIcon aria-hidden="true" className="size-4" />
-              <span className="text-body-5 whitespace-nowrap">원문 보기</span>
-            </a>
+          <div className="text-body-4 text-foreground-secondary-lighter flex min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap">
+            {hashtags.map((hashtag, index) => (
+              <span
+                key={`${index}-${hashtag}`}
+                className="inline-flex items-center"
+              >
+                <span className="text-foreground-tetiary">#</span>
+                {hashtag}
+              </span>
+            ))}
           </div>
         </div>
       </div>
