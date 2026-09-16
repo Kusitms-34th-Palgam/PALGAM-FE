@@ -22,11 +22,7 @@ export type CumulativeTrendProps = {
 
 type BusinessFilter = '전체 사업' | SeedPoolProperty;
 
-const PERIOD_UNIT_ITEMS = [
-  { label: '주간' },
-  { label: '월간' },
-  { label: '연간' },
-];
+const PERIOD_UNIT_ITEMS = [{ label: '일간' }, { label: '주간' }];
 
 const GRID_LINE_TOP_CLASSES = [
   'top-0',
@@ -82,21 +78,19 @@ function buildAreaPath(points: { x: number; y: number }[]) {
   return `${buildLinePath(points)} L${last.x},${CHART_HEIGHT} L${first.x},${CHART_HEIGHT} Z`;
 }
 
-// 오른쪽(마지막 포인트)이 현재, 왼쪽으로 갈수록 과거 — 월간/연간은 실제 달력 기준으로 자동 계산한다.
+// 오른쪽(마지막 포인트)이 현재, 왼쪽으로 갈수록 과거 — 일간은 실제 달력 기준으로 자동 계산한다.
 function getAxisLabels(periodUnit: string, data: CumulativeTrendDataPoint[]) {
-  if (periodUnit === '월간') {
+  if (periodUnit === '일간') {
     const now = new Date();
     return data.map((_, index) => {
       const offset = data.length - 1 - index;
-      const date = new Date(now.getFullYear(), now.getMonth() - offset, 1);
-      return `${date.getMonth() + 1}월`;
+      const date = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() - offset
+      );
+      return `${date.getMonth() + 1}월 ${date.getDate()}일`;
     });
-  }
-  if (periodUnit === '연간') {
-    const currentYear = new Date().getFullYear();
-    return data.map(
-      (_, index) => `${currentYear - (data.length - 1 - index)}년`
-    );
   }
   return data.map((point) => point.label);
 }

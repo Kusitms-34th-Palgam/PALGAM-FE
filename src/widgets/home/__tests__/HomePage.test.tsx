@@ -108,8 +108,8 @@ describe('HomePage', () => {
 
     const periodTrigger = await screen.findByRole('button', { name: '주간' });
     await user.click(periodTrigger);
-    await user.click(screen.getByRole('menuitem', { name: '월간' }));
+    await user.click(screen.getByRole('menuitem', { name: '일간' }));
 
-    expect(screen.getByRole('button', { name: '월간' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '일간' })).toBeInTheDocument();
   });
 });

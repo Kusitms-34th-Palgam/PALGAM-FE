@@ -36,12 +36,12 @@ describe('CumulativeTrend', () => {
     render(
       <CumulativeTrend
         data={data}
-        periodUnit="월간"
+        periodUnit="일간"
         onPeriodUnitChange={vi.fn()}
       />
     );
 
-    expect(screen.getByRole('button', { name: '월간' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '일간' })).toBeInTheDocument();
   });
 
   it('오른쪽 MenuTrigger 초기 라벨은 "전체 사업"이고 클릭 시 전체 사업+4개 사업 항목이 노출된다', async () => {
@@ -86,7 +86,7 @@ describe('CumulativeTrend', () => {
     expect(screen.getByText('2주차')).toBeInTheDocument();
   });
 
-  it('왼쪽 MenuTrigger에서 "월간"을 선택하면 onPeriodUnitChange가 "월간" 인자로 호출된다', async () => {
+  it('왼쪽 MenuTrigger에서 "일간"을 선택하면 onPeriodUnitChange가 "일간" 인자로 호출된다', async () => {
     const user = userEvent.setup();
     const handlePeriodUnitChange = vi.fn();
     render(
@@ -98,9 +98,9 @@ describe('CumulativeTrend', () => {
     );
 
     await user.click(screen.getByRole('button', { name: '주간' }));
-    await user.click(screen.getByRole('menuitem', { name: '월간' }));
+    await user.click(screen.getByRole('menuitem', { name: '일간' }));
 
-    expect(handlePeriodUnitChange).toHaveBeenCalledExactlyOnceWith('월간');
+    expect(handlePeriodUnitChange).toHaveBeenCalledExactlyOnceWith('일간');
   });
 
   it('오른쪽 MenuTrigger에서 특정 사업을 선택하면 트리거 라벨이 바뀌고 해당 사업 시리즈만 SVG에 남는다', async () => {
@@ -170,38 +170,20 @@ describe('CumulativeTrend', () => {
     expect(screen.getByText('누적 추이')).toBeInTheDocument();
   });
 
-  it('periodUnit이 "월간"이면 하단 라벨이 현재 달 기준 최근 N개월로 표시된다', () => {
+  it('periodUnit이 "일간"이면 하단 라벨이 오늘 기준 최근 N일로 표시된다', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 8, 14)); // 2026-09-14
 
     render(
       <CumulativeTrend
         data={data}
-        periodUnit="월간"
+        periodUnit="일간"
         onPeriodUnitChange={vi.fn()}
       />
     );
 
-    expect(screen.getByText('8월')).toBeInTheDocument();
-    expect(screen.getByText('9월')).toBeInTheDocument();
-
-    vi.useRealTimers();
-  });
-
-  it('periodUnit이 "연간"이면 하단 라벨이 현재 연도 기준 최근 N개년으로 표시된다', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 8, 14)); // 2026-09-14
-
-    render(
-      <CumulativeTrend
-        data={data}
-        periodUnit="연간"
-        onPeriodUnitChange={vi.fn()}
-      />
-    );
-
-    expect(screen.getByText('2025년')).toBeInTheDocument();
-    expect(screen.getByText('2026년')).toBeInTheDocument();
+    expect(screen.getByText('9월 13일')).toBeInTheDocument();
+    expect(screen.getByText('9월 14일')).toBeInTheDocument();
 
     vi.useRealTimers();
   });
