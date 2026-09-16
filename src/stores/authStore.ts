@@ -16,7 +16,7 @@ type AuthState = {
   user: User | null;
   autoLogin: boolean;
   setAuth: (auth: Auth) => void;
-  setTokens: (tokens: Pick<Auth, 'accessToken' | 'refreshToken'>) => void;
+  setTokens: (tokens: Pick<Auth, 'accessToken'>) => void;
   clearAuth: () => void;
 };
 
@@ -51,8 +51,7 @@ export const useAuthStore = create<AuthState>()(
       autoLogin: false,
       setAuth: ({ accessToken, refreshToken, user, autoLogin }) =>
         set({ accessToken, refreshToken, user, autoLogin }),
-      setTokens: ({ accessToken, refreshToken }) =>
-        set({ accessToken, refreshToken }),
+      setTokens: ({ accessToken }) => set({ accessToken }),
       clearAuth: () =>
         set({
           accessToken: null,

@@ -165,7 +165,6 @@ export const handlers: HttpHandler[] = [
       success: true,
       data: {
         accessToken: MOCK_ACCESS_TOKEN,
-        refreshToken: MOCK_REFRESH_TOKEN,
       },
     });
   }),
