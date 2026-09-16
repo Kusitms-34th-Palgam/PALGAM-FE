@@ -49,6 +49,9 @@ export function SeedPoolPage() {
     SeedPoolProperty[]
   >(SEED_POOL_PROPERTY_ORDER);
   const [selectedSeedId, setSelectedSeedId] = useState<string | null>(null);
+  const [selectedListItemId, setSelectedListItemId] = useState<number | null>(
+    null
+  );
   const [detailBookmarked, setDetailBookmarked] = useState(false);
   const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
   const [isBookmarkPanelOpen, setIsBookmarkPanelOpen] = useState(false);
@@ -91,6 +94,7 @@ export function SeedPoolPage() {
     setIsBookmarkPanelOpen(false);
     setIsRecentViewPanelOpen(false);
     setSelectedSeedId(null);
+    setSelectedListItemId(null);
   };
 
   const handleBookmarkClick = () => {
@@ -98,6 +102,7 @@ export function SeedPoolPage() {
     setIsCommentPanelOpen(false);
     setIsRecentViewPanelOpen(false);
     setSelectedSeedId(null);
+    setSelectedListItemId(null);
   };
 
   const handleRecentViewClick = () => {
@@ -105,6 +110,7 @@ export function SeedPoolPage() {
     setIsCommentPanelOpen(false);
     setIsBookmarkPanelOpen(false);
     setSelectedSeedId(null);
+    setSelectedListItemId(null);
   };
 
   // packSeedPool은 초선형이라 페이지네이션·카운트 리렌더마다 다시 돌지 않게 memo한다
@@ -148,6 +154,14 @@ export function SeedPoolPage() {
       ),
     [selectedProperties, view]
   );
+  // 선택한 리스트 항목이 필터로 숨겨지면 안 보이는 항목의 상세 패널이 계속 떠 있지 않게 선택을 해제한다
+  if (
+    selectedListItemId != null &&
+    !filteredListItems.some((item) => item.id === selectedListItemId)
+  ) {
+    setSelectedListItemId(null);
+  }
+
   const totalPages = Math.max(
     Math.ceil(filteredListItems.length / LIST_PAGE_SIZE),
     1
@@ -165,147 +179,185 @@ export function SeedPoolPage() {
       <Header seedCount={SEED_POOL_MOCK_SEEDS.length} />
       <div className="flex flex-1 bg-gray-200">
         <SideFilter onSelectedIdsChange={setSelectedIds} />
-        <div className="relative flex-1 overflow-hidden">
-          <div
-            // 리스트는 사업부 선택과 무관한 데이터라 key를 view.unit.id에 걸면 사업부를 바꿀
-            // 때마다 내용이 그대로인데도 매번 리마운트되어 페이드인이 깜빡인다 — 리스트일 땐
-            // 고정 key로 둬 필터 결과만 자연스럽게 갱신되게 한다.
-            key={
-              viewType === 'list'
-                ? 'list'
-                : `trendMap-${view?.unit.id ?? 'all'}`
-            }
-            className={cn(
-              'absolute inset-0 animate-[seed-pool-fade-in_150ms_ease-out]',
-              viewType === 'list' && 'bg-background-normal'
-            )}
-          >
-            {viewType === 'list' ? (
-              <div className="h-full overflow-y-auto px-40 pt-15.25 pb-20.75">
-                {pagedListItems.map((item) => (
-                  <ComponentList
-                    key={item.id}
-                    {...toComponentListProps(item)}
-                  />
-                ))}
-              </div>
-            ) : view ? (
-              <TrendMap
-                ref={mapRef}
-                seeds={activeSeeds}
-                layoutMode="business"
-                frame={{
-                  label: view.unit.label,
-                  products: [],
-                  count: visibleCount,
-                }}
-                visibleProperties={selectedProperties}
-                selectedSeedId={selectedSeedId}
-                onSeedClick={(id) => {
-                  setSelectedSeedId(id);
-                  setIsCommentPanelOpen(false);
-                  setIsBookmarkPanelOpen(false);
-                  setIsRecentViewPanelOpen(false);
-                }}
-                onEmptyClick={() => {
-                  setSelectedSeedId(null);
-                  setIsCommentPanelOpen(false);
-                  setIsBookmarkPanelOpen(false);
-                  setIsRecentViewPanelOpen(false);
-                }}
-                panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
+        {/* 리스트 뷰의 상세 패널은 떠있는 카드가 아니라 실제 폭을 차지해 목록 영역을 밀어낸다 —
+        트렌드맵 상세 패널(떠있는 카드, panelReservedWidth로 캔버스만 비켜줌)과는 다른 구조(Figma 두 variant 차이) */}
+        <div className="relative flex flex-1 overflow-hidden">
+          <div className="relative min-w-0 flex-1 overflow-hidden">
+            <div
+              // 리스트는 사업부 선택과 무관한 데이터라 key를 view.unit.id에 걸면 사업부를 바꿀
+              // 때마다 내용이 그대로인데도 매번 리마운트되어 페이드인이 깜빡인다 — 리스트일 땐
+              // 고정 key로 둬 필터 결과만 자연스럽게 갱신되게 한다.
+              key={
+                viewType === 'list'
+                  ? 'list'
+                  : `trendMap-${view?.unit.id ?? 'all'}`
+              }
+              className={cn(
+                'absolute inset-0 animate-[seed-pool-fade-in_150ms_ease-out]',
+                viewType === 'list' && 'bg-background-normal'
+              )}
+            >
+              {viewType === 'list' ? (
+                <div
+                  // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미
+                  onClick={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    setSelectedListItemId(null);
+                  }}
+                  className={cn(
+                    'h-full overflow-y-auto pt-15.25 pb-20.75',
+                    selectedListItemId != null ? 'px-16.5' : 'px-40'
+                  )}
+                >
+                  {pagedListItems.map((item) => (
+                    <ComponentList
+                      key={item.id}
+                      {...toComponentListProps(item)}
+                      onClick={() => {
+                        setSelectedListItemId(item.id);
+                        setIsCommentPanelOpen(false);
+                        setIsBookmarkPanelOpen(false);
+                        setIsRecentViewPanelOpen(false);
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : view ? (
+                <TrendMap
+                  ref={mapRef}
+                  seeds={activeSeeds}
+                  layoutMode="business"
+                  frame={{
+                    label: view.unit.label,
+                    products: [],
+                    count: visibleCount,
+                  }}
+                  visibleProperties={selectedProperties}
+                  selectedSeedId={selectedSeedId}
+                  onSeedClick={(id) => {
+                    setSelectedSeedId(id);
+                    setIsCommentPanelOpen(false);
+                    setIsBookmarkPanelOpen(false);
+                    setIsRecentViewPanelOpen(false);
+                  }}
+                  onEmptyClick={() => {
+                    setSelectedSeedId(null);
+                    setIsCommentPanelOpen(false);
+                    setIsBookmarkPanelOpen(false);
+                    setIsRecentViewPanelOpen(false);
+                  }}
+                  panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
+                />
+              ) : (
+                <TrendMap
+                  ref={mapRef}
+                  seeds={activeSeeds}
+                  visibleProperties={selectedProperties}
+                  selectedSeedId={selectedSeedId}
+                  onSeedClick={(id) => {
+                    setSelectedSeedId(id);
+                    setIsCommentPanelOpen(false);
+                    setIsBookmarkPanelOpen(false);
+                    setIsRecentViewPanelOpen(false);
+                  }}
+                  onEmptyClick={() => {
+                    setSelectedSeedId(null);
+                    setIsCommentPanelOpen(false);
+                    setIsBookmarkPanelOpen(false);
+                    setIsRecentViewPanelOpen(false);
+                  }}
+                  panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
+                />
+              )}
+            </div>
+            <FilterBar
+              // 생김새(패딩/gap/정렬/배경)는 FilterBar의 variant가 맡는다 — 여기서는 위치만 지정.
+              // 리스트는 목록 컨테이너와 같은 좌우 인셋(닫힘 160px/열림 66px)을 공유한다 — 위 px-40/px-16.5와 동일한 근거.
+              variant={viewType === 'list' ? 'list' : 'trendMap'}
+              className={cn(
+                'absolute top-0',
+                viewType === 'list'
+                  ? selectedListItemId != null
+                    ? 'right-16.5 left-16.5'
+                    : 'right-40 left-40'
+                  : 'left-0'
+              )}
+              onSelectedPropertiesChange={setSelectedProperties}
+            />
+            <BottomBar
+              className="absolute bottom-4 left-1/2 -translate-x-1/2"
+              selectedCount={selectedCount}
+              onClearSelection={() => setSelectedCount(0)}
+              currentPage={safePage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              onViewTypeChange={(next) => {
+                setViewType(next);
+                // 상세보기(선택 상태)는 각 뷰 전용 — 다른 뷰로 전환하면 닫는다
+                setSelectedSeedId(null);
+                setSelectedListItemId(null);
+              }}
+              onFitView={() => mapRef.current?.resetView()}
+              isCommentPanelOpen={isCommentPanelOpen}
+              onCommentClick={handleCommentClick}
+              isBookmarkPanelOpen={isBookmarkPanelOpen}
+              onBookmarkClick={handleBookmarkClick}
+              isRecentViewPanelOpen={isRecentViewPanelOpen}
+              onRecentViewClick={handleRecentViewClick}
+            />
+            {viewType === 'trendMap' && selectedSeedId && (
+              <InformationRightSidebar
+                variant="trendMap"
+                // ponytail: 144px = 상단 32px + (BottomBar 기본 높이 64px + bottom-4 16px + 여유 32px).
+                // BottomBar 기본(뷰) 모드 높이 기준 — 선택 모드 등 더 높아지는 상태에서는 여백이 줄어든다.
+                // overflow-y-auto는 넣지 않는다 — overflow-y를 지정하면 CSS 스펙상 overflow-x도
+                // auto로 취급돼 ModalScore·ModalComment의 왼쪽으로 튀어나가는 팝오버가 잘린다.
+                // 지금까지 실측 데이터로는 내용이 max-height를 넘긴 적이 없어 당장은 손해가 적다.
+                className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
+                {...toInformationRightSidebarProps(
+                  SEED_POOL_MOCK_BLOCK_DETAIL,
+                  detailBookmarked
+                )}
+                onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
               />
-            ) : (
-              <TrendMap
-                ref={mapRef}
-                seeds={activeSeeds}
-                visibleProperties={selectedProperties}
-                selectedSeedId={selectedSeedId}
-                onSeedClick={(id) => {
-                  setSelectedSeedId(id);
-                  setIsCommentPanelOpen(false);
-                  setIsBookmarkPanelOpen(false);
-                  setIsRecentViewPanelOpen(false);
-                }}
-                onEmptyClick={() => {
-                  setSelectedSeedId(null);
-                  setIsCommentPanelOpen(false);
-                  setIsBookmarkPanelOpen(false);
-                  setIsRecentViewPanelOpen(false);
-                }}
-                panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
+            )}
+            {isCommentPanelOpen && (
+              // InformationRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
+              <CommentCardRightSidebar
+                viewType={viewType}
+                comments={commentItems}
+                className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
+              />
+            )}
+            {isBookmarkPanelOpen && (
+              // InformationRightSidebar·CommentCardRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
+              <BookmarkRightSidebar
+                viewType={viewType}
+                bookmarks={bookmarkItems}
+                searchValue={bookmarkSearchValue}
+                onSearchChange={setBookmarkSearchValue}
+                className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
+              />
+            )}
+            {isRecentViewPanelOpen && (
+              // InformationRightSidebar·CommentCardRightSidebar·BookmarkRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
+              <ViewCardRightSidebar
+                viewType={viewType}
+                items={recentViewItems}
+                className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
               />
             )}
           </div>
-          <FilterBar
-            // 생김새(패딩/gap/정렬/배경)는 FilterBar의 variant가 맡는다 — 여기서는 위치만 지정.
-            // 리스트는 Figma 컨텐츠 박스의 좌우 160px(px-40) 인셋 안에 위치(node 1919:24311).
-            variant={viewType === 'list' ? 'list' : 'trendMap'}
-            className={cn(
-              'absolute top-0',
-              viewType === 'list' ? 'right-40 left-40' : 'left-0'
-            )}
-            onSelectedPropertiesChange={setSelectedProperties}
-          />
-          <BottomBar
-            className="absolute bottom-4 left-1/2 -translate-x-1/2"
-            selectedCount={selectedCount}
-            onClearSelection={() => setSelectedCount(0)}
-            currentPage={safePage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-            onViewTypeChange={(next) => {
-              setViewType(next);
-              // 트렌드맵의 상세보기(선택 상태)는 트렌드맵 전용 — 리스트로 전환하면 닫는다
-              setSelectedSeedId(null);
-            }}
-            onFitView={() => mapRef.current?.resetView()}
-            isCommentPanelOpen={isCommentPanelOpen}
-            onCommentClick={handleCommentClick}
-            isBookmarkPanelOpen={isBookmarkPanelOpen}
-            onBookmarkClick={handleBookmarkClick}
-            isRecentViewPanelOpen={isRecentViewPanelOpen}
-            onRecentViewClick={handleRecentViewClick}
-          />
-          {viewType === 'trendMap' && selectedSeedId && (
+          {viewType === 'list' && selectedListItemId != null && (
             <InformationRightSidebar
-              // ponytail: 144px = 상단 32px + (BottomBar 기본 높이 64px + bottom-4 16px + 여유 32px).
-              // BottomBar 기본(뷰) 모드 높이 기준 — 선택 모드 등 더 높아지는 상태에서는 여백이 줄어든다.
-              // overflow-y-auto는 넣지 않는다 — overflow-y를 지정하면 CSS 스펙상 overflow-x도
-              // auto로 취급돼 ModalScore·ModalComment의 왼쪽으로 튀어나가는 팝오버가 잘린다.
-              // 지금까지 실측 데이터로는 내용이 max-height를 넘긴 적이 없어 당장은 손해가 적다.
-              className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
+              variant="list"
+              // 목록 쪽과 완전히 같은 애니메이션(속성·시간)을 써서 두 요소가 한 동작처럼 보이게 한다
+              className="h-full w-[501px] shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
               {...toInformationRightSidebarProps(
                 SEED_POOL_MOCK_BLOCK_DETAIL,
                 detailBookmarked
               )}
               onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
-            />
-          )}
-          {isCommentPanelOpen && (
-            // InformationRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
-            <CommentCardRightSidebar
-              viewType={viewType}
-              comments={commentItems}
-              className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
-            />
-          )}
-          {isBookmarkPanelOpen && (
-            // InformationRightSidebar·CommentCardRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
-            <BookmarkRightSidebar
-              viewType={viewType}
-              bookmarks={bookmarkItems}
-              searchValue={bookmarkSearchValue}
-              onSearchChange={setBookmarkSearchValue}
-              className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
-            />
-          )}
-          {isRecentViewPanelOpen && (
-            // InformationRightSidebar·CommentCardRightSidebar·BookmarkRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
-            <ViewCardRightSidebar
-              viewType={viewType}
-              items={recentViewItems}
-              className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
             />
           )}
         </div>

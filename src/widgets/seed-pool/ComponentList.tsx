@@ -12,6 +12,8 @@ type ComponentListProps = {
   select?: boolean;
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
+  /** select 모드가 아닐 때 항목 클릭 시 호출 — 상세 사이드바를 연다 */
+  onClick?: () => void;
   className?: string;
 };
 
@@ -24,16 +26,17 @@ export function ComponentList({
   select = false,
   checked = false,
   onCheckedChange,
+  onClick,
   className,
 }: ComponentListProps) {
   return (
     <div
-      onClick={select ? () => onCheckedChange?.(!checked) : undefined}
+      onClick={select ? () => onCheckedChange?.(!checked) : onClick}
       className={cn(
         'border-border-secondary flex w-full items-center gap-4 border-b px-5 py-3.5',
         'hover:bg-background-secondary active:bg-background-secondary-darker',
         select && checked ? 'bg-background-secondary' : 'bg-background-normal',
-        select && 'cursor-pointer',
+        (select || onClick) && 'cursor-pointer',
         className
       )}
     >

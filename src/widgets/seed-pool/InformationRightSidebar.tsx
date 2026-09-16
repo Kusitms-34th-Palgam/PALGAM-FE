@@ -75,7 +75,8 @@ export function InformationRightSidebar({
   return (
     <div
       className={cn(
-        'bg-background-normal border-border-secondary flex flex-col items-center gap-7 border-l px-5 py-6 shadow-lg',
+        // 같은 우측 패널(BookmarkRightSidebar 등)과 동일한 Figma 그림자 값
+        'bg-background-normal border-border-secondary flex flex-col items-center gap-7 border-l px-5 py-6 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]',
         isList ? 'h-full w-full justify-between' : 'w-[501px] rounded-lg',
         className
       )}

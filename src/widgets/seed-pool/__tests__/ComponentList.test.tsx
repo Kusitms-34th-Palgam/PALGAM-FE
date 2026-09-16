@@ -100,4 +100,33 @@ describe('ComponentList', () => {
       screen.getByText('AI 냉장고').closest('div.custom-class')
     ).toBeInTheDocument();
   });
+
+  it('select=false 상태에서 행을 클릭하면 onClick 핸들러가 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+    render(<ComponentList {...baseProps} onClick={handleClick} />);
+
+    await user.click(screen.getByText('AI 냉장고'));
+
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('select=true 상태에서 행을 클릭하면 onClick이 아니라 onCheckedChange가 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+    const handleCheckedChange = vi.fn();
+    render(
+      <ComponentList
+        {...baseProps}
+        select
+        onClick={handleClick}
+        onCheckedChange={handleCheckedChange}
+      />
+    );
+
+    await user.click(screen.getByText('AI 냉장고'));
+
+    expect(handleClick).not.toHaveBeenCalled();
+    expect(handleCheckedChange).toHaveBeenCalledTimes(1);
+  });
 });
