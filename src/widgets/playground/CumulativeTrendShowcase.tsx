@@ -7,19 +7,19 @@ import {
 const DATA: CumulativeTrendDataPoint[] = [
   {
     label: '8월 1째주',
-    values: { 미래사업: 12, 혁신사업: 8, 안정사업: 10, 확장사업: 9 },
+    values: { FUTURE: 12, INNOVATION: 8, STABLE: 10, EXPANSION: 9 },
   },
   {
     label: '8월 2째주',
-    values: { 미래사업: 20, 혁신사업: 6, 안정사업: 16, 확장사업: 7 },
+    values: { FUTURE: 20, INNOVATION: 6, STABLE: 16, EXPANSION: 7 },
   },
   {
     label: '8월 3째주',
-    values: { 미래사업: 14, 혁신사업: 11, 안정사업: 13, 확장사업: 18 },
+    values: { FUTURE: 14, INNOVATION: 11, STABLE: 13, EXPANSION: 18 },
   },
   {
     label: '8월 4째주',
-    values: { 미래사업: 11, 혁신사업: 9, 안정사업: 22, 확장사업: 12 },
+    values: { FUTURE: 11, INNOVATION: 9, STABLE: 22, EXPANSION: 12 },
   },
 ];
 

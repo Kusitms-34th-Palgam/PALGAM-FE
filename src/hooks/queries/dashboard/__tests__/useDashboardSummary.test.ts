@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { createElement } from 'react';
 import type { ReactNode } from 'react';
-import { useDashboardSummary } from '@/hooks/queries/home/useDashboardSummary';
+import { useDashboardSummary } from '@/hooks/queries/dashboard/useDashboardSummary';
 import { server } from '@/mocks/server';
 
 function createWrapper() {

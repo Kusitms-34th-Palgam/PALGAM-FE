@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { MenuTrigger } from '@/components/MenuTrigger';
+import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import {
   SEED_POOL_PROPERTY_ORDER,
   SEED_POOL_PROPERTY_STYLE,
@@ -38,19 +39,19 @@ const PROPERTY_CHART_COLOR: Record<
   SeedPoolProperty,
   { stroke: string; areaFrom: string }
 > = {
-  미래사업: {
+  FUTURE: {
     stroke: 'var(--color-foreground-pink)',
     areaFrom: 'var(--color-background-pink-lighter)',
   },
-  혁신사업: {
+  INNOVATION: {
     stroke: 'var(--color-foreground-green)',
     areaFrom: 'var(--color-background-green-lighter)',
   },
-  안정사업: {
+  STABLE: {
     stroke: 'var(--color-foreground-yellow)',
     areaFrom: 'var(--color-background-yellow-lighter)',
   },
-  확장사업: {
+  EXPANSION: {
     stroke: 'var(--color-foreground-blue)',
     areaFrom: 'var(--color-background-blue-lighter)',
   },
@@ -125,10 +126,26 @@ export function CumulativeTrend({
   const businessItems = [
     { label: '전체 사업' as const },
     ...SEED_POOL_PROPERTY_ORDER.map((property) => ({
-      label: property,
+      label: SEED_POOL_PROPERTY_LABEL[property],
       indicatorClassName: SEED_POOL_PROPERTY_STYLE[property].base,
     })),
   ];
+
+  const businessFilterLabel =
+    businessFilter === '전체 사업'
+      ? businessFilter
+      : SEED_POOL_PROPERTY_LABEL[businessFilter];
+
+  function handleBusinessFilterSelect(label: string) {
+    if (label === '전체 사업') {
+      setBusinessFilter(label);
+      return;
+    }
+    const property = SEED_POOL_PROPERTY_ORDER.find(
+      (candidate) => SEED_POOL_PROPERTY_LABEL[candidate] === label
+    );
+    if (property) setBusinessFilter(property);
+  }
 
   return (
     <div
@@ -151,9 +168,9 @@ export function CumulativeTrend({
             onSelect={onPeriodUnitChange}
           />
           <MenuTrigger
-            label={businessFilter}
+            label={businessFilterLabel}
             items={businessItems}
-            onSelect={(value) => setBusinessFilter(value as BusinessFilter)}
+            onSelect={handleBusinessFilterSelect}
           />
         </div>
       </div>

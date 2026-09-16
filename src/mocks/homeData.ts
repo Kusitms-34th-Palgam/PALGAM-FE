@@ -3,45 +3,9 @@ import type {
   HeatmapCell,
 } from '@/widgets/home/CategoryHeatmap';
 import type { CumulativeTrendDataPoint } from '@/widgets/home/CumulativeTrend';
-import type { SeedWatchListItem } from '@/widgets/home/SeedWatchList';
 import type { TopRankingItem } from '@/widgets/home/TopRanking';
 
 // 목 데이터 — 홈 API 계약 확정 전까지 사용
-
-export const HOME_SEED_WATCHLIST_MOCK: SeedWatchListItem[] = [
-  {
-    rank: 1,
-    title: '반려동물 털 전용 캡슐 청소기',
-    property: '미래사업',
-    score: 96,
-    rankChangeDirection: 'up',
-    rankChangeCount: 2,
-  },
-  {
-    rank: 2,
-    title: '반려동물 털 전용 캡슐 청소기',
-    property: '안정사업',
-    score: 93,
-    rankChangeDirection: 'up',
-    rankChangeCount: 2,
-  },
-  {
-    rank: 3,
-    title: '반려동물 털 전용 캡슐 청소기',
-    property: '미래사업',
-    score: 72,
-    rankChangeDirection: 'up',
-    rankChangeCount: 2,
-  },
-  {
-    rank: 4,
-    title: '반려동물 털 전용 캡슐 청소기',
-    property: '안정사업',
-    score: 61,
-    rankChangeDirection: 'up',
-    rankChangeCount: 2,
-  },
-];
 
 const TOP_RANKING_PRODUCT_ITEMS: TopRankingItem[] = [
   { id: 'dryer', label: '건조기', value: 20, maxValue: 32 },
@@ -72,19 +36,19 @@ export const HOME_TOP_RANKING_MOCK = {
 export const HOME_CUMULATIVE_TREND_MOCK: CumulativeTrendDataPoint[] = [
   {
     label: '8월 1주',
-    values: { 미래사업: 30, 혁신사업: 15, 안정사업: 10, 확장사업: 22 },
+    values: { FUTURE: 30, INNOVATION: 15, STABLE: 10, EXPANSION: 22 },
   },
   {
     label: '8월 2주',
-    values: { 미래사업: 42, 혁신사업: 20, 안정사업: 28, 확장사업: 12 },
+    values: { FUTURE: 42, INNOVATION: 20, STABLE: 28, EXPANSION: 12 },
   },
   {
     label: '8월 3주',
-    values: { 미래사업: 25, 혁신사업: 35, 안정사업: 20, 확장사업: 30 },
+    values: { FUTURE: 25, INNOVATION: 35, STABLE: 20, EXPANSION: 30 },
   },
   {
     label: '8월 4주',
-    values: { 미래사업: 55, 혁신사업: 18, 안정사업: 40, 확장사업: 15 },
+    values: { FUTURE: 55, INNOVATION: 18, STABLE: 40, EXPANSION: 15 },
   },
 ];
 

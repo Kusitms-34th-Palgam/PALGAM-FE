@@ -82,4 +82,92 @@ export const handlers: HttpHandler[] = [
       },
     })
   ),
+
+  http.get('*/dashboard/top-signals', ({ request }) => {
+    const businessScope = new URL(request.url).searchParams.get(
+      'businessScope'
+    );
+
+    if (businessScope === 'ALL') {
+      return HttpResponse.json({
+        success: true,
+        data: {
+          items: [
+            {
+              rank: 1,
+              id: 201,
+              title: '1인 가구 소형 식기세척기',
+              relationType: 'INNOVATION',
+              overallScore: 94,
+              scoreChange: 3,
+            },
+            {
+              rank: 2,
+              id: 202,
+              title: '신발 전용 관리 가전',
+              relationType: 'FUTURE',
+              overallScore: 89,
+              scoreChange: -1,
+            },
+            {
+              rank: 3,
+              id: 203,
+              title: '반려동물 털 전용 캡슐 청소기',
+              relationType: 'STABLE',
+              overallScore: 85,
+              scoreChange: 1,
+            },
+            {
+              rank: 4,
+              id: 204,
+              title: '휴대용 소형 공기청정기',
+              relationType: 'EXPANSION',
+              overallScore: 68,
+              scoreChange: 0,
+            },
+          ],
+        },
+      });
+    }
+
+    return HttpResponse.json({
+      success: true,
+      data: {
+        items: [
+          {
+            rank: 1,
+            id: 101,
+            title: '반려동물 털 전용 캡슐 청소기',
+            relationType: 'FUTURE',
+            overallScore: 96,
+            scoreChange: 2,
+          },
+          {
+            rank: 2,
+            id: 102,
+            title: '반려동물 털 전용 캡슐 청소기',
+            relationType: 'STABLE',
+            overallScore: 93,
+            scoreChange: 2,
+          },
+          {
+            rank: 3,
+            id: 103,
+            title: '반려동물 털 전용 캡슐 청소기',
+            relationType: 'FUTURE',
+            overallScore: 72,
+            scoreChange: 2,
+          },
+          {
+            rank: 4,
+            id: 104,
+            title: '반려동물 털 전용 캡슐 청소기',
+            relationType: 'STABLE',
+            overallScore: 61,
+            scoreChange: 2,
+          },
+        ],
+      },
+    });
+  }),
 ];

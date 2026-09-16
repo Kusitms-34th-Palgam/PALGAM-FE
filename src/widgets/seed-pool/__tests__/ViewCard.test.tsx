@@ -1,12 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import { ViewCard } from '@/widgets/seed-pool/ViewCard';
 
 describe('ViewCard', () => {
   it('기본 props로 렌더 시 title, score, date, hashtag가 모두 표시된다', () => {
     render(
       <ViewCard
-        property="미래사업"
+        property="FUTURE"
         title="AI 냉장고"
         hashtags={['가전', 'AI']}
         score={85}
@@ -24,7 +25,7 @@ describe('ViewCard', () => {
   it('hashtags가 빈 배열이면 해시태그가 렌더되지 않는다', () => {
     render(
       <ViewCard
-        property="미래사업"
+        property="FUTURE"
         title="AI 냉장고"
         hashtags={[]}
         score={85}
@@ -38,7 +39,7 @@ describe('ViewCard', () => {
   it('score가 0이면 0점이 표시된다', () => {
     render(
       <ViewCard
-        property="미래사업"
+        property="FUTURE"
         title="AI 냉장고"
         hashtags={['가전']}
         score={0}
@@ -49,7 +50,7 @@ describe('ViewCard', () => {
     expect(screen.getByText('0점')).toBeInTheDocument();
   });
 
-  it.each(['미래사업', '혁신사업', '안정사업', '확장사업'] as const)(
+  it.each(['FUTURE', 'INNOVATION', 'STABLE', 'EXPANSION'] as const)(
     'property가 %s이면 SingleBadge에 해당 텍스트가 렌더된다',
     (property) => {
       render(
@@ -62,7 +63,9 @@ describe('ViewCard', () => {
         />
       );
 
-      expect(screen.getByText(property)).toBeInTheDocument();
+      expect(
+        screen.getByText(SEED_POOL_PROPERTY_LABEL[property])
+      ).toBeInTheDocument();
     }
   );
 
@@ -70,7 +73,7 @@ describe('ViewCard', () => {
     const user = userEvent.setup();
     render(
       <ViewCard
-        property="미래사업"
+        property="FUTURE"
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
@@ -86,7 +89,7 @@ describe('ViewCard', () => {
     const handleIconClick = vi.fn();
     render(
       <ViewCard
-        property="미래사업"
+        property="FUTURE"
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
@@ -103,7 +106,7 @@ describe('ViewCard', () => {
   it('className prop 전달 시 wrapper에 해당 클래스가 포함된다', () => {
     render(
       <ViewCard
-        property="미래사업"
+        property="FUTURE"
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}

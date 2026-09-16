@@ -4,7 +4,7 @@ import { ViewCardRightSidebar } from '@/widgets/seed-pool/ViewCardRightSidebar';
 const items = [
   {
     id: '1',
-    property: '미래사업' as const,
+    property: 'FUTURE' as const,
     title: 'AI 냉장고',
     hashtags: ['가전'],
     score: 85,
@@ -12,7 +12,7 @@ const items = [
   },
   {
     id: '2',
-    property: '혁신사업' as const,
+    property: 'INNOVATION' as const,
     title: '스마트 세탁기',
     hashtags: ['가전'],
     score: 72,

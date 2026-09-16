@@ -1,6 +1,6 @@
 import { HoverInformation } from '@/widgets/seed-pool/HoverInformation';
 
-const properties = ['미래사업', '혁신사업', '안정사업', '확장사업'] as const;
+const properties = ['FUTURE', 'INNOVATION', 'STABLE', 'EXPANSION'] as const;
 
 export function HoverInformationShowcase() {
   return (
@@ -15,7 +15,7 @@ export function HoverInformationShowcase() {
         />
       ))}
       <HoverInformation
-        property="혁신사업"
+        property="INNOVATION"
         score={91}
         title="해시태그 줄바꿈 확인용 카드"
         hashtags={[

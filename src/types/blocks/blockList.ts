@@ -1,4 +1,5 @@
 import type { MegaTrend } from './blockDetail';
+import type { SeedPoolProperty } from '@/types/seed-pool/property';
 
 // 블록 목록 조회(GET /blocks) 응답. 백엔드가 준 예시를 그대로 타입화한다.
 export type BlockListResponse = {
@@ -20,8 +21,7 @@ export type BlockListItem = {
   summary: string;
   businessDivision: string;
   megaTrends: MegaTrend[];
-  // 확인된 값: 'INNOVATION' — blockDetail.ts와 동일한 제약, 나머지 코드 미확정
-  relationType: 'INNOVATION';
+  relationType: SeedPoolProperty;
   keywords: string[];
   overallScore: number;
   scoreStatus: string;

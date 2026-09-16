@@ -9,10 +9,10 @@ import {
 } from '@/widgets/seed-pool/helpers';
 
 const ALL_PROPERTIES: SeedPoolProperty[] = [
-  '미래사업',
-  '혁신사업',
-  '안정사업',
-  '확장사업',
+  'FUTURE',
+  'INNOVATION',
+  'STABLE',
+  'EXPANSION',
 ];
 
 const resolveBusinessView = (ids: string[]) =>
@@ -49,10 +49,10 @@ describe('countVisibleSeeds', () => {
   it('LG 연관성 필터로 걸러진 property만 센다', () => {
     const view = resolveBusinessView(['living-solution'])!;
     const futureCount = view.seeds.filter(
-      (seed) => seed.property === '미래사업'
+      (seed) => seed.property === 'FUTURE'
     ).length;
 
-    expect(countVisibleSeeds(view.seeds, ['미래사업'])).toBe(futureCount);
+    expect(countVisibleSeeds(view.seeds, ['FUTURE'])).toBe(futureCount);
   });
 });
 
@@ -74,7 +74,7 @@ const BLOCK_LIST_ITEM: BlockListItem = {
 describe('toComponentListProps', () => {
   it('relationType을 property로, overallScore/keywords를 score/hashtags로, analyzedAt 날짜 부분을 date로 매핑한다', () => {
     expect(toComponentListProps(BLOCK_LIST_ITEM)).toEqual({
-      property: '혁신사업',
+      property: 'INNOVATION',
       title: BLOCK_LIST_ITEM.title,
       score: 82,
       hashtags: ['UV살균', '소형 송풍 모듈'],
@@ -85,32 +85,36 @@ describe('toComponentListProps', () => {
 
 describe('filterBlockListItems', () => {
   it('선택된 property에 해당하는 아이템만 남긴다', () => {
-    expect(filterBlockListItems([BLOCK_LIST_ITEM], ['혁신사업'], null)).toEqual(
-      [BLOCK_LIST_ITEM]
-    );
+    expect(
+      filterBlockListItems([BLOCK_LIST_ITEM], ['INNOVATION'], null)
+    ).toEqual([BLOCK_LIST_ITEM]);
   });
 
   it('선택된 property가 없으면 걸러진다', () => {
-    expect(filterBlockListItems([BLOCK_LIST_ITEM], ['미래사업'], null)).toEqual(
+    expect(filterBlockListItems([BLOCK_LIST_ITEM], ['FUTURE'], null)).toEqual(
       []
     );
   });
 
   it('categoryId가 null이면 사업부 필터를 걸지 않는다', () => {
-    expect(filterBlockListItems([BLOCK_LIST_ITEM], ['혁신사업'], null)).toEqual(
-      [BLOCK_LIST_ITEM]
-    );
+    expect(
+      filterBlockListItems([BLOCK_LIST_ITEM], ['INNOVATION'], null)
+    ).toEqual([BLOCK_LIST_ITEM]);
   });
 
   it('businessDivision이 매핑되는 categoryId와 일치하면 남긴다 (LIVING → living-solution)', () => {
     expect(
-      filterBlockListItems([BLOCK_LIST_ITEM], ['혁신사업'], 'living-solution')
+      filterBlockListItems([BLOCK_LIST_ITEM], ['INNOVATION'], 'living-solution')
     ).toEqual([BLOCK_LIST_ITEM]);
   });
 
   it('categoryId가 일치하지 않으면 걸러진다', () => {
     expect(
-      filterBlockListItems([BLOCK_LIST_ITEM], ['혁신사업'], 'kitchen-solution')
+      filterBlockListItems(
+        [BLOCK_LIST_ITEM],
+        ['INNOVATION'],
+        'kitchen-solution'
+      )
     ).toEqual([]);
   });
 });

@@ -8,11 +8,11 @@ import {
 const data: CumulativeTrendDataPoint[] = [
   {
     label: '1주차',
-    values: { 미래사업: 10, 혁신사업: 20, 확장사업: 5, 안정사업: 15 },
+    values: { FUTURE: 10, INNOVATION: 20, EXPANSION: 5, STABLE: 15 },
   },
   {
     label: '2주차',
-    values: { 미래사업: 30, 혁신사업: 10, 확장사업: 25, 안정사업: 5 },
+    values: { FUTURE: 30, INNOVATION: 10, EXPANSION: 25, STABLE: 5 },
   },
 ];
 
@@ -141,7 +141,7 @@ describe('CumulativeTrend', () => {
     const singlePointData: CumulativeTrendDataPoint[] = [
       {
         label: '1주차',
-        values: { 미래사업: 10, 혁신사업: 20, 확장사업: 5, 안정사업: 15 },
+        values: { FUTURE: 10, INNOVATION: 20, EXPANSION: 5, STABLE: 15 },
       },
     ];
 
