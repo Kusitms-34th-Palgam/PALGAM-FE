@@ -45,9 +45,12 @@ describe('HomePage', () => {
 
     renderHomePage();
 
+    // summary mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     expect(
       await screen.findByText(
-        '지난 방문 이후 새롭게 주목할 시드가 6개 있습니다.'
+        '지난 방문 이후 새롭게 주목할 시드가 6개 있습니다.',
+        {},
+        { timeout: 3000 }
       )
     ).toBeInTheDocument();
     expect(screen.getByText('마지막 방문: 2026-09-16')).toBeInTheDocument();
@@ -58,7 +61,10 @@ describe('HomePage', () => {
   it('WeeklySummary에 목 데이터가 전달되어 인사이트 제목과 Signal 배지 3종이 렌더된다', async () => {
     renderHomePage();
 
-    expect(await screen.findByText('이번 주 동향')).toBeInTheDocument();
+    // summary mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(
+      await screen.findByText('이번 주 동향', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
     expect(screen.getByText('신규 Signal')).toBeInTheDocument();
     expect(screen.getByText('급상승 Signal')).toBeInTheDocument();
     expect(screen.getByText('고득점 Signal')).toBeInTheDocument();

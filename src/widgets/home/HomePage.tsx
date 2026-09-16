@@ -30,7 +30,7 @@ export function HomePage() {
   const lastVisitDate = useLastVisitDate();
   const { containerRef, contentRef, scale } = useFitScale();
 
-  if (!data || !productRankings || !keywordRankings || !channelCategoryHeatmap)
+  if (!productRankings || !keywordRankings || !channelCategoryHeatmap)
     return null;
 
   return (
@@ -44,30 +44,32 @@ export function HomePage() {
         style={{ transform: `scale(${scale})` }}
       >
         <HomeGreeting
-          userName={data.userName}
-          newSeedCount={data.newSeedCountSinceLastVisit}
+          userName={data?.userName ?? ''}
+          newSeedCount={data?.newSeedCountSinceLastVisit ?? 0}
           lastVisitDate={lastVisitDate}
+          isLoading={!data}
         />
         <div className="flex w-full gap-3.5">
           <WeeklySummary
+            isLoading={!data}
             weeklyInsightProps={{
               title: '이번 주 동향',
-              description: data.weeklyTrendSummary,
+              description: data?.weeklyTrendSummary ?? '',
             }}
             newSignalProps={toMetricCardProps(
-              data.newSignalCount,
-              data.newSignalWeekOverWeekChange
+              data?.newSignalCount ?? 0,
+              data?.newSignalWeekOverWeekChange ?? 0
             )}
             risingSignalProps={toMetricCardProps(
-              data.risingSignalCount,
-              data.risingSignalWeekOverWeekChange
+              data?.risingSignalCount ?? 0,
+              data?.risingSignalWeekOverWeekChange ?? 0
             )}
             highScoreSignalProps={toMetricCardProps(
-              data.highScoreSignalCount,
-              data.highScoreSignalWeekOverWeekChange
+              data?.highScoreSignalCount ?? 0,
+              data?.highScoreSignalWeekOverWeekChange ?? 0
             )}
             trendScoreDistributionProps={{
-              counts: toScoreDistributionCounts(data.scoreDistribution),
+              counts: toScoreDistributionCounts(data?.scoreDistribution ?? []),
             }}
           />
           <SeedWatchList

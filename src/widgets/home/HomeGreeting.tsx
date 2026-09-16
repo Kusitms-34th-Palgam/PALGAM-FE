@@ -1,10 +1,12 @@
 import { getTimeGreeting } from '@/utils/getTimeGreeting';
+import { HomeGreetingSkeleton } from '@/widgets/home/skeleton/HomeGreetingSkeleton';
 import { cn } from '@/utils/cn';
 
 type HomeGreetingProps = {
   userName: string;
   newSeedCount: number;
   lastVisitDate: string;
+  isLoading?: boolean;
   className?: string;
 };
 
@@ -12,9 +14,19 @@ export function HomeGreeting({
   userName,
   newSeedCount,
   lastVisitDate,
+  isLoading = false,
   className,
 }: HomeGreetingProps) {
   const timeGreeting = getTimeGreeting(new Date());
+
+  if (isLoading) {
+    return (
+      <HomeGreetingSkeleton
+        lastVisitDate={lastVisitDate}
+        className={className}
+      />
+    );
+  }
 
   return (
     <div className={cn('flex w-full items-end justify-between', className)}>

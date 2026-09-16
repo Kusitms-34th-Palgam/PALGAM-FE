@@ -170,8 +170,11 @@ export const handlers: HttpHandler[] = [
     });
   }),
 
-  http.get('*/dashboard/summary', () =>
-    HttpResponse.json({
+  http.get('*/dashboard/summary', async () => {
+    // WeeklySummary 스켈레톤 확인용 인위적 지연
+    await delaySeconds(2);
+
+    return HttpResponse.json({
       success: true,
       data: {
         // 성(이름 첫 글자)을 뗀 이름만 화면에 노출한다
@@ -193,8 +196,8 @@ export const handlers: HttpHandler[] = [
           { level: 5, count: 30 },
         ],
       },
-    })
-  ),
+    });
+  }),
 
   http.get('*/dashboard/top-signals', async ({ request }) => {
     // SeedWatchList 스켈레톤 확인용 인위적 지연
