@@ -7,3 +7,10 @@
     opacity: 0;
   }
 }
+
+/* 스켈레톤 shimmer — 오버레이를 좌→우로 쓸어 지나가게 이동 */
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}

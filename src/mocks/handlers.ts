@@ -7,6 +7,10 @@ import type { User } from '@/types/user';
 // 시연용 테스트 계정 — 백엔드 미완성 구간을 API 문서 기준 요청/응답 형태로 목킹
 const TEST_PASSWORD = 'palgam1234!';
 
+function delaySeconds(seconds: number) {
+  return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+}
+
 export const MOCK_USER: User = {
   id: 1,
   lgUserId: 'palgam@gmail.com',
@@ -192,7 +196,10 @@ export const handlers: HttpHandler[] = [
     })
   ),
 
-  http.get('*/dashboard/top-signals', ({ request }) => {
+  http.get('*/dashboard/top-signals', async ({ request }) => {
+    // SeedWatchList 스켈레톤 확인용 인위적 지연
+    await delaySeconds(2);
+
     const businessScope = new URL(request.url).searchParams.get(
       'businessScope'
     );

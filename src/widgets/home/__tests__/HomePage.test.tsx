@@ -68,7 +68,14 @@ describe('HomePage', () => {
     renderHomePage();
 
     expect(await screen.findByText('주목할 시드')).toBeInTheDocument();
-    expect(screen.getAllByText('반려동물 털 전용 캡슐 청소기')).toHaveLength(4);
+    // top-signals mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(
+      await screen.findAllByText(
+        '반려동물 털 전용 캡슐 청소기',
+        {},
+        { timeout: 3000 }
+      )
+    ).toHaveLength(4);
   });
 
   it('TopRanking에 목 데이터가 전달되어 제목·탭 라벨·초기 탭 항목이 렌더된다', async () => {

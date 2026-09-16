@@ -4,6 +4,7 @@ import { NextButton } from '@/components/NextButton';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { RankingListItem } from '@/widgets/home/RankingListItem';
+import { SeedWatchListSkeleton } from '@/widgets/home/skeleton/SeedWatchListSkeleton';
 import { cn } from '@/utils/cn';
 
 export type SeedWatchListItem = {
@@ -18,12 +19,14 @@ export type SeedWatchListItem = {
 export type SeedWatchListProps = {
   myDivisionItems: SeedWatchListItem[];
   allDivisionItems: SeedWatchListItem[];
+  isLoading?: boolean;
   className?: string;
 };
 
 export function SeedWatchList({
   myDivisionItems,
   allDivisionItems,
+  isLoading = false,
   className,
 }: SeedWatchListProps) {
   const [segment, setSegment] = useState<'left' | 'right'>('left');
@@ -51,14 +54,18 @@ export function SeedWatchList({
         />
         <NextButton onClick={() => navigate({ to: '/seed-pool' })} />
       </div>
-      <div className="flex w-full flex-1 flex-col">
-        {items.map((item) => (
-          <RankingListItem
-            key={`${item.rank}-${item.title}-${item.property}`}
-            {...item}
-          />
-        ))}
-      </div>
+      {isLoading ? (
+        <SeedWatchListSkeleton />
+      ) : (
+        <div className="flex w-full flex-1 flex-col">
+          {items.map((item) => (
+            <RankingListItem
+              key={`${item.rank}-${item.title}-${item.property}`}
+              {...item}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

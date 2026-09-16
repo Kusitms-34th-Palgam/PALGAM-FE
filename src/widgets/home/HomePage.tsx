@@ -30,14 +30,7 @@ export function HomePage() {
   const lastVisitDate = useLastVisitDate();
   const { containerRef, contentRef, scale } = useFitScale();
 
-  if (
-    !data ||
-    !myDivisionTopSignals ||
-    !allDivisionTopSignals ||
-    !productRankings ||
-    !keywordRankings ||
-    !channelCategoryHeatmap
-  )
+  if (!data || !productRankings || !keywordRankings || !channelCategoryHeatmap)
     return null;
 
   return (
@@ -78,8 +71,13 @@ export function HomePage() {
             }}
           />
           <SeedWatchList
-            myDivisionItems={toSeedWatchListItems(myDivisionTopSignals.items)}
-            allDivisionItems={toSeedWatchListItems(allDivisionTopSignals.items)}
+            myDivisionItems={toSeedWatchListItems(
+              myDivisionTopSignals?.items ?? []
+            )}
+            allDivisionItems={toSeedWatchListItems(
+              allDivisionTopSignals?.items ?? []
+            )}
+            isLoading={!myDivisionTopSignals || !allDivisionTopSignals}
           />
           <TopRanking
             leftTabLabel="주요 제품"
