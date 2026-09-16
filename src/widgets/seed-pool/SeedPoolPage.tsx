@@ -206,7 +206,9 @@ export function SeedPoolPage() {
                   }}
                   className={cn(
                     'h-full overflow-y-auto pt-15.25 pb-20.75',
-                    selectedListItemId != null ? 'px-16.5' : 'px-40'
+                    selectedListItemId != null || isCommentPanelOpen
+                      ? 'px-16.5'
+                      : 'px-40'
                   )}
                 >
                   {pagedListItems.map((item) => (
@@ -277,7 +279,7 @@ export function SeedPoolPage() {
               className={cn(
                 'absolute top-0',
                 viewType === 'list'
-                  ? selectedListItemId != null
+                  ? selectedListItemId != null || isCommentPanelOpen
                     ? 'right-16.5 left-16.5'
                     : 'right-40 left-40'
                   : 'left-0'
@@ -321,7 +323,7 @@ export function SeedPoolPage() {
                 onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
               />
             )}
-            {isCommentPanelOpen && (
+            {viewType === 'trendMap' && isCommentPanelOpen && (
               // InformationRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
               <CommentCardRightSidebar
                 viewType={viewType}
@@ -358,6 +360,14 @@ export function SeedPoolPage() {
                 detailBookmarked
               )}
               onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+            />
+          )}
+          {viewType === 'list' && isCommentPanelOpen && (
+            // 상세 패널과 같은 슬롯을 상호 배타적으로 공유한다 — 떠있는 카드가 아니라 실제 폭을 차지한다
+            <CommentCardRightSidebar
+              viewType={viewType}
+              comments={commentItems}
+              className="shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
             />
           )}
         </div>
