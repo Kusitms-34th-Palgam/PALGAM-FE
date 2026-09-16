@@ -290,8 +290,9 @@ export const handlers: HttpHandler[] = [
     });
   }),
 
-  http.get('*/dashboard/rankings', ({ request }) => {
+  http.get('*/dashboard/rankings', async ({ request }) => {
     const type = new URL(request.url).searchParams.get('type');
+    await delaySeconds(2);
 
     if (type === 'KEYWORD') {
       return HttpResponse.json({

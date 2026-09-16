@@ -30,8 +30,7 @@ export function HomePage() {
   const lastVisitDate = useLastVisitDate();
   const { containerRef, contentRef, scale } = useFitScale();
 
-  if (!productRankings || !keywordRankings || !channelCategoryHeatmap)
-    return null;
+  if (!channelCategoryHeatmap) return null;
 
   return (
     <div
@@ -84,8 +83,9 @@ export function HomePage() {
           <TopRanking
             leftTabLabel="주요 제품"
             rightTabLabel="주요 키워드"
-            leftItems={toTopRankingItems(productRankings.items)}
-            rightItems={toTopRankingItems(keywordRankings.items)}
+            leftItems={toTopRankingItems(productRankings?.items ?? [])}
+            rightItems={toTopRankingItems(keywordRankings?.items ?? [])}
+            isLoading={!productRankings || !keywordRankings}
           />
         </div>
         <div className="flex w-full items-center gap-3.5">
