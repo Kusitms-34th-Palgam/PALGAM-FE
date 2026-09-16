@@ -5,6 +5,7 @@ import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
+import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
@@ -24,10 +25,12 @@ import {
   toCommentItems,
   toComponentListProps,
   toInformationRightSidebarProps,
+  toRecentViewListProps,
 } from './helpers';
 import { InformationRightSidebar } from './InformationRightSidebar';
 import { SideFilter } from './SideFilter';
 import { TrendMap, type TrendMapHandle } from './TrendMap';
+import { ViewCardRightSidebar } from './ViewCardRightSidebar';
 
 // ponytail: 목 데이터 직접 import — API 계약(§3) 확정 시 hooks/queries로 교체
 
@@ -49,6 +52,7 @@ export function SeedPoolPage() {
   const [detailBookmarked, setDetailBookmarked] = useState(false);
   const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
   const [isBookmarkPanelOpen, setIsBookmarkPanelOpen] = useState(false);
+  const [isRecentViewPanelOpen, setIsRecentViewPanelOpen] = useState(false);
   const [bookmarkSearchValue, setBookmarkSearchValue] = useState('');
   // ponytail: 삭제 API 미구현 — 로컬 필터링으로만 처리. API 나오면 mutation 훅으로 교체
   const [comments, setComments] = useState<BlockComment[]>(
@@ -76,16 +80,30 @@ export function SeedPoolPage() {
       setBookmarks((prev) => prev.filter((b) => b.id !== bookmark.id)),
   }));
 
-  // 코멘트·북마크 패널과 상세 패널은 같은 우측 위치를 나눠 쓰므로 상호 배타적으로 연다
+  const recentViewItems = SEED_POOL_MOCK_RECENT_VIEWS.map((recentView) => ({
+    id: String(recentView.blockId),
+    ...toRecentViewListProps(recentView),
+  }));
+
+  // 코멘트·북마크·최근 본 패널과 상세 패널은 같은 우측 위치를 나눠 쓰므로 상호 배타적으로 연다
   const handleCommentClick = () => {
     setIsCommentPanelOpen((prev) => !prev);
     setIsBookmarkPanelOpen(false);
+    setIsRecentViewPanelOpen(false);
     setSelectedSeedId(null);
   };
 
   const handleBookmarkClick = () => {
     setIsBookmarkPanelOpen((prev) => !prev);
     setIsCommentPanelOpen(false);
+    setIsRecentViewPanelOpen(false);
+    setSelectedSeedId(null);
+  };
+
+  const handleRecentViewClick = () => {
+    setIsRecentViewPanelOpen((prev) => !prev);
+    setIsCommentPanelOpen(false);
+    setIsBookmarkPanelOpen(false);
     setSelectedSeedId(null);
   };
 
@@ -187,11 +205,13 @@ export function SeedPoolPage() {
                   setSelectedSeedId(id);
                   setIsCommentPanelOpen(false);
                   setIsBookmarkPanelOpen(false);
+                  setIsRecentViewPanelOpen(false);
                 }}
                 onEmptyClick={() => {
                   setSelectedSeedId(null);
                   setIsCommentPanelOpen(false);
                   setIsBookmarkPanelOpen(false);
+                  setIsRecentViewPanelOpen(false);
                 }}
                 panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
               />
@@ -205,11 +225,13 @@ export function SeedPoolPage() {
                   setSelectedSeedId(id);
                   setIsCommentPanelOpen(false);
                   setIsBookmarkPanelOpen(false);
+                  setIsRecentViewPanelOpen(false);
                 }}
                 onEmptyClick={() => {
                   setSelectedSeedId(null);
                   setIsCommentPanelOpen(false);
                   setIsBookmarkPanelOpen(false);
+                  setIsRecentViewPanelOpen(false);
                 }}
                 panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
               />
@@ -242,6 +264,8 @@ export function SeedPoolPage() {
             onCommentClick={handleCommentClick}
             isBookmarkPanelOpen={isBookmarkPanelOpen}
             onBookmarkClick={handleBookmarkClick}
+            isRecentViewPanelOpen={isRecentViewPanelOpen}
+            onRecentViewClick={handleRecentViewClick}
           />
           {viewType === 'trendMap' && selectedSeedId && (
             <InformationRightSidebar
@@ -273,6 +297,14 @@ export function SeedPoolPage() {
               bookmarks={bookmarkItems}
               searchValue={bookmarkSearchValue}
               onSearchChange={setBookmarkSearchValue}
+              className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
+            />
+          )}
+          {isRecentViewPanelOpen && (
+            // InformationRightSidebar·CommentCardRightSidebar·BookmarkRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
+            <ViewCardRightSidebar
+              viewType={viewType}
+              items={recentViewItems}
               className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
             />
           )}

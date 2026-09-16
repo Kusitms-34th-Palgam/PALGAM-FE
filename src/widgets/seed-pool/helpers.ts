@@ -11,6 +11,7 @@ import type { BlockDetail } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
+import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
 import type { CommentItem } from './ModalComment';
 
@@ -105,6 +106,19 @@ export function toBookmarkListProps(bookmark: Bookmark) {
     badgeText: LG_CONNECTION_TYPE_TO_LABEL[bookmark.lgConnection.type],
     technology: bookmark.lgConnection.ownedTechnologies.join(', '),
     product: bookmark.lgConnection.ownedProducts.join(', '),
+  };
+}
+
+// 최근 본 목록 응답(user 도메인) 아이템 → ViewCard가 요구하는 props로 변환.
+// TODO: 실제 최근 본 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
+export function toRecentViewListProps(recentView: RecentView) {
+  return {
+    property: RELATION_TYPE_TO_PROPERTY[recentView.relationType],
+    title: recentView.title,
+    hashtags: recentView.keywords,
+    score: recentView.overallScore,
+    date: recentView.viewedAt,
+    bookmarked: recentView.isBookmarked,
   };
 }
 
