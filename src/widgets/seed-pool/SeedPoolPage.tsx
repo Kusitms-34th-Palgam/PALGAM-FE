@@ -174,10 +174,11 @@ export function SeedPoolPage() {
   );
 
   return (
-    <div className="flex h-full flex-col">
+    // h-full 대신 h-screen — AppLayout 루트가 min-h-screen(하한선만 있음)이라 h-full로는 실제 높이가 확정되지 않는다.
+    <div className="flex h-screen flex-col">
       {/* count API 미구현 — 목 데이터 개수로 대체, 연동되면 seed pool 쿼리 결과로 교체 */}
       <Header seedCount={SEED_POOL_MOCK_SEEDS.length} />
-      <div className="flex flex-1 bg-gray-200">
+      <div className="flex min-h-0 flex-1 bg-gray-200">
         <SideFilter onSelectedIdsChange={setSelectedIds} />
         {/* 리스트 뷰의 상세 패널은 떠있는 카드가 아니라 실제 폭을 차지해 목록 영역을 밀어낸다 —
         트렌드맵 상세 패널(떠있는 카드, panelReservedWidth로 캔버스만 비켜줌)과는 다른 구조(Figma 두 variant 차이) */}
@@ -206,7 +207,9 @@ export function SeedPoolPage() {
                   }}
                   className={cn(
                     'h-full overflow-y-auto pt-15.25 pb-20.75',
-                    selectedListItemId != null || isCommentPanelOpen
+                    selectedListItemId != null ||
+                      isCommentPanelOpen ||
+                      isBookmarkPanelOpen
                       ? 'px-16.5'
                       : 'px-40'
                   )}
@@ -279,7 +282,9 @@ export function SeedPoolPage() {
               className={cn(
                 'absolute top-0',
                 viewType === 'list'
-                  ? selectedListItemId != null || isCommentPanelOpen
+                  ? selectedListItemId != null ||
+                    isCommentPanelOpen ||
+                    isBookmarkPanelOpen
                     ? 'right-16.5 left-16.5'
                     : 'right-40 left-40'
                   : 'left-0'
@@ -331,7 +336,7 @@ export function SeedPoolPage() {
                 className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
               />
             )}
-            {isBookmarkPanelOpen && (
+            {viewType === 'trendMap' && isBookmarkPanelOpen && (
               // InformationRightSidebar·CommentCardRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
               <BookmarkRightSidebar
                 viewType={viewType}
@@ -367,6 +372,16 @@ export function SeedPoolPage() {
             <CommentCardRightSidebar
               viewType={viewType}
               comments={commentItems}
+              className="shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
+            />
+          )}
+          {viewType === 'list' && isBookmarkPanelOpen && (
+            // 상세 패널과 같은 슬롯을 상호 배타적으로 공유한다 — 떠있는 카드가 아니라 실제 폭을 차지한다
+            <BookmarkRightSidebar
+              viewType={viewType}
+              bookmarks={bookmarkItems}
+              searchValue={bookmarkSearchValue}
+              onSearchChange={setBookmarkSearchValue}
               className="shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
             />
           )}
