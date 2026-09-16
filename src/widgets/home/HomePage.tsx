@@ -2,6 +2,7 @@ import { useChannelCategoryHeatmap } from '@/hooks/queries/dashboard/useChannelC
 import { useDashboardSummary } from '@/hooks/queries/dashboard/useDashboardSummary';
 import { useRankings } from '@/hooks/queries/dashboard/useRankings';
 import { useTopSignals } from '@/hooks/queries/dashboard/useTopSignals';
+import { useFitScale } from '@/hooks/useFitScale';
 import { useLastVisitDate } from '@/hooks/useLastVisitDate';
 import { CategoryHeatmap } from '@/widgets/home/CategoryHeatmap';
 import { CumulativeTrend } from '@/widgets/home/CumulativeTrend';
@@ -27,6 +28,7 @@ export function HomePage() {
   const { data: keywordRankings } = useRankings({ type: 'KEYWORD' });
   const { data: channelCategoryHeatmap } = useChannelCategoryHeatmap();
   const lastVisitDate = useLastVisitDate();
+  const { containerRef, contentRef, scale } = useFitScale();
 
   if (
     !data ||
@@ -39,8 +41,15 @@ export function HomePage() {
     return null;
 
   return (
-    <div className="bg-background-secondary flex flex-1 justify-center px-8 pt-16.75 pb-8">
-      <div className="flex w-[1588px] flex-col gap-4">
+    <div
+      ref={containerRef}
+      className="bg-background-secondary flex h-screen items-center justify-center overflow-hidden"
+    >
+      <div
+        ref={contentRef}
+        className="flex w-[1588px] flex-col gap-4 px-8 pt-16.75 pb-8"
+        style={{ transform: `scale(${scale})` }}
+      >
         <HomeGreeting
           userName={data.userName}
           newSeedCount={data.newSeedCountSinceLastVisit}

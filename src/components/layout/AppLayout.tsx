@@ -19,7 +19,7 @@ export function AppLayout() {
         }
         onLogoutClick={() => logout()}
       />
-      <main className="flex flex-1 flex-col">
+      <main className="flex min-w-0 flex-1 flex-col">
         <Outlet />
       </main>
     </div>
