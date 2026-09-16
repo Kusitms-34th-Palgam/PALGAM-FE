@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { createElement } from 'react';
 import type { ReactNode } from 'react';
 import { useDashboardSummary } from '@/hooks/queries/dashboard/useDashboardSummary';
+import { MOCK_USER } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 
 function createWrapper() {
@@ -31,7 +32,7 @@ describe('useDashboardSummary', () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(result.current.data?.userName).toBe('은우');
+    expect(result.current.data?.userName).toBe(MOCK_USER.name.slice(1));
     expect(result.current.data?.newSeedCountSinceLastVisit).toBe(6);
   });
 

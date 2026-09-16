@@ -5,7 +5,7 @@ import type { User } from '@/types/user';
 // 시연용 테스트 계정 — 백엔드 미완성 구간을 API 문서 기준 요청/응답 형태로 목킹
 const TEST_PASSWORD = 'palgam1234!';
 
-const MOCK_USER: User = {
+export const MOCK_USER: User = {
   id: 1,
   lgUserId: 'palgam@gmail.com',
   name: '박도현',
@@ -62,7 +62,8 @@ export const handlers: HttpHandler[] = [
     HttpResponse.json({
       success: true,
       data: {
-        userName: '산호',
+        // 성(이름 첫 글자)을 뗀 이름만 화면에 노출한다
+        userName: MOCK_USER.name.slice(1),
         newSeedCountSinceLastVisit: 6,
         weeklyTrendSummary:
           '이번 주에는 소형·개인화 가전 관련 신호가 크게 증가했습니다. 특히 신발관리, 소형 식기세척, 반려동물 위생 영역에서 신규 Signal이 다수 포착되었습니다. 리빙솔루션사업부와 연결되는 고득점 Signal 8개가 새롭게 등장했습니다.',
