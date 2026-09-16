@@ -20,13 +20,17 @@ import { TopRanking } from '@/widgets/home/TopRanking';
 import { WeeklySummary } from '@/widgets/home/WeeklySummary';
 
 export function HomePage() {
-  const { data } = useDashboardSummary();
-  const { data: myDivisionTopSignals } = useTopSignals();
-  const { data: allDivisionTopSignals } = useTopSignals({
-    businessScope: 'ALL',
-  });
-  const { data: productRankings } = useRankings({ type: 'PRODUCT' });
-  const { data: keywordRankings } = useRankings({ type: 'KEYWORD' });
+  const { data, isPending: isSummaryPending } = useDashboardSummary();
+  const { data: myDivisionTopSignals, isPending: isMyDivisionPending } =
+    useTopSignals();
+  const { data: allDivisionTopSignals, isPending: isAllDivisionPending } =
+    useTopSignals({
+      businessScope: 'ALL',
+    });
+  const { data: productRankings, isPending: isProductRankingsPending } =
+    useRankings({ type: 'PRODUCT' });
+  const { data: keywordRankings, isPending: isKeywordRankingsPending } =
+    useRankings({ type: 'KEYWORD' });
   const { data: channelCategoryHeatmap } = useChannelCategoryHeatmap();
   const lastVisitDate = useLastVisitDate();
   const { containerRef, contentRef, scale } = useFitScale();
@@ -45,11 +49,11 @@ export function HomePage() {
           userName={data?.userName ?? ''}
           newSeedCount={data?.newSeedCountSinceLastVisit ?? 0}
           lastVisitDate={lastVisitDate}
-          isLoading={!data}
+          isLoading={isSummaryPending}
         />
         <div className="flex w-full gap-3.5">
           <WeeklySummary
-            isLoading={!data}
+            isLoading={isSummaryPending}
             weeklyInsightProps={{
               title: '이번 주 동향',
               description: data?.weeklyTrendSummary ?? '',
@@ -77,14 +81,14 @@ export function HomePage() {
             allDivisionItems={toSeedWatchListItems(
               allDivisionTopSignals?.items ?? []
             )}
-            isLoading={!myDivisionTopSignals || !allDivisionTopSignals}
+            isLoading={isMyDivisionPending || isAllDivisionPending}
           />
           <TopRanking
             leftTabLabel="주요 제품"
             rightTabLabel="주요 키워드"
             leftItems={toTopRankingItems(productRankings?.items ?? [])}
             rightItems={toTopRankingItems(keywordRankings?.items ?? [])}
-            isLoading={!productRankings || !keywordRankings}
+            isLoading={isProductRankingsPending || isKeywordRankingsPending}
           />
         </div>
         <div className="flex w-full items-center gap-3.5">

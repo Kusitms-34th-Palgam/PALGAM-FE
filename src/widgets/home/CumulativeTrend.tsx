@@ -95,7 +95,7 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
   const [businessFilter, setBusinessFilter] =
     useState<BusinessFilter>('전체 사업');
 
-  const { data: response } = useCumulativeTrend({
+  const { data: response, isPending } = useCumulativeTrend({
     period: PERIOD_UNIT_TO_QUERY_PARAM[periodUnit],
   });
 
@@ -132,9 +132,9 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
     if (property) setBusinessFilter(property);
   }
 
-  if (!response) return <CumulativeTrendSkeleton className={className} />;
+  if (isPending) return <CumulativeTrendSkeleton className={className} />;
 
-  const data = toCumulativeTrendDataPoints(response.items);
+  const data = toCumulativeTrendDataPoints(response?.items ?? []);
 
   const maxValue = Math.max(
     1,
