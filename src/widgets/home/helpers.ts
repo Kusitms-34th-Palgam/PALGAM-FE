@@ -1,5 +1,9 @@
+import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
+import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { RankingsResponse } from '@/types/dashboard/rankings';
 import type { TopSignalsResponse } from '@/types/dashboard/topSignals';
+import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { CumulativeTrendDataPoint } from '@/widgets/home/CumulativeTrend';
 import type { MetricCardProps } from '@/widgets/home/MetricCard';
 import type { SeedWatchListItem } from '@/widgets/home/SeedWatchList';
 import type { TopRankingItem } from '@/widgets/home/TopRanking';
@@ -41,6 +45,21 @@ export function toTopRankingItems(
     label: name,
     value: count,
     maxValue,
+  }));
+}
+
+export function toCumulativeTrendDataPoints(
+  items: CumulativeTrendResponse['data']['items']
+): CumulativeTrendDataPoint[] {
+  return items.map(({ period, categories }) => ({
+    label: period,
+    values: Object.fromEntries(
+      SEED_POOL_PROPERTY_ORDER.map((property) => [
+        property,
+        categories.find((category) => category.relationType === property)
+          ?.count ?? 0,
+      ])
+    ) as Record<SeedPoolProperty, number>,
   }));
 }
 

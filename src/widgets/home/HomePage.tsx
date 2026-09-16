@@ -1,12 +1,8 @@
-import { useState } from 'react';
 import { useDashboardSummary } from '@/hooks/queries/dashboard/useDashboardSummary';
 import { useRankings } from '@/hooks/queries/dashboard/useRankings';
 import { useTopSignals } from '@/hooks/queries/dashboard/useTopSignals';
 import { useLastVisitDate } from '@/hooks/useLastVisitDate';
-import {
-  HOME_CATEGORY_HEATMAP_MOCK,
-  HOME_CUMULATIVE_TREND_MOCK,
-} from '@/mocks/homeData';
+import { HOME_CATEGORY_HEATMAP_MOCK } from '@/mocks/homeData';
 import { CategoryHeatmap } from '@/widgets/home/CategoryHeatmap';
 import { CumulativeTrend } from '@/widgets/home/CumulativeTrend';
 import {
@@ -21,7 +17,6 @@ import { TopRanking } from '@/widgets/home/TopRanking';
 import { WeeklySummary } from '@/widgets/home/WeeklySummary';
 
 export function HomePage() {
-  const [periodUnit, setPeriodUnit] = useState('주간');
   const { data } = useDashboardSummary();
   const { data: myDivisionTopSignals } = useTopSignals();
   const { data: allDivisionTopSignals } = useTopSignals({
@@ -82,11 +77,7 @@ export function HomePage() {
           />
         </div>
         <div className="flex w-full items-center gap-3.5">
-          <CumulativeTrend
-            data={HOME_CUMULATIVE_TREND_MOCK}
-            periodUnit={periodUnit}
-            onPeriodUnitChange={setPeriodUnit}
-          />
+          <CumulativeTrend />
           <CategoryHeatmap {...HOME_CATEGORY_HEATMAP_MOCK} />
         </div>
       </div>

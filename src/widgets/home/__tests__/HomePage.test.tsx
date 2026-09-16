@@ -84,14 +84,14 @@ describe('HomePage', () => {
     expect(screen.getByText('건조기')).toBeInTheDocument();
   });
 
-  it('CumulativeTrend에 목 데이터와 기본 periodUnit이 전달되어 렌더된다', async () => {
+  it('CumulativeTrend가 기본 기간(주간)으로 목 데이터를 가져와 렌더된다', async () => {
     renderHomePage();
 
     expect(
       await screen.findByRole('button', { name: '주간' })
     ).toBeInTheDocument();
-    expect(screen.getByText('8월 1주')).toBeInTheDocument();
-    expect(screen.getByText('8월 4주')).toBeInTheDocument();
+    expect(screen.getByText('8월 1째주')).toBeInTheDocument();
+    expect(screen.getByText('8월 4째주')).toBeInTheDocument();
   });
 
   it('CategoryHeatmap에 목 데이터가 전달되어 카테고리와 채널이 렌더된다', async () => {

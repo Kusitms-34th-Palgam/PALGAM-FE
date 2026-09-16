@@ -5,8 +5,11 @@ import {
   SEED_POOL_PROPERTY_ORDER,
   SEED_POOL_PROPERTY_STYLE,
 } from '@/constants/seedPoolPropertyStyle';
+import { useCumulativeTrend } from '@/hooks/queries/dashboard/useCumulativeTrend';
+import type { CumulativeTrendPeriod } from '@/types/dashboard/cumulativeTrend';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
+import { toCumulativeTrendDataPoints } from '@/widgets/home/helpers';
 
 export type CumulativeTrendDataPoint = {
   label: string;
@@ -14,15 +17,22 @@ export type CumulativeTrendDataPoint = {
 };
 
 export type CumulativeTrendProps = {
-  data: CumulativeTrendDataPoint[];
-  periodUnit: string;
-  onPeriodUnitChange: (unit: string) => void;
   className?: string;
 };
 
 type BusinessFilter = '전체 사업' | SeedPoolProperty;
 
-const PERIOD_UNIT_ITEMS = [{ label: '일간' }, { label: '주간' }];
+type PeriodUnit = '일간' | '주간';
+
+const PERIOD_UNIT_ITEMS: { label: PeriodUnit }[] = [
+  { label: '일간' },
+  { label: '주간' },
+];
+
+const PERIOD_UNIT_TO_QUERY_PARAM: Record<PeriodUnit, CumulativeTrendPeriod> = {
+  일간: 'DAILY',
+  주간: 'WEEKLY',
+};
 
 const GRID_LINE_TOP_CLASSES = [
   'top-0',
@@ -78,44 +88,24 @@ function buildAreaPath(points: { x: number; y: number }[]) {
   return `${buildLinePath(points)} L${last.x},${CHART_HEIGHT} L${first.x},${CHART_HEIGHT} Z`;
 }
 
-// 오른쪽(마지막 포인트)이 현재, 왼쪽으로 갈수록 과거 — 일간은 실제 달력 기준으로 자동 계산한다.
-function getAxisLabels(periodUnit: string, data: CumulativeTrendDataPoint[]) {
-  if (periodUnit === '일간') {
-    const now = new Date();
-    return data.map((_, index) => {
-      const offset = data.length - 1 - index;
-      const date = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate() - offset
-      );
-      return `${date.getMonth() + 1}월 ${date.getDate()}일`;
-    });
-  }
-  return data.map((point) => point.label);
-}
-
-export function CumulativeTrend({
-  data,
-  periodUnit,
-  onPeriodUnitChange,
-  className,
-}: CumulativeTrendProps) {
+export function CumulativeTrend({ className }: CumulativeTrendProps) {
   const gradientIdPrefix = useId();
+  const [periodUnit, setPeriodUnit] = useState<PeriodUnit>('주간');
   const [businessFilter, setBusinessFilter] =
     useState<BusinessFilter>('전체 사업');
+
+  const { data: response } = useCumulativeTrend({
+    period: PERIOD_UNIT_TO_QUERY_PARAM[periodUnit],
+  });
 
   const visibleProperties: SeedPoolProperty[] =
     businessFilter === '전체 사업'
       ? SEED_POOL_PROPERTY_ORDER
       : [businessFilter];
 
-  const maxValue = Math.max(
-    1,
-    ...data.flatMap((point) =>
-      visibleProperties.map((property) => point.values[property])
-    )
-  );
+  function handlePeriodUnitSelect(label: string) {
+    if (label === '일간' || label === '주간') setPeriodUnit(label);
+  }
 
   const businessItems = [
     { label: '전체 사업' as const },
@@ -141,6 +131,17 @@ export function CumulativeTrend({
     if (property) setBusinessFilter(property);
   }
 
+  if (!response) return null;
+
+  const data = toCumulativeTrendDataPoints(response.items);
+
+  const maxValue = Math.max(
+    1,
+    ...data.flatMap((point) =>
+      visibleProperties.map((property) => point.values[property])
+    )
+  );
+
   return (
     <div
       className={cn(
@@ -159,7 +160,7 @@ export function CumulativeTrend({
           <MenuTrigger
             label={periodUnit}
             items={PERIOD_UNIT_ITEMS}
-            onSelect={onPeriodUnitChange}
+            onSelect={handlePeriodUnitSelect}
           />
           <MenuTrigger
             label={businessFilterLabel}
@@ -243,12 +244,12 @@ export function CumulativeTrend({
           </svg>
         </div>
         <div className="mt-3 flex w-full justify-between">
-          {getAxisLabels(periodUnit, data).map((label, index) => (
+          {data.map((point, index) => (
             <p
               key={index}
               className="text-body-3 text-foreground-normal whitespace-nowrap"
             >
-              {label}
+              {point.label}
             </p>
           ))}
         </div>

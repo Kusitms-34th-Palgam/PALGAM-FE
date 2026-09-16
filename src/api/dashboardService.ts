@@ -1,4 +1,8 @@
 import { baseApi } from '@/api/baseApi';
+import type {
+  CumulativeTrendParams,
+  CumulativeTrendResponse,
+} from '@/types/dashboard/cumulativeTrend';
 import type { DashboardSummaryResponse } from '@/types/dashboard/dashboardSummary';
 import type {
   RankingsParams,
@@ -13,6 +17,11 @@ export const dashboardService = {
   getSummary: () =>
     baseApi
       .get<DashboardSummaryResponse>('/dashboard/summary')
+      .then((res) => res.data.data),
+
+  getCumulativeTrend: (params: CumulativeTrendParams) =>
+    baseApi
+      .get<CumulativeTrendResponse>('/dashboard/trends', { params })
       .then((res) => res.data.data),
 
   getTopSignals: (params: TopSignalsParams) =>

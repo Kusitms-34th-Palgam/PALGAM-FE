@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
+import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { User } from '@/types/user';
 
 // 시연용 테스트 계정 — 백엔드 미완성 구간을 API 문서 기준 요청/응답 형태로 목킹
@@ -14,6 +15,112 @@ export const MOCK_USER: User = {
 
 const MOCK_ACCESS_TOKEN = 'mock-access-token';
 const MOCK_REFRESH_TOKEN = 'mock-refresh-token';
+
+const CUMULATIVE_TREND_WEEKLY_ITEMS: CumulativeTrendResponse['data']['items'] =
+  [
+    {
+      period: '8월 1째주',
+      categories: [
+        { relationType: 'FUTURE', count: 12 },
+        { relationType: 'INNOVATION', count: 8 },
+        { relationType: 'STABLE', count: 5 },
+        { relationType: 'EXPANSION', count: 6 },
+      ],
+    },
+    {
+      period: '8월 2째주',
+      categories: [
+        { relationType: 'FUTURE', count: 15 },
+        { relationType: 'INNOVATION', count: 14 },
+        { relationType: 'STABLE', count: 6 },
+        { relationType: 'EXPANSION', count: 7 },
+      ],
+    },
+    {
+      period: '8월 3째주',
+      categories: [
+        { relationType: 'FUTURE', count: 9 },
+        { relationType: 'INNOVATION', count: 10 },
+        { relationType: 'STABLE', count: 9 },
+        { relationType: 'EXPANSION', count: 11 },
+      ],
+    },
+    {
+      period: '8월 4째주',
+      categories: [
+        { relationType: 'FUTURE', count: 8 },
+        { relationType: 'INNOVATION', count: 16 },
+        { relationType: 'STABLE', count: 7 },
+        { relationType: 'EXPANSION', count: 10 },
+      ],
+    },
+  ];
+
+// 일간은 오늘을 포함한 최근 7일치를 매 요청 시점 기준으로 계산해 돌려준다
+type CumulativeTrendCategories =
+  CumulativeTrendResponse['data']['items'][number]['categories'];
+
+const CUMULATIVE_TREND_DAILY_CATEGORY_COUNTS: CumulativeTrendCategories[] = [
+  [
+    { relationType: 'FUTURE', count: 4 },
+    { relationType: 'INNOVATION', count: 3 },
+    { relationType: 'STABLE', count: 2 },
+    { relationType: 'EXPANSION', count: 1 },
+  ],
+  [
+    { relationType: 'FUTURE', count: 6 },
+    { relationType: 'INNOVATION', count: 2 },
+    { relationType: 'STABLE', count: 3 },
+    { relationType: 'EXPANSION', count: 5 },
+  ],
+  [
+    { relationType: 'FUTURE', count: 3 },
+    { relationType: 'INNOVATION', count: 5 },
+    { relationType: 'STABLE', count: 4 },
+    { relationType: 'EXPANSION', count: 2 },
+  ],
+  [
+    { relationType: 'FUTURE', count: 7 },
+    { relationType: 'INNOVATION', count: 4 },
+    { relationType: 'STABLE', count: 6 },
+    { relationType: 'EXPANSION', count: 3 },
+  ],
+  [
+    { relationType: 'FUTURE', count: 5 },
+    { relationType: 'INNOVATION', count: 6 },
+    { relationType: 'STABLE', count: 3 },
+    { relationType: 'EXPANSION', count: 4 },
+  ],
+  [
+    { relationType: 'FUTURE', count: 2 },
+    { relationType: 'INNOVATION', count: 7 },
+    { relationType: 'STABLE', count: 5 },
+    { relationType: 'EXPANSION', count: 6 },
+  ],
+  [
+    { relationType: 'FUTURE', count: 8 },
+    { relationType: 'INNOVATION', count: 3 },
+    { relationType: 'STABLE', count: 4 },
+    { relationType: 'EXPANSION', count: 2 },
+  ],
+];
+
+function getRecentDailyItems(): CumulativeTrendResponse['data']['items'] {
+  const days = CUMULATIVE_TREND_DAILY_CATEGORY_COUNTS.length;
+  const today = new Date();
+  return CUMULATIVE_TREND_DAILY_CATEGORY_COUNTS.map((categories, index) => {
+    const offset = days - 1 - index;
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - offset
+    );
+    return {
+      period: `${date.getMonth() + 1}월 ${date.getDate()}일`,
+      categories,
+    };
+  });
+}
 
 // VITE_API_BASE_URL(origin)이 환경마다 달라도 항상 매칭되도록 경로만 와일드카드로 지정
 export const handlers: HttpHandler[] = [
@@ -208,5 +315,15 @@ export const handlers: HttpHandler[] = [
         ],
       },
     });
+  }),
+
+  http.get('*/dashboard/trends', ({ request }) => {
+    const period = new URL(request.url).searchParams.get('period');
+    const items =
+      period === 'DAILY'
+        ? getRecentDailyItems()
+        : CUMULATIVE_TREND_WEEKLY_ITEMS;
+
+    return HttpResponse.json({ success: true, data: { items } });
   }),
 ];
