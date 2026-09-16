@@ -132,4 +132,43 @@ describe('MyProfilePopoverMain', () => {
     expect(screen.queryByText('리빙솔루션사업부')).not.toBeInTheDocument();
     expect(screen.getByText(user.name)).toBeInTheDocument();
   });
+
+  it('서브메뉴에서 옵션을 클릭하면 onDepartmentSelect가 해당 사업부 label과 함께 정확히 1번 호출된다', async () => {
+    const userEventInstance = userEvent.setup();
+    const handleDepartmentSelect = vi.fn();
+    render(
+      <MyProfilePopoverMain
+        user={user}
+        onDepartmentSelect={handleDepartmentSelect}
+      />
+    );
+
+    await userEventInstance.click(
+      screen.getByRole('button', { name: /사업부 변경/ })
+    );
+    await userEventInstance.click(screen.getByText('리빙솔루션사업부'));
+
+    expect(handleDepartmentSelect).toHaveBeenCalledTimes(1);
+    expect(handleDepartmentSelect).toHaveBeenCalledWith('리빙솔루션사업부');
+  });
+
+  it('user.department와 일치하는 사업부 옵션만 선택된 상태(aria-pressed)로 표시된다', async () => {
+    const userEventInstance = userEvent.setup();
+    render(
+      <MyProfilePopoverMain
+        user={{ name: '김상호', department: '리빙솔루션사업부' }}
+      />
+    );
+
+    await userEventInstance.click(
+      screen.getByRole('button', { name: /사업부 변경/ })
+    );
+
+    expect(
+      screen.getByRole('button', { name: '리빙솔루션사업부' })
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('button', { name: '키친솔루션사업부' })
+    ).toHaveAttribute('aria-pressed', 'false');
+  });
 });
