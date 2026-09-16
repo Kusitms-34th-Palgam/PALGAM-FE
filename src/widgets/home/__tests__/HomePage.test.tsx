@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import {
@@ -9,7 +10,8 @@ import {
 } from '@tanstack/react-router';
 import { HomePage } from '@/widgets/home/HomePage';
 
-// SeedWatchList가 useNavigate로 /seed-pool 이동을 시도하므로 RouterProvider 컨텍스트가 필요하다
+// SeedWatchList가 useNavigate로 /seed-pool 이동을 시도하므로 RouterProvider 컨텍스트가,
+// HomePage가 useDashboardSummary(useQuery)로 데이터를 가져오므로 QueryClientProvider 컨텍스트가 필요하다
 function renderHomePage() {
   const rootRoute = createRootRoute({ component: HomePage });
   const seedPoolRoute = createRoute({
@@ -21,12 +23,26 @@ function renderHomePage() {
     routeTree: rootRoute.addChildren([seedPoolRoute]),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
 
-  return render(<RouterProvider router={router} />);
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  );
 }
 
 describe('HomePage', () => {
-  it('HomeGreeting에 목 데이터가 전달되어 방문 문구와 마지막 방문일이 렌더된다', async () => {
+  beforeEach(() => {
+    // useLastVisitDate가 localStorage를 읽으므로 첫 방문 상태로 고정
+    localStorage.clear();
+  });
+
+  it('HomeGreeting에 API 데이터가 전달되어 방문 문구와 첫 방문일이 렌더된다', async () => {
+    vi.setSystemTime(new Date('2026-09-16T00:00:00'));
+
     renderHomePage();
 
     expect(
@@ -34,7 +50,9 @@ describe('HomePage', () => {
         '지난 방문 이후 새롭게 주목할 시드가 6개 있습니다.'
       )
     ).toBeInTheDocument();
-    expect(screen.getByText('마지막 방문: 2026-08-29')).toBeInTheDocument();
+    expect(screen.getByText('마지막 방문: 2026-09-16')).toBeInTheDocument();
+
+    vi.useRealTimers();
   });
 
   it('WeeklySummary에 목 데이터가 전달되어 인사이트 제목과 Signal 배지 3종이 렌더된다', async () => {

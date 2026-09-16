@@ -1,14 +1,18 @@
 import { useState } from 'react';
+import { useDashboardSummary } from '@/hooks/queries/home/useDashboardSummary';
+import { useLastVisitDate } from '@/hooks/useLastVisitDate';
 import {
   HOME_CATEGORY_HEATMAP_MOCK,
   HOME_CUMULATIVE_TREND_MOCK,
-  HOME_GREETING_MOCK,
   HOME_SEED_WATCHLIST_MOCK,
   HOME_TOP_RANKING_MOCK,
-  HOME_WEEKLY_SUMMARY_MOCK,
 } from '@/mocks/homeData';
 import { CategoryHeatmap } from '@/widgets/home/CategoryHeatmap';
 import { CumulativeTrend } from '@/widgets/home/CumulativeTrend';
+import {
+  toMetricCardProps,
+  toScoreDistributionCounts,
+} from '@/widgets/home/helpers';
 import { HomeGreeting } from '@/widgets/home/HomeGreeting';
 import { SeedWatchList } from '@/widgets/home/SeedWatchList';
 import { TopRanking } from '@/widgets/home/TopRanking';
@@ -16,13 +20,41 @@ import { WeeklySummary } from '@/widgets/home/WeeklySummary';
 
 export function HomePage() {
   const [periodUnit, setPeriodUnit] = useState('주간');
+  const { data } = useDashboardSummary();
+  const lastVisitDate = useLastVisitDate();
+
+  if (!data) return null;
 
   return (
     <div className="bg-background-secondary flex flex-1 justify-center px-8 pt-16.75 pb-8">
       <div className="flex w-[1588px] flex-col gap-4">
-        <HomeGreeting {...HOME_GREETING_MOCK} />
+        <HomeGreeting
+          userName={data.userName}
+          newSeedCount={data.newSeedCountSinceLastVisit}
+          lastVisitDate={lastVisitDate}
+        />
         <div className="flex w-full gap-3.5">
-          <WeeklySummary {...HOME_WEEKLY_SUMMARY_MOCK} />
+          <WeeklySummary
+            weeklyInsightProps={{
+              title: '이번 주 동향',
+              description: data.weeklyTrendSummary,
+            }}
+            newSignalProps={toMetricCardProps(
+              data.newSignalCount,
+              data.newSignalWeekOverWeekChange
+            )}
+            risingSignalProps={toMetricCardProps(
+              data.risingSignalCount,
+              data.risingSignalWeekOverWeekChange
+            )}
+            highScoreSignalProps={toMetricCardProps(
+              data.highScoreSignalCount,
+              data.highScoreSignalWeekOverWeekChange
+            )}
+            trendScoreDistributionProps={{
+              counts: toScoreDistributionCounts(data.scoreDistribution),
+            }}
+          />
           <SeedWatchList items={HOME_SEED_WATCHLIST_MOCK} />
           <TopRanking {...HOME_TOP_RANKING_MOCK} />
         </div>
