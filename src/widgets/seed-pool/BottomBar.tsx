@@ -47,15 +47,24 @@ function Divider() {
 type ViewTypeTailProps = {
   selected: 'left' | 'right';
   onViewTypeChange: (selected: 'left' | 'right') => void;
+  isCommentPanelOpen: boolean;
+  onCommentClick?: () => void;
 };
 
-function ViewTypeTail({ selected, onViewTypeChange }: ViewTypeTailProps) {
+function ViewTypeTail({
+  selected,
+  onViewTypeChange,
+  isCommentPanelOpen,
+  onCommentClick,
+}: ViewTypeTailProps) {
   return (
     <>
       <Divider />
       <BottombatItem
         icon={<ChatCircleDotsIcon className="size-5" />}
         label="코멘트"
+        selected={isCommentPanelOpen}
+        onClick={onCommentClick}
       />
       <BottombatItem
         icon={<BookmarkIcon className="size-5" />}
@@ -80,6 +89,8 @@ type BubbleViewBarProps = {
   onViewTypeChange: (selected: 'left' | 'right') => void;
   onStartSelection: () => void;
   onFitView?: () => void;
+  isCommentPanelOpen: boolean;
+  onCommentClick?: () => void;
   className?: string;
 };
 
@@ -87,6 +98,8 @@ function BubbleViewBar({
   onViewTypeChange,
   onStartSelection,
   onFitView,
+  isCommentPanelOpen,
+  onCommentClick,
   className,
 }: BubbleViewBarProps) {
   return (
@@ -100,7 +113,12 @@ function BubbleViewBar({
         label="전체 보기"
         onClick={onFitView}
       />
-      <ViewTypeTail selected="left" onViewTypeChange={onViewTypeChange} />
+      <ViewTypeTail
+        selected="left"
+        onViewTypeChange={onViewTypeChange}
+        isCommentPanelOpen={isCommentPanelOpen}
+        onCommentClick={onCommentClick}
+      />
       <Divider />
       <BottombatItem
         type="PositioningMap"
@@ -117,6 +135,8 @@ type ListViewBarProps = {
   totalPages: number;
   onPageChange: (page: number) => void;
   onViewTypeChange: (selected: 'left' | 'right') => void;
+  isCommentPanelOpen: boolean;
+  onCommentClick?: () => void;
   className?: string;
 };
 
@@ -125,6 +145,8 @@ function ListViewBar({
   totalPages,
   onPageChange,
   onViewTypeChange,
+  isCommentPanelOpen,
+  onCommentClick,
   className,
 }: ListViewBarProps) {
   const safePage = Math.min(Math.max(currentPage, 1), Math.max(totalPages, 1));
@@ -164,7 +186,12 @@ function ListViewBar({
         }
         className={cn(!hasNextWindow && 'pointer-events-none opacity-40')}
       />
-      <ViewTypeTail selected="right" onViewTypeChange={onViewTypeChange} />
+      <ViewTypeTail
+        selected="right"
+        onViewTypeChange={onViewTypeChange}
+        isCommentPanelOpen={isCommentPanelOpen}
+        onCommentClick={onCommentClick}
+      />
     </div>
   );
 }
@@ -203,7 +230,7 @@ function SelectionBar({
           <button
             type="button"
             onClick={onClearSelection}
-            className="text-body-3 text-foreground-tetiary underline"
+            className="text-body-3 text-foreground-tetiary cursor-pointer underline"
           >
             전체 취소
           </button>
@@ -326,6 +353,9 @@ type BottomBarProps = {
   onCreateMap?: (mapName: string) => void;
   /** 「전체 보기」 클릭 — 트렌드 맵을 화면에 맞춰 재정렬 */
   onFitView?: () => void;
+  /** 우측 코멘트 패널이 열려있는지 — 코멘트 버튼 강조 표시에 쓰인다 */
+  isCommentPanelOpen?: boolean;
+  onCommentClick?: () => void;
   className?: string;
 };
 
@@ -338,6 +368,8 @@ export function BottomBar({
   onViewTypeChange,
   onCreateMap,
   onFitView,
+  isCommentPanelOpen = false,
+  onCommentClick,
   className,
 }: BottomBarProps) {
   const {
@@ -393,6 +425,8 @@ export function BottomBar({
       onViewTypeChange={handleViewTypeChange}
       onStartSelection={startSelection}
       onFitView={onFitView}
+      isCommentPanelOpen={isCommentPanelOpen}
+      onCommentClick={onCommentClick}
       className={className}
     />
   ) : (
@@ -401,6 +435,8 @@ export function BottomBar({
       totalPages={totalPages}
       onPageChange={onPageChange}
       onViewTypeChange={handleViewTypeChange}
+      isCommentPanelOpen={isCommentPanelOpen}
+      onCommentClick={onCommentClick}
       className={className}
     />
   );

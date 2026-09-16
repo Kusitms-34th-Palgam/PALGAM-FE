@@ -22,7 +22,7 @@ export function SegmentItem({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'flex items-center gap-1 rounded p-2.5 transition-colors duration-200',
+        'flex cursor-pointer items-center gap-1 rounded p-2.5 transition-colors duration-200',
         selected ? 'bg-background-normal' : 'hover:bg-background-tetiary',
         className
       )}

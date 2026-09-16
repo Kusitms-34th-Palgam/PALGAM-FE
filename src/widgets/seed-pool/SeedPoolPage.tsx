@@ -1,12 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
 import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
+import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
+import type { BlockComment } from '@/types/comments/comments';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import { cn } from '@/utils/cn';
 import { BottomBar } from './BottomBar';
+import { CommentCardRightSidebar } from './CommentCardRightSidebar';
 import { ComponentList } from './ComponentList';
 import { FilterBar } from './FilterBar';
 import { Header } from './Header';
@@ -14,6 +17,7 @@ import {
   countVisibleSeeds,
   filterBlockListItems,
   resolveBusinessView,
+  toCommentItems,
   toComponentListProps,
   toInformationRightSidebarProps,
 } from './helpers';
@@ -39,7 +43,26 @@ export function SeedPoolPage() {
   >(SEED_POOL_PROPERTY_ORDER);
   const [selectedSeedId, setSelectedSeedId] = useState<string | null>(null);
   const [detailBookmarked, setDetailBookmarked] = useState(false);
+  const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
+  // ponytail: 삭제 API 미구현 — 로컬 필터링으로만 처리. API 나오면 mutation 훅으로 교체
+  const [comments, setComments] = useState<BlockComment[]>(
+    SEED_POOL_MOCK_COMMENTS.items
+  );
   const mapRef = useRef<TrendMapHandle>(null);
+
+  const commentItems = toCommentItems(comments).map((item) => ({
+    ...item,
+    onDeleteClick: item.isMine
+      ? () =>
+          setComments((prev) => prev.filter((c) => String(c.id) !== item.id))
+      : undefined,
+  }));
+
+  // 코멘트 패널과 상세 패널은 같은 우측 위치를 나눠 쓰므로 상호 배타적으로 연다
+  const handleCommentClick = () => {
+    setIsCommentPanelOpen((prev) => !prev);
+    setSelectedSeedId(null);
+  };
 
   // packSeedPool은 초선형이라 페이지네이션·카운트 리렌더마다 다시 돌지 않게 memo한다
   const view = useMemo(
@@ -135,8 +158,14 @@ export function SeedPoolPage() {
                 }}
                 visibleProperties={selectedProperties}
                 selectedSeedId={selectedSeedId}
-                onSeedClick={setSelectedSeedId}
-                onEmptyClick={() => setSelectedSeedId(null)}
+                onSeedClick={(id) => {
+                  setSelectedSeedId(id);
+                  setIsCommentPanelOpen(false);
+                }}
+                onEmptyClick={() => {
+                  setSelectedSeedId(null);
+                  setIsCommentPanelOpen(false);
+                }}
                 panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
               />
             ) : (
@@ -145,8 +174,14 @@ export function SeedPoolPage() {
                 seeds={activeSeeds}
                 visibleProperties={selectedProperties}
                 selectedSeedId={selectedSeedId}
-                onSeedClick={setSelectedSeedId}
-                onEmptyClick={() => setSelectedSeedId(null)}
+                onSeedClick={(id) => {
+                  setSelectedSeedId(id);
+                  setIsCommentPanelOpen(false);
+                }}
+                onEmptyClick={() => {
+                  setSelectedSeedId(null);
+                  setIsCommentPanelOpen(false);
+                }}
                 panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
               />
             )}
@@ -174,6 +209,8 @@ export function SeedPoolPage() {
               setSelectedSeedId(null);
             }}
             onFitView={() => mapRef.current?.resetView()}
+            isCommentPanelOpen={isCommentPanelOpen}
+            onCommentClick={handleCommentClick}
           />
           {viewType === 'trendMap' && selectedSeedId && (
             <InformationRightSidebar
@@ -188,6 +225,14 @@ export function SeedPoolPage() {
                 detailBookmarked
               )}
               onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+            />
+          )}
+          {isCommentPanelOpen && (
+            // InformationRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
+            <CommentCardRightSidebar
+              viewType={viewType}
+              comments={commentItems}
+              className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
             />
           )}
         </div>

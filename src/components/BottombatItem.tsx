@@ -31,11 +31,16 @@ export function BottombatItem({
       aria-describedby={text ? tooltipId : undefined}
       onClick={onClick}
       className={cn(
-        'group hover:bg-background-secondary-darker relative flex items-center rounded',
+        'group relative flex cursor-pointer items-center rounded',
         isPositioningMap
           ? 'text-foreground-primary gap-1 px-4 py-3'
           : 'text-foreground-normal gap-2.5 px-3.5 py-3',
-        selected && 'bg-background-primary-lighter',
+        // hover 배경을 selected와 무관하게 걸면, 선택된 버튼에 마우스를 올렸을 때 배경만
+        // 회색으로 바뀌고 아이콘은 그대로 빨간색이라 서로 안 맞아 보인다 — 선택 중엔 hover
+        // 배경을 끄고 selected 배경을 계속 유지한다.
+        selected
+          ? 'bg-background-primary-lighter text-foreground-primary'
+          : 'hover:bg-background-secondary-darker',
         className
       )}
     >
