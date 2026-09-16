@@ -38,9 +38,12 @@ export function ViewCardRightSidebar({
           ))}
         </div>
       </div>
-      <p className="text-body-5 text-foreground-tetiary-lighter text-center">
-        빈 화면을 누르면 닫힙니다
-      </p>
+      {/* TODO: 리스트뷰도 빈 화면 클릭 시 닫히는 동작 + 문구 노출이 필요해 보이지만 디자인 컨펌 필요 — 컨펌 전까지는 트렌드맵에서만 노출 */}
+      {!isList && (
+        <p className="text-body-5 text-foreground-tetiary-lighter text-center">
+          빈 화면을 누르면 닫힙니다
+        </p>
+      )}
     </div>
   );
 }

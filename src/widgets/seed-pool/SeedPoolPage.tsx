@@ -209,7 +209,8 @@ export function SeedPoolPage() {
                     'h-full overflow-y-auto pt-15.25 pb-20.75',
                     selectedListItemId != null ||
                       isCommentPanelOpen ||
-                      isBookmarkPanelOpen
+                      isBookmarkPanelOpen ||
+                      isRecentViewPanelOpen
                       ? 'px-16.5'
                       : 'px-40'
                   )}
@@ -284,7 +285,8 @@ export function SeedPoolPage() {
                 viewType === 'list'
                   ? selectedListItemId != null ||
                     isCommentPanelOpen ||
-                    isBookmarkPanelOpen
+                    isBookmarkPanelOpen ||
+                    isRecentViewPanelOpen
                     ? 'right-16.5 left-16.5'
                     : 'right-40 left-40'
                   : 'left-0'
@@ -346,7 +348,7 @@ export function SeedPoolPage() {
                 className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
               />
             )}
-            {isRecentViewPanelOpen && (
+            {viewType === 'trendMap' && isRecentViewPanelOpen && (
               // InformationRightSidebar·CommentCardRightSidebar·BookmarkRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
               <ViewCardRightSidebar
                 viewType={viewType}
@@ -382,6 +384,14 @@ export function SeedPoolPage() {
               bookmarks={bookmarkItems}
               searchValue={bookmarkSearchValue}
               onSearchChange={setBookmarkSearchValue}
+              className="shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
+            />
+          )}
+          {viewType === 'list' && isRecentViewPanelOpen && (
+            // 상세 패널과 같은 슬롯을 상호 배타적으로 공유한다 — 떠있는 카드가 아니라 실제 폭을 차지한다
+            <ViewCardRightSidebar
+              viewType={viewType}
+              items={recentViewItems}
               className="shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
             />
           )}
