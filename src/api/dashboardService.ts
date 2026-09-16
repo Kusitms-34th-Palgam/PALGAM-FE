@@ -1,4 +1,5 @@
 import { baseApi } from '@/api/baseApi';
+import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type {
   CumulativeTrendParams,
   CumulativeTrendResponse,
@@ -32,5 +33,12 @@ export const dashboardService = {
   getRankings: (params: RankingsParams) =>
     baseApi
       .get<RankingsResponse>('/dashboard/rankings', { params })
+      .then((res) => res.data.data),
+
+  getChannelCategoryHeatmap: () =>
+    baseApi
+      .get<ChannelCategoryHeatmapResponse>(
+        '/dashboard/channel-category-heatmap'
+      )
       .then((res) => res.data.data),
 };

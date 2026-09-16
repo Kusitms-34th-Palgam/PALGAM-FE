@@ -1,8 +1,13 @@
 import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
+import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { RankingsResponse } from '@/types/dashboard/rankings';
 import type { TopSignalsResponse } from '@/types/dashboard/topSignals';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type {
+  CategoryHeatmapProps,
+  HeatmapCell,
+} from '@/widgets/home/CategoryHeatmap';
 import type { CumulativeTrendDataPoint } from '@/widgets/home/CumulativeTrend';
 import type { MetricCardProps } from '@/widgets/home/MetricCard';
 import type { SeedWatchListItem } from '@/widgets/home/SeedWatchList';
@@ -61,6 +66,35 @@ export function toCumulativeTrendDataPoints(
       ])
     ) as Record<SeedPoolProperty, number>,
   }));
+}
+
+export function toCategoryHeatmapProps(
+  data: ChannelCategoryHeatmapResponse['data']
+): CategoryHeatmapProps {
+  const sortedCounts = data.rows
+    .flatMap((row) => row.cells.map((cell) => cell.count))
+    .sort((a, b) => a - b);
+
+  const levelOf = (count: number): HeatmapCell['level'] => {
+    const rank = sortedCounts.indexOf(count);
+    const bucket = Math.floor((rank / sortedCounts.length) * 5);
+    return (Math.min(bucket, 4) + 1) as HeatmapCell['level'];
+  };
+
+  return {
+    channels: data.rows[0].cells.map(
+      (cell) => cell.channel
+    ) as CategoryHeatmapProps['channels'],
+    categories: data.rows.map(
+      (row) => row.megaTrend
+    ) as CategoryHeatmapProps['categories'],
+    cells: data.rows.map((row) =>
+      row.cells.map((cell) => ({
+        level: levelOf(cell.count),
+        number: cell.count,
+      }))
+    ) as CategoryHeatmapProps['cells'],
+  };
 }
 
 export function toScoreDistributionCounts(

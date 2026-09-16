@@ -1,11 +1,12 @@
+import { useChannelCategoryHeatmap } from '@/hooks/queries/dashboard/useChannelCategoryHeatmap';
 import { useDashboardSummary } from '@/hooks/queries/dashboard/useDashboardSummary';
 import { useRankings } from '@/hooks/queries/dashboard/useRankings';
 import { useTopSignals } from '@/hooks/queries/dashboard/useTopSignals';
 import { useLastVisitDate } from '@/hooks/useLastVisitDate';
-import { HOME_CATEGORY_HEATMAP_MOCK } from '@/mocks/homeData';
 import { CategoryHeatmap } from '@/widgets/home/CategoryHeatmap';
 import { CumulativeTrend } from '@/widgets/home/CumulativeTrend';
 import {
+  toCategoryHeatmapProps,
   toMetricCardProps,
   toScoreDistributionCounts,
   toSeedWatchListItems,
@@ -24,6 +25,7 @@ export function HomePage() {
   });
   const { data: productRankings } = useRankings({ type: 'PRODUCT' });
   const { data: keywordRankings } = useRankings({ type: 'KEYWORD' });
+  const { data: channelCategoryHeatmap } = useChannelCategoryHeatmap();
   const lastVisitDate = useLastVisitDate();
 
   if (
@@ -31,7 +33,8 @@ export function HomePage() {
     !myDivisionTopSignals ||
     !allDivisionTopSignals ||
     !productRankings ||
-    !keywordRankings
+    !keywordRankings ||
+    !channelCategoryHeatmap
   )
     return null;
 
@@ -78,7 +81,9 @@ export function HomePage() {
         </div>
         <div className="flex w-full items-center gap-3.5">
           <CumulativeTrend />
-          <CategoryHeatmap {...HOME_CATEGORY_HEATMAP_MOCK} />
+          <CategoryHeatmap
+            {...toCategoryHeatmapProps(channelCategoryHeatmap)}
+          />
         </div>
       </div>
     </div>

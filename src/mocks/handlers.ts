@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
+import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { User } from '@/types/user';
 
@@ -326,4 +327,82 @@ export const handlers: HttpHandler[] = [
 
     return HttpResponse.json({ success: true, data: { items } });
   }),
+
+  http.get('*/dashboard/channel-category-heatmap', () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        rows: [
+          {
+            megaTrend: 'Care',
+            cells: [
+              { channel: '와디즈', count: 12 },
+              { channel: '와디즈', count: 24 },
+              { channel: '와디즈', count: 31 },
+              { channel: '와디즈', count: 19 },
+              { channel: '와디즈', count: 8 },
+              { channel: '와디즈', count: 45 },
+            ],
+            rowTotal: 139,
+          },
+          {
+            megaTrend: 'Pet',
+            cells: [
+              { channel: '와디즈', count: 18 },
+              { channel: '와디즈', count: 9 },
+              { channel: '와디즈', count: 28 },
+              { channel: '와디즈', count: 40 },
+              { channel: '와디즈', count: 16 },
+              { channel: '와디즈', count: 30 },
+            ],
+            rowTotal: 141,
+          },
+          {
+            megaTrend: 'Compact',
+            cells: [
+              { channel: '와디즈', count: 27 },
+              { channel: '와디즈', count: 20 },
+              { channel: '와디즈', count: 11 },
+              { channel: '와디즈', count: 25 },
+              { channel: '와디즈', count: 14 },
+              { channel: '와디즈', count: 5 },
+            ],
+            rowTotal: 102,
+          },
+          {
+            megaTrend: 'Energy',
+            cells: [
+              { channel: '와디즈', count: 38 },
+              { channel: '와디즈', count: 26 },
+              { channel: '와디즈', count: 17 },
+              { channel: '와디즈', count: 6 },
+              { channel: '와디즈', count: 29 },
+              { channel: '와디즈', count: 15 },
+            ],
+            rowTotal: 131,
+          },
+          {
+            megaTrend: 'Wellness',
+            cells: [
+              { channel: '와디즈', count: 7 },
+              { channel: '와디즈', count: 13 },
+              { channel: '와디즈', count: 23 },
+              { channel: '와디즈', count: 21 },
+              { channel: '와디즈', count: 10 },
+              { channel: '와디즈', count: 42 },
+            ],
+            rowTotal: 116,
+          },
+        ],
+        columnTotals: [
+          { channel: '와디즈', total: 102 },
+          { channel: '와디즈', total: 92 },
+          { channel: '와디즈', total: 110 },
+          { channel: '와디즈', total: 111 },
+          { channel: '와디즈', total: 77 },
+          { channel: '와디즈', total: 137 },
+        ],
+      },
+    } satisfies ChannelCategoryHeatmapResponse)
+  ),
 ];
