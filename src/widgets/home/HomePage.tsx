@@ -30,8 +30,6 @@ export function HomePage() {
   const lastVisitDate = useLastVisitDate();
   const { containerRef, contentRef, scale } = useFitScale();
 
-  if (!channelCategoryHeatmap) return null;
-
   return (
     <div
       ref={containerRef}
@@ -90,9 +88,13 @@ export function HomePage() {
         </div>
         <div className="flex w-full items-center gap-3.5">
           <CumulativeTrend />
-          <CategoryHeatmap
-            {...toCategoryHeatmapProps(channelCategoryHeatmap)}
-          />
+          {channelCategoryHeatmap ? (
+            <CategoryHeatmap
+              {...toCategoryHeatmapProps(channelCategoryHeatmap)}
+            />
+          ) : (
+            <CategoryHeatmap isLoading />
+          )}
         </div>
       </div>
     </div>

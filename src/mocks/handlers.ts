@@ -342,8 +342,11 @@ export const handlers: HttpHandler[] = [
     return HttpResponse.json({ success: true, data: { items } });
   }),
 
-  http.get('*/dashboard/channel-category-heatmap', () =>
-    HttpResponse.json({
+  http.get('*/dashboard/channel-category-heatmap', async () => {
+    // CategoryHeatmap 스켈레톤 확인용 인위적 지연
+    await delaySeconds(2);
+
+    return HttpResponse.json({
       success: true,
       data: {
         rows: [
@@ -417,6 +420,6 @@ export const handlers: HttpHandler[] = [
           { channel: '와디즈', total: 137 },
         ],
       },
-    } satisfies ChannelCategoryHeatmapResponse)
-  ),
+    } satisfies ChannelCategoryHeatmapResponse);
+  }),
 ];

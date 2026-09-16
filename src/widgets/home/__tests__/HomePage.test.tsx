@@ -111,7 +111,9 @@ describe('HomePage', () => {
   it('CategoryHeatmap에 목 데이터가 전달되어 카테고리와 채널이 렌더된다', async () => {
     renderHomePage();
 
-    expect(await screen.findByText('카테고리 채널 히트맵')).toBeInTheDocument();
+    expect(
+      await screen.findByText('카테고리 채널 히트맵', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
     expect(screen.getByText('Care')).toBeInTheDocument();
     expect(screen.getAllByText('와디즈')).toHaveLength(6);
   });

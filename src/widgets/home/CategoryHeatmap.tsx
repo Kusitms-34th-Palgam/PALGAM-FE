@@ -1,12 +1,13 @@
 import { HeatmapItem } from '@/components/HeatmapItem';
 import { cn } from '@/utils/cn';
+import { CategoryHeatmapSkeleton } from '@/widgets/home/skeleton/CategoryHeatmapSkeleton';
 
 export type HeatmapCell = {
   level: 1 | 2 | 3 | 4 | 5;
   number: number;
 };
 
-export type CategoryHeatmapProps = {
+type CategoryHeatmapData = {
   channels: [string, string, string, string, string, string];
   categories: [string, string, string, string, string];
   cells: [
@@ -51,8 +52,11 @@ export type CategoryHeatmapProps = {
       HeatmapCell,
     ],
   ];
-  className?: string;
 };
+
+export type CategoryHeatmapProps = { className?: string } & (
+  { isLoading: true } | ({ isLoading?: false } & CategoryHeatmapData)
+);
 
 function sumRow(row: HeatmapCell[]) {
   return row.reduce((sum, cell) => sum + cell.number, 0);
@@ -62,12 +66,12 @@ function sumColumn(cells: HeatmapCell[][], columnIndex: number) {
   return cells.reduce((sum, row) => sum + row[columnIndex].number, 0);
 }
 
-export function CategoryHeatmap({
-  channels,
-  categories,
-  cells,
-  className,
-}: CategoryHeatmapProps) {
+export function CategoryHeatmap(props: CategoryHeatmapProps) {
+  if (props.isLoading) {
+    return <CategoryHeatmapSkeleton className={props.className} />;
+  }
+
+  const { channels, categories, cells, className } = props;
   const columnSums = channels.map((_, columnIndex) =>
     sumColumn(cells, columnIndex)
   );
