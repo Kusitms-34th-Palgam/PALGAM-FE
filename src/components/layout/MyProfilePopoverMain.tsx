@@ -11,20 +11,13 @@ import { SEED_POOL_CATEGORIES } from '@/constants/seedPoolCategories';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { cn } from '@/utils/cn';
 
-// user.department(BUSINESS_DIVISION_LABELS 표기)와 SEED_POOL_CATEGORIES 표기가 어긋나는 예외만 변환
-const DEPARTMENT_TO_SEED_POOL_LABEL: Record<string, string> = {
-  빌트인쿠킹사업부: '빌트인/쿠킹사업부',
-};
-
-const toSeedPoolLabel = (department: string) =>
-  DEPARTMENT_TO_SEED_POOL_LABEL[department] ?? department;
-
 type MyProfilePopoverMainProps = {
   user: {
     name: string;
     department: string;
   };
   onChangeDepartmentClick?: () => void;
+  onDepartmentSelect?: (businessDivision: string) => void;
   onLogoutClick?: () => void;
   className?: string;
   // SideMenu처럼 상위에서 자체 outside-click을 두는 경우, 포탈로 렌더되는 서브메뉴를 그 판정에도 포함시키기 위한 공유 ref
@@ -34,6 +27,7 @@ type MyProfilePopoverMainProps = {
 export function MyProfilePopoverMain({
   user,
   onChangeDepartmentClick,
+  onDepartmentSelect,
   onLogoutClick,
   className,
   subMenuRef: externalSubMenuRef,
@@ -47,10 +41,6 @@ export function MyProfilePopoverMain({
     left: 0,
     bottom: 0,
   });
-  // 실제 사업부 변경 연동 전이라 시각적 선택 상태만 로컬로 유지
-  const [selectedDepartment, setSelectedDepartment] = useState(
-    toSeedPoolLabel(user.department)
-  );
 
   const handleDepartmentClick = useCallback(() => {
     const mainRect = mainRef.current?.getBoundingClientRect();
@@ -130,9 +120,9 @@ export function MyProfilePopoverMain({
                 <OptionItem
                   key={category.id}
                   text={category.label}
-                  selected={selectedDepartment === category.label}
+                  selected={user.department === category.label}
                   onClick={() => {
-                    setSelectedDepartment(category.label);
+                    onDepartmentSelect?.(category.label);
                     closeDepartmentMenu();
                   }}
                 />

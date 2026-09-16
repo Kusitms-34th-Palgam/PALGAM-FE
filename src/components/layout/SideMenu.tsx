@@ -15,6 +15,7 @@ const NAV_ITEMS = [
 type SideMenuProps = {
   userName: string;
   department: string;
+  onDepartmentSelect?: (businessDivision: string) => void;
   onLogoutClick?: () => void;
   /** 항목별 알림 뱃지 표시 여부 — 표시 기준이 아직 정해지지 않아 우선 prop으로만 노출, 기본 false */
   homeBadgeDot?: boolean;
@@ -24,6 +25,7 @@ type SideMenuProps = {
 export function SideMenu({
   userName,
   department,
+  onDepartmentSelect,
   onLogoutClick,
   homeBadgeDot = false,
   seedPoolBadgeDot = false,
@@ -81,6 +83,7 @@ export function SideMenu({
         >
           <MyProfilePopoverMain
             user={{ name: userName, department }}
+            onDepartmentSelect={onDepartmentSelect}
             onLogoutClick={onLogoutClick}
             subMenuRef={subMenuRef}
           />

@@ -341,6 +341,15 @@ export const handlers: HttpHandler[] = [
     return HttpResponse.json({ success: true, data: { items } });
   }),
 
+  http.patch('*/users/me/department', async ({ request }) => {
+    const body = (await request.json()) as { businessDivision: string };
+
+    return HttpResponse.json({
+      success: true,
+      data: { businessDivision: body.businessDivision },
+    });
+  }),
+
   http.get('*/dashboard/channel-category-heatmap', async () => {
     // CategoryHeatmap 스켈레톤 확인용 인위적 지연
     await delaySeconds(2);
