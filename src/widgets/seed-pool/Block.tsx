@@ -4,6 +4,7 @@ import blueGradient from '@/assets/images/BlueGradient.svg';
 import greenGradient from '@/assets/images/GreenGradient.svg';
 import pinkGradient from '@/assets/images/PinkGradient.svg';
 import yellowGradient from '@/assets/images/YellowGradient.svg';
+import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import { SEED_POOL_PROPERTY_STYLE } from '@/constants/seedPoolPropertyStyle';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { BlockSize } from '@/types/seed-pool/seed';
@@ -11,10 +12,10 @@ import { cn } from '@/utils/cn';
 
 // 사분면 색상별 블록 배경 (src/assets/images/*Gradient.svg 원본, blob 하이라이트 포함)
 const GRADIENT_SRC: Record<SeedPoolProperty, string> = {
-  미래사업: pinkGradient,
-  혁신사업: greenGradient,
-  안정사업: yellowGradient,
-  확장사업: blueGradient,
+  FUTURE: pinkGradient,
+  INNOVATION: greenGradient,
+  STABLE: yellowGradient,
+  EXPANSION: blueGradient,
 };
 
 type SizeStyle = {
@@ -108,7 +109,11 @@ export function Block({
       type="button"
       aria-pressed={checked}
       aria-current={selected ? 'true' : undefined}
-      aria-label={sizeStyle.hasContent ? undefined : (item ?? property)}
+      aria-label={
+        sizeStyle.hasContent
+          ? undefined
+          : (item ?? SEED_POOL_PROPERTY_LABEL[property])
+      }
       onClick={onClick}
       className={cn(
         'group relative isolate flex cursor-pointer flex-col items-end overflow-hidden',

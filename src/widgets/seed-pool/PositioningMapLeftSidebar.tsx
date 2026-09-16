@@ -3,6 +3,7 @@ import PositioningMapIcon from '@/assets/icons/PositioningMapM.svg?react';
 import SearchMagnifyingIcon from '@/assets/icons/SearchMagnifyingL.svg?react';
 import { ChipButton } from '@/components/ChipButton';
 import { SolidButton } from '@/components/SolidButton';
+import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import {
   SEED_POOL_PROPERTY_ORDER,
   SEED_POOL_PROPERTY_STYLE,
@@ -116,7 +117,7 @@ function SelectedBlockGroups({
                   )}
                 />
                 <p className="text-title-4 text-foreground-normal">
-                  {property}
+                  {SEED_POOL_PROPERTY_LABEL[property]}
                 </p>
               </div>
               <p className="text-body-4 text-foreground-tetiary">

@@ -1,11 +1,16 @@
 import { useId, useState } from 'react';
 import { MenuTrigger } from '@/components/MenuTrigger';
+import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import {
   SEED_POOL_PROPERTY_ORDER,
   SEED_POOL_PROPERTY_STYLE,
 } from '@/constants/seedPoolPropertyStyle';
+import { useCumulativeTrend } from '@/hooks/queries/dashboard/useCumulativeTrend';
+import type { CumulativeTrendPeriod } from '@/types/dashboard/cumulativeTrend';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
+import { toCumulativeTrendDataPoints } from '@/widgets/home/helpers';
+import { CumulativeTrendSkeleton } from '@/widgets/home/skeleton/CumulativeTrendSkeleton';
 
 export type CumulativeTrendDataPoint = {
   label: string;
@@ -13,19 +18,22 @@ export type CumulativeTrendDataPoint = {
 };
 
 export type CumulativeTrendProps = {
-  data: CumulativeTrendDataPoint[];
-  periodUnit: string;
-  onPeriodUnitChange: (unit: string) => void;
   className?: string;
 };
 
 type BusinessFilter = '전체 사업' | SeedPoolProperty;
 
-const PERIOD_UNIT_ITEMS = [
+type PeriodUnit = '일간' | '주간';
+
+const PERIOD_UNIT_ITEMS: { label: PeriodUnit }[] = [
+  { label: '일간' },
   { label: '주간' },
-  { label: '월간' },
-  { label: '연간' },
 ];
+
+const PERIOD_UNIT_TO_QUERY_PARAM: Record<PeriodUnit, CumulativeTrendPeriod> = {
+  일간: 'DAILY',
+  주간: 'WEEKLY',
+};
 
 const GRID_LINE_TOP_CLASSES = [
   'top-0',
@@ -38,19 +46,19 @@ const PROPERTY_CHART_COLOR: Record<
   SeedPoolProperty,
   { stroke: string; areaFrom: string }
 > = {
-  미래사업: {
+  FUTURE: {
     stroke: 'var(--color-foreground-pink)',
     areaFrom: 'var(--color-background-pink-lighter)',
   },
-  혁신사업: {
+  INNOVATION: {
     stroke: 'var(--color-foreground-green)',
     areaFrom: 'var(--color-background-green-lighter)',
   },
-  안정사업: {
+  STABLE: {
     stroke: 'var(--color-foreground-yellow)',
     areaFrom: 'var(--color-background-yellow-lighter)',
   },
-  확장사업: {
+  EXPANSION: {
     stroke: 'var(--color-foreground-blue)',
     areaFrom: 'var(--color-background-blue-lighter)',
   },
@@ -81,39 +89,52 @@ function buildAreaPath(points: { x: number; y: number }[]) {
   return `${buildLinePath(points)} L${last.x},${CHART_HEIGHT} L${first.x},${CHART_HEIGHT} Z`;
 }
 
-// 오른쪽(마지막 포인트)이 현재, 왼쪽으로 갈수록 과거 — 월간/연간은 실제 달력 기준으로 자동 계산한다.
-function getAxisLabels(periodUnit: string, data: CumulativeTrendDataPoint[]) {
-  if (periodUnit === '월간') {
-    const now = new Date();
-    return data.map((_, index) => {
-      const offset = data.length - 1 - index;
-      const date = new Date(now.getFullYear(), now.getMonth() - offset, 1);
-      return `${date.getMonth() + 1}월`;
-    });
-  }
-  if (periodUnit === '연간') {
-    const currentYear = new Date().getFullYear();
-    return data.map(
-      (_, index) => `${currentYear - (data.length - 1 - index)}년`
-    );
-  }
-  return data.map((point) => point.label);
-}
-
-export function CumulativeTrend({
-  data,
-  periodUnit,
-  onPeriodUnitChange,
-  className,
-}: CumulativeTrendProps) {
+export function CumulativeTrend({ className }: CumulativeTrendProps) {
   const gradientIdPrefix = useId();
+  const [periodUnit, setPeriodUnit] = useState<PeriodUnit>('주간');
   const [businessFilter, setBusinessFilter] =
     useState<BusinessFilter>('전체 사업');
+
+  const { data: response, isPending } = useCumulativeTrend({
+    period: PERIOD_UNIT_TO_QUERY_PARAM[periodUnit],
+  });
 
   const visibleProperties: SeedPoolProperty[] =
     businessFilter === '전체 사업'
       ? SEED_POOL_PROPERTY_ORDER
       : [businessFilter];
+
+  function handlePeriodUnitSelect(label: string) {
+    if (label === '일간' || label === '주간') setPeriodUnit(label);
+  }
+
+  const businessItems = [
+    { label: '전체 사업' as const },
+    ...SEED_POOL_PROPERTY_ORDER.map((property) => ({
+      label: SEED_POOL_PROPERTY_LABEL[property],
+      indicatorClassName: SEED_POOL_PROPERTY_STYLE[property].base,
+    })),
+  ];
+
+  const businessFilterLabel =
+    businessFilter === '전체 사업'
+      ? businessFilter
+      : SEED_POOL_PROPERTY_LABEL[businessFilter];
+
+  function handleBusinessFilterSelect(label: string) {
+    if (label === '전체 사업') {
+      setBusinessFilter(label);
+      return;
+    }
+    const property = SEED_POOL_PROPERTY_ORDER.find(
+      (candidate) => SEED_POOL_PROPERTY_LABEL[candidate] === label
+    );
+    if (property) setBusinessFilter(property);
+  }
+
+  if (isPending) return <CumulativeTrendSkeleton className={className} />;
+
+  const data = toCumulativeTrendDataPoints(response?.items ?? []);
 
   const maxValue = Math.max(
     1,
@@ -121,14 +142,6 @@ export function CumulativeTrend({
       visibleProperties.map((property) => point.values[property])
     )
   );
-
-  const businessItems = [
-    { label: '전체 사업' as const },
-    ...SEED_POOL_PROPERTY_ORDER.map((property) => ({
-      label: property,
-      indicatorClassName: SEED_POOL_PROPERTY_STYLE[property].base,
-    })),
-  ];
 
   return (
     <div
@@ -148,12 +161,12 @@ export function CumulativeTrend({
           <MenuTrigger
             label={periodUnit}
             items={PERIOD_UNIT_ITEMS}
-            onSelect={onPeriodUnitChange}
+            onSelect={handlePeriodUnitSelect}
           />
           <MenuTrigger
-            label={businessFilter}
+            label={businessFilterLabel}
             items={businessItems}
-            onSelect={(value) => setBusinessFilter(value as BusinessFilter)}
+            onSelect={handleBusinessFilterSelect}
           />
         </div>
       </div>
@@ -232,12 +245,12 @@ export function CumulativeTrend({
           </svg>
         </div>
         <div className="mt-3 flex w-full justify-between">
-          {getAxisLabels(periodUnit, data).map((label, index) => (
+          {data.map((point, index) => (
             <p
               key={index}
               className="text-body-3 text-foreground-normal whitespace-nowrap"
             >
-              {label}
+              {point.label}
             </p>
           ))}
         </div>

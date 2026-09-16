@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { RankingBarItem } from '@/widgets/home/RankingBarItem';
+import { TopRankingSkeleton } from '@/widgets/home/skeleton/TopRankingSkeleton';
 import { cn } from '@/utils/cn';
 
 const MAX_VISIBLE_ITEMS = 8;
@@ -19,6 +20,7 @@ type TopRankingProps = {
   leftItems: TopRankingItem[];
   rightItems: TopRankingItem[];
   onItemClick?: (item: TopRankingItem) => void;
+  isLoading?: boolean;
   className?: string;
 };
 
@@ -28,6 +30,7 @@ export function TopRanking({
   leftItems,
   rightItems,
   onItemClick,
+  isLoading = false,
   className,
 }: TopRankingProps) {
   const [selectedTab, setSelectedTab] = useState<'left' | 'right'>('left');
@@ -35,6 +38,10 @@ export function TopRanking({
     0,
     MAX_VISIBLE_ITEMS
   );
+
+  if (isLoading) {
+    return <TopRankingSkeleton className={className} />;
+  }
 
   return (
     <div

@@ -1,4 +1,5 @@
 import type { BlockComment } from '@/types/comments/comments';
+import type { SeedPoolProperty } from '@/types/seed-pool/property';
 
 // 블록(트렌드 후보) 상세 조회(GET /blocks/:id) 응답. 트렌드 맵 상세 패널 외에 다른 화면에서도
 // 재사용될 계약이라 전체를 선언하고, 각 화면은 필요한 필드만 골라 쓴다. 백엔드 도메인 명칭(block)에 맞춘다.
@@ -14,8 +15,7 @@ export type BlockDetail = {
   // 확인된 값: 'LIVING' — 전체 union은 백엔드 협의 전까지 미확정이라 string으로 둔다.
   businessDivision: string;
   megaTrends: MegaTrend[];
-  // 확인된 값: 'INNOVATION'뿐 — 나머지 코드가 확정되면 union에 추가한다.
-  relationType: 'INNOVATION';
+  relationType: SeedPoolProperty;
   keywords: string[];
   overallScore: number;
   scoreStatus: string;

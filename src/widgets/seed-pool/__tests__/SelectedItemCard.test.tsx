@@ -45,7 +45,7 @@ describe('SelectedItemCard', () => {
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        property="미래사업"
+        property="FUTURE"
         showCheckbox={false}
       />
     );
@@ -59,7 +59,7 @@ describe('SelectedItemCard', () => {
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        property="혁신사업"
+        property="INNOVATION"
       />
     );
 
@@ -91,7 +91,7 @@ describe('SelectedItemCard', () => {
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        scoreColorProperty="확장사업"
+        scoreColorProperty="EXPANSION"
       />
     );
 
@@ -104,7 +104,7 @@ describe('SelectedItemCard', () => {
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        property="확장사업"
+        property="EXPANSION"
       />
     );
 
@@ -147,7 +147,7 @@ describe('SelectedItemCard', () => {
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        property="미래사업"
+        property="FUTURE"
         checked={false}
       />
     );
@@ -166,7 +166,7 @@ describe('SelectedItemCard', () => {
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        property="미래사업"
+        property="FUTURE"
         checked
       />
     );

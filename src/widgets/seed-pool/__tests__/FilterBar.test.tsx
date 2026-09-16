@@ -49,10 +49,10 @@ describe('FilterBar', () => {
     render(<FilterBar onSelectedPropertiesChange={handleChange} />);
 
     expect(handleChange).toHaveBeenCalledWith([
-      '미래사업',
-      '혁신사업',
-      '확장사업',
-      '안정사업',
+      'FUTURE',
+      'INNOVATION',
+      'EXPANSION',
+      'STABLE',
     ]);
   });
 
@@ -64,9 +64,9 @@ describe('FilterBar', () => {
     await user.click(screen.getByRole('button', { name: '미래사업' }));
 
     expect(handleChange).toHaveBeenLastCalledWith([
-      '혁신사업',
-      '확장사업',
-      '안정사업',
+      'INNOVATION',
+      'EXPANSION',
+      'STABLE',
     ]);
   });
 
@@ -78,6 +78,6 @@ describe('FilterBar', () => {
     await user.click(screen.getByRole('button', { name: '미래사업' }));
     await user.click(screen.getByRole('button', { name: '확장사업' }));
 
-    expect(handleChange).toHaveBeenLastCalledWith(['혁신사업', '안정사업']);
+    expect(handleChange).toHaveBeenLastCalledWith(['INNOVATION', 'STABLE']);
   });
 });

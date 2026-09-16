@@ -12,7 +12,6 @@ type RefreshResponse = {
   success: boolean;
   data: {
     accessToken: string;
-    refreshToken: string;
   };
 };
 
@@ -43,7 +42,7 @@ baseApi.interceptors.request.use((config) => {
   return config;
 });
 
-// 401이 동시에 여러 건 발생해도 재발급 요청은 한 번만 나가도록 진행 중인 Promise를 공유한다 (rotation 정책에서 각자 재발급 시 서로의 토큰을 무효화하는 것 방지)
+// 401이 동시에 여러 건 발생해도 재발급 요청은 한 번만 나가도록 진행 중인 Promise를 공유한다 (불필요한 중복 재발급 호출 방지)
 let refreshState: {
   epoch: number;
   promise: Promise<AxiosResponse<RefreshResponse>>;
@@ -93,7 +92,7 @@ baseApi.interceptors.response.use(
       }
       const { data } = await refreshState.promise;
       if (sessionEpoch !== requestEpoch) return Promise.reject(error);
-      setTokens(data.data);
+      setTokens({ accessToken: data.data.accessToken });
       originalRequest.headers.Authorization = `Bearer ${data.data.accessToken}`;
       return baseApi(originalRequest);
     } catch (refreshError) {

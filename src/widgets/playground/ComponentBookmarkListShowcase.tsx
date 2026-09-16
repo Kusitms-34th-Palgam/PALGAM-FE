@@ -15,7 +15,7 @@ type BookmarkItem = {
 const initialItems: BookmarkItem[] = [
   {
     id: '1',
-    property: '미래사업',
+    property: 'FUTURE',
     title: '1인 가구 반려동물 냄새 관리 제품 반복 구매',
     hashtags: ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조'],
     badgeText: '기회',
@@ -24,7 +24,7 @@ const initialItems: BookmarkItem[] = [
   },
   {
     id: '2',
-    property: '확장사업',
+    property: 'EXPANSION',
     title: '반려동물 전용 소형 공기청정기',
     hashtags: ['펫가전'],
     badgeText: '위협',

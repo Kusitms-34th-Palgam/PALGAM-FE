@@ -4,7 +4,6 @@ import {
 } from '@/constants/seedPoolCategories';
 import { BUSINESS_DIVISION_TO_CATEGORY } from '@/constants/seedBusinessDivision';
 import { LG_CONNECTION_TYPE_TO_LABEL } from '@/constants/seedLgConnectionType';
-import { RELATION_TYPE_TO_PROPERTY } from '@/constants/seedRelationType';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
 import type { BlockDetail } from '@/types/blocks/blockDetail';
@@ -55,7 +54,7 @@ export function toInformationRightSidebarProps(
   const latestComment = detail.comments.items[0];
 
   return {
-    property: RELATION_TYPE_TO_PROPERTY[detail.relationType],
+    property: detail.relationType,
     title: detail.title,
     score: detail.overallScore,
     // ponytail: 반복성·증가성·출처 다양성 점수는 아직 API 계약에 없음 — 임시 고정값.
@@ -94,7 +93,7 @@ export function toInformationRightSidebarProps(
 // TODO: 실제 블록 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
 export function toComponentListProps(item: BlockListItem) {
   return {
-    property: RELATION_TYPE_TO_PROPERTY[item.relationType],
+    property: item.relationType,
     title: item.title,
     score: item.overallScore,
     hashtags: item.keywords,
@@ -112,9 +111,7 @@ export function filterBlockListItems(
 ): BlockListItem[] {
   return items.filter(
     (item) =>
-      visibleProperties.includes(
-        RELATION_TYPE_TO_PROPERTY[item.relationType]
-      ) &&
+      visibleProperties.includes(item.relationType) &&
       (categoryId == null ||
         BUSINESS_DIVISION_TO_CATEGORY[item.businessDivision] === categoryId)
   );

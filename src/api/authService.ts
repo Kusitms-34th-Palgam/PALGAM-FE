@@ -1,25 +1,7 @@
 import { baseApi } from '@/api/baseApi';
 import { useAuthStore } from '@/stores/authStore';
-import type { User } from '@/types/user';
-
-type LoginParams = {
-  lgUserId: string;
-  password: string;
-  autoLogin?: boolean;
-};
-
-type LoginResponse = {
-  success: boolean;
-  data: {
-    accessToken: string;
-    refreshToken: string;
-    user: User;
-  };
-};
-
-type LogoutResponse = {
-  success: boolean;
-};
+import type { LoginParams, LoginResponse } from '@/types/auth/login';
+import type { LogoutResponse } from '@/types/auth/logout';
 
 export const authService = {
   postLogin: (params: LoginParams) =>

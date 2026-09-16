@@ -1,4 +1,5 @@
 import { MenuItem } from '@/components/MenuItem';
+import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import {
   SEED_POOL_PROPERTY_ORDER,
   SEED_POOL_PROPERTY_STYLE,
@@ -11,7 +12,7 @@ export function MenuItemShowcase() {
         {SEED_POOL_PROPERTY_ORDER.map((property) => (
           <MenuItem
             key={property}
-            label={property}
+            label={SEED_POOL_PROPERTY_LABEL[property]}
             indicatorClassName={SEED_POOL_PROPERTY_STYLE[property].base}
           />
         ))}
@@ -20,7 +21,7 @@ export function MenuItemShowcase() {
         {SEED_POOL_PROPERTY_ORDER.map((property) => (
           <MenuItem
             key={property}
-            label={property}
+            label={SEED_POOL_PROPERTY_LABEL[property]}
             indicatorClassName={SEED_POOL_PROPERTY_STYLE[property].base}
             selected
           />

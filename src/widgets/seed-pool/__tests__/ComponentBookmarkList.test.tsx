@@ -3,7 +3,7 @@ import { userEvent } from '@testing-library/user-event';
 import { ComponentBookmarkList } from '@/widgets/seed-pool/ComponentBookmarkList';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 
-const defaultProperty: SeedPoolProperty = '미래사업';
+const defaultProperty: SeedPoolProperty = 'FUTURE';
 
 const defaultProps = {
   property: defaultProperty,
@@ -26,7 +26,7 @@ describe('ComponentBookmarkList', () => {
   });
 
   it('property 값에 해당하는 텍스트가 SingleBadge 영역에 렌더된다', () => {
-    render(<ComponentBookmarkList {...defaultProps} property="혁신사업" />);
+    render(<ComponentBookmarkList {...defaultProps} property="INNOVATION" />);
 
     expect(screen.getByText('혁신사업')).toBeInTheDocument();
   });

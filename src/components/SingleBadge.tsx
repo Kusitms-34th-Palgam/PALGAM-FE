@@ -1,3 +1,4 @@
+import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import { SEED_POOL_PROPERTY_STYLE } from '@/constants/seedPoolPropertyStyle';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
@@ -35,7 +36,7 @@ export function SingleBadge({
         className
       )}
     >
-      {property}
+      {SEED_POOL_PROPERTY_LABEL[property]}
     </span>
   );
 }

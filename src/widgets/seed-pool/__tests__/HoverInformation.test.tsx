@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react';
+import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import { HoverInformation } from '@/widgets/seed-pool/HoverInformation';
 
 describe('HoverInformation', () => {
   it('기본 props로 렌더링하면 제목, 점수, 해시태그 텍스트가 화면에 표시된다', () => {
     render(
       <HoverInformation
-        property="미래사업"
+        property="FUTURE"
         score={87}
         title="스마트 냉장고 시장 진출"
         hashtags={['AI', '가전']}
@@ -21,7 +22,7 @@ describe('HoverInformation', () => {
   it('hashtags가 빈 배열이면 크래시 없이 제목과 점수는 정상 표시된다', () => {
     render(
       <HoverInformation
-        property="미래사업"
+        property="FUTURE"
         score={87}
         title="스마트 냉장고 시장 진출"
         hashtags={[]}
@@ -32,7 +33,7 @@ describe('HoverInformation', () => {
     expect(screen.getByText('87점')).toBeInTheDocument();
   });
 
-  it.each(['미래사업', '혁신사업', '안정사업', '확장사업'] as const)(
+  it.each(['FUTURE', 'INNOVATION', 'STABLE', 'EXPANSION'] as const)(
     'property가 %s이면 해당 배지 텍스트가 노출된다',
     (property) => {
       render(
@@ -44,14 +45,16 @@ describe('HoverInformation', () => {
         />
       );
 
-      expect(screen.getByText(property)).toBeInTheDocument();
+      expect(
+        screen.getByText(SEED_POOL_PROPERTY_LABEL[property])
+      ).toBeInTheDocument();
     }
   );
 
   it('className prop 전달 시 기존 클래스와 병합된다', () => {
     const { container } = render(
       <HoverInformation
-        property="미래사업"
+        property="FUTURE"
         score={87}
         title="스마트 냉장고 시장 진출"
         hashtags={['AI']}
