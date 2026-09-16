@@ -5,7 +5,7 @@ import type { RankingsResponse } from '@/types/dashboard/rankings';
 import type { TopSignalsResponse } from '@/types/dashboard/topSignals';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type {
-  CategoryHeatmapProps,
+  CategoryHeatmapData,
   HeatmapCell,
 } from '@/widgets/home/CategoryHeatmap';
 import type { CumulativeTrendDataPoint } from '@/widgets/home/CumulativeTrend';
@@ -80,7 +80,7 @@ export function isValidChannelCategoryHeatmap(
 
 export function toCategoryHeatmapProps(
   data: ChannelCategoryHeatmapResponse['data']
-): CategoryHeatmapProps {
+): CategoryHeatmapData {
   const sortedCounts = data.rows
     .flatMap((row) => row.cells.map((cell) => cell.count))
     .sort((a, b) => a - b);
@@ -94,16 +94,16 @@ export function toCategoryHeatmapProps(
   return {
     channels: data.rows[0].cells.map(
       (cell) => cell.channel
-    ) as CategoryHeatmapProps['channels'],
+    ) as CategoryHeatmapData['channels'],
     categories: data.rows.map(
       (row) => row.megaTrend
-    ) as CategoryHeatmapProps['categories'],
+    ) as CategoryHeatmapData['categories'],
     cells: data.rows.map((row) =>
       row.cells.map((cell) => ({
         level: levelOf(cell.count),
         number: cell.count,
       }))
-    ) as CategoryHeatmapProps['cells'],
+    ) as CategoryHeatmapData['cells'],
   };
 }
 

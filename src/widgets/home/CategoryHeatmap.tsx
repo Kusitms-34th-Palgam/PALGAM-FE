@@ -7,7 +7,7 @@ export type HeatmapCell = {
   number: number;
 };
 
-type CategoryHeatmapData = {
+export type CategoryHeatmapData = {
   channels: [string, string, string, string, string, string];
   categories: [string, string, string, string, string];
   cells: [
