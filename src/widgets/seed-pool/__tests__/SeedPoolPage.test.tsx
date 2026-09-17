@@ -261,6 +261,23 @@ describe('SeedPoolPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('리스트 뷰에서 1페이지 항목을 선택한 뒤 2페이지로 이동하면 상세 패널이 닫힌다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '2' }));
+
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+    ).not.toBeInTheDocument();
+  });
+
   it('리스트 상세 패널이 열리면 목록 영역의 좌우 인셋이 160px(px-40)에서 66px(px-16.5)로 줄어든다', async () => {
     const user = userEvent.setup();
     const { container } = renderSeedPoolPage();

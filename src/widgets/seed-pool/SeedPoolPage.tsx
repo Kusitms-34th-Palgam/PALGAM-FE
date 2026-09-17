@@ -183,14 +183,6 @@ export function SeedPoolPage() {
       ),
     [selectedProperties, view]
   );
-  // 선택한 리스트 항목이 필터로 숨겨지면 안 보이는 항목의 상세 패널이 계속 떠 있지 않게 선택을 해제한다
-  if (
-    selectedListItemId != null &&
-    !filteredListItems.some((item) => item.id === selectedListItemId)
-  ) {
-    setSelectedListItemId(null);
-  }
-
   const totalPages = Math.max(
     Math.ceil(filteredListItems.length / LIST_PAGE_SIZE),
     1
@@ -201,6 +193,14 @@ export function SeedPoolPage() {
     (safePage - 1) * LIST_PAGE_SIZE,
     safePage * LIST_PAGE_SIZE
   );
+  // 선택한 리스트 항목이 필터로 숨겨지거나(다른 페이지로 넘어가) 현재 페이지에 없으면
+  // 안 보이는 항목의 상세 패널이 계속 떠 있지 않게 선택을 해제한다
+  if (
+    selectedListItemId != null &&
+    !pagedListItems.some((item) => item.id === selectedListItemId)
+  ) {
+    setSelectedListItemId(null);
+  }
 
   return (
     // h-full 대신 h-screen — AppLayout 루트가 min-h-screen(하한선만 있음)이라 h-full로는 실제 높이가 확정되지 않는다.
