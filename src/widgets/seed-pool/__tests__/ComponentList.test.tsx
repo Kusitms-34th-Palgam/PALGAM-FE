@@ -111,6 +111,17 @@ describe('ComponentList', () => {
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
+  it('select=false이고 onClick이 있으면 행이 button 역할로 렌더되어 Enter 키로도 열 수 있다', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+    render(<ComponentList {...baseProps} onClick={handleClick} />);
+
+    screen.getByRole('button').focus();
+    await user.keyboard('{Enter}');
+
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
   it('select=true 상태에서 행을 클릭하면 onClick이 아니라 onCheckedChange가 호출된다', async () => {
     const user = userEvent.setup();
     const handleClick = vi.fn();
