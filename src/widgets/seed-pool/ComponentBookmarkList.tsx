@@ -41,6 +41,7 @@ export function ComponentBookmarkList({
           <IconButton
             selected={bookmarked}
             onClick={onBookmarkClick}
+            disabled={!onBookmarkClick}
             aria-label={bookmarked ? '북마크 해제' : '북마크 추가'}
             aria-pressed={bookmarked}
           />

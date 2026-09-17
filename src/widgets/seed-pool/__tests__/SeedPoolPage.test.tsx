@@ -379,17 +379,18 @@ describe('SeedPoolPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('북마크 패널에서 북마크 해제를 클릭하면 해당 항목이 목록에서 사라진다', async () => {
+  it('북마크 패널의 북마크 아이콘은 비활성화되어 있고 클릭해도 목록에서 사라지지 않는다', async () => {
     const user = userEvent.setup();
     const firstBookmark = SEED_POOL_MOCK_BOOKMARKS.items[0];
     renderSeedPoolPage();
 
     await user.click(await screen.findByText('북마크'));
+    const icon = screen.getAllByRole('button', { name: '북마크 해제' })[0];
+    expect(icon).toBeDisabled();
+
+    await user.click(icon);
+
     expect(screen.getByText(firstBookmark.title)).toBeInTheDocument();
-
-    await user.click(screen.getAllByRole('button', { name: '북마크 해제' })[0]);
-
-    expect(screen.queryByText(firstBookmark.title)).not.toBeInTheDocument();
   });
 
   it('최근 본 버튼 클릭 시 최근 본 패널이 열리고 목 데이터의 제목이 렌더된다', async () => {

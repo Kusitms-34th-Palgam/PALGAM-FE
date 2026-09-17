@@ -85,11 +85,18 @@ describe('ComponentBookmarkList', () => {
     expect(hashtagMarkers).toHaveLength(0);
   });
 
-  it('onBookmarkClick이 전달되지 않은 상태에서 버튼을 클릭해도 에러 없이 동작한다', async () => {
-    const user = userEvent.setup();
+  it('onBookmarkClick이 전달되지 않으면 북마크 아이콘 버튼이 비활성화된다', () => {
     render(<ComponentBookmarkList {...defaultProps} />);
 
-    await expect(user.click(screen.getByRole('button'))).resolves.not.toThrow();
+    expect(screen.getByRole('button')).toBeDisabled();
+  });
+
+  it('onBookmarkClick이 전달되면 북마크 아이콘 버튼이 활성화된다', () => {
+    render(
+      <ComponentBookmarkList {...defaultProps} onBookmarkClick={() => {}} />
+    );
+
+    expect(screen.getByRole('button')).not.toBeDisabled();
   });
 
   it('title / technology / product가 빈 문자열이어도 에러 없이 렌더된다', () => {

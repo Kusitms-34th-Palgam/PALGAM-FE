@@ -6,7 +6,6 @@ import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
-import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { ViewType } from '@/types/seed-pool/viewType';
@@ -62,10 +61,8 @@ export function SeedPoolPage() {
   const [comments, setComments] = useState<BlockComment[]>(
     SEED_POOL_MOCK_COMMENTS.items
   );
-  // ponytail: 북마크 해제 API 미구현 — 로컬 필터링으로만 처리. API 나오면 mutation 훅으로 교체
-  const [bookmarks, setBookmarks] = useState<Bookmark[]>(
-    SEED_POOL_MOCK_BOOKMARKS.items
-  );
+  // 북마크 리스트는 해제 기능이 없다 — 아이콘은 항상 채워진 상태로만 보여준다
+  const bookmarks = SEED_POOL_MOCK_BOOKMARKS.items;
   // ponytail: 북마크 토글 API 미구현 — 로컬 상태로만 처리. API 나오면 mutation 훅으로 교체
   const [recentViews, setRecentViews] = useState<RecentView[]>(
     SEED_POOL_MOCK_RECENT_VIEWS
@@ -93,8 +90,6 @@ export function SeedPoolPage() {
         id: String(bookmark.id),
         ...toBookmarkListProps(bookmark),
         bookmarked: true,
-        onBookmarkClick: () =>
-          setBookmarks((prev) => prev.filter((b) => b.id !== bookmark.id)),
       })),
     [bookmarks]
   );

@@ -48,7 +48,7 @@ export function CommentCard({
               type="button"
               aria-label="댓글 삭제"
               onClick={onDeleteClick}
-              className="text-foreground-tetiary size-4 shrink-0"
+              className="text-foreground-tetiary size-4 shrink-0 cursor-pointer"
             >
               <TrashFullSIcon className="size-full" />
             </button>

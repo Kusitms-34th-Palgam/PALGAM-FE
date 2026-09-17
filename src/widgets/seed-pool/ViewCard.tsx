@@ -38,6 +38,7 @@ export function ViewCard({
           onClick={onIconClick}
           aria-label={bookmarked ? '북마크 해제' : '북마크 추가'}
           aria-pressed={bookmarked}
+          className="cursor-pointer"
         />
       </div>
       <div className="flex w-full flex-col items-start gap-1">
