@@ -19,7 +19,7 @@ export function CommentCardRightSidebar({
   return (
     <div
       className={cn(
-        'bg-background-normal flex w-[401px] flex-col items-center justify-between px-4 py-6 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]',
+        'bg-background-normal flex w-[401px] flex-col items-center gap-7 px-4 py-6 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]',
         isTrendMap ? 'max-h-[952px] rounded-lg' : 'h-full',
         className
       )}
