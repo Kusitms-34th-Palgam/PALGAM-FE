@@ -1,6 +1,6 @@
 import { SingleBadge } from '@/components/SingleBadge';
 
-const properties = ['미래사업', '혁신사업', '안정사업', '확장사업'] as const;
+const properties = ['FUTURE', 'INNOVATION', 'STABLE', 'EXPANSION'] as const;
 const sizes = ['M', 'S'] as const;
 const tones = ['Strong', 'Natural'] as const;
 

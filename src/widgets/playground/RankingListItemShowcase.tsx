@@ -13,7 +13,7 @@ const ITEMS: {
   {
     rank: 1,
     title: '반려동물 털 전용 캡슐 청소기',
-    property: '미래사업',
+    property: 'FUTURE',
     score: 125,
     rankChangeDirection: 'up',
     rankChangeCount: 2,
@@ -21,7 +21,7 @@ const ITEMS: {
   {
     rank: 2,
     title: '실내 공기질 자동 제어 환기 시스템',
-    property: '혁신사업',
+    property: 'INNOVATION',
     score: 98,
     rankChangeDirection: 'down',
     rankChangeCount: 1,
@@ -29,7 +29,7 @@ const ITEMS: {
   {
     rank: 3,
     title: '자동 온도 조절 스마트 매트리스',
-    property: '안정사업',
+    property: 'STABLE',
     score: 77,
     rankChangeDirection: 'none',
     rankChangeCount: 0,

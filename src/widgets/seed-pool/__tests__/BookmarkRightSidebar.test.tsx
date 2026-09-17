@@ -3,7 +3,7 @@ import { userEvent } from '@testing-library/user-event';
 import { BookmarkRightSidebar } from '@/widgets/seed-pool/BookmarkRightSidebar';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 
-const defaultProperty: SeedPoolProperty = '미래사업';
+const defaultProperty: SeedPoolProperty = 'FUTURE';
 
 function createBookmark(id: string, title: string) {
   return {

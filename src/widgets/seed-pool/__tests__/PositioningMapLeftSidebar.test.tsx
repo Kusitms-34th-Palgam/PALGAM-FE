@@ -157,7 +157,7 @@ describe('PositioningMapLeftSidebar', () => {
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
-        property: '혁신사업',
+        property: 'INNOVATION',
       },
     ];
     renderSidebar({ selectedBlocks: blocks });
@@ -173,14 +173,14 @@ describe('PositioningMapLeftSidebar', () => {
         title: '혁신아이템',
         hashtags: ['태그1'],
         score: 10,
-        property: '혁신사업',
+        property: 'INNOVATION',
       },
       {
         id: '2',
         title: '미래아이템',
         hashtags: ['태그2'],
         score: 20,
-        property: '미래사업',
+        property: 'FUTURE',
       },
     ];
     renderSidebar({ selectedBlocks: blocks });
@@ -201,7 +201,7 @@ describe('PositioningMapLeftSidebar', () => {
         title: '미래아이템',
         hashtags: ['태그1'],
         score: 10,
-        property: '미래사업',
+        property: 'FUTURE',
       },
     ];
     renderSidebar({ selectedBlocks: blocks });
@@ -219,14 +219,14 @@ describe('PositioningMapLeftSidebar', () => {
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
-        property: '미래사업',
+        property: 'FUTURE',
       },
       {
         id: '2',
         title: '아이템2',
         hashtags: ['태그2'],
         score: 20,
-        property: '미래사업',
+        property: 'FUTURE',
       },
     ];
     renderSidebar({ selectedBlocks: blocks });
@@ -241,7 +241,7 @@ describe('PositioningMapLeftSidebar', () => {
         title: '냉장고 아이템',
         hashtags: ['가전', '신제품'],
         score: 99,
-        property: '안정사업',
+        property: 'STABLE',
       },
     ];
     renderSidebar({ selectedBlocks: blocks });
@@ -260,7 +260,7 @@ describe('PositioningMapLeftSidebar', () => {
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
-        property: '혁신사업',
+        property: 'INNOVATION',
       },
     ];
     renderSidebar({ recentBlocks: blocks });
@@ -278,14 +278,14 @@ describe('PositioningMapLeftSidebar', () => {
         title: '안정아이템',
         hashtags: ['태그1'],
         score: 10,
-        property: '안정사업',
+        property: 'STABLE',
       },
       {
         id: '2',
         title: '미래아이템',
         hashtags: ['태그2'],
         score: 20,
-        property: '미래사업',
+        property: 'FUTURE',
       },
     ];
     renderSidebar({ recentBlocks: blocks });
@@ -308,14 +308,14 @@ describe('PositioningMapLeftSidebar', () => {
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
-        property: '혁신사업',
+        property: 'INNOVATION',
       },
       {
         id: '2',
         title: '아이템2',
         hashtags: ['태그2'],
         score: 20,
-        property: '혁신사업',
+        property: 'INNOVATION',
       },
     ];
     renderSidebar({ recentBlocks: blocks });
@@ -333,7 +333,7 @@ describe('PositioningMapLeftSidebar', () => {
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
-        property: '혁신사업',
+        property: 'INNOVATION',
       },
     ];
     renderSidebar({ recentBlocks: blocks });
@@ -376,7 +376,7 @@ describe('PositioningMapLeftSidebar', () => {
         title: '공통아이템',
         hashtags: ['태그1'],
         score: 42,
-        property: '확장사업',
+        property: 'EXPANSION',
       },
     ];
     renderSidebar({ selectedBlocks: blocks, recentBlocks: blocks });

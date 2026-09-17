@@ -1,4 +1,5 @@
 import { MetricCard, type MetricCardProps } from '@/widgets/home/MetricCard';
+import { WeeklySummarySkeleton } from '@/widgets/home/skeleton/WeeklySummarySkeleton';
 import {
   TrendScoreDistribution,
   type TrendScoreDistributionProps,
@@ -11,6 +12,7 @@ import { cn } from '@/utils/cn';
 
 type WeeklySummaryProps = {
   className?: string;
+  isLoading?: boolean;
   weeklyInsightProps: Omit<WeeklyInsightProps, 'className'>;
   newSignalProps: Omit<MetricCardProps, 'className' | 'badgeText'>;
   risingSignalProps: Omit<MetricCardProps, 'className' | 'badgeText'>;
@@ -20,12 +22,17 @@ type WeeklySummaryProps = {
 
 export function WeeklySummary({
   className,
+  isLoading,
   weeklyInsightProps,
   newSignalProps,
   risingSignalProps,
   highScoreSignalProps,
   trendScoreDistributionProps,
 }: WeeklySummaryProps) {
+  if (isLoading) {
+    return <WeeklySummarySkeleton className={className} />;
+  }
+
   return (
     <div className={cn('flex w-[638px] flex-col gap-0.5', className)}>
       <WeeklyInsight {...weeklyInsightProps} />

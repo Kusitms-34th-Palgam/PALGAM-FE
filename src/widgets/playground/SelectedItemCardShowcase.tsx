@@ -4,10 +4,10 @@ import { SelectedItemCard } from '@/widgets/seed-pool/SelectedItemCard';
 
 const HASHTAGS = ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조'];
 const PROPERTIES: SeedPoolProperty[] = [
-  '미래사업',
-  '혁신사업',
-  '안정사업',
-  '확장사업',
+  'FUTURE',
+  'INNOVATION',
+  'STABLE',
+  'EXPANSION',
 ];
 
 export function SelectedItemCardShowcase() {
@@ -15,10 +15,10 @@ export function SelectedItemCardShowcase() {
   const [checkedMap, setCheckedMap] = useState<
     Record<SeedPoolProperty, boolean>
   >({
-    미래사업: true,
-    혁신사업: true,
-    안정사업: true,
-    확장사업: true,
+    FUTURE: true,
+    INNOVATION: true,
+    STABLE: true,
+    EXPANSION: true,
   });
 
   return (

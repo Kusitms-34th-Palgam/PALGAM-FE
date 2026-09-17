@@ -14,10 +14,10 @@ function mulberry32(seed: number) {
 }
 
 const PROPERTIES: SeedPoolProperty[] = [
-  '미래사업',
-  '혁신사업',
-  '안정사업',
-  '확장사업',
+  'FUTURE',
+  'INNOVATION',
+  'STABLE',
+  'EXPANSION',
 ];
 
 // 키친솔루션에 대부분을 배정하고, 나머지는 다른 사업부에 고루 나눠 어느 사업부를 골라도 뷰가 비지 않게 한다.

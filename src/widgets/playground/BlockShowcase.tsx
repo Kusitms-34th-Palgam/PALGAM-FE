@@ -3,10 +3,10 @@ import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { Block } from '@/widgets/seed-pool/Block';
 
 const properties: SeedPoolProperty[] = [
-  '미래사업',
-  '혁신사업',
-  '안정사업',
-  '확장사업',
+  'FUTURE',
+  'INNOVATION',
+  'STABLE',
+  'EXPANSION',
 ];
 const sizes = ['xs', 's', 'm', 'l', 'xl'] as const;
 const views = ['default', 'selected', 'checked'] as const;
@@ -18,7 +18,7 @@ const buttonClass =
 const activeClass = 'bg-background-secondary-darker';
 
 export function BlockShowcase() {
-  const [property, setProperty] = useState<SeedPoolProperty>('미래사업');
+  const [property, setProperty] = useState<SeedPoolProperty>('FUTURE');
   const [view, setView] = useState<View>('default');
 
   const rows = [

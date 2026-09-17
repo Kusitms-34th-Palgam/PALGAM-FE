@@ -1,2 +1,1 @@
-export type SeedPoolProperty =
-  '미래사업' | '혁신사업' | '안정사업' | '확장사업';
+export type SeedPoolProperty = 'FUTURE' | 'INNOVATION' | 'STABLE' | 'EXPANSION';

@@ -1,10 +1,10 @@
 import { PositioningMap } from '@/widgets/seed-pool/PositioningMap';
 
 const SAMPLE_SIGNALS_BY_PROPERTY = {
-  미래사업: ['신호1'],
-  혁신사업: ['신호2', '신호3', '신호4'],
-  확장사업: ['신호5', '신호6', '신호7'],
-  안정사업: ['신호8', '신호9'],
+  FUTURE: ['신호1'],
+  INNOVATION: ['신호2', '신호3', '신호4'],
+  EXPANSION: ['신호5', '신호6', '신호7'],
+  STABLE: ['신호8', '신호9'],
 };
 
 export function PositioningMapShowcase() {

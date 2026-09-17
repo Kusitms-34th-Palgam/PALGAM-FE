@@ -4,7 +4,7 @@ import { ViewCardRightSidebar } from '@/widgets/seed-pool/ViewCardRightSidebar';
 const items = [
   {
     id: '1',
-    property: '미래사업' as const,
+    property: 'FUTURE' as const,
     title: 'AI 냉장고',
     hashtags: ['가전'],
     score: 85,
@@ -12,7 +12,7 @@ const items = [
   },
   {
     id: '2',
-    property: '혁신사업' as const,
+    property: 'INNOVATION' as const,
     title: '스마트 세탁기',
     hashtags: ['가전'],
     score: 72,
@@ -41,18 +41,28 @@ describe('ViewCardRightSidebar', () => {
     expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
   });
 
-  it.each(['trendMap', 'list'] as const)(
-    'viewType이 %s이어도 헤더와 푸터 텍스트가 항상 렌더된다',
-    (viewType) => {
-      render(<ViewCardRightSidebar viewType={viewType} items={items} />);
+  it('viewType이 trendMap이면 헤더와 푸터 텍스트가 모두 렌더된다', () => {
+    render(<ViewCardRightSidebar viewType="trendMap" items={items} />);
 
-      expect(screen.getByText('최근 본')).toBeInTheDocument();
-      expect(
-        screen.getByText('최근 본 내역은 최대 20개까지 볼 수 있습니다.')
-      ).toBeInTheDocument();
-      expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
-    }
-  );
+    expect(screen.getByText('최근 본')).toBeInTheDocument();
+    expect(
+      screen.getByText('최근 본 내역은 최대 20개까지 볼 수 있습니다.')
+    ).toBeInTheDocument();
+    expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
+  });
+
+  // 리스트뷰는 빈 화면 클릭으로 닫히는 동작이 없어 그 안내 문구도 렌더하지 않는다
+  it('viewType이 list이면 헤더 텍스트는 렌더되지만 푸터 문구는 렌더되지 않는다', () => {
+    render(<ViewCardRightSidebar viewType="list" items={items} />);
+
+    expect(screen.getByText('최근 본')).toBeInTheDocument();
+    expect(
+      screen.getByText('최근 본 내역은 최대 20개까지 볼 수 있습니다.')
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('빈 화면을 누르면 닫힙니다')
+    ).not.toBeInTheDocument();
+  });
 
   it('viewType이 trendMap이면 wrapper에 max-h-[952px]와 rounded-lg 클래스가 포함된다', () => {
     render(<ViewCardRightSidebar viewType="trendMap" items={items} />);

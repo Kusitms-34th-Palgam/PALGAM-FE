@@ -7,6 +7,7 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
+import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
@@ -87,7 +88,7 @@ describe('SeedPoolPage', () => {
     const user = userEvent.setup();
     const { container } = renderSeedPoolPage();
     const futureCount = SEED_POOL_MOCK_SEEDS.filter(
-      (seed) => seed.property === '미래사업'
+      (seed) => seed.property === 'FUTURE'
     ).length;
 
     await user.click(await screen.findByRole('button', { name: '미래사업' }));
@@ -102,7 +103,7 @@ describe('SeedPoolPage', () => {
       (seed) => seed.category === 'kitchen-solution'
     );
     const kitchenFutureCount = kitchenSeeds.filter(
-      (seed) => seed.property === '미래사업'
+      (seed) => seed.property === 'FUTURE'
     ).length;
 
     await user.click(
@@ -122,7 +123,7 @@ describe('SeedPoolPage', () => {
       (seed) => seed.category === 'kitchen-solution'
     );
     const kitchenVisibleAfterFilter = kitchenSeeds.filter(
-      (seed) => seed.property !== '미래사업'
+      (seed) => seed.property !== 'FUTURE'
     ).length;
 
     await user.click(
@@ -148,7 +149,9 @@ describe('SeedPoolPage', () => {
     ).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole('button', { name: selectedSeed.property })
+      screen.getByRole('button', {
+        name: SEED_POOL_PROPERTY_LABEL[selectedSeed.property],
+      })
     );
 
     expect(

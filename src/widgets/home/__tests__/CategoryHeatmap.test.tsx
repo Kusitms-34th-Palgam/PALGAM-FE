@@ -1,5 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import { CategoryHeatmap } from '@/widgets/home/CategoryHeatmap';
+import {
+  CategoryHeatmap,
+  type CategoryHeatmapData,
+} from '@/widgets/home/CategoryHeatmap';
 
 type Props = React.ComponentProps<typeof CategoryHeatmap>;
 
@@ -7,7 +10,7 @@ function cell(level: 1 | 2 | 3 | 4 | 5, number: number) {
   return { level, number };
 }
 
-const channels: Props['channels'] = [
+const channels: CategoryHeatmapData['channels'] = [
   '채널A',
   '채널B',
   '채널C',
@@ -15,7 +18,7 @@ const channels: Props['channels'] = [
   '채널E',
   '채널F',
 ];
-const categories: Props['categories'] = [
+const categories: CategoryHeatmapData['categories'] = [
   '카테고리1',
   '카테고리2',
   '카테고리3',
@@ -26,7 +29,7 @@ const categories: Props['categories'] = [
 // 셀 값 100~129, 행 합계 615~759, 열 합계 560~585로 값 범위가 서로 겹치지 않도록 설계
 // (행 합계) 0행:615 1행:651 2행:687 3행:723 4행:759
 // (열 합계) 0열:560 1열:565 2열:570 3열:575 4열:580 5열:585
-const baseCells: Props['cells'] = [
+const baseCells: CategoryHeatmapData['cells'] = [
   [
     cell(1, 100),
     cell(2, 101),
@@ -72,7 +75,7 @@ const baseCells: Props['cells'] = [
 // baseCells에서 2행 3열을 0으로, 4행 1열을 500으로 교체
 // (행 합계 변경) 2행:572(0 반영) 4행:1134(500 반영)
 // (열 합계 변경) 3열:460(0 반영) 1열:940(500 반영)
-const boundaryCells: Props['cells'] = [
+const boundaryCells: CategoryHeatmapData['cells'] = [
   baseCells[0],
   baseCells[1],
   [

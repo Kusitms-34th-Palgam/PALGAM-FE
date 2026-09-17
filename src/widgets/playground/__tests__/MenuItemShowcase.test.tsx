@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import { MenuItemShowcase } from '@/widgets/playground/MenuItemShowcase';
+import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
+import { MenuItemShowcase } from '@/widgets/playground/MenuItemShowcase';
 
 describe('MenuItemShowcase', () => {
   it('비선택 행에 SEED_POOL_PROPERTY_ORDER 순서대로 라벨이 렌더링된다', () => {
@@ -9,7 +10,9 @@ describe('MenuItemShowcase', () => {
     const unselectedRow = buttons.slice(0, SEED_POOL_PROPERTY_ORDER.length);
 
     unselectedRow.forEach((button, index) => {
-      expect(button).toHaveTextContent(SEED_POOL_PROPERTY_ORDER[index]);
+      expect(button).toHaveTextContent(
+        SEED_POOL_PROPERTY_LABEL[SEED_POOL_PROPERTY_ORDER[index]]
+      );
     });
   });
 
@@ -17,10 +20,10 @@ describe('MenuItemShowcase', () => {
     render(<MenuItemShowcase />);
     const buttons = screen.getAllByRole('button');
     const expectedIndicatorClassName: Record<string, string> = {
-      미래사업: 'bg-background-pink',
-      혁신사업: 'bg-background-green',
-      확장사업: 'bg-background-blue',
-      안정사업: 'bg-background-yellow',
+      FUTURE: 'bg-background-pink',
+      INNOVATION: 'bg-background-green',
+      EXPANSION: 'bg-background-blue',
+      STABLE: 'bg-background-yellow',
     };
 
     SEED_POOL_PROPERTY_ORDER.forEach((property, index) => {
@@ -57,7 +60,9 @@ describe('MenuItemShowcase', () => {
       SEED_POOL_PROPERTY_ORDER.length * 2
     );
     SEED_POOL_PROPERTY_ORDER.forEach((property) => {
-      expect(screen.getAllByText(property)).toHaveLength(2);
+      expect(
+        screen.getAllByText(SEED_POOL_PROPERTY_LABEL[property])
+      ).toHaveLength(2);
     });
   });
 });

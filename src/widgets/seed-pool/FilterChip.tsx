@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import CheckSIcon from '@/assets/icons/CheckS.svg?react';
+import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import { SEED_POOL_PROPERTY_STYLE } from '@/constants/seedPoolPropertyStyle';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
@@ -50,7 +51,7 @@ export function FilterChip({
           selected ? 'text-foreground-normal-reverse' : style.text
         )}
       >
-        {property}
+        {SEED_POOL_PROPERTY_LABEL[property]}
       </p>
     </button>
   );

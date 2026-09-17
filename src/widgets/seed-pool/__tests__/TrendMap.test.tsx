@@ -11,7 +11,7 @@ function makeSeed(over: Partial<Seed>): Seed {
     score: 40,
     category: 'kitchen-solution',
     product: '건조기',
-    property: '미래사업',
+    property: 'FUTURE',
     ...over,
   };
 }
@@ -101,11 +101,11 @@ describe('TrendMap', () => {
     const { container } = render(
       <TrendMap
         seeds={[
-          makeSeed({ id: 'a', property: '미래사업' }),
-          makeSeed({ id: 'b', property: '혁신사업' }),
-          makeSeed({ id: 'c', property: '혁신사업' }),
+          makeSeed({ id: 'a', property: 'FUTURE' }),
+          makeSeed({ id: 'b', property: 'INNOVATION' }),
+          makeSeed({ id: 'c', property: 'INNOVATION' }),
         ]}
-        visibleProperties={['미래사업']}
+        visibleProperties={['FUTURE']}
       />
     );
 
@@ -117,20 +117,20 @@ describe('TrendMap', () => {
     const { container } = render(
       <TrendMap
         seeds={[
-          makeSeed({ id: 'match', product: '냉장고', property: '미래사업' }),
+          makeSeed({ id: 'match', product: '냉장고', property: 'FUTURE' }),
           makeSeed({
             id: 'wrong-product',
             product: '정수기',
-            property: '미래사업',
+            property: 'FUTURE',
           }),
           makeSeed({
             id: 'wrong-property',
             product: '냉장고',
-            property: '혁신사업',
+            property: 'INNOVATION',
           }),
         ]}
         visibleProducts={['냉장고']}
-        visibleProperties={['미래사업']}
+        visibleProperties={['FUTURE']}
       />
     );
 

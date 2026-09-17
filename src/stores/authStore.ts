@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { StateStorage } from 'zustand/middleware';
+import type { BusinessDivision } from '@/types/businessDivision';
 import type { User } from '@/types/user';
 
 type Auth = {
@@ -16,7 +17,8 @@ type AuthState = {
   user: User | null;
   autoLogin: boolean;
   setAuth: (auth: Auth) => void;
-  setTokens: (tokens: Pick<Auth, 'accessToken' | 'refreshToken'>) => void;
+  setTokens: (tokens: Pick<Auth, 'accessToken'>) => void;
+  updateBusinessDivision: (businessDivision: BusinessDivision) => void;
   clearAuth: () => void;
 };
 
@@ -51,8 +53,11 @@ export const useAuthStore = create<AuthState>()(
       autoLogin: false,
       setAuth: ({ accessToken, refreshToken, user, autoLogin }) =>
         set({ accessToken, refreshToken, user, autoLogin }),
-      setTokens: ({ accessToken, refreshToken }) =>
-        set({ accessToken, refreshToken }),
+      setTokens: ({ accessToken }) => set({ accessToken }),
+      updateBusinessDivision: (businessDivision) =>
+        set((state) =>
+          state.user ? { user: { ...state.user, businessDivision } } : state
+        ),
       clearAuth: () =>
         set({
           accessToken: null,

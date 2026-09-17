@@ -4,10 +4,10 @@ import { PositioningMap } from '@/widgets/seed-pool/PositioningMap';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 
 const emptySignalsByProperty: Record<SeedPoolProperty, string[]> = {
-  미래사업: [],
-  혁신사업: [],
-  확장사업: [],
-  안정사업: [],
+  FUTURE: [],
+  INNOVATION: [],
+  EXPANSION: [],
+  STABLE: [],
 };
 
 const defaultProps = {
@@ -64,10 +64,10 @@ describe('PositioningMap', () => {
       <PositioningMap
         {...defaultProps}
         signalsByProperty={{
-          미래사업: ['a', 'b'],
-          혁신사업: ['c'],
-          확장사업: [],
-          안정사업: ['d'],
+          FUTURE: ['a', 'b'],
+          INNOVATION: ['c'],
+          EXPANSION: [],
+          STABLE: ['d'],
         }}
       />
     );
@@ -80,10 +80,10 @@ describe('PositioningMap', () => {
       <PositioningMap
         {...defaultProps}
         signalsByProperty={{
-          미래사업: ['a'],
-          혁신사업: ['b'],
-          확장사업: ['c'],
-          안정사업: ['d'],
+          FUTURE: ['a'],
+          INNOVATION: ['b'],
+          EXPANSION: ['c'],
+          STABLE: ['d'],
         }}
       />
     );
@@ -100,10 +100,10 @@ describe('PositioningMap', () => {
       <PositioningMap
         {...defaultProps}
         signalsByProperty={{
-          미래사업: ['a', 'b'],
-          혁신사업: [],
-          확장사업: ['c'],
-          안정사업: [],
+          FUTURE: ['a', 'b'],
+          INNOVATION: [],
+          EXPANSION: ['c'],
+          STABLE: [],
         }}
       />
     );

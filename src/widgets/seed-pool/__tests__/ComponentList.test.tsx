@@ -3,7 +3,7 @@ import { userEvent } from '@testing-library/user-event';
 import { ComponentList } from '@/widgets/seed-pool/ComponentList';
 
 const baseProps = {
-  property: '미래사업' as const,
+  property: 'FUTURE' as const,
   title: 'AI 냉장고',
   score: 85,
   hashtags: ['가전', 'AI'],
@@ -22,7 +22,7 @@ describe('ComponentList', () => {
   });
 
   it('property에 해당하는 SingleBadge 텍스트가 렌더된다', () => {
-    render(<ComponentList {...baseProps} property="혁신사업" />);
+    render(<ComponentList {...baseProps} property="INNOVATION" />);
 
     expect(screen.getByText('혁신사업')).toBeInTheDocument();
   });

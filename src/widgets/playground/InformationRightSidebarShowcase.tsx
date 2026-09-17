@@ -27,7 +27,7 @@ export function InformationRightSidebarShowcase() {
     <div className="flex flex-wrap items-start gap-6">
       <InformationRightSidebar
         variant="trendMap"
-        property="혁신사업"
+        property="INNOVATION"
         title="신발 전용 소형 건조기"
         score={82}
         repeatabilityScore={90}
@@ -47,7 +47,7 @@ export function InformationRightSidebarShowcase() {
       <div className="h-[950px] w-[375px]">
         <InformationRightSidebar
           variant="list"
-          property="혁신사업"
+          property="INNOVATION"
           title="신발 전용 소형 건조기"
           score={82}
           repeatabilityScore={90}
