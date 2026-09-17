@@ -12,6 +12,8 @@ type ComponentListProps = {
   select?: boolean;
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
+  /** select 모드가 아닐 때 항목 클릭 시 호출 — 상세 사이드바를 연다 */
+  onClick?: () => void;
   className?: string;
 };
 
@@ -24,19 +26,19 @@ export function ComponentList({
   select = false,
   checked = false,
   onCheckedChange,
+  onClick,
   className,
 }: ComponentListProps) {
-  return (
-    <div
-      onClick={select ? () => onCheckedChange?.(!checked) : undefined}
-      className={cn(
-        'border-border-secondary flex w-full items-center gap-4 border-b px-5 py-3.5',
-        'hover:bg-background-secondary active:bg-background-secondary-darker',
-        select && checked ? 'bg-background-secondary' : 'bg-background-normal',
-        select && 'cursor-pointer',
-        className
-      )}
-    >
+  const rowClassName = cn(
+    'border-border-secondary flex w-full items-center gap-4 border-b px-5 py-3.5',
+    'hover:bg-background-secondary active:bg-background-secondary-darker',
+    select && checked ? 'bg-background-secondary' : 'bg-background-normal',
+    (select || onClick) && 'cursor-pointer',
+    className
+  );
+
+  const rowContent = (
+    <>
       {select && (
         <div onClick={(e) => e.stopPropagation()} className="shrink-0">
           <Checkbox checked={checked} onChange={onCheckedChange} />
@@ -66,6 +68,30 @@ export function ComponentList({
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
+
+  if (select) {
+    return (
+      <div onClick={() => onCheckedChange?.(!checked)} className={rowClassName}>
+        {rowContent}
+      </div>
+    );
+  }
+
+  // select 모드가 아닐 때 행 전체가 상세 패널을 여는 유일한 트리거라 키보드로도 조작 가능해야 한다 —
+  // div+onClick 대신 네이티브 button을 써서 포커스·Enter/Space 처리를 브라우저에 맡긴다
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={cn(rowClassName, 'text-left')}
+      >
+        {rowContent}
+      </button>
+    );
+  }
+
+  return <div className={rowClassName}>{rowContent}</div>;
 }

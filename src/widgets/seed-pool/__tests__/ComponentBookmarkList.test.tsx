@@ -9,7 +9,6 @@ const defaultProps = {
   property: defaultProperty,
   title: '스마트 냉장고 트렌드',
   hashtags: ['가전', 'AI'],
-  sourceUrl: 'https://example.com/source',
   badgeText: '연결 가능',
   technology: 'AI 비전 센서',
   product: '냉장고',
@@ -44,22 +43,12 @@ describe('ComponentBookmarkList', () => {
     expect(screen.getByText('트렌드')).toBeInTheDocument();
   });
 
-  it('"원문 보기" 링크의 href가 sourceUrl로 설정되고 target·rel이 적용된다', () => {
-    render(<ComponentBookmarkList {...defaultProps} />);
-
-    const link = screen.getByRole('link', { name: '원문 보기' });
-    expect(link).toHaveAttribute('href', defaultProps.sourceUrl);
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-  });
-
-  it('고정 텍스트(LG Connection, 보유 기술, 보유 제품, 원문 보기)가 항상 렌더된다', () => {
+  it('고정 텍스트(LG Connection, 보유 기술, 보유 제품)가 항상 렌더된다', () => {
     render(<ComponentBookmarkList {...defaultProps} />);
 
     expect(screen.getByText('LG Connection')).toBeInTheDocument();
     expect(screen.getByText('보유 기술')).toBeInTheDocument();
     expect(screen.getByText('보유 제품')).toBeInTheDocument();
-    expect(screen.getByText('원문 보기')).toBeInTheDocument();
   });
 
   it('북마크 아이콘 버튼 클릭 시 onBookmarkClick 콜백이 1회 호출된다', async () => {
@@ -96,11 +85,18 @@ describe('ComponentBookmarkList', () => {
     expect(hashtagMarkers).toHaveLength(0);
   });
 
-  it('onBookmarkClick이 전달되지 않은 상태에서 버튼을 클릭해도 에러 없이 동작한다', async () => {
-    const user = userEvent.setup();
+  it('onBookmarkClick이 전달되지 않으면 북마크 아이콘 버튼이 비활성화된다', () => {
     render(<ComponentBookmarkList {...defaultProps} />);
 
-    await expect(user.click(screen.getByRole('button'))).resolves.not.toThrow();
+    expect(screen.getByRole('button')).toBeDisabled();
+  });
+
+  it('onBookmarkClick이 전달되면 북마크 아이콘 버튼이 활성화된다', () => {
+    render(
+      <ComponentBookmarkList {...defaultProps} onBookmarkClick={() => {}} />
+    );
+
+    expect(screen.getByRole('button')).not.toBeDisabled();
   });
 
   it('title / technology / product가 빈 문자열이어도 에러 없이 렌더된다', () => {

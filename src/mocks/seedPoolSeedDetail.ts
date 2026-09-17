@@ -63,6 +63,8 @@ export const SEED_POOL_MOCK_BLOCK_DETAIL: BlockDetail = {
     items: [
       {
         id: 1,
+        blockId: 101,
+        blockTitle: '로봇팔을 탑재한 로봇청소기 — Roborock Saros Z70',
         authorName: '이름1',
         content: '내용내용내용내용내용내용내용내용내용',
         createdAt: '2026-08-27',
@@ -70,6 +72,8 @@ export const SEED_POOL_MOCK_BLOCK_DETAIL: BlockDetail = {
       },
       {
         id: 2,
+        blockId: 101,
+        blockTitle: '로봇팔을 탑재한 로봇청소기 — Roborock Saros Z70',
         authorName: '이름2',
         content: '저도 이 트렌드 관심 있게 보고 있었는데 좋은 후보네요.',
         createdAt: '2026-08-28',

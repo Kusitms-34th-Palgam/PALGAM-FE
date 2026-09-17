@@ -9,7 +9,10 @@ import {
 } from '@tanstack/react-router';
 import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
+import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
+import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
+import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
 
@@ -244,5 +247,218 @@ describe('SeedPoolPage', () => {
       screen.queryByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '2' })).not.toBeInTheDocument();
+  });
+
+  it('리스트 뷰에서 항목을 클릭하면 상세 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+    ).toBeInTheDocument();
+  });
+
+  it('리스트 뷰에서 1페이지 항목을 선택한 뒤 2페이지로 이동하면 상세 패널이 닫힌다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '2' }));
+
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+    ).not.toBeInTheDocument();
+  });
+
+  it('리스트 상세 패널이 열리면 목록 영역의 좌우 인셋이 160px(px-40)에서 66px(px-16.5)로 줄어든다', async () => {
+    const user = userEvent.setup();
+    const { container } = renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    expect(container.querySelector('.overflow-y-auto.pt-15\\.25')).toHaveClass(
+      'px-40'
+    );
+
+    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+
+    expect(container.querySelector('.overflow-y-auto.pt-15\\.25')).toHaveClass(
+      'px-16.5'
+    );
+  });
+
+  it('리스트 상세 패널이 열려있을 때 빈 영역을 클릭하면 닫힌다', async () => {
+    const user = userEvent.setup();
+    const { container } = renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+    ).toBeInTheDocument();
+
+    // .overflow-y-auto는 SideFilter에도 있어 리스트 컨텐츠 wrapper 전용 클래스(pt-15.25)로 좁혀 특정한다.
+    // px-40/px-16.5는 상세 패널 열림 여부에 따라 바뀌므로 셀렉터로 쓰지 않는다.
+    await user.click(container.querySelector('.overflow-y-auto.pt-15\\.25')!);
+
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+    ).not.toBeInTheDocument();
+  });
+
+  it('리스트 상세 패널이 열려있을 때 트렌드 맵으로 전환하면 닫힌다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '트렌드 맵' }));
+
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+    ).not.toBeInTheDocument();
+  });
+
+  it('리스트 상세 패널이 열려있을 때 북마크 버튼을 클릭하면 상세 패널이 닫히고 북마크 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.title이
+    // 우연히 SEED_POOL_MOCK_BOOKMARKS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
+    expect(screen.getByText('Why Trending')).toBeInTheDocument();
+
+    await user.click(screen.getByText('북마크'));
+
+    expect(screen.queryByText('Why Trending')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('북마크 버튼 클릭 시 북마크 패널이 열리고 목 데이터의 북마크 제목이 렌더된다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('북마크'));
+
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('코멘트 패널이 열려있을 때 북마크 버튼을 클릭하면 코멘트 패널이 닫히고 북마크 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('코멘트'));
+    expect(
+      screen.getAllByText(SEED_POOL_MOCK_COMMENTS.items[0].content).length
+    ).toBeGreaterThan(0);
+
+    await user.click(screen.getByText('북마크'));
+
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_COMMENTS.items[0].content)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('상세 패널이 열려있을 때 북마크 버튼을 클릭하면 상세 패널이 닫히고 북마크 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    const selectedSeed = SEED_POOL_MOCK_SEEDS[0];
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText(selectedSeed.name));
+    // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.title이
+    // 우연히 SEED_POOL_MOCK_BOOKMARKS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
+    expect(screen.getByText('Why Trending')).toBeInTheDocument();
+
+    await user.click(screen.getByText('북마크'));
+
+    expect(screen.queryByText('Why Trending')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('북마크 패널의 북마크 아이콘은 비활성화되어 있고 클릭해도 목록에서 사라지지 않는다', async () => {
+    const user = userEvent.setup();
+    const firstBookmark = SEED_POOL_MOCK_BOOKMARKS.items[0];
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('북마크'));
+    const icon = screen.getAllByRole('button', { name: '북마크 해제' })[0];
+    expect(icon).toBeDisabled();
+
+    await user.click(icon);
+
+    expect(screen.getByText(firstBookmark.title)).toBeInTheDocument();
+  });
+
+  it('최근 본 버튼 클릭 시 최근 본 패널이 열리고 목 데이터의 제목이 렌더된다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('최근 본'));
+
+    expect(
+      screen.getByText(SEED_POOL_MOCK_RECENT_VIEWS[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('북마크 패널이 열려있을 때 최근 본 버튼을 클릭하면 북마크 패널이 닫히고 최근 본 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('북마크'));
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByText('최근 본'));
+
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(SEED_POOL_MOCK_RECENT_VIEWS[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('최근 본 패널에서 북마크 아이콘을 클릭하면 해당 항목의 북마크 상태가 토글된다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('최근 본'));
+    const addButtonsBefore = screen.getAllByRole('button', {
+      name: '북마크 추가',
+    });
+    const removeButtonsBefore = screen.getAllByRole('button', {
+      name: '북마크 해제',
+    });
+
+    await user.click(addButtonsBefore[0]);
+
+    expect(screen.getAllByRole('button', { name: '북마크 추가' })).toHaveLength(
+      addButtonsBefore.length - 1
+    );
+    expect(screen.getAllByRole('button', { name: '북마크 해제' })).toHaveLength(
+      removeButtonsBefore.length + 1
+    );
   });
 });

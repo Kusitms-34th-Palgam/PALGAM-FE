@@ -47,22 +47,45 @@ function Divider() {
 type ViewTypeTailProps = {
   selected: 'left' | 'right';
   onViewTypeChange: (selected: 'left' | 'right') => void;
+  isCommentPanelOpen: boolean;
+  onCommentClick?: () => void;
+  isBookmarkPanelOpen: boolean;
+  onBookmarkClick?: () => void;
+  isRecentViewPanelOpen: boolean;
+  onRecentViewClick?: () => void;
 };
 
-function ViewTypeTail({ selected, onViewTypeChange }: ViewTypeTailProps) {
+function ViewTypeTail({
+  selected,
+  onViewTypeChange,
+  isCommentPanelOpen,
+  onCommentClick,
+  isBookmarkPanelOpen,
+  onBookmarkClick,
+  isRecentViewPanelOpen,
+  onRecentViewClick,
+}: ViewTypeTailProps) {
   return (
     <>
       <Divider />
       <BottombatItem
         icon={<ChatCircleDotsIcon className="size-5" />}
         label="코멘트"
+        selected={isCommentPanelOpen}
+        onClick={onCommentClick}
       />
       <BottombatItem
         icon={<BookmarkIcon className="size-5" />}
         label="북마크"
+        selected={isBookmarkPanelOpen}
+        onClick={onBookmarkClick}
       />
-      {/* 최근 본 사이드바 API 미구현 — API 나오면 onClick 연결 필요 */}
-      <BottombatItem icon={<ClockIcon className="size-5" />} label="최근 본" />
+      <BottombatItem
+        icon={<ClockIcon className="size-5" />}
+        label="최근 본"
+        selected={isRecentViewPanelOpen}
+        onClick={onRecentViewClick}
+      />
       <Divider />
       <SegmentedControl
         leftIcon={<MoreGridSmallIcon className="size-5" />}
@@ -80,6 +103,12 @@ type BubbleViewBarProps = {
   onViewTypeChange: (selected: 'left' | 'right') => void;
   onStartSelection: () => void;
   onFitView?: () => void;
+  isCommentPanelOpen: boolean;
+  onCommentClick?: () => void;
+  isBookmarkPanelOpen: boolean;
+  onBookmarkClick?: () => void;
+  isRecentViewPanelOpen: boolean;
+  onRecentViewClick?: () => void;
   className?: string;
 };
 
@@ -87,6 +116,12 @@ function BubbleViewBar({
   onViewTypeChange,
   onStartSelection,
   onFitView,
+  isCommentPanelOpen,
+  onCommentClick,
+  isBookmarkPanelOpen,
+  onBookmarkClick,
+  isRecentViewPanelOpen,
+  onRecentViewClick,
   className,
 }: BubbleViewBarProps) {
   return (
@@ -100,7 +135,16 @@ function BubbleViewBar({
         label="전체 보기"
         onClick={onFitView}
       />
-      <ViewTypeTail selected="left" onViewTypeChange={onViewTypeChange} />
+      <ViewTypeTail
+        selected="left"
+        onViewTypeChange={onViewTypeChange}
+        isCommentPanelOpen={isCommentPanelOpen}
+        onCommentClick={onCommentClick}
+        isBookmarkPanelOpen={isBookmarkPanelOpen}
+        onBookmarkClick={onBookmarkClick}
+        isRecentViewPanelOpen={isRecentViewPanelOpen}
+        onRecentViewClick={onRecentViewClick}
+      />
       <Divider />
       <BottombatItem
         type="PositioningMap"
@@ -117,6 +161,12 @@ type ListViewBarProps = {
   totalPages: number;
   onPageChange: (page: number) => void;
   onViewTypeChange: (selected: 'left' | 'right') => void;
+  isCommentPanelOpen: boolean;
+  onCommentClick?: () => void;
+  isBookmarkPanelOpen: boolean;
+  onBookmarkClick?: () => void;
+  isRecentViewPanelOpen: boolean;
+  onRecentViewClick?: () => void;
   className?: string;
 };
 
@@ -125,6 +175,12 @@ function ListViewBar({
   totalPages,
   onPageChange,
   onViewTypeChange,
+  isCommentPanelOpen,
+  onCommentClick,
+  isBookmarkPanelOpen,
+  onBookmarkClick,
+  isRecentViewPanelOpen,
+  onRecentViewClick,
   className,
 }: ListViewBarProps) {
   const safePage = Math.min(Math.max(currentPage, 1), Math.max(totalPages, 1));
@@ -164,7 +220,16 @@ function ListViewBar({
         }
         className={cn(!hasNextWindow && 'pointer-events-none opacity-40')}
       />
-      <ViewTypeTail selected="right" onViewTypeChange={onViewTypeChange} />
+      <ViewTypeTail
+        selected="right"
+        onViewTypeChange={onViewTypeChange}
+        isCommentPanelOpen={isCommentPanelOpen}
+        onCommentClick={onCommentClick}
+        isBookmarkPanelOpen={isBookmarkPanelOpen}
+        onBookmarkClick={onBookmarkClick}
+        isRecentViewPanelOpen={isRecentViewPanelOpen}
+        onRecentViewClick={onRecentViewClick}
+      />
     </div>
   );
 }
@@ -203,7 +268,7 @@ function SelectionBar({
           <button
             type="button"
             onClick={onClearSelection}
-            className="text-body-3 text-foreground-tetiary underline"
+            className="text-body-3 text-foreground-tetiary cursor-pointer underline"
           >
             전체 취소
           </button>
@@ -326,6 +391,15 @@ type BottomBarProps = {
   onCreateMap?: (mapName: string) => void;
   /** 「전체 보기」 클릭 — 트렌드 맵을 화면에 맞춰 재정렬 */
   onFitView?: () => void;
+  /** 우측 코멘트 패널이 열려있는지 — 코멘트 버튼 강조 표시에 쓰인다 */
+  isCommentPanelOpen?: boolean;
+  onCommentClick?: () => void;
+  /** 우측 북마크 패널이 열려있는지 — 북마크 버튼 강조 표시에 쓰인다 */
+  isBookmarkPanelOpen?: boolean;
+  onBookmarkClick?: () => void;
+  /** 우측 최근 본 패널이 열려있는지 — 최근 본 버튼 강조 표시에 쓰인다 */
+  isRecentViewPanelOpen?: boolean;
+  onRecentViewClick?: () => void;
   className?: string;
 };
 
@@ -338,6 +412,12 @@ export function BottomBar({
   onViewTypeChange,
   onCreateMap,
   onFitView,
+  isCommentPanelOpen = false,
+  onCommentClick,
+  isBookmarkPanelOpen = false,
+  onBookmarkClick,
+  isRecentViewPanelOpen = false,
+  onRecentViewClick,
   className,
 }: BottomBarProps) {
   const {
@@ -393,6 +473,12 @@ export function BottomBar({
       onViewTypeChange={handleViewTypeChange}
       onStartSelection={startSelection}
       onFitView={onFitView}
+      isCommentPanelOpen={isCommentPanelOpen}
+      onCommentClick={onCommentClick}
+      isBookmarkPanelOpen={isBookmarkPanelOpen}
+      onBookmarkClick={onBookmarkClick}
+      isRecentViewPanelOpen={isRecentViewPanelOpen}
+      onRecentViewClick={onRecentViewClick}
       className={className}
     />
   ) : (
@@ -401,6 +487,12 @@ export function BottomBar({
       totalPages={totalPages}
       onPageChange={onPageChange}
       onViewTypeChange={handleViewTypeChange}
+      isCommentPanelOpen={isCommentPanelOpen}
+      onCommentClick={onCommentClick}
+      isBookmarkPanelOpen={isBookmarkPanelOpen}
+      onBookmarkClick={onBookmarkClick}
+      isRecentViewPanelOpen={isRecentViewPanelOpen}
+      onRecentViewClick={onRecentViewClick}
       className={className}
     />
   );

@@ -19,7 +19,7 @@ export function CommentCardRightSidebar({
   return (
     <div
       className={cn(
-        'bg-background-normal flex w-[401px] flex-col items-center justify-between px-4 py-6 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]',
+        'bg-background-normal flex w-[401px] flex-col items-center gap-7 px-4 py-6 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]',
         isTrendMap ? 'max-h-[952px] rounded-lg' : 'h-full',
         className
       )}
@@ -47,6 +47,7 @@ export function CommentCardRightSidebar({
           ))}
         </div>
       </div>
+      {/* TODO: 리스트뷰도 빈 화면 클릭 시 닫히는 동작 + 문구 노출이 필요해 보이지만 디자인 컨펌 필요 — 컨펌 전까지는 트렌드맵에서만 노출 */}
       {isTrendMap && (
         <p className="text-body-5 text-foreground-tetiary-lighter text-center">
           빈 화면을 누르면 닫힙니다

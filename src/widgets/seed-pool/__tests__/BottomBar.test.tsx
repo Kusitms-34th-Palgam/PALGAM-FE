@@ -96,6 +96,114 @@ describe('BottomBar', () => {
         screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
       ).toBeInTheDocument();
     });
+
+    it('isBookmarkPanelOpen이 true면 북마크 버튼이 aria-pressed=true로 강조 표시된다', () => {
+      render(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          isBookmarkPanelOpen
+        />
+      );
+
+      expect(getBarButtonByLabel('북마크')).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+    });
+
+    it('isBookmarkPanelOpen 미지정 시(기본값) 북마크 버튼이 aria-pressed=false다', () => {
+      render(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+        />
+      );
+
+      expect(getBarButtonByLabel('북마크')).toHaveAttribute(
+        'aria-pressed',
+        'false'
+      );
+    });
+
+    it('북마크 버튼 클릭 시 onBookmarkClick이 호출된다', async () => {
+      const user = userEvent.setup();
+      const handleBookmarkClick = vi.fn();
+      render(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onBookmarkClick={handleBookmarkClick}
+        />
+      );
+
+      await user.click(getBarButtonByLabel('북마크'));
+
+      expect(handleBookmarkClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('isRecentViewPanelOpen이 true면 최근 본 버튼이 aria-pressed=true로 강조 표시된다', () => {
+      render(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          isRecentViewPanelOpen
+        />
+      );
+
+      expect(getBarButtonByLabel('최근 본')).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+    });
+
+    it('isRecentViewPanelOpen 미지정 시(기본값) 최근 본 버튼이 aria-pressed=false다', () => {
+      render(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+        />
+      );
+
+      expect(getBarButtonByLabel('최근 본')).toHaveAttribute(
+        'aria-pressed',
+        'false'
+      );
+    });
+
+    it('최근 본 버튼 클릭 시 onRecentViewClick이 호출된다', async () => {
+      const user = userEvent.setup();
+      const handleRecentViewClick = vi.fn();
+      render(
+        <BottomBar
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onRecentViewClick={handleRecentViewClick}
+        />
+      );
+
+      await user.click(getBarButtonByLabel('최근 본'));
+
+      expect(handleRecentViewClick).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('ListView', () => {

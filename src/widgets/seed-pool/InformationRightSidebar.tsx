@@ -4,11 +4,9 @@ import { Badge } from '@/components/Badge';
 import { BulletList, type BulletItem } from '@/components/BulletList';
 import { IconButton } from '@/components/IconButton';
 import { MentionText } from '@/components/MentionText';
-import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
-import { toCommentItems } from './helpers';
-import { ModalComment } from './ModalComment';
+import { ModalComment, type CommentItem } from './ModalComment';
 import { ModalScore } from './ModalScore';
 import { SingleBadge } from '@/components/SingleBadge';
 
@@ -31,6 +29,8 @@ type InformationRightSidebarProps = {
   sourceDiversityScore: number;
   hashtags: string[];
   commentCount: number;
+  /** "전체보기"로 여는 ModalComment에 표시할, 이 블록 자신의 코멘트 목록 */
+  comments: CommentItem[];
   latestComment?: LatestComment;
   onViewAllCommentsClick?: () => void;
   /** 셋 다 없으면 LG Connection 박스를 렌더하지 않는다 — 백엔드 필드 미확정 */
@@ -55,6 +55,7 @@ export function InformationRightSidebar({
   sourceDiversityScore,
   hashtags,
   commentCount,
+  comments,
   latestComment,
   onViewAllCommentsClick,
   connectionBadgeText,
@@ -74,7 +75,8 @@ export function InformationRightSidebar({
   return (
     <div
       className={cn(
-        'bg-background-normal border-border-secondary flex flex-col items-center gap-7 border-l px-5 py-6 shadow-lg',
+        // 같은 우측 패널(BookmarkRightSidebar 등)과 동일한 Figma 그림자 값
+        'bg-background-normal border-border-secondary flex flex-col items-center gap-7 border-l px-5 py-6 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]',
         isList ? 'h-full w-full justify-between' : 'w-[501px] rounded-lg',
         className
       )}
@@ -158,7 +160,7 @@ export function InformationRightSidebar({
               // sidebar 바깥 경계와 8px 겹치도록 역산한 -386px로 고정.
               <ModalComment
                 commentCount={commentCount}
-                comments={toCommentItems(SEED_POOL_MOCK_COMMENTS.items)}
+                comments={comments}
                 value={commentValue}
                 onChange={setCommentValue}
                 onSubmit={() => setCommentValue('')}

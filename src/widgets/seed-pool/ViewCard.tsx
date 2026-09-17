@@ -9,6 +9,7 @@ export type ViewCardProps = {
   hashtags: string[];
   score: number;
   date: string;
+  bookmarked?: boolean;
   onIconClick?: () => void;
   className?: string;
 };
@@ -19,6 +20,7 @@ export function ViewCard({
   hashtags,
   score,
   date,
+  bookmarked = false,
   onIconClick,
   className,
 }: ViewCardProps) {
@@ -31,7 +33,13 @@ export function ViewCard({
     >
       <div className="flex w-full items-center justify-between">
         <SingleBadge property={property} size="S" />
-        <IconButton onClick={onIconClick} />
+        <IconButton
+          selected={bookmarked}
+          onClick={onIconClick}
+          aria-label={bookmarked ? '북마크 해제' : '북마크 추가'}
+          aria-pressed={bookmarked}
+          className="cursor-pointer"
+        />
       </div>
       <div className="flex w-full flex-col items-start gap-1">
         <div className="flex items-center gap-2">

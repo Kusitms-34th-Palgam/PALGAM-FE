@@ -14,6 +14,7 @@ const defaultProps = {
   sourceDiversityScore: 70,
   hashtags: ['가전', 'AI'],
   commentCount: 3,
+  comments: [],
   connectionBadgeText: '연결 가능',
   technology: 'AI 비전 센서',
   product: '냉장고',

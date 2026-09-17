@@ -11,7 +11,6 @@ function createBookmark(id: string, title: string) {
     property: defaultProperty,
     title,
     hashtags: ['가전'],
-    sourceUrl: 'https://example.com/source',
     badgeText: '연결 가능',
     technology: 'AI 비전 센서',
     product: '냉장고',

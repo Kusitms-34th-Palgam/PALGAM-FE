@@ -19,7 +19,7 @@ export function PagenationItem({
       aria-current={active ? 'page' : undefined}
       onClick={onClick}
       className={cn(
-        'flex items-center justify-center rounded p-2.5',
+        'flex cursor-pointer items-center justify-center rounded p-2.5',
         active
           ? 'bg-background-primary-lighter'
           : 'hover:bg-background-tetiary',

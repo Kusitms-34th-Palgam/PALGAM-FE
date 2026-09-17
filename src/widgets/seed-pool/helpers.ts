@@ -8,7 +8,9 @@ import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
 import type { BlockDetail } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
+import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
+import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
 import type { CommentItem } from './ModalComment';
 
@@ -64,6 +66,9 @@ export function toInformationRightSidebarProps(
     sourceDiversityScore: 70,
     hashtags: detail.keywords,
     commentCount: detail.commentCount,
+    // "전체보기"로 여는 ModalComment는 이 블록 자신의 코멘트만 보여줘야 한다 — 바텀바 코멘트
+    // 패널(전체 트렌드맵 코멘트함)과는 다른 데이터 소스다.
+    comments: toCommentItems(detail.comments.items),
     latestComment: latestComment
       ? {
           id: String(latestComment.id),
@@ -86,6 +91,33 @@ export function toInformationRightSidebarProps(
       href: item.sourceUrl,
     })),
     bookmarked,
+  };
+}
+
+// 북마크 목록 응답(§3) 아이템 → ComponentBookmarkList가 요구하는 props로 변환.
+// bookmarked·onBookmarkClick은 호출부(SeedPoolPage)가 로컬 상태로 채운다.
+// TODO: 실제 북마크 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
+export function toBookmarkListProps(bookmark: Bookmark) {
+  return {
+    property: bookmark.relationType,
+    title: bookmark.title,
+    hashtags: bookmark.keywords,
+    badgeText: LG_CONNECTION_TYPE_TO_LABEL[bookmark.lgConnection.type],
+    technology: bookmark.lgConnection.ownedTechnologies.join(', '),
+    product: bookmark.lgConnection.ownedProducts.join(', '),
+  };
+}
+
+// 최근 본 목록 응답(user 도메인) 아이템 → ViewCard가 요구하는 props로 변환.
+// TODO: 실제 최근 본 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
+export function toRecentViewListProps(recentView: RecentView) {
+  return {
+    property: recentView.relationType,
+    title: recentView.title,
+    hashtags: recentView.keywords,
+    score: recentView.overallScore,
+    date: recentView.viewedAt,
+    bookmarked: recentView.isBookmarked,
   };
 }
 
@@ -119,12 +151,20 @@ export function filterBlockListItems(
 
 // 코멘트 목록 응답(§3) → ModalComment가 요구하는 CommentItem[]로 변환.
 // TODO: 실제 코멘트 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
-export function toCommentItems(items: BlockComment[]): CommentItem[] {
+// TODO: url은 실제 라우팅 전까지의 placeholder다 — 원본 블록 이동은 외부 링크가 아니라 클릭 시
+// SeedPoolPage의 setSelectedSeedId(String(item.blockId)) 호출로 구현해야 한다. 그때 CommentCard의
+// TextLink(앵커)도 버튼 onClick 방식으로 바꿔야 한다.
+export function toCommentItems(
+  items: BlockComment[],
+  showBlockLink = false
+): CommentItem[] {
   return items.map((item) => ({
     id: String(item.id),
     name: item.authorName,
     date: formatDate(item.createdAt),
     content: item.content,
     isMine: item.isDeletable,
+    linkText: showBlockLink ? item.blockTitle : undefined,
+    url: showBlockLink ? '#' : undefined,
   }));
 }

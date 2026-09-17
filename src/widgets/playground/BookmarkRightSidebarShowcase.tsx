@@ -53,7 +53,6 @@ export function BookmarkRightSidebarShowcase() {
 
   const bookmarks = ITEMS.map((item) => ({
     ...item,
-    sourceUrl: 'https://example.com',
     bookmarked: bookmarkedIds.has(item.id),
     onBookmarkClick: () => toggleBookmark(item.id),
   }));

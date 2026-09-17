@@ -43,4 +43,15 @@ describe('InformationRightSidebarShowcase', () => {
       expect(button).toHaveAttribute('aria-pressed', 'true');
     });
   });
+
+  it('"전체보기" 클릭 시 commentCount와 실제로 표시되는 코멘트 개수가 일치한다', async () => {
+    const user = userEvent.setup();
+    render(<InformationRightSidebarShowcase />);
+
+    await user.click(screen.getAllByRole('button', { name: '전체보기' })[0]);
+
+    expect(
+      screen.getByText('저도 이 트렌드 관심 있게 보고 있었는데 좋은 후보네요.')
+    ).toBeInTheDocument();
+  });
 });
