@@ -30,7 +30,7 @@ type InformationRightSidebarProps = {
   hashtags: string[];
   commentCount: number;
   /** "전체보기"로 여는 ModalComment에 표시할, 이 블록 자신의 코멘트 목록 */
-  comments?: CommentItem[];
+  comments: CommentItem[];
   latestComment?: LatestComment;
   onViewAllCommentsClick?: () => void;
   /** 셋 다 없으면 LG Connection 박스를 렌더하지 않는다 — 백엔드 필드 미확정 */
@@ -55,7 +55,7 @@ export function InformationRightSidebar({
   sourceDiversityScore,
   hashtags,
   commentCount,
-  comments = [],
+  comments,
   latestComment,
   onViewAllCommentsClick,
   connectionBadgeText,

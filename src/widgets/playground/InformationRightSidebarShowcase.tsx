@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { InformationRightSidebar } from '@/widgets/seed-pool/InformationRightSidebar';
+import type { CommentItem } from '@/widgets/seed-pool/ModalComment';
 
 const HASHTAGS = ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조'];
 const WHY_TRENDING = [
@@ -19,6 +20,23 @@ const LATEST_COMMENT = {
   content:
     '내용내용내용내용내용내용내용내용내용내용내용내용내용내용내용내용 @이름이름',
 };
+// "전체보기"로 여는 ModalComment 표시용 — commentCount와 개수를 맞춰 실제 값처럼 보이게 한다
+const COMMENTS: CommentItem[] = [
+  {
+    id: '1',
+    name: '이름이름',
+    date: '26.08.27',
+    content: LATEST_COMMENT.content,
+    isMine: false,
+  },
+  {
+    id: '2',
+    name: '이름다른이름',
+    date: '26.08.26',
+    content: '저도 이 트렌드 관심 있게 보고 있었는데 좋은 후보네요.',
+    isMine: false,
+  },
+];
 
 export function InformationRightSidebarShowcase() {
   const [bookmarked, setBookmarked] = useState(true);
@@ -34,7 +52,8 @@ export function InformationRightSidebarShowcase() {
         growthScore={85}
         sourceDiversityScore={70}
         hashtags={HASHTAGS}
-        commentCount={12}
+        commentCount={COMMENTS.length}
+        comments={COMMENTS}
         latestComment={LATEST_COMMENT}
         connectionBadgeText="기회"
         technology="히트펌프 저온건조 기술 (트롬 건조기 라인 적용 중)"
@@ -54,7 +73,8 @@ export function InformationRightSidebarShowcase() {
           growthScore={85}
           sourceDiversityScore={70}
           hashtags={HASHTAGS}
-          commentCount={12}
+          commentCount={COMMENTS.length}
+          comments={COMMENTS}
           latestComment={LATEST_COMMENT}
           connectionBadgeText="기회"
           technology="히트펌프 저온건조 기술 (트롬 건조기 라인 적용 중)"
