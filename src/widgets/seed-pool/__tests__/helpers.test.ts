@@ -1,13 +1,17 @@
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
+import type { BlockComment } from '@/types/comments/comments';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { RecentView } from '@/types/users/recentViews';
 import {
   countVisibleSeeds,
   filterBlockListItems,
   resolveBusinessView as resolve,
   toBookmarkListProps,
+  toCommentItems,
   toComponentListProps,
+  toRecentViewListProps,
 } from '@/widgets/seed-pool/helpers';
 
 const ALL_PROPERTIES: SeedPoolProperty[] = [
@@ -127,6 +131,61 @@ describe('toBookmarkListProps', () => {
 
     expect(result.technology).toBe('');
     expect(result.product).toBe('');
+  });
+});
+
+const RECENT_VIEW: RecentView = {
+  blockId: 301,
+  title: '반려동물 전용 소형 공기청정기',
+  relationType: 'INNOVATION',
+  overallScore: 88,
+  keywords: ['펫가전', '소형 공기청정기'],
+  isBookmarked: true,
+  viewedAt: '2026-08-24',
+};
+
+describe('toRecentViewListProps', () => {
+  it('relationType을 property로, overallScore를 score로, keywords를 hashtags로, viewedAt을 date로, isBookmarked를 bookmarked로 매핑한다', () => {
+    expect(toRecentViewListProps(RECENT_VIEW)).toEqual({
+      property: 'INNOVATION',
+      title: RECENT_VIEW.title,
+      hashtags: ['펫가전', '소형 공기청정기'],
+      score: 88,
+      date: '2026-08-24',
+      bookmarked: true,
+    });
+  });
+
+  it('isBookmarked가 false면 bookmarked도 false다', () => {
+    expect(
+      toRecentViewListProps({ ...RECENT_VIEW, isBookmarked: false }).bookmarked
+    ).toBe(false);
+  });
+});
+
+const BLOCK_COMMENT: BlockComment = {
+  id: 401,
+  blockId: 101,
+  blockTitle: '1인 가구 맞춤 식기세척기 반복 검색 및 구매 전환',
+  authorName: '홍길동',
+  content: '흥미로운 트렌드네요',
+  createdAt: '2026-08-24T03:30:00Z',
+  isDeletable: true,
+};
+
+describe('toCommentItems', () => {
+  it('showBlockLink 미지정 시(기본값 false) linkText·url이 undefined다', () => {
+    const [item] = toCommentItems([BLOCK_COMMENT]);
+
+    expect(item.linkText).toBeUndefined();
+    expect(item.url).toBeUndefined();
+  });
+
+  it('showBlockLink가 true면 linkText가 blockTitle로 채워지고 url이 채워진다', () => {
+    const [item] = toCommentItems([BLOCK_COMMENT], true);
+
+    expect(item.linkText).toBe(BLOCK_COMMENT.blockTitle);
+    expect(item.url).toBe('#');
   });
 });
 

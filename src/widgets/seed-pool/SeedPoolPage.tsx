@@ -10,6 +10,7 @@ import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { ViewType } from '@/types/seed-pool/viewType';
+import type { RecentView } from '@/types/users/recentViews';
 import { cn } from '@/utils/cn';
 import { BookmarkRightSidebar } from './BookmarkRightSidebar';
 import { BottomBar } from './BottomBar';
@@ -65,50 +66,83 @@ export function SeedPoolPage() {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>(
     SEED_POOL_MOCK_BOOKMARKS.items
   );
+  // ponytail: 북마크 토글 API 미구현 — 로컬 상태로만 처리. API 나오면 mutation 훅으로 교체
+  const [recentViews, setRecentViews] = useState<RecentView[]>(
+    SEED_POOL_MOCK_RECENT_VIEWS
+  );
   const mapRef = useRef<TrendMapHandle>(null);
 
-  const commentItems = toCommentItems(comments, true).map((item) => ({
-    ...item,
-    onDeleteClick: item.isMine
-      ? () =>
-          setComments((prev) => prev.filter((c) => String(c.id) !== item.id))
-      : undefined,
-  }));
+  const commentItems = useMemo(
+    () =>
+      toCommentItems(comments, true).map((item) => ({
+        ...item,
+        onDeleteClick: item.isMine
+          ? () =>
+              setComments((prev) =>
+                prev.filter((c) => String(c.id) !== item.id)
+              )
+          : undefined,
+      })),
+    [comments]
+  );
 
-  const bookmarkItems = bookmarks.map((bookmark) => ({
-    id: String(bookmark.id),
-    ...toBookmarkListProps(bookmark),
-    bookmarked: true,
-    onBookmarkClick: () =>
-      setBookmarks((prev) => prev.filter((b) => b.id !== bookmark.id)),
-  }));
+  // ponytail: 검색어(bookmarkSearchValue) 필터링 미구현 — 입력만 받고 목록은 그대로 보여준다. 추후 반영 예정.
+  const bookmarkItems = useMemo(
+    () =>
+      bookmarks.map((bookmark) => ({
+        id: String(bookmark.id),
+        ...toBookmarkListProps(bookmark),
+        bookmarked: true,
+        onBookmarkClick: () =>
+          setBookmarks((prev) => prev.filter((b) => b.id !== bookmark.id)),
+      })),
+    [bookmarks]
+  );
 
-  const recentViewItems = SEED_POOL_MOCK_RECENT_VIEWS.map((recentView) => ({
-    id: String(recentView.blockId),
-    ...toRecentViewListProps(recentView),
-  }));
+  const recentViewItems = useMemo(
+    () =>
+      recentViews.map((recentView) => ({
+        id: String(recentView.blockId),
+        ...toRecentViewListProps(recentView),
+        onIconClick: () =>
+          setRecentViews((prev) =>
+            prev.map((rv) =>
+              rv.blockId === recentView.blockId
+                ? { ...rv, isBookmarked: !rv.isBookmarked }
+                : rv
+            )
+          ),
+      })),
+    [recentViews]
+  );
 
   // 코멘트·북마크·최근 본 패널과 상세 패널은 같은 우측 위치를 나눠 쓰므로 상호 배타적으로 연다
-  const handleCommentClick = () => {
-    setIsCommentPanelOpen((prev) => !prev);
+  const closeAllPanels = () => {
+    setIsCommentPanelOpen(false);
     setIsBookmarkPanelOpen(false);
     setIsRecentViewPanelOpen(false);
+  };
+
+  const handleCommentClick = () => {
+    const willOpen = !isCommentPanelOpen;
+    closeAllPanels();
+    if (willOpen) setIsCommentPanelOpen(true);
     setSelectedSeedId(null);
     setSelectedListItemId(null);
   };
 
   const handleBookmarkClick = () => {
-    setIsBookmarkPanelOpen((prev) => !prev);
-    setIsCommentPanelOpen(false);
-    setIsRecentViewPanelOpen(false);
+    const willOpen = !isBookmarkPanelOpen;
+    closeAllPanels();
+    if (willOpen) setIsBookmarkPanelOpen(true);
     setSelectedSeedId(null);
     setSelectedListItemId(null);
   };
 
   const handleRecentViewClick = () => {
-    setIsRecentViewPanelOpen((prev) => !prev);
-    setIsCommentPanelOpen(false);
-    setIsBookmarkPanelOpen(false);
+    const willOpen = !isRecentViewPanelOpen;
+    closeAllPanels();
+    if (willOpen) setIsRecentViewPanelOpen(true);
     setSelectedSeedId(null);
     setSelectedListItemId(null);
   };
@@ -221,9 +255,7 @@ export function SeedPoolPage() {
                       {...toComponentListProps(item)}
                       onClick={() => {
                         setSelectedListItemId(item.id);
-                        setIsCommentPanelOpen(false);
-                        setIsBookmarkPanelOpen(false);
-                        setIsRecentViewPanelOpen(false);
+                        closeAllPanels();
                       }}
                     />
                   ))}
@@ -242,15 +274,11 @@ export function SeedPoolPage() {
                   selectedSeedId={selectedSeedId}
                   onSeedClick={(id) => {
                     setSelectedSeedId(id);
-                    setIsCommentPanelOpen(false);
-                    setIsBookmarkPanelOpen(false);
-                    setIsRecentViewPanelOpen(false);
+                    closeAllPanels();
                   }}
                   onEmptyClick={() => {
                     setSelectedSeedId(null);
-                    setIsCommentPanelOpen(false);
-                    setIsBookmarkPanelOpen(false);
-                    setIsRecentViewPanelOpen(false);
+                    closeAllPanels();
                   }}
                   panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
                 />
@@ -262,15 +290,11 @@ export function SeedPoolPage() {
                   selectedSeedId={selectedSeedId}
                   onSeedClick={(id) => {
                     setSelectedSeedId(id);
-                    setIsCommentPanelOpen(false);
-                    setIsBookmarkPanelOpen(false);
-                    setIsRecentViewPanelOpen(false);
+                    closeAllPanels();
                   }}
                   onEmptyClick={() => {
                     setSelectedSeedId(null);
-                    setIsCommentPanelOpen(false);
-                    setIsBookmarkPanelOpen(false);
-                    setIsRecentViewPanelOpen(false);
+                    closeAllPanels();
                   }}
                   panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
                 />

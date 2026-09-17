@@ -12,6 +12,7 @@ import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
+import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
 
@@ -389,5 +390,57 @@ describe('SeedPoolPage', () => {
     await user.click(screen.getAllByRole('button', { name: '북마크 해제' })[0]);
 
     expect(screen.queryByText(firstBookmark.title)).not.toBeInTheDocument();
+  });
+
+  it('최근 본 버튼 클릭 시 최근 본 패널이 열리고 목 데이터의 제목이 렌더된다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('최근 본'));
+
+    expect(
+      screen.getByText(SEED_POOL_MOCK_RECENT_VIEWS[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('북마크 패널이 열려있을 때 최근 본 버튼을 클릭하면 북마크 패널이 닫히고 최근 본 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('북마크'));
+    expect(
+      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByText('최근 본'));
+
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(SEED_POOL_MOCK_RECENT_VIEWS[0].title)
+    ).toBeInTheDocument();
+  });
+
+  it('최근 본 패널에서 북마크 아이콘을 클릭하면 해당 항목의 북마크 상태가 토글된다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('최근 본'));
+    const addButtonsBefore = screen.getAllByRole('button', {
+      name: '북마크 추가',
+    });
+    const removeButtonsBefore = screen.getAllByRole('button', {
+      name: '북마크 해제',
+    });
+
+    await user.click(addButtonsBefore[0]);
+
+    expect(screen.getAllByRole('button', { name: '북마크 추가' })).toHaveLength(
+      addButtonsBefore.length - 1
+    );
+    expect(screen.getAllByRole('button', { name: '북마크 해제' })).toHaveLength(
+      removeButtonsBefore.length + 1
+    );
   });
 });
