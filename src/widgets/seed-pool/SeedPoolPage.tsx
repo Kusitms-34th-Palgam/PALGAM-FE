@@ -262,9 +262,7 @@ export function SeedPoolPage() {
               )}
             >
               {isPositioningPanelOpen && positioningMapTab === 'savedMap' ? (
-                <PositioningMapEmptyView
-                  onStartSelecting={startPositioningSelection}
-                />
+                <PositioningMapEmptyView />
               ) : viewType === 'list' ? (
                 <div
                   // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미
