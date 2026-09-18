@@ -178,11 +178,12 @@ export function PositioningMapLeftSidebar({
             <button
               type="button"
               onClick={() => changeTab('positioningMap')}
-              className={
+              className={cn(
+                'hover:cursor-pointer',
                 activeTab === 'positioningMap'
                   ? 'text-foreground-normal'
                   : 'text-foreground-tetiary'
-              }
+              )}
             >
               포지셔닝 맵
             </button>
@@ -190,16 +191,21 @@ export function PositioningMapLeftSidebar({
             <button
               type="button"
               onClick={() => changeTab('savedMap')}
-              className={
+              className={cn(
+                'hover:cursor-pointer',
                 activeTab === 'savedMap'
                   ? 'text-foreground-normal'
                   : 'text-foreground-tetiary'
-              }
+              )}
             >
               저장 맵
             </button>
           </div>
-          <button type="button" onClick={onClose}>
+          <button
+            type="button"
+            onClick={onClose}
+            className="hover:cursor-pointer"
+          >
             <CloseIcon className="text-foreground-normal size-4" />
           </button>
         </div>
