@@ -11,7 +11,7 @@ import {
 import {
   PositioningMapLeftSidebar,
   type SelectedBlockItem,
-} from '@/widgets/seed-pool/PositioningMapLeftSidebar';
+} from '@/widgets/seed-pool/positioning/PositioningMapLeftSidebar';
 
 function renderSidebar(
   props: Partial<React.ComponentProps<typeof PositioningMapLeftSidebar>> = {}

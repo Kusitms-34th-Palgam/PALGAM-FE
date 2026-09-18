@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { SelectedItemCard } from '@/widgets/seed-pool/SelectedItemCard';
+import { SelectedItemCard } from '@/widgets/seed-pool/positioning/SelectedItemCard';
 
 describe('SelectedItemCard', () => {
   it('title, hashtags, score가 그대로 렌더된다', () => {

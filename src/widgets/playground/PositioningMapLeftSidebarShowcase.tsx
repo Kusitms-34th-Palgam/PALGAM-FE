@@ -1,8 +1,8 @@
 import type {
   SavedMapItem,
   SelectedBlockItem,
-} from '@/widgets/seed-pool/PositioningMapLeftSidebar';
-import { PositioningMapLeftSidebar } from '@/widgets/seed-pool/PositioningMapLeftSidebar';
+} from '@/widgets/seed-pool/positioning/PositioningMapLeftSidebar';
+import { PositioningMapLeftSidebar } from '@/widgets/seed-pool/positioning/PositioningMapLeftSidebar';
 import { useState } from 'react';
 
 const HASHTAGS = ['모바일 앱 연동', '음성 인식 지원', '자동 조명 조절'];

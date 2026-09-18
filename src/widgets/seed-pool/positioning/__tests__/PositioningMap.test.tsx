@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { PositioningMap } from '@/widgets/seed-pool/PositioningMap';
+import { PositioningMap } from '@/widgets/seed-pool/positioning/PositioningMap';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 
 const emptySignalsByProperty: Record<SeedPoolProperty, string[]> = {

@@ -1,4 +1,4 @@
-import { PositioningMap } from '@/widgets/seed-pool/PositioningMap';
+import { PositioningMap } from '@/widgets/seed-pool/positioning/PositioningMap';
 
 const SAMPLE_SIGNALS_BY_PROPERTY = {
   FUTURE: ['신호1'],

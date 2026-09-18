@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
-import { SelectedItemCard } from '@/widgets/seed-pool/SelectedItemCard';
+import { SelectedItemCard } from '@/widgets/seed-pool/positioning/SelectedItemCard';
 
 const HASHTAGS = ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조'];
 const PROPERTIES: SeedPoolProperty[] = [
