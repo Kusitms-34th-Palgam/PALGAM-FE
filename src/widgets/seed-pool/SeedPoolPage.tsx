@@ -364,7 +364,14 @@ export function SeedPoolPage() {
             )}
             <BottomBar
               ref={bottomBarRef}
-              onModeChange={handlePositioningModeChange}
+              onModeChange={(mode) => {
+                // 포지셔닝 맵으로 전환하면 트렌드맵 우측에 떠있던 패널들을 닫는다
+                if (mode !== 'view') {
+                  setSelectedSeedId(null);
+                  closeAllPanels();
+                }
+                handlePositioningModeChange(mode);
+              }}
               className="absolute bottom-4 left-1/2 -translate-x-1/2"
               selectedCount={selectedBlockIds.size}
               onClearSelection={clearPositioningSelection}
