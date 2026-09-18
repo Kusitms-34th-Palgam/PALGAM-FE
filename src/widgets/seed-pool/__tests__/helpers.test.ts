@@ -3,6 +3,7 @@ import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { Seed } from '@/types/seed-pool/seed';
 import type { RecentView } from '@/types/users/recentViews';
 import {
   countVisibleSeeds,
@@ -12,6 +13,8 @@ import {
   toCommentItems,
   toComponentListProps,
   toRecentViewListProps,
+  toSelectedBlockItem,
+  toSelectedBlockItemFromSeed,
 } from '@/widgets/seed-pool/helpers';
 
 const ALL_PROPERTIES: SeedPoolProperty[] = [
@@ -222,5 +225,38 @@ describe('filterBlockListItems', () => {
         'kitchen-solution'
       )
     ).toEqual([]);
+  });
+});
+
+describe('toSelectedBlockItem', () => {
+  it('blockId를 id(문자열)로, title/keywords/overallScore/relationType을 title/hashtags/score/property로 매핑한다', () => {
+    expect(toSelectedBlockItem(RECENT_VIEW)).toEqual({
+      id: '301',
+      title: RECENT_VIEW.title,
+      hashtags: ['펫가전', '소형 공기청정기'],
+      score: 88,
+      property: 'INNOVATION',
+    });
+  });
+});
+
+const SEED: Seed = {
+  id: 'seed-1',
+  name: '반려동물 전용 소형 공기청정기',
+  score: 88,
+  category: 'living-solution',
+  product: '공기청정기',
+  property: 'INNOVATION',
+};
+
+describe('toSelectedBlockItemFromSeed', () => {
+  it('id/name/score/property를 id/title/score/property로 매핑하고 hashtags는 빈 배열이다', () => {
+    expect(toSelectedBlockItemFromSeed(SEED)).toEqual({
+      id: 'seed-1',
+      title: SEED.name,
+      hashtags: [],
+      score: 88,
+      property: 'INNOVATION',
+    });
   });
 });
