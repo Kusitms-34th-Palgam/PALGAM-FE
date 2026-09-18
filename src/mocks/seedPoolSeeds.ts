@@ -93,6 +93,8 @@ export const SEED_POOL_MOCK_SEEDS: Seed[] = Array.from(
       category,
       product,
       property: PROPERTIES[Math.floor(rng() * PROPERTIES.length)],
+      marketabilityScore: Math.floor(rng() * 101),
+      lgOpportunityScore: Math.floor(rng() * 101),
     };
   }
 );
