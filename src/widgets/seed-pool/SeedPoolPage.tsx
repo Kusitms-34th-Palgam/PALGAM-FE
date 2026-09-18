@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
+import type { BottomBarMode } from '@/hooks/useBottomBarMode';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
@@ -31,6 +32,7 @@ import {
   toSelectedBlockItemFromSeed,
 } from './helpers';
 import { InformationRightSidebar } from './InformationRightSidebar';
+import { PositioningMapCanvas } from './positioning/PositioningMapCanvas';
 import { PositioningMapEmptyView } from './positioning/PositioningMapEmptyView';
 import { PositioningMapLeftSidebar } from './positioning/PositioningMapLeftSidebar';
 import { SideFilter } from './SideFilter';
@@ -74,6 +76,9 @@ export function SeedPoolPage() {
   const [recentViews, setRecentViews] = useState<RecentView[]>(
     SEED_POOL_MOCK_RECENT_VIEWS
   );
+  const [bottomBarMode, setBottomBarMode] = useState<BottomBarMode>('view');
+  const isPositioningMapCreated =
+    bottomBarMode === 'mapEdit' || bottomBarMode === 'mapEditAddBlock';
   const mapRef = useRef<TrendMapHandle>(null);
   const {
     bottomBarRef,
@@ -250,18 +255,26 @@ export function SeedPoolPage() {
               // 때마다 내용이 그대로인데도 매번 리마운트되어 페이드인이 깜빡인다 — 리스트일 땐
               // 고정 key로 둬 필터 결과만 자연스럽게 갱신되게 한다.
               key={
-                isPositioningPanelOpen && positioningMapTab === 'savedMap'
-                  ? 'positioningMapEmpty'
-                  : viewType === 'list'
-                    ? 'list'
-                    : `trendMap-${view?.unit.id ?? 'all'}`
+                isPositioningMapCreated
+                  ? 'positioningMapCanvas'
+                  : isPositioningPanelOpen && positioningMapTab === 'savedMap'
+                    ? 'positioningMapEmpty'
+                    : viewType === 'list'
+                      ? 'list'
+                      : `trendMap-${view?.unit.id ?? 'all'}`
               }
               className={cn(
                 'absolute inset-0 animate-[seed-pool-fade-in_150ms_ease-out]',
                 viewType === 'list' && 'bg-background-normal'
               )}
             >
-              {isPositioningPanelOpen && positioningMapTab === 'savedMap' ? (
+              {isPositioningMapCreated ? (
+                <PositioningMapCanvas
+                  seeds={SEED_POOL_MOCK_SEEDS.filter((seed) =>
+                    selectedBlockIds.has(seed.id)
+                  )}
+                />
+              ) : isPositioningPanelOpen && positioningMapTab === 'savedMap' ? (
                 <PositioningMapEmptyView />
               ) : viewType === 'list' ? (
                 <div
@@ -370,9 +383,16 @@ export function SeedPoolPage() {
                   setSelectedSeedId(null);
                   closeAllPanels();
                 }
+                setBottomBarMode(mode);
                 handlePositioningModeChange(mode);
               }}
-              className="absolute bottom-4 left-1/2 -translate-x-1/2"
+              className={cn(
+                'absolute bottom-4 left-1/2 -translate-x-1/2',
+                // 저장 맵 탭에서는 바텀바를 숨긴다. unmount 대신 display:none만
+                isPositioningPanelOpen &&
+                  positioningMapTab === 'savedMap' &&
+                  'hidden'
+              )}
               selectedCount={selectedBlockIds.size}
               onClearSelection={clearPositioningSelection}
               currentPage={safePage}

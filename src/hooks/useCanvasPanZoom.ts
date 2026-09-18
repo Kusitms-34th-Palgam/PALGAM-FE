@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-type Transform = { x: number; y: number; scale: number };
+// false를 적용하여 드래그, 확대 축소일때는 애니메이션을 아예 적용하지 않는다.
+type Transform = { x: number; y: number; scale: number; animated: boolean };
 
-const IDENTITY: Transform = { x: 0, y: 0, scale: 1 };
+const IDENTITY: Transform = { x: 0, y: 0, scale: 1, animated: false };
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 2;
 // 이 거리를 넘겨야 팬으로 인정 — 블록 클릭(§7.5)이 미세한 흔들림에 팬으로 삼켜지는 것을 막는다
@@ -35,7 +36,7 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
       MIN_SCALE,
       1
     );
-    setTransform({ x: 0, y: 0, scale });
+    setTransform({ x: 0, y: 0, scale, animated: false });
   }, []);
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
 
   // 화면 px 단위로 팬 이동 (스케일과 무관 — translate는 스케일 이후 적용된다)
   const panBy = useCallback((dx: number, dy: number) => {
-    setTransform((t) => ({ ...t, x: t.x + dx, y: t.y + dy }));
+    setTransform((t) => ({ ...t, x: t.x + dx, y: t.y + dy, animated: true }));
   }, []);
 
   // 직전 포인터 상호작용이 드래그(임계값 초과)였는지 — 빈 영역 click 핸들러가 드래그 후
@@ -72,6 +73,7 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
           scale,
           x: px - (px - t.x) * ratio,
           y: py - (py - t.y) * ratio,
+          animated: false,
         };
       });
     };
@@ -107,7 +109,12 @@ export function useCanvasPanZoom(contentWidth: number, contentHeight: number) {
         }
       }
       origin = { ...origin, x: e.clientX, y: e.clientY };
-      setTransform((t) => ({ ...t, x: t.x + dx, y: t.y + dy }));
+      setTransform((t) => ({
+        ...t,
+        x: t.x + dx,
+        y: t.y + dy,
+        animated: false,
+      }));
     };
 
     el.addEventListener('wheel', onWheel, { passive: false });

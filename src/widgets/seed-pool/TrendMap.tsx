@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import {
   useImperativeHandle,
   useLayoutEffect,
@@ -158,8 +159,18 @@ export function TrendMap({
             // block.id는 seeds에서 그대로 온 값이라 항상 매칭된다
             const seed = seedById.get(block.id)!;
             return (
-              <div
+              <motion.div
                 key={block.id}
+                layoutId={`seed-map-block-${seed.id}`}
+                // 드래그·휠 줌 중엔 캔버스 transform이 계속 바뀌면서 블록의 화면상 위치도
+                // 매번 바뀐 것처럼 측정된다 — 이걸 매번 애니메이션하면 흐물거리는 느낌이 나서
+                // (transform.animated === false) duration 0으로 즉시 스냅시킨다. panBy로
+                // 발생하는 중앙 정렬(블록 클릭)만 animated === true라 부드럽게 전환된다.
+                transition={{
+                  layout: transform.animated
+                    ? { duration: 0.4, ease: 'easeInOut' }
+                    : { duration: 0 },
+                }}
                 hidden={
                   (visibleProducts != null &&
                     !visibleProducts.includes(seed.product)) ||
@@ -188,7 +199,7 @@ export function TrendMap({
                     if (centerOnClick) centerBlock(e.currentTarget);
                   }}
                 />
-              </div>
+              </motion.div>
             );
           })}
         </div>
