@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
+import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
@@ -26,8 +27,12 @@ import {
   toComponentListProps,
   toInformationRightSidebarProps,
   toRecentViewListProps,
+  toSelectedBlockItem,
+  toSelectedBlockItemFromSeed,
 } from './helpers';
 import { InformationRightSidebar } from './InformationRightSidebar';
+import { PositioningMapEmptyView } from './positioning/PositioningMapEmptyView';
+import { PositioningMapLeftSidebar } from './positioning/PositioningMapLeftSidebar';
 import { SideFilter } from './SideFilter';
 import { TrendMap, type TrendMapHandle } from './TrendMap';
 import { ViewCardRightSidebar } from './ViewCardRightSidebar';
@@ -40,8 +45,10 @@ const DETAIL_PANEL_RESERVED_WIDTH = 521;
 // 블록 목록 API 응답 예시의 기본 페이지 크기(size: 20)에 맞춘 값
 const LIST_PAGE_SIZE = 20;
 
+// "최근 본" 칩용 — 목데이터 고정값이라 모듈 스코프에서 한 번만 변환한다
+const RECENT_BLOCK_ITEMS = SEED_POOL_MOCK_RECENT_VIEWS.map(toSelectedBlockItem);
+
 export function SeedPoolPage() {
-  const [selectedCount, setSelectedCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [viewType, setViewType] = useState<ViewType>('trendMap');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -68,6 +75,18 @@ export function SeedPoolPage() {
     SEED_POOL_MOCK_RECENT_VIEWS
   );
   const mapRef = useRef<TrendMapHandle>(null);
+  const {
+    bottomBarRef,
+    isOpen: isPositioningPanelOpen,
+    activeTab: positioningMapTab,
+    selectedBlockIds,
+    onModeChange: handlePositioningModeChange,
+    onTabChange: handlePositioningTabChange,
+    toggleBlock: togglePositioningBlock,
+    clearSelection: clearPositioningSelection,
+    startSelecting: startPositioningSelection,
+    close: closePositioningPanel,
+  } = usePositioningMapPanel();
 
   const commentItems = useMemo(
     () =>
@@ -208,7 +227,20 @@ export function SeedPoolPage() {
       {/* count API 미구현 — 목 데이터 개수로 대체, 연동되면 seed pool 쿼리 결과로 교체 */}
       <Header seedCount={SEED_POOL_MOCK_SEEDS.length} />
       <div className="flex min-h-0 flex-1 bg-gray-200">
-        <SideFilter onSelectedIdsChange={setSelectedIds} />
+        {isPositioningPanelOpen ? (
+          <PositioningMapLeftSidebar
+            selectedBlocks={SEED_POOL_MOCK_SEEDS.filter((seed) =>
+              selectedBlockIds.has(seed.id)
+            ).map(toSelectedBlockItemFromSeed)}
+            recentBlocks={RECENT_BLOCK_ITEMS}
+            signalPath="/seed-pool"
+            onClose={closePositioningPanel}
+            onTabChange={handlePositioningTabChange}
+            onStartSelecting={startPositioningSelection}
+          />
+        ) : (
+          <SideFilter onSelectedIdsChange={setSelectedIds} />
+        )}
         {/* 리스트 뷰의 상세 패널은 떠있는 카드가 아니라 실제 폭을 차지해 목록 영역을 밀어낸다 —
         트렌드맵 상세 패널(떠있는 카드, panelReservedWidth로 캔버스만 비켜줌)과는 다른 구조(Figma 두 variant 차이) */}
         <div className="relative flex flex-1 overflow-hidden">
@@ -218,16 +250,22 @@ export function SeedPoolPage() {
               // 때마다 내용이 그대로인데도 매번 리마운트되어 페이드인이 깜빡인다 — 리스트일 땐
               // 고정 key로 둬 필터 결과만 자연스럽게 갱신되게 한다.
               key={
-                viewType === 'list'
-                  ? 'list'
-                  : `trendMap-${view?.unit.id ?? 'all'}`
+                isPositioningPanelOpen && positioningMapTab === 'savedMap'
+                  ? 'positioningMapEmpty'
+                  : viewType === 'list'
+                    ? 'list'
+                    : `trendMap-${view?.unit.id ?? 'all'}`
               }
               className={cn(
                 'absolute inset-0 animate-[seed-pool-fade-in_150ms_ease-out]',
                 viewType === 'list' && 'bg-background-normal'
               )}
             >
-              {viewType === 'list' ? (
+              {isPositioningPanelOpen && positioningMapTab === 'savedMap' ? (
+                <PositioningMapEmptyView
+                  onStartSelecting={startPositioningSelection}
+                />
+              ) : viewType === 'list' ? (
                 <div
                   // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미
                   onClick={(e) => {
@@ -267,7 +305,13 @@ export function SeedPoolPage() {
                   }}
                   visibleProperties={selectedProperties}
                   selectedSeedId={selectedSeedId}
+                  checkedIds={selectedBlockIds}
+                  centerOnClick={!isPositioningPanelOpen}
                   onSeedClick={(id) => {
+                    if (isPositioningPanelOpen) {
+                      togglePositioningBlock(id);
+                      return;
+                    }
                     setSelectedSeedId(id);
                     closeAllPanels();
                   }}
@@ -283,7 +327,13 @@ export function SeedPoolPage() {
                   seeds={activeSeeds}
                   visibleProperties={selectedProperties}
                   selectedSeedId={selectedSeedId}
+                  checkedIds={selectedBlockIds}
+                  centerOnClick={!isPositioningPanelOpen}
                   onSeedClick={(id) => {
+                    if (isPositioningPanelOpen) {
+                      togglePositioningBlock(id);
+                      return;
+                    }
                     setSelectedSeedId(id);
                     closeAllPanels();
                   }}
@@ -295,27 +345,31 @@ export function SeedPoolPage() {
                 />
               )}
             </div>
-            <FilterBar
-              // 생김새(패딩/gap/정렬/배경)는 FilterBar의 variant가 맡는다 — 여기서는 위치만 지정.
-              // 리스트는 목록 컨테이너와 같은 좌우 인셋(닫힘 160px/열림 66px)을 공유한다 — 위 px-40/px-16.5와 동일한 근거.
-              variant={viewType === 'list' ? 'list' : 'trendMap'}
-              className={cn(
-                'absolute top-0',
-                viewType === 'list'
-                  ? selectedListItemId != null ||
-                    isCommentPanelOpen ||
-                    isBookmarkPanelOpen ||
-                    isRecentViewPanelOpen
-                    ? 'right-16.5 left-16.5'
-                    : 'right-40 left-40'
-                  : 'left-0'
-              )}
-              onSelectedPropertiesChange={setSelectedProperties}
-            />
+            {!isPositioningPanelOpen && (
+              <FilterBar
+                // 생김새(패딩/gap/정렬/배경)는 FilterBar의 variant가 맡는다 — 여기서는 위치만 지정.
+                // 리스트는 목록 컨테이너와 같은 좌우 인셋(닫힘 160px/열림 66px)을 공유한다 — 위 px-40/px-16.5와 동일한 근거.
+                variant={viewType === 'list' ? 'list' : 'trendMap'}
+                className={cn(
+                  'absolute top-0',
+                  viewType === 'list'
+                    ? selectedListItemId != null ||
+                      isCommentPanelOpen ||
+                      isBookmarkPanelOpen ||
+                      isRecentViewPanelOpen
+                      ? 'right-16.5 left-16.5'
+                      : 'right-40 left-40'
+                    : 'left-0'
+                )}
+                onSelectedPropertiesChange={setSelectedProperties}
+              />
+            )}
             <BottomBar
+              ref={bottomBarRef}
+              onModeChange={handlePositioningModeChange}
               className="absolute bottom-4 left-1/2 -translate-x-1/2"
-              selectedCount={selectedCount}
-              onClearSelection={() => setSelectedCount(0)}
+              selectedCount={selectedBlockIds.size}
+              onClearSelection={clearPositioningSelection}
               currentPage={safePage}
               totalPages={totalPages}
               onPageChange={setCurrentPage}

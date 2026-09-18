@@ -13,6 +13,7 @@ import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
 import type { CommentItem } from './ModalComment';
+import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
 
 export type BusinessView = {
   unit: SeedPoolCategory;
@@ -118,6 +119,32 @@ export function toRecentViewListProps(recentView: RecentView) {
     score: recentView.overallScore,
     date: recentView.viewedAt,
     bookmarked: recentView.isBookmarked,
+  };
+}
+
+// 최근 본 목록 응답(user 도메인) 아이템 → PositioningMapLeftSidebar의 "최근 본" 칩이
+// 요구하는 SelectedBlockItem으로 변환. TODO: 실제 조회 훅을 만들 때 select 매퍼로 옮긴다.
+export function toSelectedBlockItem(recentView: RecentView): SelectedBlockItem {
+  return {
+    id: String(recentView.blockId),
+    title: recentView.title,
+    hashtags: recentView.keywords,
+    score: recentView.overallScore,
+    property: recentView.relationType,
+  };
+}
+
+// 캔버스에서 선택한 Seed(§3 목록 응답 최소 필드) → "선택 블럭" 칩이 요구하는
+// SelectedBlockItem으로 변환.
+// ponytail: Seed엔 해시태그가 없다(목록/상세 분리 설계상 상세 응답에만 있음) — 빈 배열로 둔다.
+// 실제 API 연동 시 목록 응답에 해시태그가 필요하면 그때 §3 스펙을 다시 확인한다.
+export function toSelectedBlockItemFromSeed(seed: Seed): SelectedBlockItem {
+  return {
+    id: seed.id,
+    title: seed.name,
+    hashtags: [],
+    score: seed.score,
+    property: seed.property,
   };
 }
 

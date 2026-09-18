@@ -6,7 +6,8 @@ import type { ViewType } from '@/types/seed-pool/viewType';
 // - selection: 포지셔닝 맵을 만들기 위해 버블(시드)을 선택하는 중
 // - mapEdit: 선택을 마치고 맵 이름(mapText)을 입력하는 중
 // - mapEditAddBlock: 맵 저장 완료 후, 추가 블록 선택 진입을 기다리는 상태
-type BottomBarMode = 'view' | 'selection' | 'mapEdit' | 'mapEditAddBlock';
+export type BottomBarMode =
+  'view' | 'selection' | 'mapEdit' | 'mapEditAddBlock';
 
 type UseBottomBarModeParams = {
   // 뷰 타입(트렌드 맵 ↔ 리스트) 변경을 상위(SeedPoolPage)에 알리는 콜백.

@@ -39,11 +39,15 @@ type TrendMapProps = {
   visibleProperties?: SeedPoolProperty[] | null;
   /** 상세 패널에 표시 중인 블록 id (§7.5) */
   selectedSeedId?: string | null;
+  /** 포지셔닝 맵 선택 중인 블록 id 집합 — 있으면 해당 블록에 checked 표시 */
+  checkedIds?: Set<string>;
   onSeedClick?: (id: string) => void;
   /** 블록이 아닌 빈 영역 클릭 시 (상세 패널 닫기) */
   onEmptyClick?: () => void;
   /** 우측에 겹치는 패널 너비(px) — 있으면 블록 클릭 시 그만큼 뺀 가시 영역 중앙으로 이동 */
   panelReservedWidth?: number;
+  /** 블록 클릭 시 가운데로 이동할지 — 상세 패널이 뜨는 화면에서만 필요. 기본 true */
+  centerOnClick?: boolean;
   ref?: Ref<TrendMapHandle>;
 };
 
@@ -54,9 +58,11 @@ export function TrendMap({
   visibleProducts,
   visibleProperties,
   selectedSeedId,
+  checkedIds,
   onSeedClick,
   onEmptyClick,
   panelReservedWidth = 0,
+  centerOnClick = true,
   ref,
 }: TrendMapProps) {
   const layout = useMemo(
@@ -173,9 +179,13 @@ export function TrendMap({
                   item={seed.name}
                   product={seed.product}
                   selected={seed.id === selectedSeedId}
+                  checked={checkedIds?.has(seed.id)}
                   onClick={(e) => {
+                    // 팬 캡처가 클릭 이벤트까지 버튼으로 재타겟하지 않는 브라우저가 있어(캔버스의
+                    // onEmptyClick과 별개로) 블록 자체 클릭에도 드래그 여부를 확인해야 한다.
+                    if (wasDragging.current) return;
                     onSeedClick?.(seed.id);
-                    centerBlock(e.currentTarget);
+                    if (centerOnClick) centerBlock(e.currentTarget);
                   }}
                 />
               </div>

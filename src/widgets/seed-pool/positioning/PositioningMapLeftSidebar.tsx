@@ -1,8 +1,5 @@
 import CloseIcon from '@/assets/icons/CloseS.svg?react';
-import PositioningMapIcon from '@/assets/icons/PositioningMapM.svg?react';
-import SearchMagnifyingIcon from '@/assets/icons/SearchMagnifyingL.svg?react';
 import { ChipButton } from '@/components/ChipButton';
-import { SolidButton } from '@/components/SolidButton';
 import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import {
   SEED_POOL_PROPERTY_ORDER,
@@ -10,12 +7,15 @@ import {
 } from '@/constants/seedPoolPropertyStyle';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { cn } from '@/utils/cn';
-import { Link, useNavigate } from '@tanstack/react-router';
+import type { Link } from '@tanstack/react-router';
 import { useState, type ComponentProps } from 'react';
 import { PositioningMap } from './PositioningMap';
+import { RecentEmptyState } from './RecentEmptyState';
+import { SavedMapsEmptyState } from './SavedMapsEmptyState';
+import { SelectedBlocksEmptyState } from './SelectedBlocksEmptyState';
 import { SelectedItemCard } from './SelectedItemCard';
 
-type MapTab = 'positioningMap' | 'savedMap';
+export type MapTab = 'positioningMap' | 'savedMap';
 type BlockChip = 'selected' | 'recent';
 
 export type SelectedBlockItem = {
@@ -55,39 +55,6 @@ function RecentBlockList({
           onClick={() => onToggle(item.id)}
         />
       ))}
-    </div>
-  );
-}
-
-function RecentEmptyState({
-  signalPath,
-}: {
-  signalPath: ComponentProps<typeof Link>['to'];
-}) {
-  const navigate = useNavigate();
-
-  return (
-    <div className="flex flex-col items-center gap-4">
-      <SearchMagnifyingIcon className="text-foreground-tetiary size-13" />
-      <div className="text-foreground-tetiary flex flex-col items-center gap-3 text-center">
-        <p className="text-title-2">시드풀에서 더 확인해 볼까요?</p>
-        <p className="text-body-4">
-          최근 본 블럭이 없습니다.
-          <br />
-          시드풀에서 시그널을 더 확인하거나
-          <br />
-          포지셔닝 맵을 먼저 살펴보실 수 있습니다.
-        </p>
-      </div>
-      <SolidButton
-        variant="secondary"
-        size="M"
-        leftIcon={false}
-        className="text-foreground-secondary-lighter"
-        onClick={() => navigate({ to: signalPath })}
-      >
-        시그널 확인하기
-      </SolidButton>
     </div>
   );
 }
@@ -154,6 +121,11 @@ type PositioningMapLeftSidebarProps = {
   signalPath: ComponentProps<typeof Link>['to'];
   /** "저장 맵" 탭에 나열할, 사용자가 저장한 포지셔닝 맵 묶음 목록 */
   savedMaps?: SavedMapItem[];
+  /** 활성 탭이 바뀔 때마다 상위에 알린다 — 저장 맵 탭일 때 메인 캔버스를 빈 4분면 배경으로
+   * 바꾸는 데 쓰인다(탭 상태 자체는 이 컴포넌트가 그대로 소유한다) */
+  onTabChange?: (tab: MapTab) => void;
+  /** 저장 맵이 없을 때 "블럭 선택하기" 클릭 — 포지셔닝 맵 선택 모드를 시작한다 */
+  onStartSelecting?: () => void;
 };
 
 export function PositioningMapLeftSidebar({
@@ -163,8 +135,14 @@ export function PositioningMapLeftSidebar({
   recentBlocks = [],
   signalPath,
   savedMaps = [],
+  onTabChange,
+  onStartSelecting,
 }: PositioningMapLeftSidebarProps) {
   const [activeTab, setActiveTab] = useState<MapTab>('positioningMap');
+  const changeTab = (tab: MapTab) => {
+    setActiveTab(tab);
+    onTabChange?.(tab);
+  };
   const [activeChip, setActiveChip] = useState<BlockChip>('selected');
   const [uncheckedIds, setUncheckedIds] = useState<Set<string>>(new Set());
   const isSavedMapTab = activeTab === 'savedMap';
@@ -199,7 +177,7 @@ export function PositioningMapLeftSidebar({
           <div className="text-title-1 flex items-center gap-1">
             <button
               type="button"
-              onClick={() => setActiveTab('positioningMap')}
+              onClick={() => changeTab('positioningMap')}
               className={
                 activeTab === 'positioningMap'
                   ? 'text-foreground-normal'
@@ -211,7 +189,7 @@ export function PositioningMapLeftSidebar({
             <span className="text-foreground-tetiary">|</span>
             <button
               type="button"
-              onClick={() => setActiveTab('savedMap')}
+              onClick={() => changeTab('savedMap')}
               className={
                 activeTab === 'savedMap'
                   ? 'text-foreground-normal'
@@ -259,12 +237,14 @@ export function PositioningMapLeftSidebar({
         )}
       >
         {isSavedMapTab ? (
-          hasBlocks && (
+          hasBlocks ? (
             <div className="flex w-full flex-col items-start gap-3">
               {savedMaps.map(({ id, ...item }) => (
                 <PositioningMap key={id} {...item} />
               ))}
             </div>
+          ) : (
+            <SavedMapsEmptyState onStartSelecting={onStartSelecting} />
           )
         ) : hasBlocks ? (
           isRecentChip ? (
@@ -283,17 +263,7 @@ export function PositioningMapLeftSidebar({
         ) : isRecentChip ? (
           <RecentEmptyState signalPath={signalPath} />
         ) : (
-          <div className="flex flex-col items-center gap-4">
-            <PositioningMapIcon className="text-foreground-tetiary size-13" />
-            <div className="text-foreground-tetiary flex flex-col items-center gap-3 text-center">
-              <p className="text-title-2">블록을 선택해 주세요.</p>
-              <p className="text-body-4">
-                오른쪽 보드에서 2~10개의 블록을 선택해
-                <br />
-                포지셔닝 맵을 만들 수 있습니다.
-              </p>
-            </div>
-          </div>
+          <SelectedBlocksEmptyState />
         )}
       </div>
     </div>
