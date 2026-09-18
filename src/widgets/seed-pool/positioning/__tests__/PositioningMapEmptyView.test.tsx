@@ -14,7 +14,7 @@ describe('PositioningMapEmptyView', () => {
 
     expect(
       screen.getByText(
-        '위치는 선택한 신호들의 상대적 비교 결과입니다 ㅣ 색상은 공식 LG 연관성 분류를 따름'
+        '위치는 선택한 신호들 간의 상대적 비교 결과입니다 | 색상은 공식 LG 연관성 분류를 따름'
       )
     ).toBeInTheDocument();
   });
