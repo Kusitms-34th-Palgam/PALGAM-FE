@@ -1,9 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { dashboardService } from '@/api/dashboardService';
-import type { RankingsParams } from '@/types/dashboard/rankings';
 
-export const useRankings = (params: RankingsParams) =>
+export const useRankings = () =>
   useQuery({
-    queryKey: ['rankings', params],
-    queryFn: () => dashboardService.getRankings(params),
+    queryKey: ['rankings'],
+    queryFn: dashboardService.getRankings,
   });

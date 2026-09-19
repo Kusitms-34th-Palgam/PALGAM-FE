@@ -5,10 +5,7 @@ import type {
   CumulativeTrendResponse,
 } from '@/types/dashboard/cumulativeTrend';
 import type { DashboardSummaryResponse } from '@/types/dashboard/dashboardSummary';
-import type {
-  RankingsParams,
-  RankingsResponse,
-} from '@/types/dashboard/rankings';
+import type { RankingsResponse } from '@/types/dashboard/rankings';
 import type {
   TopSignalsParams,
   TopSignalsResponse,
@@ -30,9 +27,9 @@ export const dashboardService = {
       .get<TopSignalsResponse>('/dashboard/top-signals', { params })
       .then((res) => res.data.data),
 
-  getRankings: (params: RankingsParams) =>
+  getRankings: () =>
     baseApi
-      .get<RankingsResponse>('/dashboard/rankings', { params })
+      .get<RankingsResponse>('/dashboard/rankings')
       .then((res) => res.data.data),
 
   getChannelCategoryHeatmap: () =>

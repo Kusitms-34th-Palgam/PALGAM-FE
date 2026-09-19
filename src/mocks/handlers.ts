@@ -289,40 +289,21 @@ export const handlers: HttpHandler[] = [
     });
   }),
 
-  http.get('*/dashboard/rankings', async ({ request }) => {
-    const type = new URL(request.url).searchParams.get('type');
+  http.get('*/dashboard/rankings', async () => {
     await delaySeconds(2);
-
-    if (type === 'KEYWORD') {
-      return HttpResponse.json({
-        success: true,
-        data: {
-          items: [
-            { rank: 1, name: '반려동물', count: 88 },
-            { rank: 2, name: '신발관리', count: 79 },
-            { rank: 3, name: '소형가전', count: 70 },
-            { rank: 4, name: '위생', count: 61 },
-            { rank: 5, name: '제습', count: 52 },
-            { rank: 6, name: '1인가구', count: 43 },
-            { rank: 7, name: '친환경', count: 34 },
-            { rank: 8, name: '홈오피스', count: 25 },
-          ],
-        },
-      });
-    }
 
     return HttpResponse.json({
       success: true,
       data: {
         items: [
-          { rank: 1, name: '건조기', count: 92 },
-          { rank: 2, name: '스타일러', count: 84 },
-          { rank: 3, name: '식기세척기', count: 76 },
-          { rank: 4, name: '냉장고', count: 65 },
-          { rank: 5, name: '로봇청소기', count: 54 },
-          { rank: 6, name: '식물재배기', count: 43 },
-          { rank: 7, name: '음식물처리기', count: 31 },
-          { rank: 8, name: '공기청정기', count: 20 },
+          { rank: 1, name: '반려동물', count: 88 },
+          { rank: 2, name: '신발관리', count: 79 },
+          { rank: 3, name: '소형가전', count: 70 },
+          { rank: 4, name: '위생', count: 61 },
+          { rank: 5, name: '제습', count: 52 },
+          { rank: 6, name: '1인가구', count: 43 },
+          { rank: 7, name: '친환경', count: 34 },
+          { rank: 8, name: '홈오피스', count: 25 },
         ],
       },
     });

@@ -27,10 +27,8 @@ export function HomePage() {
     useTopSignals({
       businessScope: 'ALL',
     });
-  const { data: productRankings, isPending: isProductRankingsPending } =
-    useRankings({ type: 'PRODUCT' });
   const { data: keywordRankings, isPending: isKeywordRankingsPending } =
-    useRankings({ type: 'KEYWORD' });
+    useRankings();
   const { data: channelCategoryHeatmap } = useChannelCategoryHeatmap();
   const lastVisitDate = useLastVisitDate();
   const { containerRef, contentRef, scale } = useFitScale();
@@ -84,11 +82,8 @@ export function HomePage() {
             isLoading={isMyDivisionPending || isAllDivisionPending}
           />
           <TopRanking
-            leftTabLabel="주요 제품"
-            rightTabLabel="주요 키워드"
-            leftItems={toTopRankingItems(productRankings?.items ?? [])}
-            rightItems={toTopRankingItems(keywordRankings?.items ?? [])}
-            isLoading={isProductRankingsPending || isKeywordRankingsPending}
+            items={toTopRankingItems(keywordRankings?.items ?? [])}
+            isLoading={isKeywordRankingsPending}
           />
         </div>
         <div className="flex w-full items-center gap-3.5">
