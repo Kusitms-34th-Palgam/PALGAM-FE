@@ -22,9 +22,7 @@ function useHarness(
 
 describe('useBottomBarMode', () => {
   it('초기 상태는 mode=view, viewType=trendMap, mapText=""이다', () => {
-    const { result } = renderHook(() =>
-      useHarness({ onClearSelection: () => {} })
-    );
+    const { result } = renderHook(() => useHarness({}));
 
     expect(result.current.mode).toBe('view');
     expect(result.current.viewType).toBe('trendMap');
@@ -32,9 +30,7 @@ describe('useBottomBarMode', () => {
   });
 
   it('startSelection() 호출 시 mode가 selection으로 바뀐다', () => {
-    const { result } = renderHook(() =>
-      useHarness({ onClearSelection: () => {} })
-    );
+    const { result } = renderHook(() => useHarness({}));
 
     act(() => result.current.startSelection());
 
@@ -42,9 +38,7 @@ describe('useBottomBarMode', () => {
   });
 
   it('startMapEdit() 호출 시 mode가 mapEdit으로 바뀐다', () => {
-    const { result } = renderHook(() =>
-      useHarness({ onClearSelection: () => {} })
-    );
+    const { result } = renderHook(() => useHarness({}));
 
     act(() => result.current.startMapEdit());
 
@@ -52,9 +46,7 @@ describe('useBottomBarMode', () => {
   });
 
   it('mapText가 채워진 상태에서 backToView() 호출 시 mode=view, mapText=""로 초기화된다', () => {
-    const { result } = renderHook(() =>
-      useHarness({ onClearSelection: () => {} })
-    );
+    const { result } = renderHook(() => useHarness({}));
     act(() => result.current.startMapEdit());
     act(() => result.current.setMapText('신규 맵'));
 
@@ -68,7 +60,6 @@ describe('useBottomBarMode', () => {
     const handleViewTypeChange = vi.fn();
     const { result } = renderHook(() =>
       useHarness({
-        onClearSelection: () => {},
         onViewTypeChange: handleViewTypeChange,
       })
     );
@@ -83,7 +74,6 @@ describe('useBottomBarMode', () => {
     const handleViewTypeChange = vi.fn();
     const { result } = renderHook(() =>
       useHarness({
-        onClearSelection: () => {},
         onViewTypeChange: handleViewTypeChange,
       })
     );
@@ -98,7 +88,6 @@ describe('useBottomBarMode', () => {
     const handleCreateMap = vi.fn();
     const { result } = renderHook(() =>
       useHarness({
-        onClearSelection: () => {},
         onCreateMap: handleCreateMap,
       })
     );
@@ -115,7 +104,6 @@ describe('useBottomBarMode', () => {
     const handleCreateMap = vi.fn();
     const { result } = renderHook(() =>
       useHarness({
-        onClearSelection: () => {},
         onCreateMap: handleCreateMap,
       })
     );
@@ -128,18 +116,15 @@ describe('useBottomBarMode', () => {
     expect(result.current.mode).toBe('mapEditAddBlock');
   });
 
-  it('handleAddBlock() 호출 시 onClearSelection이 호출되고 mode=selection, mapText=""로 초기화된다', () => {
-    const handleClearSelection = vi.fn();
+  it('맵 이름 앞뒤 공백은 제거하고 onCreateMap에 전달한다', () => {
+    const handleCreateMap = vi.fn();
     const { result } = renderHook(() =>
-      useHarness({ onClearSelection: handleClearSelection })
+      useHarness({ onCreateMap: handleCreateMap })
     );
-    act(() => result.current.startMapEdit());
-    act(() => result.current.setMapText('신규 맵'));
+    act(() => result.current.setMapText('  신규 맵 '));
 
-    act(() => result.current.handleAddBlock());
+    act(() => result.current.handleSaveMap());
 
-    expect(handleClearSelection).toHaveBeenCalledTimes(1);
-    expect(result.current.mode).toBe('selection');
-    expect(result.current.mapText).toBe('');
+    expect(handleCreateMap).toHaveBeenCalledWith('신규 맵');
   });
 });

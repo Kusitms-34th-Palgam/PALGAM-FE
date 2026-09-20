@@ -91,6 +91,20 @@ describe('PositioningMapLeftSidebar', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('저장 맵이 없을 때 "블럭 선택하기" 클릭 시 "포지셔닝 맵" 탭으로 돌아오고 onStartSelecting이 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleStart = vi.fn();
+    renderSidebar({ onStartSelecting: handleStart });
+    await user.click(await screen.findByRole('button', { name: '저장 맵' }));
+
+    await user.click(screen.getByRole('button', { name: '블럭 선택하기' }));
+
+    expect(screen.getByRole('button', { name: '포지셔닝 맵' })).toHaveClass(
+      'text-foreground-normal'
+    );
+    expect(handleStart).toHaveBeenCalledTimes(1);
+  });
+
   it('"저장 맵"에서 다시 "포지셔닝 맵" 탭 클릭 시 칩 버튼이 다시 나타난다', async () => {
     const user = userEvent.setup();
     renderSidebar();

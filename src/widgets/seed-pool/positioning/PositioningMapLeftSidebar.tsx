@@ -308,7 +308,12 @@ export function PositioningMapLeftSidebar({
               ))}
             </div>
           ) : (
-            <SavedMapsEmptyState onStartSelecting={onStartSelecting} />
+            <SavedMapsEmptyState
+              onStartSelecting={() => {
+                changeTab('positioningMap');
+                onStartSelecting?.();
+              }}
+            />
           )
         ) : hasBlocks ? (
           isRecentChip ? (

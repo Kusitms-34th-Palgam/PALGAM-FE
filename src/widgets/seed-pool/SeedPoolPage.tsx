@@ -390,37 +390,20 @@ export function SeedPoolPage() {
                     />
                   ))}
                 </div>
-              ) : view ? (
-                <TrendMap
-                  ref={mapRef}
-                  seeds={activeSeeds}
-                  layoutMode="business"
-                  frame={{
-                    label: view.unit.label,
-                    products: [],
-                    count: view.seeds.length,
-                  }}
-                  selectedSeedId={selectedSeedId}
-                  checkedIds={selectedBlockIds}
-                  centerOnClick={!isPositioningPanelOpen}
-                  onSeedClick={(id) => {
-                    if (isPositioningPanelOpen) {
-                      togglePositioningBlock(id);
-                      return;
-                    }
-                    setSelectedSeedId(id);
-                    closeAllPanels();
-                  }}
-                  onEmptyClick={() => {
-                    setSelectedSeedId(null);
-                    closeAllPanels();
-                  }}
-                  panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
-                />
               ) : (
                 <TrendMap
                   ref={mapRef}
                   seeds={activeSeeds}
+                  layoutMode={view ? 'business' : undefined}
+                  frame={
+                    view
+                      ? {
+                          label: view.unit.label,
+                          products: [],
+                          count: view.seeds.length,
+                        }
+                      : undefined
+                  }
                   selectedSeedId={selectedSeedId}
                   checkedIds={selectedBlockIds}
                   centerOnClick={!isPositioningPanelOpen}
@@ -444,7 +427,7 @@ export function SeedPoolPage() {
               ref={bottomBarRef}
               onModeChange={(mode) => {
                 // 포지셔닝 맵으로 전환하면 트렌드맵 우측에 떠있던 패널들을 닫는다
-                // 이 콜백은 매 렌더 다시 불린다 — 저장 완료(mapEditAddBlock)·저장 맵 열람 중에는
+                // 저장 완료(mapEditAddBlock)·저장 맵 열람 중에는
                 // 캔버스 블록 선택을 유지해야 하므로 여기서 지우지 않는다
                 if (
                   mode !== 'view' &&
@@ -454,8 +437,7 @@ export function SeedPoolPage() {
                   setSelectedSeedId(null);
                   closeAllPanels();
                 }
-                // 이미 비어 있으면 같은 참조를 반환해야 한다 — 이 콜백은 매 렌더 effect로 다시 불려
-                // 새 Set을 만들면 무한 리렌더가 된다(usePositioningMapPanel과 같은 이유)
+                // 이미 비어 있으면 같은 참조를 반환한다(usePositioningMapPanel과 같은 이유)
                 if (mode === 'view') {
                   setUncheckedIds((prev) =>
                     prev.size === 0 ? prev : new Set()

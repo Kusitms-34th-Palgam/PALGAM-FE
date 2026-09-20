@@ -43,13 +43,14 @@ export function usePositioningMapPanel() {
     selectedBlockIds,
     // 뒤로가기(바텀바)·닫기(사이드바 X)는 모두 결국 BottomBar의 mode를 'view'로 되돌린다 —
     // 여기서 한 번에 처리해 트렌드맵으로 돌아갈 때 선택도 항상 같이 해제되게 한다.
-    // BottomBar가 이 콜백을 매 렌더 [mode, onModeChange] effect로 다시 부르므로, 이미
-    // 비어 있으면 같은 참조를 그대로 반환해야 한다 — 매번 새 Set을 만들면 상태가 "바뀐 것"으로
-    // 잡혀 무한 리렌더 루프가 된다.
+    // 이미 비어 있으면 같은 참조를 그대로 반환한다 — 불필요한 리렌더를 막기 위해.
     onModeChange: (mode: BottomBarMode) => {
       setIsOpen(mode !== 'view');
       if (mode === 'view') {
         setSelectedBlockIds((prev) => (prev.size === 0 ? prev : new Set()));
+        // 사이드바는 닫히며 탭이 초기화되므로 여기도 맞춘다 — 안 그러면 다시 열 때
+        // 사이드바는 '포지셔닝 맵'인데 페이지는 '저장 맵'으로 판단해 캔버스가 빈 화면이 된다
+        setActiveTab('positioningMap');
       }
     },
     onTabChange: setActiveTab,

@@ -16,8 +16,6 @@ type UseBottomBarModeParams = {
   // 맵 저장(handleSaveMap) 시 실제 생성 요청을 트리거하는 콜백.
   // 이름 유효성 검사(빈 문자열 방지)는 이 훅이 맡고, 실제 생성 로직은 상위에 위임한다.
   onCreateMap?: (mapName: string) => void;
-  // 추가 블록 선택 화면으로 돌아갈 때(handleAddBlock) 이전 선택을 초기화하기 위해 호출.
-  onClearSelection: () => void;
   // mapText는 좌측 사이드바 제목 입력란과 동시에 편집돼야 해서(§한글 조합 이슈로 ref 왕복
   // 대신 단일 상태 공유가 필요) 이 훅이 아니라 상위(SeedPoolPage)가 소유한다.
   mapText: string;
@@ -30,7 +28,6 @@ type UseBottomBarModeParams = {
 export function useBottomBarMode({
   onViewTypeChange,
   onCreateMap,
-  onClearSelection,
   mapText,
   onMapTextChange,
 }: UseBottomBarModeParams) {
@@ -60,16 +57,8 @@ export function useBottomBarMode({
   // 맵을 만들고 나면 곧바로 블록을 채우는 플로우이기 때문.
   const handleSaveMap = () => {
     if (!mapText.trim()) return;
-    onCreateMap?.(mapText);
+    onCreateMap?.(mapText.trim());
     setMode('mapEditAddBlock');
-  };
-
-  // "추가 블록 선택" 클릭 시 이전 selection 상태(선택된 시드)를 지우고 selection 모드로 재진입한다.
-  // mapText도 함께 초기화해, 다음 맵 생성 시 이전에 입력했던 이름이 남지 않게 한다.
-  const handleAddBlock = () => {
-    onClearSelection();
-    setMode('selection');
-    onMapTextChange('');
   };
 
   return {
@@ -80,6 +69,5 @@ export function useBottomBarMode({
     startMapEdit,
     handleViewTypeChange,
     handleSaveMap,
-    handleAddBlock,
   };
 }

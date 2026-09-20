@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { useState, useLayoutEffect } from 'react';
+import { useState, useLayoutEffect, useMemo } from 'react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 import type { Seed } from '@/types/seed-pool/seed';
 import {
@@ -65,17 +65,20 @@ export function PositioningMapCanvas({
     });
   }, [canvasRef]);
 
-  const placedBlocks = packPositioningMap(
-    seeds.map((seed) => ({
-      id: seed.id,
-      marketabilityScore: seed.marketabilityScore ?? 0,
-      lgOpportunityScore: seed.lgOpportunityScore ?? 0,
-      size: scoreToBlockSize(seed.score),
-    })),
-    contentSize.width,
-    contentSize.height
-  );
-  const placedById = new Map(placedBlocks.map((block) => [block.id, block]));
+  // 드래그·휠마다 이 컴포넌트가 리렌더되므로 배치는 seeds/크기가 바뀔 때만 다시 계산한다
+  const placedById = useMemo(() => {
+    const placedBlocks = packPositioningMap(
+      seeds.map((seed) => ({
+        id: seed.id,
+        marketabilityScore: seed.marketabilityScore ?? 0,
+        lgOpportunityScore: seed.lgOpportunityScore ?? 0,
+        size: scoreToBlockSize(seed.score),
+      })),
+      contentSize.width,
+      contentSize.height
+    );
+    return new Map(placedBlocks.map((block) => [block.id, block]));
+  }, [seeds, contentSize.width, contentSize.height]);
 
   const selectedPlaced = selectedSeedId ? placedById.get(selectedSeedId) : null;
   const highlightedQuadrant: Quadrant | undefined = selectedPlaced

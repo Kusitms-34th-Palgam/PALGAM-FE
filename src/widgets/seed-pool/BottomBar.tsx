@@ -17,7 +17,7 @@ import { TextField } from '@/components/TextField';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import { useBottomBarMode, type BottomBarMode } from '@/hooks/useBottomBarMode';
 import { cn } from '@/utils/cn';
-import { forwardRef, useEffect, useImperativeHandle } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
 const PAGE_WINDOW_SIZE = 4;
 
@@ -423,12 +423,16 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
     } = useBottomBarMode({
       onViewTypeChange,
       onCreateMap,
-      onClearSelection,
       mapText,
       onMapTextChange,
     });
 
-    useEffect(() => onModeChange?.(mode), [mode, onModeChange]);
+    // 상위가 인라인 함수를 넘겨도 매 렌더 재호출되지 않도록 최신 콜백만 ref로 들고 mode 변경 시에만 알린다
+    const onModeChangeRef = useRef(onModeChange);
+    useEffect(() => {
+      onModeChangeRef.current = onModeChange;
+    });
+    useEffect(() => onModeChangeRef.current?.(mode), [mode]);
     useImperativeHandle(ref, () => ({ startSelection, backToView }), [
       startSelection,
       backToView,

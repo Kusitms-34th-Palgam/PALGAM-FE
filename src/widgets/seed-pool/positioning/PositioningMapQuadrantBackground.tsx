@@ -56,7 +56,7 @@ type PositioningMapQuadrantBackgroundProps = {
   highlightedQuadrant?: Quadrant;
 };
 
-// 4분면 배경(점선 십자선 + 축 라벨) — X축 시장성 · Y축 LG 기회도.
+// 4분면 배경(점선 십자선 + 축 라벨) — Y축 시장성 · X축 LG 기회도.
 // PositioningMapEmptyView(빈 상태)와 PositioningMapCanvas(배치된 블록 위)가 함께 재사용한다.
 export function PositioningMapQuadrantBackground({
   highlightedQuadrant,

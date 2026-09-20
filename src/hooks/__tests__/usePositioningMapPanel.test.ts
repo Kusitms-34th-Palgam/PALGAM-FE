@@ -33,6 +33,15 @@ describe('usePositioningMapPanel', () => {
     expect(result.current.activeTab).toBe('savedMap');
   });
 
+  it("'savedMap' 탭에서 onModeChange('view')를 호출하면 activeTab이 'positioningMap'으로 돌아온다", () => {
+    const { result } = renderHook(() => usePositioningMapPanel());
+    act(() => result.current.onTabChange('savedMap'));
+
+    act(() => result.current.onModeChange('view'));
+
+    expect(result.current.activeTab).toBe('positioningMap');
+  });
+
   it('startSelecting() 호출 시 bottomBarRef.current.startSelection이 호출된다', () => {
     const { result } = renderHook(() => usePositioningMapPanel());
     const startSelection = vi.fn();
