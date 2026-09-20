@@ -80,7 +80,8 @@ export const SEED_POOL_MOCK_SEEDS: Seed[] = Array.from(
     const product = PRODUCTS[Math.floor(rng() * PRODUCTS.length)];
     const theme = THEMES[Math.floor(rng() * THEMES.length)];
     return {
-      id: `seed-${String(index + 1).padStart(3, '0')}`,
+      // 블록 목록·최근 본 목(101~)과 같은 id 체계 — 실제 API에서도 블록 id가 하나라는 가정
+      id: String(101 + index),
       name: `${theme} ${product}`,
       score,
       product,

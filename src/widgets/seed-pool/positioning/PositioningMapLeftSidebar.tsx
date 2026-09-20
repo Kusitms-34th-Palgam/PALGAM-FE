@@ -42,9 +42,13 @@ type BlockListProps = {
 
 function RecentBlockList({
   items,
-  uncheckedIds,
+  selectedIds,
   onToggle,
-}: BlockListProps & { items: SelectedBlockItem[] }) {
+}: {
+  items: SelectedBlockItem[];
+  selectedIds: Set<string>;
+  onToggle: (id: string) => void;
+}) {
   return (
     <div className="flex w-full flex-col items-start gap-1">
       {items.map((item) => (
@@ -55,7 +59,7 @@ function RecentBlockList({
           score={item.score}
           businessDivision={item.businessDivision}
           showCheckbox
-          checked={!uncheckedIds.has(item.id)}
+          checked={selectedIds.has(item.id)}
           onClick={() => onToggle(item.id)}
         />
       ))}
@@ -148,8 +152,9 @@ type PositioningMapLeftSidebarProps = {
   onEditClick?: () => void;
   /** 체크 해제된 블록 id 집합이 바뀔 때마다 상위에 알린다 — 저장 시 제외 대상 계산에 쓰인다 */
   onUncheckedIdsChange?: (ids: Set<string>) => void;
-  /** 선택 모드(맵 생성 전)에서 "선택 블럭" 체크 해제 — 체크 상태를 따로 두지 않고 선택 자체를 취소한다 */
-  onBlockDeselect?: (id: string) => void;
+  /** 선택 모드(맵 생성 전)에서 체크 토글 — 체크 상태를 따로 두지 않고 블록 선택 자체를 토글한다.
+   * "최근 본" 칩은 이 선택에 담긴 블록만 체크로 표시한다 */
+  onBlockToggle?: (id: string) => void;
 };
 
 export function PositioningMapLeftSidebar({
@@ -167,7 +172,7 @@ export function PositioningMapLeftSidebar({
   isMapSaved = false,
   onEditClick,
   onUncheckedIdsChange,
-  onBlockDeselect,
+  onBlockToggle,
 }: PositioningMapLeftSidebarProps) {
   const [activeTab, setActiveTab] = useState<MapTab>('positioningMap');
   const changeTab = (tab: MapTab) => {
@@ -309,8 +314,8 @@ export function PositioningMapLeftSidebar({
           isRecentChip ? (
             <RecentBlockList
               items={recentBlocks}
-              uncheckedIds={uncheckedIds}
-              onToggle={toggleChecked}
+              selectedIds={new Set(selectedBlocks.map((block) => block.id))}
+              onToggle={(id) => onBlockToggle?.(id)}
             />
           ) : (
             <SelectedBlockGroups
@@ -323,7 +328,7 @@ export function PositioningMapLeftSidebar({
               }
               uncheckedIds={uncheckedIds}
               onToggle={
-                isMapEditing ? toggleChecked : (id) => onBlockDeselect?.(id)
+                isMapEditing ? toggleChecked : (id) => onBlockToggle?.(id)
               }
               readOnly={isMapSaved}
             />

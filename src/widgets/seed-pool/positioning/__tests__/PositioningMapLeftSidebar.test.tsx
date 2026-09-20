@@ -466,4 +466,58 @@ describe('PositioningMapLeftSidebar', () => {
 
     expect(handleChange).toHaveBeenLastCalledWith(new Set(['1']));
   });
+
+  describe('선택 모드 체크 연동', () => {
+    const BLOCK: SelectedBlockItem = {
+      id: '101',
+      title: '자동 커튼 시스템',
+      hashtags: [],
+      score: 82,
+      businessDivision: 'COMPONENT_SOLUTION',
+    };
+    const checkIcon = () =>
+      screen
+        .getByText('자동 커튼 시스템')
+        .closest('button')!
+        .querySelector('svg');
+
+    it('"최근 본" 항목은 선택 블록에 없으면 미체크로 나타난다', async () => {
+      const user = userEvent.setup();
+      renderSidebar({ recentBlocks: [BLOCK] });
+
+      await user.click(await screen.findByRole('button', { name: '최근 본' }));
+
+      expect(checkIcon()).toHaveClass('text-foreground-tetiary');
+    });
+
+    it('"최근 본" 항목은 선택 블록에 담겨 있으면 체크로 나타난다', async () => {
+      const user = userEvent.setup();
+      renderSidebar({ recentBlocks: [BLOCK], selectedBlocks: [BLOCK] });
+
+      await user.click(await screen.findByRole('button', { name: '최근 본' }));
+
+      expect(checkIcon()).toHaveClass('text-foreground-primary');
+    });
+
+    it('"최근 본" 항목을 누르면 onBlockToggle이 해당 id로 호출된다', async () => {
+      const user = userEvent.setup();
+      const handleToggle = vi.fn();
+      renderSidebar({ recentBlocks: [BLOCK], onBlockToggle: handleToggle });
+
+      await user.click(await screen.findByRole('button', { name: '최근 본' }));
+      await user.click(screen.getByText('자동 커튼 시스템'));
+
+      expect(handleToggle).toHaveBeenCalledWith('101');
+    });
+
+    it('"선택 블럭" 항목을 누르면 onBlockToggle이 해당 id로 호출된다', async () => {
+      const user = userEvent.setup();
+      const handleToggle = vi.fn();
+      renderSidebar({ selectedBlocks: [BLOCK], onBlockToggle: handleToggle });
+
+      await user.click(await screen.findByText('자동 커튼 시스템'));
+
+      expect(handleToggle).toHaveBeenCalledWith('101');
+    });
+  });
 });
