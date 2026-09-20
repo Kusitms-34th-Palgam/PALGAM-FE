@@ -288,7 +288,10 @@ export function SeedPoolPage() {
             ).map(toSelectedBlockItemFromSeed)}
             recentBlocks={RECENT_BLOCK_ITEMS}
             signalPath="/seed-pool"
-            onClose={closePositioningPanel}
+            onClose={() => {
+              setSelectedSeedId(null);
+              closePositioningPanel();
+            }}
             onTabChange={handlePositioningTabChange}
             onStartSelecting={startPositioningSelection}
             savedMaps={savedMaps}
@@ -330,6 +333,12 @@ export function SeedPoolPage() {
                   seeds={SEED_POOL_MOCK_SEEDS.filter((seed) =>
                     selectedBlockIds.has(seed.id)
                   )}
+                  {...(bottomBarMode === 'mapEditAddBlock' && {
+                    selectedSeedId,
+                    onSeedClick: setSelectedSeedId,
+                    onEmptyClick: () => setSelectedSeedId(null),
+                    panelReservedWidth: DETAIL_PANEL_RESERVED_WIDTH,
+                  })}
                 />
               ) : isPositioningPanelOpen && positioningMapTab === 'savedMap' ? (
                 <PositioningMapEmptyView />
@@ -436,7 +445,9 @@ export function SeedPoolPage() {
               ref={bottomBarRef}
               onModeChange={(mode) => {
                 // 포지셔닝 맵으로 전환하면 트렌드맵 우측에 떠있던 패널들을 닫는다
-                if (mode !== 'view') {
+                // 이 콜백은 매 렌더 다시 불린다 — 저장 완료(mapEditAddBlock)에서는 캔버스 블록 선택을
+                // 유지해야 하므로 여기서 지우지 않는다
+                if (mode !== 'view' && mode !== 'mapEditAddBlock') {
                   setSelectedSeedId(null);
                   closeAllPanels();
                 }
@@ -482,7 +493,7 @@ export function SeedPoolPage() {
             {saveToastText && (
               <Toast
                 text={saveToastText}
-                className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2"
+                className="absolute bottom-4 left-1/2 z-40 -translate-x-1/2"
               />
             )}
             {viewType === 'trendMap' && selectedSeedId && (
@@ -493,7 +504,14 @@ export function SeedPoolPage() {
                 // overflow-y-auto는 넣지 않는다 — overflow-y를 지정하면 CSS 스펙상 overflow-x도
                 // auto로 취급돼 ModalScore·ModalComment의 왼쪽으로 튀어나가는 팝오버가 잘린다.
                 // 지금까지 실측 데이터로는 내용이 max-height를 넘긴 적이 없어 당장은 손해가 적다.
-                className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
+                // 포지셔닝 맵에선 하단 바가 없어 위·아래 18px 간격을 둔다 — 내용이 바닥 18px 선을 넘으면 패널 전체가 스크롤된다
+                // (overflow-y가 왼쪽 팝오버를 자르지만 포지셔닝 맵에선 합의된 트레이드오프 — 트렌드맵 패널엔 걸지 않는다).
+                // 캔버스 안내 문구(z-10)·축 라벨보다 항상 위에 오도록 z-30을 명시한다(토스트 z-40이 그 위)
+                className={
+                  isPositioningMapCreated
+                    ? 'absolute top-4.5 right-5 z-30 max-h-[calc(100%-36px)] overflow-y-auto'
+                    : 'absolute top-8 right-5 max-h-[calc(100%-144px)]'
+                }
                 {...toInformationRightSidebarProps(
                   SEED_POOL_MOCK_BLOCK_DETAIL,
                   detailBookmarked

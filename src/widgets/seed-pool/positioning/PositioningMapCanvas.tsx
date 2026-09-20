@@ -10,10 +10,19 @@ import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import { cn } from '@/utils/cn';
 import { Block } from '@/widgets/seed-pool/Block';
 import { PositioningMapCaption } from './PositioningMapCaption';
-import { PositioningMapQuadrantBackground } from './PositioningMapQuadrantBackground';
+import {
+  PositioningMapQuadrantBackground,
+  type Quadrant,
+} from './PositioningMapQuadrantBackground';
 
 type PositioningMapCanvasProps = {
   seeds: Seed[];
+  /** 상세 패널에 표시 중인 블록 — select 상태로 그리고, 놓인 사분면을 강조한다 */
+  selectedSeedId?: string | null;
+  onSeedClick?: (id: string) => void;
+  onEmptyClick?: () => void;
+  /** 블록 클릭 시 우측 상세 패널이 가리는 폭 — 이 폭을 뺀 가시 영역 중앙으로 블록을 옮긴다 */
+  panelReservedWidth?: number;
   className?: string;
 };
 
@@ -25,6 +34,10 @@ const CONTENT_SCALE_FACTOR = 1.2;
 // 버블 위치 → 사분면 위치로 실제 이동하는 공유 레이아웃 애니메이션을 적용한다.
 export function PositioningMapCanvas({
   seeds,
+  selectedSeedId,
+  onSeedClick,
+  onEmptyClick,
+  panelReservedWidth = 0,
   className,
 }: PositioningMapCanvasProps) {
   const [contentSize, setContentSize] = useState({ width: 0, height: 0 });
@@ -34,11 +47,12 @@ export function PositioningMapCanvas({
   // 이중 모션을 없앤다. 새 상태/effect 없이 이미 있는 contentSize로 판단한다.
   const isInitialRender = contentSize.width === 0;
 
-  const { ref: canvasRef, transform } = useCanvasPanZoom(
-    contentSize.width,
-    contentSize.height,
-    AXIS_OVERDRAW_PX
-  );
+  const {
+    ref: canvasRef,
+    transform,
+    centerOn,
+    wasDragging,
+  } = useCanvasPanZoom(contentSize.width, contentSize.height, AXIS_OVERDRAW_PX);
 
   // canvasRef(뷰포트)를 직접 측정해 그 배율만큼 콘텐츠 영역을 잡는다 — TrendMap의
   // centerBlock처럼 훅이 반환한 ref를 그대로 읽어도 안전하다(훅 내부와 독립적인 DOM 크기).
@@ -63,16 +77,32 @@ export function PositioningMapCanvas({
   );
   const placedById = new Map(placedBlocks.map((block) => [block.id, block]));
 
+  const selectedPlaced = selectedSeedId ? placedById.get(selectedSeedId) : null;
+  const highlightedQuadrant: Quadrant | undefined = selectedPlaced
+    ? `${selectedPlaced.y < contentSize.height / 2 ? 'top' : 'bottom'}-${selectedPlaced.x < contentSize.width / 2 ? 'left' : 'right'}`
+    : undefined;
+
   return (
     <div
       ref={canvasRef}
+      onClick={(e) => {
+        // 블록(버튼) 클릭은 Block 자체 onClick이 처리하고, 드래그(팬) 직후 click은 제외한다 — TrendMap과 동일
+        if ((e.target as HTMLElement).closest('button')) return;
+        if (wasDragging.current) return;
+        onEmptyClick?.();
+      }}
       className={cn(
         'absolute inset-0 cursor-grab touch-none overflow-hidden active:cursor-grabbing',
         className
       )}
     >
       <div
-        className="absolute top-1/2 left-1/2 origin-top-left"
+        // panBy(블록 클릭 중앙 정렬)만 animated라 부드럽게 — 드래그·줌은 즉시 반영한다.
+        // 배경(사분면·축)과 블록이 같이 움직이도록 개별 블록이 아니라 이 컨테이너를 transition한다
+        className={cn(
+          'absolute top-1/2 left-1/2 origin-top-left',
+          transform.animated && 'transition-transform duration-400 ease-in-out'
+        )}
         style={{
           transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
         }}
@@ -81,7 +111,9 @@ export function PositioningMapCanvas({
           className="relative -translate-x-1/2 -translate-y-1/2"
           style={{ width: contentSize.width, height: contentSize.height }}
         >
-          <PositioningMapQuadrantBackground />
+          <PositioningMapQuadrantBackground
+            highlightedQuadrant={highlightedQuadrant}
+          />
           {seeds.map((seed) => {
             const placed = placedById.get(seed.id);
             if (!placed) return null;
@@ -104,6 +136,13 @@ export function PositioningMapCanvas({
                   score={seed.score}
                   item={seed.name}
                   product={seed.product}
+                  selected={seed.id === selectedSeedId}
+                  onClick={(e) => {
+                    if (wasDragging.current) return;
+                    onSeedClick?.(seed.id);
+                    if (onSeedClick)
+                      centerOn(e.currentTarget, panelReservedWidth);
+                  }}
                 />
               </motion.div>
             );
