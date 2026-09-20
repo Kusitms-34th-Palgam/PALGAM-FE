@@ -10,7 +10,6 @@ import {
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
-import { centerRectOffset } from '@/utils/centerRectOffset';
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import {
   CELL_PX,
@@ -105,22 +104,10 @@ export function TrendMap({
     ref: canvasRef,
     transform,
     reset,
-    panBy,
+    centerOn,
     wasDragging,
   } = useCanvasPanZoom(contentWidth, contentHeight);
   useImperativeHandle(ref, () => ({ resetView: reset }), [reset]);
-
-  // 클릭한 블록을 (우측 패널을 뺀) 가시 영역 중앙으로 이동
-  const centerBlock = (blockEl: HTMLElement) => {
-    const canvasRect = canvasRef.current?.getBoundingClientRect();
-    if (!canvasRect) return;
-    const { dx, dy } = centerRectOffset(
-      canvasRect,
-      blockEl.getBoundingClientRect(),
-      panelReservedWidth
-    );
-    panBy(dx, dy);
-  };
 
   return (
     <div
@@ -196,7 +183,8 @@ export function TrendMap({
                     // onEmptyClick과 별개로) 블록 자체 클릭에도 드래그 여부를 확인해야 한다.
                     if (wasDragging.current) return;
                     onSeedClick?.(seed.id);
-                    if (centerOnClick) centerBlock(e.currentTarget);
+                    if (centerOnClick)
+                      centerOn(e.currentTarget, panelReservedWidth);
                   }}
                 />
               </motion.div>

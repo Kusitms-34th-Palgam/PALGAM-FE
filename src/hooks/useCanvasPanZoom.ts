@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { centerRectOffset } from '@/utils/centerRectOffset';
 
 // false를 적용하여 드래그, 확대 축소일때는 애니메이션을 아예 적용하지 않는다.
 type Transform = { x: number; y: number; scale: number; animated: boolean };
@@ -100,6 +101,21 @@ export function useCanvasPanZoom(
     [clampToAxis]
   );
 
+  // target을 (우측 reservedWidth를 뺀) 캔버스 가시 영역 중앙으로 옮긴다 — 블록 클릭 시 상세 패널이 가리는 폭을 비켜준다
+  const centerOn = useCallback(
+    (target: HTMLElement, reservedWidth = 0) => {
+      const canvasRect = ref.current?.getBoundingClientRect();
+      if (!canvasRect) return;
+      const { dx, dy } = centerRectOffset(
+        canvasRect,
+        target.getBoundingClientRect(),
+        reservedWidth
+      );
+      panBy(dx, dy);
+    },
+    [panBy]
+  );
+
   // 직전 포인터 상호작용이 드래그(임계값 초과)였는지 — 빈 영역 click 핸들러가 드래그 후
   // 발생하는 click까지 "빈 화면 클릭"으로 오인해 상세 패널을 닫아버리는 것을 막는 데 쓴다
   const wasDragging = useRef(false);
@@ -180,5 +196,5 @@ export function useCanvasPanZoom(
     };
   }, [clampToAxis]);
 
-  return { ref, transform, reset: fit, panBy, wasDragging };
+  return { ref, transform, reset: fit, panBy, centerOn, wasDragging };
 }
