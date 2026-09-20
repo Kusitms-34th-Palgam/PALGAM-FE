@@ -65,9 +65,11 @@ const RECENT_BLOCK_ITEMS = SEED_POOL_MOCK_RECENT_VIEWS.map(toSelectedBlockItem);
 
 export function SeedPoolPage() {
   const [currentPage, setCurrentPage] = useState(1);
-  const [viewType, setViewType] = useState<ViewType>('trendMap');
-  const { cat, mt } = seedPoolRoute.useSearch();
+  const { cat, mt, view: viewParam } = seedPoolRoute.useSearch();
   const navigate = seedPoolRoute.useNavigate();
+  // 트렌드맵이 기본이라 view가 없으면 트렌드맵이다. 포지셔닝 맵은 트렌드맵 위에서 열린다
+  const isPositioning = viewParam === 'positioning';
+  const viewType: ViewType = viewParam === 'list' ? 'list' : 'trendMap';
   const [selectedSeedId, setSelectedSeedId] = useState<string | null>(null);
   const [selectedListItemId, setSelectedListItemId] = useState<number | null>(
     null
@@ -250,6 +252,21 @@ export function SeedPoolPage() {
     navigate({ search: (prev) => ({ ...prev, cat: next, mt: undefined }) });
   const handleMegatrendChange = (next?: string) =>
     navigate({ search: (prev) => ({ ...prev, mt: next, cat: undefined }) });
+  const handleViewTypeChange = (next: ViewType) => {
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        view: next === 'trendMap' ? undefined : next,
+      }),
+    });
+    // 상세보기(선택 상태)는 각 뷰 전용 — 다른 뷰로 전환하면 닫는다
+    setSelectedSeedId(null);
+    setSelectedListItemId(null);
+  };
+  const handlePositioningChange = (open: boolean) =>
+    navigate({
+      search: (prev) => ({ ...prev, view: open ? 'positioning' : undefined }),
+    });
 
   // 사업부가 바뀌면 이전 사업부 기준으로 보던 페이지가 아니라 1페이지부터 보여준다.
   // (렌더 중 상태 조정 패턴 — effect로 setState하면 리렌더가 한 번 더 발생한다)
@@ -476,12 +493,10 @@ export function SeedPoolPage() {
               currentPage={safePage}
               totalPages={totalPages}
               onPageChange={setCurrentPage}
-              onViewTypeChange={(next) => {
-                setViewType(next);
-                // 상세보기(선택 상태)는 각 뷰 전용 — 다른 뷰로 전환하면 닫는다
-                setSelectedSeedId(null);
-                setSelectedListItemId(null);
-              }}
+              viewType={viewType}
+              onViewTypeChange={handleViewTypeChange}
+              isPositioning={isPositioning}
+              onPositioningChange={handlePositioningChange}
               onFitView={() => mapRef.current?.resetView()}
               isCommentPanelOpen={isCommentPanelOpen}
               onCommentClick={handleCommentClick}

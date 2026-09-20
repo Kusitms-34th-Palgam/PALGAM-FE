@@ -29,4 +29,24 @@ describe('seedPoolSearchSchema', () => {
       seedPoolSearchSchema.parse({ cat: 'LIVING_SOLUTION', mt: 'megatrend-1' })
     ).toEqual({ cat: 'LIVING_SOLUTION' });
   });
+
+  it('view는 trendMap·list·positioning만 허용하고, 없거나 유효하지 않으면 undefined로 fallback된다', () => {
+    for (const view of ['trendMap', 'list', 'positioning'] as const) {
+      expect(seedPoolSearchSchema.parse({ view }).view).toBe(view);
+    }
+    expect(seedPoolSearchSchema.parse({}).view).toBeUndefined();
+    expect(
+      seedPoolSearchSchema.parse({ view: 'INVALID' }).view
+    ).toBeUndefined();
+  });
+
+  it('cat·mt 배타 처리를 해도 view는 그대로 유지된다', () => {
+    expect(
+      seedPoolSearchSchema.parse({
+        cat: 'LIVING_SOLUTION',
+        mt: 'megatrend-1',
+        view: 'list',
+      })
+    ).toEqual({ cat: 'LIVING_SOLUTION', view: 'list' });
+  });
 });

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import {
   RouterProvider,
@@ -194,6 +194,85 @@ describe('SeedPoolPage', () => {
     expect(
       screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
     ).not.toBeInTheDocument();
+  });
+
+  it("'리스트'를 누르면 URL의 view=list에 반영되고 '트렌드 맵'을 누르면 view가 사라진다", async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    expect(router.state.location.search).toEqual({ view: 'list' });
+
+    await user.click(screen.getByText('트렌드 맵'));
+    expect(router.state.location.search).toEqual({});
+  });
+
+  it('뷰를 전환해도 cat 필터는 URL에 유지된다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage('/seed-pool?cat=LIVING_SOLUTION');
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+
+    expect(router.state.location.search).toEqual({
+      cat: 'LIVING_SOLUTION',
+      view: 'list',
+    });
+  });
+
+  it('view=list URL로 진입하면 리스트 뷰로 렌더된다', async () => {
+    renderSeedPoolPage('/seed-pool?view=list');
+
+    expect(
+      await screen.findByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
+  });
+
+  it('view가 유효하지 않으면 기본인 트렌드맵으로 렌더된다', async () => {
+    renderSeedPoolPage('/seed-pool?view=INVALID');
+
+    expect(await screen.findByText('포지셔닝 맵')).toBeInTheDocument();
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
+    ).not.toBeInTheDocument();
+  });
+
+  it("'포지셔닝 맵'을 누르면 URL의 view=positioning에 반영되고 사이드필터가 포지셔닝 사이드바로 바뀐다", async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage();
+
+    await user.click(await screen.findByText('포지셔닝 맵'));
+
+    expect(router.state.location.search).toEqual({ view: 'positioning' });
+    expect(
+      screen.queryByRole('button', { name: '메가트렌드' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('view=positioning URL로 진입하면 포지셔닝 맵이 블록 선택 단계로 열린다', async () => {
+    renderSeedPoolPage('/seed-pool?view=positioning');
+
+    expect(
+      await screen.findByText('블록을 선택해 주세요.')
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '메가트렌드' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('포지셔닝 맵이 열린 상태에서 브라우저 뒤로가기를 하면 트렌드맵으로 돌아온다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage();
+
+    await user.click(await screen.findByText('포지셔닝 맵'));
+    expect(router.state.location.search).toEqual({ view: 'positioning' });
+
+    act(() => router.history.back());
+
+    expect(
+      await screen.findByRole('button', { name: '메가트렌드' })
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({});
   });
 
   it("'리스트' 세그먼트 클릭 시 블록 목록 항목이 리스트 행으로 렌더된다", async () => {

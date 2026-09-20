@@ -358,7 +358,12 @@ type BottomBarProps = {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-  onViewTypeChange?: (viewType: ViewType) => void;
+  /** 현재 뷰 타입 — URL(`view`)이 source of truth라 상위가 소유한다 */
+  viewType: ViewType;
+  onViewTypeChange: (viewType: ViewType) => void;
+  /** 포지셔닝 맵이 열려 있는지 — 이것도 URL(`view=positioning`)에서 온다. 하위 단계만 이 컴포넌트가 가진다 */
+  isPositioning: boolean;
+  onPositioningChange: (isPositioning: boolean) => void;
   onCreateMap?: (mapName: string) => void;
   /** 「전체 보기」 클릭 — 트렌드 맵을 화면에 맞춰 재정렬 */
   onFitView?: () => void;
@@ -396,7 +401,10 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       currentPage,
       totalPages,
       onPageChange,
+      viewType,
       onViewTypeChange,
+      isPositioning,
+      onPositioningChange,
       onCreateMap,
       onFitView,
       onModeChange,
@@ -414,7 +422,6 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
   ) {
     const {
       mode,
-      viewType,
       backToView,
       startSelection,
       startMapEdit,
@@ -422,6 +429,8 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       handleSaveMap,
     } = useBottomBarMode({
       onViewTypeChange,
+      isPositioning,
+      onPositioningChange,
       onCreateMap,
       mapText,
       onMapTextChange,
