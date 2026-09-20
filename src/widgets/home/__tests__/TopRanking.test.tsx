@@ -80,19 +80,19 @@ describe('TopRanking', () => {
       />
     );
 
-    expect(screen.getByText('90').parentElement).toHaveClass(
+    expect(screen.getByText('90').closest('div')).toHaveClass(
       'bg-background-primary'
     );
-    expect(screen.getByText('80').parentElement).toHaveClass(
+    expect(screen.getByText('80').closest('div')).toHaveClass(
       'bg-background-primary'
     );
-    expect(screen.getByText('70').parentElement).toHaveClass(
+    expect(screen.getByText('70').closest('div')).toHaveClass(
       'bg-background-primary'
     );
-    expect(screen.getByText('60').parentElement).toHaveClass(
+    expect(screen.getByText('60').closest('div')).toHaveClass(
       'bg-background-tetiary-darker'
     );
-    expect(screen.getByText('60').parentElement).not.toHaveClass(
+    expect(screen.getByText('60').closest('div')).not.toHaveClass(
       'bg-background-primary'
     );
   });
