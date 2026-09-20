@@ -1,8 +1,6 @@
 import { useMatches } from '@tanstack/react-router';
 import ReloadSIcon from '@/assets/icons/ReloadS.svg?react';
-import { UserAvatar } from '@/components/UserAvatar';
 import { TextField } from '@/components/TextField';
-import { cn } from '@/utils/cn';
 
 type HeaderProps = {
   seedCount?: number;
@@ -10,9 +8,6 @@ type HeaderProps = {
   onSearchChange?: (value: string) => void;
   onReloadClick?: () => void;
 };
-
-// 로그인/회원가입 미구현이라 실제 접속자 목록 대신 더미 데이터로 최대 3명만 표시
-const VIEWER_NAMES = ['김', '이', '박'] as const;
 
 export function Header({
   seedCount,
@@ -49,19 +44,6 @@ export function Header({
           value={searchValue}
           onChange={(event) => onSearchChange?.(event.target.value)}
         />
-      </div>
-      <div className="flex items-center">
-        {VIEWER_NAMES.map((name, index) => (
-          <UserAvatar
-            key={name}
-            name={name}
-            size="M"
-            className={cn(
-              'border-background-normal border-2',
-              index > 0 && '-ml-2'
-            )}
-          />
-        ))}
       </div>
     </header>
   );
