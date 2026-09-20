@@ -18,6 +18,10 @@ type UseBottomBarModeParams = {
   onCreateMap?: (mapName: string) => void;
   // 추가 블록 선택 화면으로 돌아갈 때(handleAddBlock) 이전 선택을 초기화하기 위해 호출.
   onClearSelection: () => void;
+  // mapText는 좌측 사이드바 제목 입력란과 동시에 편집돼야 해서(§한글 조합 이슈로 ref 왕복
+  // 대신 단일 상태 공유가 필요) 이 훅이 아니라 상위(SeedPoolPage)가 소유한다.
+  mapText: string;
+  onMapTextChange: (text: string) => void;
 };
 
 // BottomBar의 모드 전환 상태 머신을 담당하는 훅.
@@ -27,16 +31,17 @@ export function useBottomBarMode({
   onViewTypeChange,
   onCreateMap,
   onClearSelection,
+  mapText,
+  onMapTextChange,
 }: UseBottomBarModeParams) {
   const [mode, setMode] = useState<BottomBarMode>('view');
   const [viewType, setViewType] = useState<ViewType>('trendMap');
-  const [mapText, setMapText] = useState('');
 
   // selection/mapEdit 등 어느 모드에서든 기본 view 모드로 복귀.
   // 입력 중이던 맵 이름도 함께 비워, 다음에 mapEdit에 다시 진입했을 때 이전 입력이 남지 않게 한다.
   const backToView = () => {
     setMode('view');
-    setMapText('');
+    onMapTextChange('');
   };
 
   const startSelection = () => setMode('selection');
@@ -64,14 +69,12 @@ export function useBottomBarMode({
   const handleAddBlock = () => {
     onClearSelection();
     setMode('selection');
-    setMapText('');
+    onMapTextChange('');
   };
 
   return {
     mode,
     viewType,
-    mapText,
-    setMapText,
     backToView,
     startSelection,
     startMapEdit,

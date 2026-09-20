@@ -79,6 +79,9 @@ export function SeedPoolPage() {
   const [bottomBarMode, setBottomBarMode] = useState<BottomBarMode>('view');
   const isPositioningMapCreated =
     bottomBarMode === 'mapEdit' || bottomBarMode === 'mapEditAddBlock';
+  // BottomBar(MapEditBar)와 좌측 사이드바 제목 입력란이 함께 편집하는 단일 상태 —
+  // 어느 한쪽이 다른 쪽 내부 상태를 ref로 왕복시키면 지연이 생겨 한글 조합이 깨진다
+  const [mapName, setMapName] = useState('');
   const mapRef = useRef<TrendMapHandle>(null);
   const {
     bottomBarRef,
@@ -242,6 +245,9 @@ export function SeedPoolPage() {
             onClose={closePositioningPanel}
             onTabChange={handlePositioningTabChange}
             onStartSelecting={startPositioningSelection}
+            isMapEditing={isPositioningMapCreated}
+            mapName={mapName}
+            onMapNameChange={setMapName}
           />
         ) : (
           <SideFilter onSelectedIdsChange={setSelectedIds} />
@@ -386,6 +392,8 @@ export function SeedPoolPage() {
                 setBottomBarMode(mode);
                 handlePositioningModeChange(mode);
               }}
+              mapText={mapName}
+              onMapTextChange={setMapName}
               className={cn(
                 'absolute bottom-4 left-1/2 -translate-x-1/2',
                 // 저장 맵 탭에서는 바텀바를 숨긴다. unmount 대신 display:none만

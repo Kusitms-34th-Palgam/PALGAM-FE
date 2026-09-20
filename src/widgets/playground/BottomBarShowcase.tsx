@@ -11,6 +11,7 @@ export function BottomBarShowcase() {
   const [currentPage, setCurrentPage] = useState(1);
   const [viewType, setViewType] = useState<ViewType>('trendMap');
   const [createdMapName, setCreatedMapName] = useState<string | null>(null);
+  const [mapText, setMapText] = useState('');
 
   return (
     <div className="flex flex-col gap-4">
@@ -49,6 +50,8 @@ export function BottomBarShowcase() {
         onPageChange={setCurrentPage}
         onViewTypeChange={setViewType}
         onCreateMap={setCreatedMapName}
+        mapText={mapText}
+        onMapTextChange={setMapText}
       />
     </div>
   );

@@ -1,6 +1,18 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { useState, type ComponentProps } from 'react';
 import { BottomBar } from '@/widgets/seed-pool/BottomBar';
+
+// mapText는 이제 상위(SeedPoolPage)가 소유하는 controlled prop이다 — 이 래퍼가 그 역할을
+// 대신해서 아래 테스트들이 실제 사용 맥락과 동일하게 타이핑이 누적되는 걸 검증할 수 있게 한다.
+function BottomBarHarness(
+  props: Omit<ComponentProps<typeof BottomBar>, 'mapText' | 'onMapTextChange'>
+) {
+  const [mapText, setMapText] = useState('');
+  return (
+    <BottomBar {...props} mapText={mapText} onMapTextChange={setMapText} />
+  );
+}
 
 // label만 있고 text prop이 없는 BottombatItem은 접근성 이름이 아이콘뿐이라
 // tooltip 텍스트(role="tooltip")를 찾아 상위 button으로 클릭한다.
@@ -18,7 +30,7 @@ describe('BottomBar', () => {
   describe('BubbleView (기본 상태)', () => {
     it('기본 렌더 시 확대/전체 보기/코멘트/북마크/세그먼트/포지셔닝 맵 아이템이 모두 렌더된다', () => {
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -40,7 +52,7 @@ describe('BottomBar', () => {
       const user = userEvent.setup();
       const handleViewTypeChange = vi.fn();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -61,7 +73,7 @@ describe('BottomBar', () => {
       const user = userEvent.setup();
       const handleFitView = vi.fn();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -79,7 +91,7 @@ describe('BottomBar', () => {
     it("'포지셔닝 맵' 클릭 시 Selection 화면으로 전환된다", async () => {
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -99,7 +111,7 @@ describe('BottomBar', () => {
 
     it('isBookmarkPanelOpen이 true면 북마크 버튼이 aria-pressed=true로 강조 표시된다', () => {
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -117,7 +129,7 @@ describe('BottomBar', () => {
 
     it('isBookmarkPanelOpen 미지정 시(기본값) 북마크 버튼이 aria-pressed=false다', () => {
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -136,7 +148,7 @@ describe('BottomBar', () => {
       const user = userEvent.setup();
       const handleBookmarkClick = vi.fn();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -153,7 +165,7 @@ describe('BottomBar', () => {
 
     it('isRecentViewPanelOpen이 true면 최근 본 버튼이 aria-pressed=true로 강조 표시된다', () => {
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -171,7 +183,7 @@ describe('BottomBar', () => {
 
     it('isRecentViewPanelOpen 미지정 시(기본값) 최근 본 버튼이 aria-pressed=false다', () => {
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -190,7 +202,7 @@ describe('BottomBar', () => {
       const user = userEvent.setup();
       const handleRecentViewClick = vi.fn();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -214,7 +226,7 @@ describe('BottomBar', () => {
       onViewTypeChange?: (viewType: 'trendMap' | 'list') => void;
     }) {
       const result = render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={props.currentPage}
@@ -345,7 +357,7 @@ describe('BottomBar', () => {
     async function enterSelection(selectedCount: number) {
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={selectedCount}
           onClearSelection={() => {}}
           currentPage={1}
@@ -392,7 +404,7 @@ describe('BottomBar', () => {
       const user = userEvent.setup();
       const handleClearSelection = vi.fn();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={3}
           onClearSelection={handleClearSelection}
           currentPage={1}
@@ -433,7 +445,7 @@ describe('BottomBar', () => {
     async function enterMapEdit() {
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={3}
           onClearSelection={() => {}}
           currentPage={1}
@@ -452,7 +464,7 @@ describe('BottomBar', () => {
       const handleCreateMap = vi.fn();
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={3}
           onClearSelection={() => {}}
           currentPage={1}
@@ -475,7 +487,7 @@ describe('BottomBar', () => {
       const handleCreateMap = vi.fn();
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={3}
           onClearSelection={() => {}}
           currentPage={1}
@@ -501,7 +513,7 @@ describe('BottomBar', () => {
       const handleCreateMap = vi.fn();
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={3}
           onClearSelection={() => {}}
           currentPage={1}
@@ -539,7 +551,7 @@ describe('BottomBar', () => {
       const handleClearSelection = vi.fn();
       const user = userEvent.setup();
       const { rerender } = render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={3}
           onClearSelection={handleClearSelection}
           currentPage={1}
@@ -570,7 +582,7 @@ describe('BottomBar', () => {
       // 되돌리지 않는다. onClearSelection에 응답해 상위가 0으로 갱신했다고 가정하고
       // 카운트 헤더가 사라지는 순수 렌더 분기를 리렌더로 검증한다.
       rerender(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={handleClearSelection}
           currentPage={1}

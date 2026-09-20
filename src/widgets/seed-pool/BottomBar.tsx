@@ -395,6 +395,10 @@ type BottomBarProps = {
   /** 모드(view/selection/mapEdit/mapEditAddBlock)가 바뀔 때마다 상위에 알린다 —
    * 포지셔닝 맵 진입 여부에 따라 좌측 사이드바를 전환하는 데 쓰인다. */
   onModeChange?: (mode: BottomBarMode) => void;
+  /** 입력 중인 맵 이름 — 좌측 사이드바 제목 입력란과 같은 상태를 공유한다(상위가 소유).
+   * 훅 내부 상태로 두고 ref로 왕복시키면 두 입력란 사이 지연이 생겨 한글 조합이 깨진다. */
+  mapText: string;
+  onMapTextChange: (mapText: string) => void;
   /** 우측 코멘트 패널이 열려있는지 — 코멘트 버튼 강조 표시에 쓰인다 */
   isCommentPanelOpen?: boolean;
   onCommentClick?: () => void;
@@ -426,6 +430,8 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       onCreateMap,
       onFitView,
       onModeChange,
+      mapText,
+      onMapTextChange,
       isCommentPanelOpen = false,
       onCommentClick,
       isBookmarkPanelOpen = false,
@@ -439,15 +445,19 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
     const {
       mode,
       viewType,
-      mapText,
-      setMapText,
       backToView,
       startSelection,
       startMapEdit,
       handleViewTypeChange,
       handleSaveMap,
       handleAddBlock,
-    } = useBottomBarMode({ onViewTypeChange, onCreateMap, onClearSelection });
+    } = useBottomBarMode({
+      onViewTypeChange,
+      onCreateMap,
+      onClearSelection,
+      mapText,
+      onMapTextChange,
+    });
 
     useEffect(() => onModeChange?.(mode), [mode, onModeChange]);
     useImperativeHandle(ref, () => ({ startSelection, backToView }), [
@@ -459,7 +469,7 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       return (
         <MapEditBar
           mapText={mapText}
-          onMapTextChange={setMapText}
+          onMapTextChange={onMapTextChange}
           onBack={backToView}
           onSave={handleSaveMap}
           className={className}

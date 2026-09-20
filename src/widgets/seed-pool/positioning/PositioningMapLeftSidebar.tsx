@@ -1,4 +1,5 @@
 import CloseIcon from '@/assets/icons/CloseS.svg?react';
+import EditPencilLineIcon from '@/assets/icons/EditPencilLine.svg?react';
 import { ChipButton } from '@/components/ChipButton';
 import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import {
@@ -126,6 +127,13 @@ type PositioningMapLeftSidebarProps = {
   onTabChange?: (tab: MapTab) => void;
   /** 저장 맵이 없을 때 "블럭 선택하기" 클릭 — 포지셔닝 맵 선택 모드를 시작한다 */
   onStartSelecting?: () => void;
+  /** 포지셔닝 맵 생성(저장) 모드 — true면 탭·칩 헤더 대신 맵 이름 입력 미리보기와 하단
+   * 안내 문구를 보여주고, 항상 선택 블럭 그룹 리스트만 표시한다 */
+  isMapEditing?: boolean;
+  /** 하단바(MapEditBar)에 입력 중인 맵 이름 — 사이드바 제목 입력란과 값을 공유한다 */
+  mapName?: string;
+  /** 사이드바 제목 입력란에서 수정 시 — 하단바(MapEditBar)의 맵 이름을 함께 갱신한다 */
+  onMapNameChange?: (value: string) => void;
 };
 
 export function PositioningMapLeftSidebar({
@@ -137,6 +145,9 @@ export function PositioningMapLeftSidebar({
   savedMaps = [],
   onTabChange,
   onStartSelecting,
+  isMapEditing = false,
+  mapName = '',
+  onMapNameChange,
 }: PositioningMapLeftSidebarProps) {
   const [activeTab, setActiveTab] = useState<MapTab>('positioningMap');
   const changeTab = (tab: MapTab) => {
@@ -145,8 +156,8 @@ export function PositioningMapLeftSidebar({
   };
   const [activeChip, setActiveChip] = useState<BlockChip>('selected');
   const [uncheckedIds, setUncheckedIds] = useState<Set<string>>(new Set());
-  const isSavedMapTab = activeTab === 'savedMap';
-  const isRecentChip = activeChip === 'recent';
+  const isSavedMapTab = !isMapEditing && activeTab === 'savedMap';
+  const isRecentChip = !isMapEditing && activeChip === 'recent';
   const hasBlocks = isSavedMapTab
     ? savedMaps.length > 0
     : isRecentChip
@@ -172,69 +183,86 @@ export function PositioningMapLeftSidebar({
         className
       )}
     >
-      <div className="flex w-full flex-col gap-0.75">
-        <div className="flex w-full items-center justify-between py-3">
-          <div className="text-title-1 flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => changeTab('positioningMap')}
-              className={cn(
-                'hover:cursor-pointer',
-                activeTab === 'positioningMap'
-                  ? 'text-foreground-normal'
-                  : 'text-foreground-tetiary'
-              )}
-            >
-              포지셔닝 맵
-            </button>
-            <span className="text-foreground-tetiary">|</span>
-            <button
-              type="button"
-              onClick={() => changeTab('savedMap')}
-              className={cn(
-                'hover:cursor-pointer',
-                activeTab === 'savedMap'
-                  ? 'text-foreground-normal'
-                  : 'text-foreground-tetiary'
-              )}
-            >
-              저장 맵
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="hover:cursor-pointer"
-          >
-            <CloseIcon className="text-foreground-normal size-4" />
-          </button>
+      {isMapEditing ? (
+        <div className="flex w-full items-center justify-between pt-3 pb-2.5">
+          <label className="border-background-tetiary flex flex-1 items-center gap-0.75 border-b pb-0.5">
+            <input
+              value={mapName}
+              onChange={(e) => onMapNameChange?.(e.target.value)}
+              placeholder="맵 이름을 입력해 주세요"
+              className="text-title-1 text-foreground-normal placeholder:text-foreground-tetiary min-w-0 flex-1 bg-transparent outline-none"
+            />
+            <EditPencilLineIcon
+              aria-hidden="true"
+              className="text-foreground-tetiary size-6 shrink-0"
+            />
+          </label>
         </div>
-
-        {activeTab === 'positioningMap' && (
-          <div className="flex w-full items-center gap-2">
-            <ChipButton
-              size="M"
-              selected={activeChip === 'selected'}
-              onClick={() => setActiveChip('selected')}
+      ) : (
+        <div className="flex w-full flex-col gap-0.75">
+          <div className="flex w-full items-center justify-between py-3">
+            <div className="text-title-1 flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => changeTab('positioningMap')}
+                className={cn(
+                  'hover:cursor-pointer',
+                  activeTab === 'positioningMap'
+                    ? 'text-foreground-normal'
+                    : 'text-foreground-tetiary'
+                )}
+              >
+                포지셔닝 맵
+              </button>
+              <span className="text-foreground-tetiary">|</span>
+              <button
+                type="button"
+                onClick={() => changeTab('savedMap')}
+                className={cn(
+                  'hover:cursor-pointer',
+                  activeTab === 'savedMap'
+                    ? 'text-foreground-normal'
+                    : 'text-foreground-tetiary'
+                )}
+              >
+                저장 맵
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="hover:cursor-pointer"
             >
-              선택 블럭
-            </ChipButton>
-            <ChipButton
-              size="M"
-              selected={activeChip === 'recent'}
-              onClick={() => setActiveChip('recent')}
-            >
-              최근 본
-            </ChipButton>
+              <CloseIcon className="text-foreground-normal size-4" />
+            </button>
           </div>
-        )}
 
-        {isSavedMapTab && (
-          <p className="text-body-5 text-foreground-tetiary">
-            총 {savedMaps.length}개
-          </p>
-        )}
-      </div>
+          {activeTab === 'positioningMap' && (
+            <div className="flex w-full items-center gap-2">
+              <ChipButton
+                size="M"
+                selected={activeChip === 'selected'}
+                onClick={() => setActiveChip('selected')}
+              >
+                선택 블럭
+              </ChipButton>
+              <ChipButton
+                size="M"
+                selected={activeChip === 'recent'}
+                onClick={() => setActiveChip('recent')}
+              >
+                최근 본
+              </ChipButton>
+            </div>
+          )}
+
+          {isSavedMapTab && (
+            <p className="text-body-5 text-foreground-tetiary">
+              총 {savedMaps.length}개
+            </p>
+          )}
+        </div>
+      )}
 
       <div
         className={cn(
@@ -272,6 +300,12 @@ export function PositioningMapLeftSidebar({
           <SelectedBlocksEmptyState />
         )}
       </div>
+
+      {isMapEditing && (
+        <p className="text-body-4 text-foreground-secondary-lighter">
+          체크 해제 시, 맵 저장 대상에서 제외됩니다
+        </p>
+      )}
     </div>
   );
 }
