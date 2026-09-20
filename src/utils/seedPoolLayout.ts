@@ -24,7 +24,13 @@ export type SeedPoolLayout = {
   rows: number;
 };
 
-const SIDE: Record<BlockSize, number> = { xs: 1, s: 2, m: 3, l: 5, xl: 8 };
+export const SIDE: Record<BlockSize, number> = {
+  xs: 1,
+  s: 2,
+  m: 3,
+  l: 5,
+  xl: 8,
+};
 
 export type SeedPoolLayoutMode = 'centered' | 'business';
 

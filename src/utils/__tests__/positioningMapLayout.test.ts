@@ -8,8 +8,18 @@ describe('packPositioningMap', () => {
   it('시장성이 높을수록 위(작은 y), LG 기회도가 높을수록 오른쪽(큰 x)에 배치한다', () => {
     const [low, high] = packPositioningMap(
       [
-        { id: 'low', marketabilityScore: 10, lgOpportunityScore: 10 },
-        { id: 'high', marketabilityScore: 90, lgOpportunityScore: 90 },
+        {
+          id: 'low',
+          marketabilityScore: 10,
+          lgOpportunityScore: 10,
+          size: 'm',
+        },
+        {
+          id: 'high',
+          marketabilityScore: 90,
+          lgOpportunityScore: 90,
+          size: 'm',
+        },
       ],
       800,
       600
@@ -24,8 +34,8 @@ describe('packPositioningMap', () => {
     const canvasHeight = 600;
     const [a, b] = packPositioningMap(
       [
-        { id: 'a', marketabilityScore: 50, lgOpportunityScore: 50 },
-        { id: 'b', marketabilityScore: 50, lgOpportunityScore: 50 },
+        { id: 'a', marketabilityScore: 50, lgOpportunityScore: 50, size: 'm' },
+        { id: 'b', marketabilityScore: 50, lgOpportunityScore: 50, size: 'm' },
       ],
       canvasWidth,
       canvasHeight
@@ -40,8 +50,13 @@ describe('packPositioningMap', () => {
   it('좌표는 캔버스 여백 안쪽에 위치한다', () => {
     const placed = packPositioningMap(
       [
-        { id: 'a', marketabilityScore: 0, lgOpportunityScore: 0 },
-        { id: 'b', marketabilityScore: 100, lgOpportunityScore: 100 },
+        { id: 'a', marketabilityScore: 0, lgOpportunityScore: 0, size: 'm' },
+        {
+          id: 'b',
+          marketabilityScore: 100,
+          lgOpportunityScore: 100,
+          size: 'm',
+        },
       ],
       800,
       600

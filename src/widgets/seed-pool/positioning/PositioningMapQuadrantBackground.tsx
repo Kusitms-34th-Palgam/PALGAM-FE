@@ -1,3 +1,4 @@
+import { AXIS_OVERDRAW_PX } from '@/utils/positioningMapLayout';
 import { cn } from '@/utils/cn';
 
 function AxisLabel({
@@ -24,10 +25,16 @@ function AxisLabel({
 export function PositioningMapQuadrantBackground() {
   return (
     <>
-      {/* inset-20(80px)은 positioningMapLayout.ts의 CANVAS_PADDING_PX와 같은 값 —
-      블록이 실제로 배치되는 영역 끝까지만 축이 이어지게 한다 */}
-      <div className="border-background-tetiary-darker absolute top-1/2 right-20 left-20 border-t border-dashed" />
-      <div className="border-background-tetiary-darker absolute top-20 bottom-20 left-1/2 border-l border-dashed" />
+      {/* AXIS_OVERDRAW_PX만큼 콘텐츠 영역 경계 밖으로 더 그린다 — useCanvasPanZoom의 pan
+      범위 clamp가 같은 값을 참조해서, 드래그해도 이 축 밖으로는 안 나가게 한다 */}
+      <div
+        className="border-background-tetiary-darker absolute top-1/2 border-t border-dashed"
+        style={{ left: -AXIS_OVERDRAW_PX, right: -AXIS_OVERDRAW_PX }}
+      />
+      <div
+        className="border-background-tetiary-darker absolute left-1/2 border-l border-dashed"
+        style={{ top: -AXIS_OVERDRAW_PX, bottom: -AXIS_OVERDRAW_PX }}
+      />
 
       <AxisLabel className="top-8 left-1/2 -translate-x-1/2">시장성</AxisLabel>
       <AxisLabel className="top-1/2 right-8 -translate-y-1/2">
