@@ -461,4 +461,83 @@ describe('SeedPoolPage', () => {
       removeButtonsBefore.length + 1
     );
   });
+
+  describe('저장 맵 열람', () => {
+    async function saveMapWithFirstTwoBlocks(
+      user: ReturnType<typeof userEvent.setup>,
+      name: string
+    ) {
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      const blocks = screen.getAllByRole('button', { pressed: false });
+      await user.click(blocks[0]);
+      await user.click(blocks[1]);
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+      await user.type(screen.getByPlaceholderText('내용을 입력하세요'), name);
+      await user.click(screen.getByRole('button', { name: '맵 저장' }));
+    }
+
+    it('저장하면 토스트가 뜨고, 저장 맵 탭에서 "자세히"를 누르면 열람중 표시와 함께 해당 맵이 캔버스에 나타난다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      expect(
+        screen.getByText('[테스트 맵]을 저장했습니다.')
+      ).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+
+      expect(screen.getByText('테스트 맵')).toBeInTheDocument();
+      expect(screen.queryByText('열람중')).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: '자세히' }));
+
+      expect(screen.getByText('열람중')).toBeInTheDocument();
+      // 저장했던 2개 블록만 캔버스에 그려진다 (빈 화면이 아니다)
+      expect(
+        screen
+          .getAllByRole('button')
+          .filter((b) => b.closest('.origin-top-left'))
+      ).toHaveLength(2);
+    });
+
+    it('열람 중인 맵의 블록을 클릭하면 select 상태가 되고 상세 패널이 열린다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+      await user.click(screen.getByRole('button', { name: '자세히' }));
+
+      const [canvasBlock] = screen
+        .getAllByRole('button')
+        .filter((b) => b.closest('.origin-top-left'));
+      await user.click(canvasBlock);
+
+      expect(canvasBlock).toHaveAttribute('aria-current', 'true');
+      expect(
+        screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+      ).toBeInTheDocument();
+    });
+
+    it('탭을 옮기면 열람이 해제되어 열람중 표시가 사라진다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+      await user.click(screen.getByRole('button', { name: '자세히' }));
+
+      await user.click(screen.getByRole('button', { name: '포지셔닝 맵' }));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+
+      expect(screen.queryByText('열람중')).not.toBeInTheDocument();
+    });
+  });
 });

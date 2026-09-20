@@ -52,6 +52,9 @@ const DETAIL_PANEL_RESERVED_WIDTH = 521;
 // 블록 목록 API 응답 예시의 기본 페이지 크기(size: 20)에 맞춘 값
 const LIST_PAGE_SIZE = 20;
 
+// 저장된 맵 — 목록 표시용 정보 + 캔버스에 다시 그릴 블록 id(배치는 시드 점수로 재계산되는 순수 함수라 저장하지 않는다)
+type SavedMap = SavedMapItem & { seedIds: string[] };
+
 // 저장 완료 토스트 자동 숨김 시간
 const SAVE_TOAST_DURATION_MS = 3000;
 
@@ -93,7 +96,9 @@ export function SeedPoolPage() {
   // 사이드바에서 체크 해제한(저장 제외) 블록 id — 저장 시 대상에서 뺀다
   const [uncheckedIds, setUncheckedIds] = useState<Set<string>>(new Set());
   // ponytail: 맵 저장 API 미구현 — 로컬 상태로만 보관(새로고침 시 사라짐). API 나오면 mutation 훅으로 교체
-  const [savedMaps, setSavedMaps] = useState<SavedMapItem[]>([]);
+  const [savedMaps, setSavedMaps] = useState<SavedMap[]>([]);
+  // '저장 맵' 탭에서 "자세히"로 열람 중인 맵 id
+  const [viewingMapId, setViewingMapId] = useState<string | null>(null);
   const [saveToastText, setSaveToastText] = useState<string | null>(null);
   const mapRef = useRef<TrendMapHandle>(null);
   const {
@@ -108,6 +113,26 @@ export function SeedPoolPage() {
     startSelecting: startPositioningSelection,
     close: closePositioningPanel,
   } = usePositioningMapPanel();
+
+  const viewingMap =
+    isPositioningPanelOpen &&
+    !isPositioningMapCreated &&
+    positioningMapTab === 'savedMap'
+      ? savedMaps.find((map) => map.id === viewingMapId)
+      : undefined;
+  // 저장 완료 직후이거나 저장 맵을 열람 중일 때 — 캔버스 블록 클릭(상세 패널)이 동작한다
+  const isPositioningCanvasInteractive =
+    bottomBarMode === 'mapEditAddBlock' || viewingMap !== undefined;
+  const savedMapItems: SavedMapItem[] = savedMaps.map(
+    ({ seedIds: _seedIds, ...item }) => ({
+      ...item,
+      selected: item.id === viewingMap?.id,
+      onDetailClick: () => {
+        setViewingMapId(item.id);
+        setSelectedSeedId(null);
+      },
+    })
+  );
 
   useEffect(() => {
     if (!saveToastText) return;
@@ -136,6 +161,7 @@ export function SeedPoolPage() {
               .map((seed) => seed.name),
           ])
         ) as SavedMapItem['signalsByProperty'],
+        seedIds: savedSeeds.map((seed) => seed.id),
       },
       ...prev,
     ]);
@@ -290,11 +316,16 @@ export function SeedPoolPage() {
             signalPath="/seed-pool"
             onClose={() => {
               setSelectedSeedId(null);
+              setViewingMapId(null);
               closePositioningPanel();
             }}
-            onTabChange={handlePositioningTabChange}
+            onTabChange={(tab) => {
+              handlePositioningTabChange(tab);
+              setSelectedSeedId(null);
+              setViewingMapId(null);
+            }}
             onStartSelecting={startPositioningSelection}
-            savedMaps={savedMaps}
+            savedMaps={savedMapItems}
             isMapEditing={isPositioningMapCreated}
             isMapSaved={bottomBarMode === 'mapEditAddBlock'}
             mapName={mapName}
@@ -317,23 +348,27 @@ export function SeedPoolPage() {
               key={
                 isPositioningMapCreated
                   ? 'positioningMapCanvas'
-                  : isPositioningPanelOpen && positioningMapTab === 'savedMap'
-                    ? 'positioningMapEmpty'
-                    : viewType === 'list'
-                      ? 'list'
-                      : `trendMap-${view?.unit.id ?? 'all'}`
+                  : viewingMap
+                    ? `positioningMapView-${viewingMap.id}`
+                    : isPositioningPanelOpen && positioningMapTab === 'savedMap'
+                      ? 'positioningMapEmpty'
+                      : viewType === 'list'
+                        ? 'list'
+                        : `trendMap-${view?.unit.id ?? 'all'}`
               }
               className={cn(
                 'absolute inset-0 animate-[seed-pool-fade-in_150ms_ease-out]',
                 viewType === 'list' && 'bg-background-normal'
               )}
             >
-              {isPositioningMapCreated ? (
+              {isPositioningMapCreated || viewingMap ? (
                 <PositioningMapCanvas
                   seeds={SEED_POOL_MOCK_SEEDS.filter((seed) =>
-                    selectedBlockIds.has(seed.id)
+                    viewingMap
+                      ? viewingMap.seedIds.includes(seed.id)
+                      : selectedBlockIds.has(seed.id)
                   )}
-                  {...(bottomBarMode === 'mapEditAddBlock' && {
+                  {...(isPositioningCanvasInteractive && {
                     selectedSeedId,
                     onSeedClick: setSelectedSeedId,
                     onEmptyClick: () => setSelectedSeedId(null),
@@ -445,9 +480,13 @@ export function SeedPoolPage() {
               ref={bottomBarRef}
               onModeChange={(mode) => {
                 // 포지셔닝 맵으로 전환하면 트렌드맵 우측에 떠있던 패널들을 닫는다
-                // 이 콜백은 매 렌더 다시 불린다 — 저장 완료(mapEditAddBlock)에서는 캔버스 블록 선택을
-                // 유지해야 하므로 여기서 지우지 않는다
-                if (mode !== 'view' && mode !== 'mapEditAddBlock') {
+                // 이 콜백은 매 렌더 다시 불린다 — 저장 완료(mapEditAddBlock)·저장 맵 열람 중에는
+                // 캔버스 블록 선택을 유지해야 하므로 여기서 지우지 않는다
+                if (
+                  mode !== 'view' &&
+                  mode !== 'mapEditAddBlock' &&
+                  !viewingMap
+                ) {
                   setSelectedSeedId(null);
                   closeAllPanels();
                 }
@@ -508,7 +547,7 @@ export function SeedPoolPage() {
                 // (overflow-y가 왼쪽 팝오버를 자르지만 포지셔닝 맵에선 합의된 트레이드오프 — 트렌드맵 패널엔 걸지 않는다).
                 // 캔버스 안내 문구(z-10)·축 라벨보다 항상 위에 오도록 z-30을 명시한다(토스트 z-40이 그 위)
                 className={
-                  isPositioningMapCreated
+                  isPositioningPanelOpen
                     ? 'absolute top-4.5 right-5 z-30 max-h-[calc(100%-36px)] overflow-y-auto'
                     : 'absolute top-8 right-5 max-h-[calc(100%-144px)]'
                 }
