@@ -45,6 +45,15 @@ export function SideFilter({
     if (selectionTab) setActiveTab(selectionTab);
   }
 
+  // 탭은 뷰 모드다 — 다른 탭으로 넘어가면 이전 탭의 선택을 해제해 화면과 URL이 어긋나지 않게 한다
+  const selectTab = (tab: SideFilterTab) => {
+    setActiveTab(tab);
+    if (tab === 'category' && selectedMegatrendId)
+      onMegatrendChange?.(undefined);
+    if (tab === 'megatrend' && selectedCategoryId)
+      onCategoryChange?.(undefined);
+  };
+
   // 사업부·메가트렌드 모두 단일 선택 — 다른 항목을 켜면 URL 값이 그대로 교체된다
   const toggleCategory = (categoryId: BusinessDivision, next: boolean) =>
     onCategoryChange?.(next ? categoryId : undefined);
@@ -71,14 +80,14 @@ export function SideFilter({
           <ChipButton
             size="XS"
             selected={activeTab === 'category'}
-            onClick={() => setActiveTab('category')}
+            onClick={() => selectTab('category')}
           >
             사업부
           </ChipButton>
           <ChipButton
             size="XS"
             selected={activeTab === 'megatrend'}
-            onClick={() => setActiveTab('megatrend')}
+            onClick={() => selectTab('megatrend')}
           >
             메가트렌드
           </ChipButton>

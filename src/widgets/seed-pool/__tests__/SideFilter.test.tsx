@@ -88,22 +88,49 @@ describe('SideFilter', () => {
     expect(handleMegatrendChange).toHaveBeenLastCalledWith(undefined);
   });
 
-  it('메가트렌드를 눌러도 사업부 선택은 바뀌지 않는다', async () => {
+  it('다른 탭으로 전환하면 이전 탭의 선택이 해제 요청된다', async () => {
     const user = userEvent.setup();
     const handleCategoryChange = vi.fn();
-    render(
+    const handleMegatrendChange = vi.fn();
+    const { rerender } = render(
       <SideFilter
         selectedCategoryId="KITCHEN_SOLUTION"
         onCategoryChange={handleCategoryChange}
+        onMegatrendChange={handleMegatrendChange}
       />
     );
 
     await user.click(screen.getByRole('button', { name: '메가트렌드' }));
-    await user.click(getCheckboxByLabel('메가트렌드1'));
+    expect(handleCategoryChange).toHaveBeenLastCalledWith(undefined);
+    expect(handleMegatrendChange).not.toHaveBeenCalled();
+
+    rerender(
+      <SideFilter
+        selectedMegatrendId="megatrend-1"
+        onCategoryChange={handleCategoryChange}
+        onMegatrendChange={handleMegatrendChange}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: '사업부' }));
+    expect(handleMegatrendChange).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('선택이 없을 때 탭을 전환해도 해제 요청은 발생하지 않는다', async () => {
+    const user = userEvent.setup();
+    const handleCategoryChange = vi.fn();
+    const handleMegatrendChange = vi.fn();
+    render(
+      <SideFilter
+        onCategoryChange={handleCategoryChange}
+        onMegatrendChange={handleMegatrendChange}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: '메가트렌드' }));
     await user.click(screen.getByRole('button', { name: '사업부' }));
 
     expect(handleCategoryChange).not.toHaveBeenCalled();
-    expect(getCheckboxByLabel('키친솔루션사업부')).toBeChecked();
+    expect(handleMegatrendChange).not.toHaveBeenCalled();
   });
 
   it('counts로 메가트렌드 id에 값을 주면 해당 항목에만 뱃지가 표시된다', async () => {

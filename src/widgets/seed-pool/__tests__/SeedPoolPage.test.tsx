@@ -145,6 +145,16 @@ describe('SeedPoolPage', () => {
     expect(router.state.location.search).toEqual({ cat: 'LIVING_SOLUTION' });
   });
 
+  it('mt가 선택된 채 사업부 탭으로 전환하면 mt가 URL에서 해제된다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage('/seed-pool?mt=megatrend-1');
+
+    await user.click(await screen.findByRole('button', { name: '사업부' }));
+
+    expect(router.state.location.search).toEqual({});
+    expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
+  });
+
   it('mt가 담긴 URL로 진입하면 해당 메가트렌드가 체크된 상태로 렌더된다', async () => {
     renderSeedPoolPage('/seed-pool?mt=megatrend-4');
 
