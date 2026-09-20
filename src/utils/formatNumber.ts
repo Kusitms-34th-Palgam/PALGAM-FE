@@ -13,3 +13,8 @@ export function formatPercent(value: number, signed = false): string {
   const rounded = Number(value.toFixed(2));
   return `${signed && rounded > 0 ? '+' : ''}${rounded}%`;
 }
+
+// 성장률 변화용 퍼센트포인트. 5.7 → "+5.7%p", -1.4 → "-1.4%p", 0 → "0%p"
+export function formatPercentPoint(value: number): string {
+  return `${formatPercent(value, true)}p`;
+}

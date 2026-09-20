@@ -34,6 +34,21 @@ const defaultProps = {
   comments: [],
 };
 
+const marketDetail = {
+  score: 77.5,
+  growthTrendLabel: '급가속',
+  growthRateChangePp: 5.7,
+  series: [
+    { year: 2024, value: 1330, unit: '억원' as const },
+    { year: 2025, value: 1500, unit: '억원' as const },
+  ],
+  scopeType: 'adjacent' as const,
+  scopeLabel: '인접 시장 참고',
+  geography: '글로벌',
+  currency: 'USD',
+  baseYear: 2025,
+};
+
 describe('InformationRightSidebar', () => {
   it('기본 props로 렌더 시 title, 고정 카드 제목, 조사 우선 순위가 화면에 표시된다', () => {
     render(<InformationRightSidebar {...defaultProps} />);
@@ -96,20 +111,20 @@ describe('InformationRightSidebar', () => {
     expect(screen.getByText('+4.8%')).toBeInTheDocument();
     expect(screen.getByText('미확인')).toBeInTheDocument();
   });
-  it('시장성: 단위가 백만달러면 "$"와 "2.4B"로 나눠 표시한다', () => {
+  it('시장성: 단위가 USD_MILLION이면 "$"와 "2.4B"로 나눠 표시한다', () => {
     render(
       <InformationRightSidebar
         {...defaultProps}
         market={{
           ...defaultProps.market,
-          currentSize: { year: 2025, value: 2400, unit: '백만달러' },
+          currentSize: { year: 2025, value: 2400, unit: 'USD_MILLION' },
         }}
       />
     );
 
     expect(screen.getByText('$')).toBeInTheDocument();
     expect(screen.getByText('2.4B')).toBeInTheDocument();
-    expect(screen.queryByText('백만달러')).not.toBeInTheDocument();
+    expect(screen.queryByText('USD_MILLION')).not.toBeInTheDocument();
   });
 
   it('시장성: 과거 CAGR 값이 있으면 뱃지 대신 부호 있는 %로, 작년 대비 성장률이 null이면 해당 줄을 숨긴다', () => {
@@ -133,6 +148,65 @@ describe('InformationRightSidebar', () => {
     const handleClose = vi.fn();
     render(<InformationRightSidebar {...defaultProps} onClose={handleClose} />);
 
+    await user.click(screen.getByRole('button', { name: '닫기' }));
+
+    expect(handleClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('시장성 상세: marketDetail이 있으면 시장성 카드 헤더가 버튼이고, 없으면 버튼이 아니다', () => {
+    const { rerender } = render(
+      <InformationRightSidebar {...defaultProps} marketDetail={marketDetail} />
+    );
+    expect(screen.getByRole('button', { name: '시장성' })).toBeInTheDocument();
+
+    rerender(<InformationRightSidebar {...defaultProps} />);
+    expect(
+      screen.queryByRole('button', { name: '시장성' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('시장성 상세: 시장성 카드를 누르면 상세 화면으로 바뀌고 기본 화면 요소는 사라진다', async () => {
+    const user = userEvent.setup();
+    render(
+      <InformationRightSidebar {...defaultProps} marketDetail={marketDetail} />
+    );
+
+    await user.click(screen.getByRole('button', { name: '시장성' }));
+
+    expect(
+      screen.getByRole('button', { name: '시장성 상세' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('부분 평가')).toBeInTheDocument();
+    expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
+    expect(screen.queryByText('고객 기회')).not.toBeInTheDocument();
+  });
+
+  it('시장성 상세: 뒤로 버튼을 누르면 기본 화면으로 돌아온다', async () => {
+    const user = userEvent.setup();
+    render(
+      <InformationRightSidebar {...defaultProps} marketDetail={marketDetail} />
+    );
+
+    await user.click(screen.getByRole('button', { name: '시장성' }));
+    await user.click(screen.getByRole('button', { name: '시장성 상세' }));
+
+    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+    expect(screen.getByText('고객 기회')).toBeInTheDocument();
+    expect(screen.queryByText('부분 평가')).not.toBeInTheDocument();
+  });
+
+  it('시장성 상세: 상세 화면의 닫기 버튼도 onClose를 1회 호출한다', async () => {
+    const user = userEvent.setup();
+    const handleClose = vi.fn();
+    render(
+      <InformationRightSidebar
+        {...defaultProps}
+        marketDetail={marketDetail}
+        onClose={handleClose}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: '시장성' }));
     await user.click(screen.getByRole('button', { name: '닫기' }));
 
     expect(handleClose).toHaveBeenCalledTimes(1);

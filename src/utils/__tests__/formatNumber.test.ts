@@ -1,4 +1,8 @@
-import { formatPercent, formatScore } from '@/utils/formatNumber';
+import {
+  formatPercent,
+  formatPercentPoint,
+  formatScore,
+} from '@/utils/formatNumber';
 
 describe('formatScore', () => {
   it('소수 2자리까지 반올림하고 "점"을 붙인다', () => {
@@ -30,5 +34,20 @@ describe('formatPercent', () => {
     expect(formatPercent(4.8, true)).toBe('+4.8%');
     expect(formatPercent(-2, true)).toBe('-2%');
     expect(formatPercent(0, true)).toBe('0%');
+  });
+});
+
+describe('formatPercentPoint', () => {
+  it('양수는 "+"를 붙여 %p로 표시한다', () => {
+    expect(formatPercentPoint(5.7)).toBe('+5.7%p');
+  });
+
+  it('음수는 부호 그대로, 0은 부호 없이 표시한다', () => {
+    expect(formatPercentPoint(-1.4)).toBe('-1.4%p');
+    expect(formatPercentPoint(0)).toBe('0%p');
+  });
+
+  it('소수 2자리까지 반올림한다', () => {
+    expect(formatPercentPoint(5.678)).toBe('+5.68%p');
   });
 });

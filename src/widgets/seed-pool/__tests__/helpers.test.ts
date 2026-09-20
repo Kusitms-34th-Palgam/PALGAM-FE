@@ -1,5 +1,6 @@
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
+import type { BlockMarket } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
@@ -226,18 +227,18 @@ describe('formatMarketSize', () => {
     });
   });
 
-  it('백만달러 1000 이상이면 "$" + 소수 1자리 B로 변환한다', () => {
-    expect(formatMarketSize({ value: 2400, unit: '백만달러' })).toEqual({
+  it('USD_MILLION 1000 이상이면 "$" + 소수 1자리 B로 변환한다', () => {
+    expect(formatMarketSize({ value: 2400, unit: 'USD_MILLION' })).toEqual({
       prefix: '$',
       amount: '2.4B',
     });
-    expect(formatMarketSize({ value: 3000, unit: '백만달러' }).amount).toBe(
+    expect(formatMarketSize({ value: 3000, unit: 'USD_MILLION' }).amount).toBe(
       '3B'
     );
   });
 
-  it('백만달러 1000 미만이면 "$" + M으로 표기한다', () => {
-    expect(formatMarketSize({ value: 850, unit: '백만달러' })).toEqual({
+  it('USD_MILLION 1000 미만이면 "$" + M으로 표기한다', () => {
+    expect(formatMarketSize({ value: 850, unit: 'USD_MILLION' })).toEqual({
       prefix: '$',
       amount: '850M',
     });
@@ -286,5 +287,52 @@ describe('toInformationRightSidebarProps', () => {
     expect(props.customerOpportunity.score).toBeNull();
     expect(props.customerOpportunity.problemExperience).toBeNull();
     expect(props.lgOpportunity.score).toBeNull();
+  });
+
+  it('market이 있으면 시장성 상세용 marketDetail로 매핑한다', () => {
+    const props = toInformationRightSidebarProps(
+      SEED_POOL_MOCK_BLOCK_DETAIL,
+      false
+    );
+
+    expect(props.marketDetail).toEqual({
+      score: 77.5,
+      growthTrendLabel: '급가속',
+      growthRateChangePp: 5.7,
+      series: SEED_POOL_MOCK_BLOCK_DETAIL.market?.series,
+      scopeType: 'adjacent',
+      scopeLabel: '인접 시장 참고',
+      geography: '글로벌',
+      currency: 'USD',
+      baseYear: 2025,
+    });
+  });
+
+  it('market이 null이면 marketDetail은 undefined다', () => {
+    const props = toInformationRightSidebarProps(
+      { ...SEED_POOL_MOCK_BLOCK_DETAIL, market: null },
+      false
+    );
+
+    expect(props.marketDetail).toBeUndefined();
+  });
+
+  it('점수·성장 추이·성장률 변화가 null이면 null 그대로 전달한다', () => {
+    const props = toInformationRightSidebarProps(
+      {
+        ...SEED_POOL_MOCK_BLOCK_DETAIL,
+        market: {
+          ...(SEED_POOL_MOCK_BLOCK_DETAIL.market as BlockMarket),
+          score: null,
+          growthTrendLabel: null,
+          growthRateChangePp: null,
+        },
+      },
+      false
+    );
+
+    expect(props.marketDetail?.score).toBeNull();
+    expect(props.marketDetail?.growthTrendLabel).toBeNull();
+    expect(props.marketDetail?.growthRateChangePp).toBeNull();
   });
 });

@@ -58,20 +58,57 @@ export type CustomerEvidenceItem = {
 export type BlockMarket = {
   score: number | null;
   name: string | null;
-  // GLOBAL, DOMESTIC 등
+  // 지리적 범위: GLOBAL, DOMESTIC 등. scopeType(시드-시장 관계)과 다른 개념
   scope: string;
+  // AI가 조사한 시장 taxonomy 원문
+  taxonomy: string | null;
+  // exact_product, product_family, parent_category 등
+  mappingLevel: string | null;
+  mappingRationale: string | null;
+  scopeType: 'direct' | 'adjacent' | 'unresolved';
+  // 일치하는 시장 / 인접 시장 참고 / 시장 범위 확인 중
+  scopeLabel: string;
+  researchStatus: 'complete' | 'partial' | 'failed';
+  researchStatusReason: string | null;
+  geography: string | null;
+  // ISO-4217 코드
+  currency: string | null;
+  baseYear: number | null;
+  contextMissingReason: string | null;
+  previousSize: MarketSize | null;
+  previousSizeMissingReason: string | null;
   currentSize: MarketSize | null;
+  currentSizeMissingReason: string | null;
   historicalCagr: number | null;
   historicalCagrNote: string | null;
+  // historicalCagr가 있을 때만 값이 있고 3 이상
+  historicalCagrPeriodYears: number | null;
   recentGrowth: number | null;
   recentGrowthPeriod: string | null;
+  recentGrowthMissingReason: string | null;
   forecastCagr: number | null;
+  forecastCagrMissingReason: string | null;
+  // 서버 계산: forecastCagr - recentGrowth. 둘 중 하나라도 없으면 null
+  growthRateChangePp: number | null;
+  growthTrend: MarketGrowthTrend | null;
+  // 급가속, 가속, 유지, 둔화, 급둔화
+  growthTrendLabel: string | null;
+  // RECENT_GROWTH_MISSING, FORECAST_CAGR_MISSING, RECENT_AND_FORECAST_GROWTH_MISSING
+  growthRateChangeUnavailableReason: string | null;
   series: MarketSize[];
   source: MarketSource | null;
+  citations: MarketCitation[];
 };
 
+export type MarketGrowthTrend =
+  | 'SHARPLY_ACCELERATING'
+  | 'ACCELERATING'
+  | 'STEADY'
+  | 'DECELERATING'
+  | 'SHARPLY_DECELERATING';
+
 // 시장 규모 단위 — 백엔드가 내려주는 두 종류
-export type MarketSizeUnit = '억원' | '백만달러';
+export type MarketSizeUnit = '억원' | 'USD_MILLION';
 
 export type MarketSize = {
   year: number;
@@ -82,6 +119,19 @@ export type MarketSize = {
 export type MarketSource = {
   name: string | null;
   url: string | null;
+};
+
+export type MarketCitation = {
+  citedFor:
+    | 'SCOPE_MAPPING'
+    | 'PREVIOUS_SIZE'
+    | 'CURRENT_SIZE'
+    | 'RECENT_GROWTH'
+    | 'HISTORICAL_CAGR'
+    | 'FORECAST_CAGR';
+  sourceName: string;
+  sourceUrl: string;
+  citation: string;
 };
 
 export type LgOpportunity = {

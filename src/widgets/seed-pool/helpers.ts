@@ -41,8 +41,8 @@ export function resolveBusinessView(
   };
 }
 
-// 시장 규모를 화면 표기 조각으로 나눈다. 억원 → 1500 + 억원, 백만달러 → $ + 2.4B(1000 미만은 850M)
-// ponytail: 백만달러 값이 1,000,000(=1T) 이상이어도 B로 표기한다 — 그 규모가 나오면 T 단위를 추가
+// 시장 규모를 화면 표기 조각으로 나눈다. 억원 → 1500 + 억원, USD_MILLION → $ + 2.4B(1000 미만은 850M)
+// ponytail: USD_MILLION 값이 1,000,000(=1T) 이상이어도 B로 표기한다 — 그 규모가 나오면 T 단위를 추가
 export function formatMarketSize({
   value,
   unit,
@@ -89,6 +89,19 @@ export function toInformationRightSidebarProps(
       forecastCagr: market?.forecastCagr ?? null,
       historicalCagr: market?.historicalCagr ?? null,
     },
+    marketDetail: market
+      ? {
+          score: market.score,
+          growthTrendLabel: market.growthTrendLabel,
+          growthRateChangePp: market.growthRateChangePp,
+          series: market.series,
+          scopeType: market.scopeType,
+          scopeLabel: market.scopeLabel,
+          geography: market.geography,
+          currency: market.currency,
+          baseYear: market.baseYear,
+        }
+      : undefined,
     // 4칸 중 해결 가능성은 PRODUCT 축에 대응시킨다 — TECHNOLOGY 축은 이 패널에서 쓰지 않는다
     customerOpportunity: {
       score: customerEvidence?.score ?? null,

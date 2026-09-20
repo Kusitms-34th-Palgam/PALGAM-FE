@@ -6,10 +6,27 @@ const HASHTAGS = ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조
 const PROVISIONAL_SUMMARY =
   '기존 스티머의 불편과 흡착 기능의 효용은 확인됐지만 구매 행동은 추가 검증이 필요합니다.';
 const MARKET = {
-  currentSize: { year: 2025, value: 2400, unit: '백만달러' as const },
+  currentSize: { year: 2025, value: 2400, unit: 'USD_MILLION' as const },
   recentGrowth: 35,
   forecastCagr: 4.8,
   historicalCagr: null,
+};
+const MARKET_DETAIL = {
+  score: 58.33,
+  growthTrendLabel: null,
+  growthRateChangePp: null,
+  series: [
+    { year: 2020, value: 1400, unit: 'USD_MILLION' as const },
+    { year: 2022, value: 1800, unit: 'USD_MILLION' as const },
+    { year: 2025, value: 2400, unit: 'USD_MILLION' as const },
+    { year: 2027, value: 2600, unit: 'USD_MILLION' as const },
+    { year: 2030, value: 3200, unit: 'USD_MILLION' as const },
+  ],
+  scopeType: 'adjacent' as const,
+  scopeLabel: '인접 시장 참고',
+  geography: '글로벌',
+  currency: 'USD',
+  baseYear: 2025,
 };
 const CUSTOMER_OPPORTUNITY = {
   score: 38.88,
@@ -62,6 +79,7 @@ export function InformationRightSidebarShowcase() {
         provisionalSummary={PROVISIONAL_SUMMARY}
         hashtags={HASHTAGS}
         market={MARKET}
+        marketDetail={MARKET_DETAIL}
         customerOpportunity={CUSTOMER_OPPORTUNITY}
         lgOpportunity={LG_OPPORTUNITY}
         commentCount={COMMENTS.length}

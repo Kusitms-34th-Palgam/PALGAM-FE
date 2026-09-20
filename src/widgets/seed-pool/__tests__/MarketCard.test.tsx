@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { MarketCard } from '@/widgets/seed-pool/MarketCard';
 
 const defaultMarket = {
@@ -12,7 +13,7 @@ const getGrowthArrow = () =>
   screen.getByText(/작년 대비/).parentElement?.querySelector('svg');
 
 describe('MarketCard', () => {
-  it('억원 규모는 숫자 + 억원, 백만달러 규모는 $ + 2.4B로 표시된다', () => {
+  it('억원 규모는 숫자 + 억원, USD_MILLION 규모는 $ + 2.4B로 표시된다', () => {
     const { rerender } = render(<MarketCard market={defaultMarket} />);
     expect(screen.getByText('1500')).toBeInTheDocument();
     expect(screen.getByText('억원')).toBeInTheDocument();
@@ -21,7 +22,7 @@ describe('MarketCard', () => {
       <MarketCard
         market={{
           ...defaultMarket,
-          currentSize: { year: 2025, value: 2400, unit: '백만달러' },
+          currentSize: { year: 2025, value: 2400, unit: 'USD_MILLION' },
         }}
       />
     );
@@ -80,5 +81,15 @@ describe('MarketCard', () => {
     rerender(<MarketCard market={{ ...defaultMarket, historicalCagr: 3.2 }} />);
     expect(screen.getByText('+3.2%')).toBeInTheDocument();
     expect(screen.queryByText('미확인')).not.toBeInTheDocument();
+  });
+
+  it('onClick을 주면 헤더가 버튼이 되어 클릭 시 onClick이 1회 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+    render(<MarketCard market={defaultMarket} onClick={handleClick} />);
+
+    await user.click(screen.getByRole('button', { name: '시장성' }));
+
+    expect(handleClick).toHaveBeenCalledTimes(1);
   });
 });

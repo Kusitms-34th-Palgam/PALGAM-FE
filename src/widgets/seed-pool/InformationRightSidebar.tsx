@@ -14,6 +14,7 @@ import {
   type LgOpportunitySummary,
 } from './LgOpportunityCard';
 import { MarketCard, type MarketSummary } from './MarketCard';
+import { MarketDetailPanel, type MarketDetail } from './MarketDetailPanel';
 import { ModalComment, type CommentItem } from './ModalComment';
 import { SingleBadge } from '@/components/SingleBadge';
 
@@ -36,6 +37,8 @@ type InformationRightSidebarProps = {
   provisionalSummary: string | null;
   hashtags: string[];
   market: MarketSummary;
+  /** 주면 시장성 카드를 눌러 시장성 상세 화면으로 전환할 수 있다 */
+  marketDetail?: MarketDetail;
   customerOpportunity: CustomerOpportunitySummary;
   lgOpportunity: LgOpportunitySummary;
   commentCount: number;
@@ -57,6 +60,7 @@ export function InformationRightSidebar({
   provisionalSummary,
   hashtags,
   market,
+  marketDetail,
   customerOpportunity,
   lgOpportunity,
   commentCount,
@@ -71,16 +75,32 @@ export function InformationRightSidebar({
   const isList = variant === 'list';
   const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
   const [commentValue, setCommentValue] = useState('');
+  const [isMarketDetailOpen, setIsMarketDetailOpen] = useState(false);
+
+  const containerClassName = cn(
+    // 같은 우측 패널(BookmarkRightSidebar 등)과 동일한 Figma 그림자 값
+    'bg-background-normal border-border-secondary flex flex-col items-center gap-7 border-l px-5 py-6 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]',
+    isList ? 'h-full w-full justify-between' : 'w-[501px] rounded-lg',
+    className
+  );
+
+  if (isMarketDetailOpen && marketDetail) {
+    return (
+      <div className={containerClassName}>
+        <MarketDetailPanel
+          title={title}
+          hashtags={hashtags}
+          market={market}
+          detail={marketDetail}
+          onBack={() => setIsMarketDetailOpen(false)}
+          onClose={onClose}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div
-      className={cn(
-        // 같은 우측 패널(BookmarkRightSidebar 등)과 동일한 Figma 그림자 값
-        'bg-background-normal border-border-secondary flex flex-col items-center gap-7 border-l px-5 py-6 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]',
-        isList ? 'h-full w-full justify-between' : 'w-[501px] rounded-lg',
-        className
-      )}
-    >
+    <div className={containerClassName}>
       <div className="flex w-full flex-col gap-5">
         <div className="flex w-full flex-col gap-4">
           <div className="flex w-full flex-col gap-2">
@@ -149,7 +169,12 @@ export function InformationRightSidebar({
         </div>
 
         <div className="flex w-full flex-col gap-3">
-          <MarketCard market={market} />
+          <MarketCard
+            market={market}
+            onClick={
+              marketDetail ? () => setIsMarketDetailOpen(true) : undefined
+            }
+          />
           <CustomerOpportunityCard customerOpportunity={customerOpportunity} />
           <LgOpportunityCard lgOpportunity={lgOpportunity} />
         </div>
