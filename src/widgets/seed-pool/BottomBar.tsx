@@ -351,36 +351,6 @@ function MapEditBar({
   );
 }
 
-type MapEditAddBlockBarProps = {
-  mapText: string;
-  onAddBlock: () => void;
-  className?: string;
-};
-
-function MapEditAddBlockBar({
-  mapText,
-  onAddBlock,
-  className,
-}: MapEditAddBlockBarProps) {
-  return (
-    <div className={cn(barClassName, className)}>
-      <BottombatItem
-        icon={<ArrowUndoUpLeftIcon className="size-5" />}
-        text="추가 블록 선택"
-        label="추가 블록 선택"
-        onClick={onAddBlock}
-      />
-      <Divider />
-      <TextField className="flex-1" icon={false} value={mapText} readOnly />
-      <Divider />
-      {/* 맵 저장 API 미구현 — API 나오면 onClick 연결 필요 */}
-      <SolidButton size="M" leftIcon={false} rightIcon={false}>
-        맵 저장
-      </SolidButton>
-    </div>
-  );
-}
-
 type BottomBarProps = {
   /** 상위(SeedPoolPage)가 소유하는 버블 선택 개수. 최대 10개 강제는 버블 클릭 쪽 책임이다. */
   selectedCount: number;
@@ -450,7 +420,6 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       startMapEdit,
       handleViewTypeChange,
       handleSaveMap,
-      handleAddBlock,
     } = useBottomBarMode({
       onViewTypeChange,
       onCreateMap,
@@ -477,15 +446,8 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       );
     }
 
-    if (mode === 'mapEditAddBlock') {
-      return (
-        <MapEditAddBlockBar
-          mapText={mapText}
-          onAddBlock={handleAddBlock}
-          className={className}
-        />
-      );
-    }
+    // 저장 완료 후엔 바 없이 토스트만 보여준다(사이드바 "편집"·뒤로가기로 이어간다)
+    if (mode === 'mapEditAddBlock') return null;
 
     if (mode === 'selection') {
       return (

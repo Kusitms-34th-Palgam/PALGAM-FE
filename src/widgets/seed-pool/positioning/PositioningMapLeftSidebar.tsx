@@ -14,6 +14,7 @@ import { PositioningMap } from './PositioningMap';
 import { RecentEmptyState } from './RecentEmptyState';
 import { SavedMapsEmptyState } from './SavedMapsEmptyState';
 import { SelectedBlocksEmptyState } from './SelectedBlocksEmptyState';
+import { SavedMapHeader } from './SavedMapHeader';
 import { SelectedItemCard } from './SelectedItemCard';
 
 export type MapTab = 'positioningMap' | 'savedMap';
@@ -35,6 +36,8 @@ export type SavedMapItem = { id: string } & Omit<
 type BlockListProps = {
   uncheckedIds: Set<string>;
   onToggle: (id: string) => void;
+  /** 저장 완료 상태에선 체크박스를 숨기고 토글도 막는다 */
+  readOnly?: boolean;
 };
 
 function RecentBlockList({
@@ -64,6 +67,7 @@ function SelectedBlockGroups({
   items,
   uncheckedIds,
   onToggle,
+  readOnly = false,
 }: BlockListProps & { items: SelectedBlockItem[] }) {
   return (
     <>
@@ -100,8 +104,9 @@ function SelectedBlockGroups({
                   hashtags={item.hashtags}
                   score={item.score}
                   scoreColorProperty={item.property}
+                  showCheckbox={!readOnly}
                   checked={!uncheckedIds.has(item.id)}
-                  onClick={() => onToggle(item.id)}
+                  onClick={readOnly ? undefined : () => onToggle(item.id)}
                 />
               ))}
             </div>
@@ -134,6 +139,13 @@ type PositioningMapLeftSidebarProps = {
   mapName?: string;
   /** 사이드바 제목 입력란에서 수정 시 — 하단바(MapEditBar)의 맵 이름을 함께 갱신한다 */
   onMapNameChange?: (value: string) => void;
+  /** 맵 저장 완료 상태 — 체크박스·안내 문구를 숨기고 제목을 읽기 전용 헤더("편집" 버튼 포함)로 바꾼다.
+   * isMapEditing과 함께 true여야 한다. 체크 해제된 블록은 목록에서도 제외한다. */
+  isMapSaved?: boolean;
+  /** 저장 완료 헤더의 "편집" 클릭 */
+  onEditClick?: () => void;
+  /** 체크 해제된 블록 id 집합이 바뀔 때마다 상위에 알린다 — 저장 시 제외 대상 계산에 쓰인다 */
+  onUncheckedIdsChange?: (ids: Set<string>) => void;
 };
 
 export function PositioningMapLeftSidebar({
@@ -148,6 +160,9 @@ export function PositioningMapLeftSidebar({
   isMapEditing = false,
   mapName = '',
   onMapNameChange,
+  isMapSaved = false,
+  onEditClick,
+  onUncheckedIdsChange,
 }: PositioningMapLeftSidebarProps) {
   const [activeTab, setActiveTab] = useState<MapTab>('positioningMap');
   const changeTab = (tab: MapTab) => {
@@ -165,15 +180,14 @@ export function PositioningMapLeftSidebar({
       : selectedBlocks.length > 0;
 
   const toggleChecked = (id: string) => {
-    setUncheckedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
+    const next = new Set(uncheckedIds);
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      next.add(id);
+    }
+    setUncheckedIds(next);
+    onUncheckedIdsChange?.(next);
   };
 
   return (
@@ -183,7 +197,13 @@ export function PositioningMapLeftSidebar({
         className
       )}
     >
-      {isMapEditing ? (
+      {isMapSaved ? (
+        <SavedMapHeader
+          title={mapName}
+          onBack={onClose}
+          onEditClick={onEditClick}
+        />
+      ) : isMapEditing ? (
         <div className="flex w-full items-center justify-between pt-3 pb-2.5">
           <label className="border-background-tetiary flex flex-1 items-center gap-0.75 border-b pb-0.5">
             <input
@@ -289,9 +309,16 @@ export function PositioningMapLeftSidebar({
             />
           ) : (
             <SelectedBlockGroups
-              items={selectedBlocks}
+              items={
+                isMapSaved
+                  ? selectedBlocks.filter(
+                      (block) => !uncheckedIds.has(block.id)
+                    )
+                  : selectedBlocks
+              }
               uncheckedIds={uncheckedIds}
               onToggle={toggleChecked}
+              readOnly={isMapSaved}
             />
           )
         ) : isRecentChip ? (
@@ -301,7 +328,7 @@ export function PositioningMapLeftSidebar({
         )}
       </div>
 
-      {isMapEditing && (
+      {isMapEditing && !isMapSaved && (
         <p className="text-body-4 text-foreground-secondary-lighter">
           체크 해제 시, 맵 저장 대상에서 제외됩니다
         </p>

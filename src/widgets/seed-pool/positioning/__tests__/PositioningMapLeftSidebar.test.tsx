@@ -387,4 +387,83 @@ describe('PositioningMapLeftSidebar', () => {
 
     expect(screen.getByText('42점')).toHaveClass('text-foreground-primary');
   });
+
+  describe('맵 저장 완료 상태(isMapSaved)', () => {
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: '1',
+        title: '자동 커튼 시스템',
+        hashtags: [],
+        score: 82,
+        property: 'EXPANSION',
+      },
+      {
+        id: '2',
+        title: '지능형 교통 시스템',
+        hashtags: [],
+        score: 82,
+        property: 'EXPANSION',
+      },
+    ];
+
+    it('제목이 읽기 전용 텍스트로 나오고 입력란·체크박스·안내 문구는 사라진다', async () => {
+      const { container } = renderSidebar({
+        selectedBlocks: blocks,
+        isMapEditing: true,
+        isMapSaved: true,
+        mapName: '09051230 포지셔닝 맵',
+      });
+
+      expect(
+        await screen.findByText('09051230 포지셔닝 맵')
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('체크 해제 시, 맵 저장 대상에서 제외됩니다')
+      ).not.toBeInTheDocument();
+      // 카드 체크 아이콘(size-5)이 없다
+      expect(container.querySelector('svg.size-5')).toBeNull();
+    });
+
+    it('"편집"·뒤로가기 클릭 시 각각 onEditClick·onClose가 호출된다', async () => {
+      const user = userEvent.setup();
+      const handleEdit = vi.fn();
+      const handleClose = vi.fn();
+      renderSidebar({
+        isMapEditing: true,
+        isMapSaved: true,
+        mapName: '맵',
+        onEditClick: handleEdit,
+        onClose: handleClose,
+      });
+
+      await user.click(await screen.findByRole('button', { name: '편집' }));
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+      expect(handleEdit).toHaveBeenCalledTimes(1);
+      expect(handleClose).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('편집 중 체크 해제하면 onUncheckedIdsChange가 해제된 id 집합으로 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    renderSidebar({
+      selectedBlocks: [
+        {
+          id: '1',
+          title: '자동 커튼 시스템',
+          hashtags: [],
+          score: 82,
+          property: 'EXPANSION',
+        },
+      ],
+      isMapEditing: true,
+      onUncheckedIdsChange: handleChange,
+    });
+
+    await user.click(await screen.findByText('자동 커튼 시스템'));
+
+    expect(handleChange).toHaveBeenLastCalledWith(new Set(['1']));
+  });
 });

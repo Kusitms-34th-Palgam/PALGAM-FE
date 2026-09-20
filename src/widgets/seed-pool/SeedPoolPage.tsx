@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Toast } from '@/components/Toast';
 import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
@@ -13,6 +14,7 @@ import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import type { RecentView } from '@/types/users/recentViews';
 import { cn } from '@/utils/cn';
+import { formatDate } from '@/utils/formatDate';
 import { BookmarkRightSidebar } from './BookmarkRightSidebar';
 import { BottomBar } from './BottomBar';
 import { CommentCardRightSidebar } from './CommentCardRightSidebar';
@@ -34,7 +36,10 @@ import {
 import { InformationRightSidebar } from './InformationRightSidebar';
 import { PositioningMapCanvas } from './positioning/PositioningMapCanvas';
 import { PositioningMapEmptyView } from './positioning/PositioningMapEmptyView';
-import { PositioningMapLeftSidebar } from './positioning/PositioningMapLeftSidebar';
+import {
+  PositioningMapLeftSidebar,
+  type SavedMapItem,
+} from './positioning/PositioningMapLeftSidebar';
 import { SideFilter } from './SideFilter';
 import { TrendMap, type TrendMapHandle } from './TrendMap';
 import { ViewCardRightSidebar } from './ViewCardRightSidebar';
@@ -46,6 +51,9 @@ const DETAIL_PANEL_RESERVED_WIDTH = 521;
 
 // 블록 목록 API 응답 예시의 기본 페이지 크기(size: 20)에 맞춘 값
 const LIST_PAGE_SIZE = 20;
+
+// 저장 완료 토스트 자동 숨김 시간
+const SAVE_TOAST_DURATION_MS = 3000;
 
 // "최근 본" 칩용 — 목데이터 고정값이라 모듈 스코프에서 한 번만 변환한다
 const RECENT_BLOCK_ITEMS = SEED_POOL_MOCK_RECENT_VIEWS.map(toSelectedBlockItem);
@@ -82,6 +90,11 @@ export function SeedPoolPage() {
   // BottomBar(MapEditBar)와 좌측 사이드바 제목 입력란이 함께 편집하는 단일 상태 —
   // 어느 한쪽이 다른 쪽 내부 상태를 ref로 왕복시키면 지연이 생겨 한글 조합이 깨진다
   const [mapName, setMapName] = useState('');
+  // 사이드바에서 체크 해제한(저장 제외) 블록 id — 저장 시 대상에서 뺀다
+  const [uncheckedIds, setUncheckedIds] = useState<Set<string>>(new Set());
+  // ponytail: 맵 저장 API 미구현 — 로컬 상태로만 보관(새로고침 시 사라짐). API 나오면 mutation 훅으로 교체
+  const [savedMaps, setSavedMaps] = useState<SavedMapItem[]>([]);
+  const [saveToastText, setSaveToastText] = useState<string | null>(null);
   const mapRef = useRef<TrendMapHandle>(null);
   const {
     bottomBarRef,
@@ -95,6 +108,39 @@ export function SeedPoolPage() {
     startSelecting: startPositioningSelection,
     close: closePositioningPanel,
   } = usePositioningMapPanel();
+
+  useEffect(() => {
+    if (!saveToastText) return;
+    const timer = setTimeout(
+      () => setSaveToastText(null),
+      SAVE_TOAST_DURATION_MS
+    );
+    return () => clearTimeout(timer);
+  }, [saveToastText]);
+
+  const handleCreateMap = (name: string) => {
+    const savedSeeds = SEED_POOL_MOCK_SEEDS.filter(
+      (seed) => selectedBlockIds.has(seed.id) && !uncheckedIds.has(seed.id)
+    );
+    setSavedMaps((prev) => [
+      {
+        id: crypto.randomUUID(),
+        title: name,
+        date: formatDate(new Date().toLocaleDateString('sv-SE')),
+        signal: savedSeeds.length,
+        signalsByProperty: Object.fromEntries(
+          SEED_POOL_PROPERTY_ORDER.map((property) => [
+            property,
+            savedSeeds
+              .filter((seed) => seed.property === property)
+              .map((seed) => seed.name),
+          ])
+        ) as SavedMapItem['signalsByProperty'],
+      },
+      ...prev,
+    ]);
+    setSaveToastText(`[${name}]을 저장했습니다.`);
+  };
 
   const commentItems = useMemo(
     () =>
@@ -245,9 +291,14 @@ export function SeedPoolPage() {
             onClose={closePositioningPanel}
             onTabChange={handlePositioningTabChange}
             onStartSelecting={startPositioningSelection}
+            savedMaps={savedMaps}
             isMapEditing={isPositioningMapCreated}
+            isMapSaved={bottomBarMode === 'mapEditAddBlock'}
             mapName={mapName}
             onMapNameChange={setMapName}
+            onUncheckedIdsChange={setUncheckedIds}
+            // ponytail: "편집" 동작(편집 모드 재진입) 미정 — 추후 연결
+            onEditClick={() => {}}
           />
         ) : (
           <SideFilter onSelectedIdsChange={setSelectedIds} />
@@ -389,11 +440,19 @@ export function SeedPoolPage() {
                   setSelectedSeedId(null);
                   closeAllPanels();
                 }
+                // 이미 비어 있으면 같은 참조를 반환해야 한다 — 이 콜백은 매 렌더 effect로 다시 불려
+                // 새 Set을 만들면 무한 리렌더가 된다(usePositioningMapPanel과 같은 이유)
+                if (mode === 'view') {
+                  setUncheckedIds((prev) =>
+                    prev.size === 0 ? prev : new Set()
+                  );
+                }
                 setBottomBarMode(mode);
                 handlePositioningModeChange(mode);
               }}
               mapText={mapName}
               onMapTextChange={setMapName}
+              onCreateMap={handleCreateMap}
               className={cn(
                 'absolute bottom-4 left-1/2 -translate-x-1/2',
                 // 저장 맵 탭에서는 바텀바를 숨긴다. unmount 대신 display:none만
@@ -420,6 +479,12 @@ export function SeedPoolPage() {
               isRecentViewPanelOpen={isRecentViewPanelOpen}
               onRecentViewClick={handleRecentViewClick}
             />
+            {saveToastText && (
+              <Toast
+                text={saveToastText}
+                className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2"
+              />
+            )}
             {viewType === 'trendMap' && selectedSeedId && (
               <InformationRightSidebar
                 variant="trendMap"

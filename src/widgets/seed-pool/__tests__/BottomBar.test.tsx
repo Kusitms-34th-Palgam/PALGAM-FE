@@ -509,7 +509,7 @@ describe('BottomBar', () => {
       expect(handleCreateMap).not.toHaveBeenCalled();
     });
 
-    it('텍스트 입력 후 맵 저장 클릭 시 onCreateMap이 입력한 텍스트로 호출되고 MapEditAddBlock 화면으로 전환된다', async () => {
+    it('텍스트 입력 후 맵 저장 클릭 시 onCreateMap이 입력한 텍스트로 호출되고 바가 사라진다', async () => {
       const handleCreateMap = vi.fn();
       const user = userEvent.setup();
       render(
@@ -533,7 +533,10 @@ describe('BottomBar', () => {
 
       expect(handleCreateMap).toHaveBeenCalledTimes(1);
       expect(handleCreateMap).toHaveBeenCalledWith('신규 맵');
-      expect(getBarButtonByLabel('추가 블록 선택')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: '맵 저장' })
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText('트렌드 맵')).not.toBeInTheDocument();
     });
 
     it('MapEdit 화면에서 뒤로가기 클릭 시 BubbleView로 복귀한다', async () => {
@@ -543,54 +546,6 @@ describe('BottomBar', () => {
 
       expect(screen.getByText('트렌드 맵')).toBeInTheDocument();
       expect(screen.getByText('포지셔닝 맵')).toBeInTheDocument();
-    });
-  });
-
-  describe('MapEditAddBlock 화면', () => {
-    it('추가 블록 선택 클릭 시 onClearSelection이 호출되고 Selection 화면으로 복귀한다', async () => {
-      const handleClearSelection = vi.fn();
-      const user = userEvent.setup();
-      const { rerender } = render(
-        <BottomBarHarness
-          selectedCount={3}
-          onClearSelection={handleClearSelection}
-          currentPage={1}
-          totalPages={10}
-          onPageChange={() => {}}
-        />
-      );
-      await user.click(getBarButtonByLabel('포지셔닝 맵'));
-      await user.click(
-        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
-      );
-      const textField = screen.getByPlaceholderText('내용을 입력하세요');
-      await user.type(textField, '신규 맵');
-      await user.click(screen.getByRole('button', { name: '맵 저장' }));
-
-      await user.click(getBarButtonByLabel('추가 블록 선택'));
-
-      expect(handleClearSelection).toHaveBeenCalledTimes(1);
-      // MapEditAddBlock 화면을 벗어나 Selection 화면으로 돌아온다.
-      expect(
-        screen.queryAllByText('추가 블록 선택').find((el) => el.tagName === 'P')
-      ).toBeUndefined();
-      expect(
-        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
-      ).toBeInTheDocument();
-
-      // selectedCount는 상위가 소유하는 controlled prop이라, 컴포넌트가 스스로 0으로
-      // 되돌리지 않는다. onClearSelection에 응답해 상위가 0으로 갱신했다고 가정하고
-      // 카운트 헤더가 사라지는 순수 렌더 분기를 리렌더로 검증한다.
-      rerender(
-        <BottomBarHarness
-          selectedCount={0}
-          onClearSelection={handleClearSelection}
-          currentPage={1}
-          totalPages={10}
-          onPageChange={() => {}}
-        />
-      );
-      expect(screen.queryByText('/10개 선택됨')).not.toBeInTheDocument();
     });
   });
 });
