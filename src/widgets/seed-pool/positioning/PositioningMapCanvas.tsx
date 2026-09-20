@@ -9,6 +9,7 @@ import {
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import { cn } from '@/utils/cn';
 import { Block } from '@/widgets/seed-pool/Block';
+import { PositioningMapCaption } from './PositioningMapCaption';
 import { PositioningMapQuadrantBackground } from './PositioningMapQuadrantBackground';
 
 type PositioningMapCanvasProps = {
@@ -109,6 +110,7 @@ export function PositioningMapCanvas({
           })}
         </div>
       </div>
+      <PositioningMapCaption position="top" />
     </div>
   );
 }

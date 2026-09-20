@@ -1,4 +1,5 @@
 import { cn } from '@/utils/cn';
+import { PositioningMapCaption } from './PositioningMapCaption';
 import { PositioningMapQuadrantBackground } from './PositioningMapQuadrantBackground';
 
 type PositioningMapEmptyViewProps = {
@@ -13,6 +14,7 @@ export function PositioningMapEmptyView({
   return (
     <div className={cn('relative h-full w-full overflow-hidden', className)}>
       <PositioningMapQuadrantBackground />
+      <PositioningMapCaption position="bottom" />
     </div>
   );
 }
