@@ -18,8 +18,6 @@ import { CommentCardRightSidebarShowcase } from '@/widgets/playground/CommentCar
 import { CommentFieldShowcase } from '@/widgets/playground/CommentFieldShowcase';
 import { CumulativeTrendShowcase } from '@/widgets/playground/CumulativeTrendShowcase';
 import { DialogShowcase } from '@/widgets/playground/DialogShowcase';
-import { FilterBarShowcase } from '@/widgets/playground/FilterBarShowcase';
-import { FilterChipShowcase } from '@/widgets/playground/FilterChipShowcase';
 import { FilterItemShowcase } from '@/widgets/playground/FilterItemShowcase';
 import { HeatmapItemShowcase } from '@/widgets/playground/HeatmapItemShowcase';
 import { HoverInformationShowcase } from '@/widgets/playground/HoverInformationShowcase';
@@ -81,12 +79,6 @@ export function PlaygroundPage() {
       </PlaygroundSection>
       <PlaygroundSection title="CheckboxGroup">
         <CheckboxGroupShowcase />
-      </PlaygroundSection>
-      <PlaygroundSection title="FilterChip">
-        <FilterChipShowcase />
-      </PlaygroundSection>
-      <PlaygroundSection title="FilterBar">
-        <FilterBarShowcase />
       </PlaygroundSection>
       <PlaygroundSection title="SelectedItemCard">
         <SelectedItemCardShowcase />

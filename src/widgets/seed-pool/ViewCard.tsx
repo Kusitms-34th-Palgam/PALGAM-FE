@@ -1,10 +1,10 @@
 import { IconButton } from '@/components/IconButton';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
 import { SingleBadge } from '@/components/SingleBadge';
 
 export type ViewCardProps = {
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
   title: string;
   hashtags: string[];
   score: number;
@@ -15,7 +15,7 @@ export type ViewCardProps = {
 };
 
 export function ViewCard({
-  property,
+  businessDivision,
   title,
   hashtags,
   score,
@@ -32,7 +32,7 @@ export function ViewCard({
       )}
     >
       <div className="flex w-full items-center justify-between">
-        <SingleBadge property={property} size="S" />
+        <SingleBadge businessDivision={businessDivision} size="S" />
         <IconButton
           selected={bookmarked}
           onClick={onIconClick}

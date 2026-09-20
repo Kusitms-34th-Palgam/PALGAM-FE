@@ -131,7 +131,7 @@ export function PositioningMapCanvas({
                 style={{ left: placed.x, top: placed.y }}
               >
                 <Block
-                  property={seed.property}
+                  businessDivision={seed.businessDivision}
                   size={scoreToBlockSize(seed.score)}
                   score={seed.score}
                   item={seed.name}

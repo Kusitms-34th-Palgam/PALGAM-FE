@@ -97,7 +97,7 @@ describe('SideFilter', () => {
     await user.click(getCheckboxByLabel('리빙솔루션사업부'));
 
     expect(handleSelectedIdsChange).toHaveBeenLastCalledWith([
-      'living-solution',
+      'LIVING_SOLUTION',
     ]);
   });
 });

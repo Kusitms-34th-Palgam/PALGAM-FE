@@ -9,9 +9,8 @@ function makeSeed(over: Partial<Seed>): Seed {
     id: 'x',
     name: '트렌드',
     score: 40,
-    category: 'kitchen-solution',
     product: '건조기',
-    property: 'FUTURE',
+    businessDivision: 'KITCHEN_SOLUTION',
     ...over,
   };
 }
@@ -90,47 +89,6 @@ describe('TrendMap', () => {
           makeSeed({ id: 'c', product: '정수기' }),
         ]}
         visibleProducts={['냉장고']}
-      />
-    );
-
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(container.querySelectorAll('div[hidden]')).toHaveLength(2);
-  });
-
-  it('visibleProperties에 없는 property의 블록은 접근 트리에서 숨긴다 (DOM에는 남음)', () => {
-    const { container } = render(
-      <TrendMap
-        seeds={[
-          makeSeed({ id: 'a', property: 'FUTURE' }),
-          makeSeed({ id: 'b', property: 'INNOVATION' }),
-          makeSeed({ id: 'c', property: 'INNOVATION' }),
-        ]}
-        visibleProperties={['FUTURE']}
-      />
-    );
-
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(container.querySelectorAll('div[hidden]')).toHaveLength(2);
-  });
-
-  it('visibleProducts·visibleProperties를 함께 주면 둘 중 하나라도 안 맞는 블록은 숨긴다', () => {
-    const { container } = render(
-      <TrendMap
-        seeds={[
-          makeSeed({ id: 'match', product: '냉장고', property: 'FUTURE' }),
-          makeSeed({
-            id: 'wrong-product',
-            product: '정수기',
-            property: 'FUTURE',
-          }),
-          makeSeed({
-            id: 'wrong-property',
-            product: '냉장고',
-            property: 'INNOVATION',
-          }),
-        ]}
-        visibleProducts={['냉장고']}
-        visibleProperties={['FUTURE']}
       />
     );
 

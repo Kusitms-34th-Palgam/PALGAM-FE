@@ -1,28 +1,28 @@
 import { MenuItem } from '@/components/MenuItem';
-import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
+import { BUSINESS_DIVISION_LABELS } from '@/types/businessDivision';
 import {
-  SEED_POOL_PROPERTY_ORDER,
-  SEED_POOL_PROPERTY_STYLE,
-} from '@/constants/seedPoolPropertyStyle';
+  BUSINESS_DIVISION_ORDER,
+  BUSINESS_DIVISION_STYLE,
+} from '@/constants/businessDivisionStyle';
 
 export function MenuItemShowcase() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        {SEED_POOL_PROPERTY_ORDER.map((property) => (
+        {BUSINESS_DIVISION_ORDER.map((businessDivision) => (
           <MenuItem
-            key={property}
-            label={SEED_POOL_PROPERTY_LABEL[property]}
-            indicatorClassName={SEED_POOL_PROPERTY_STYLE[property].base}
+            key={businessDivision}
+            label={BUSINESS_DIVISION_LABELS[businessDivision]}
+            indicatorClassName={BUSINESS_DIVISION_STYLE[businessDivision].base}
           />
         ))}
       </div>
       <div className="flex items-center gap-2">
-        {SEED_POOL_PROPERTY_ORDER.map((property) => (
+        {BUSINESS_DIVISION_ORDER.map((businessDivision) => (
           <MenuItem
-            key={property}
-            label={SEED_POOL_PROPERTY_LABEL[property]}
-            indicatorClassName={SEED_POOL_PROPERTY_STYLE[property].base}
+            key={businessDivision}
+            label={BUSINESS_DIVISION_LABELS[businessDivision]}
+            indicatorClassName={BUSINESS_DIVISION_STYLE[businessDivision].base}
             selected
           />
         ))}

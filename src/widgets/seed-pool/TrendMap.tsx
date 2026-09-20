@@ -8,7 +8,6 @@ import {
   type Ref,
 } from 'react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import {
@@ -35,8 +34,6 @@ type TrendMapProps = {
   frame?: TrendMapFrame;
   /** null/미전달이면 전부 표시. 배열이면 product가 목록에 없는 블록을 그 자리에서 숨긴다 */
   visibleProducts?: string[] | null;
-  /** null/미전달이면 전부 표시. 배열이면 property가 목록에 없는 블록을 그 자리에서 숨긴다 */
-  visibleProperties?: SeedPoolProperty[] | null;
   /** 상세 패널에 표시 중인 블록 id (§7.5) */
   selectedSeedId?: string | null;
   /** 포지셔닝 맵 선택 중인 블록 id 집합 — 있으면 해당 블록에 checked 표시 */
@@ -56,7 +53,6 @@ export function TrendMap({
   layoutMode = 'centered',
   frame,
   visibleProducts,
-  visibleProperties,
   selectedSeedId,
   checkedIds,
   onSeedClick,
@@ -159,10 +155,8 @@ export function TrendMap({
                     : { duration: 0 },
                 }}
                 hidden={
-                  (visibleProducts != null &&
-                    !visibleProducts.includes(seed.product)) ||
-                  (visibleProperties != null &&
-                    !visibleProperties.includes(seed.property))
+                  visibleProducts != null &&
+                  !visibleProducts.includes(seed.product)
                 }
                 className="absolute"
                 style={{
@@ -171,7 +165,7 @@ export function TrendMap({
                 }}
               >
                 <Block
-                  property={seed.property}
+                  businessDivision={seed.businessDivision}
                   size={block.size}
                   score={seed.score}
                   item={seed.name}

@@ -1,9 +1,9 @@
-import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
+import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { RankingsResponse } from '@/types/dashboard/rankings';
 import type { TopSignalsResponse } from '@/types/dashboard/topSignals';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import type {
   CategoryHeatmapData,
   HeatmapCell,
@@ -29,10 +29,10 @@ export function toSeedWatchListItems(
   items: TopSignalsResponse['data']['items']
 ): SeedWatchListItem[] {
   return items.map(
-    ({ rank, title, relationType, overallScore, scoreChange }) => ({
+    ({ rank, title, businessDivision, overallScore, scoreChange }) => ({
       rank,
       title,
-      property: relationType,
+      businessDivision,
       score: overallScore,
       rankChangeDirection:
         scoreChange > 0 ? 'up' : scoreChange < 0 ? 'down' : 'none',
@@ -59,12 +59,13 @@ export function toCumulativeTrendDataPoints(
   return items.map(({ period, categories }) => ({
     label: period,
     values: Object.fromEntries(
-      SEED_POOL_PROPERTY_ORDER.map((property) => [
-        property,
-        categories.find((category) => category.relationType === property)
-          ?.count ?? 0,
+      BUSINESS_DIVISION_ORDER.map((businessDivision) => [
+        businessDivision,
+        categories.find(
+          (category) => category.businessDivision === businessDivision
+        )?.count ?? 0,
       ])
-    ) as Record<SeedPoolProperty, number>,
+    ) as Record<BusinessDivision, number>,
   }));
 }
 

@@ -1,6 +1,6 @@
 import CircleCheckIcon from '@/assets/icons/multicolor/CircleCheckFilled.svg?react';
-import { SEED_POOL_PROPERTY_STYLE } from '@/constants/seedPoolPropertyStyle';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import { BUSINESS_DIVISION_STYLE } from '@/constants/businessDivisionStyle';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
 import { SingleBadge } from '@/components/SingleBadge';
 
@@ -9,9 +9,9 @@ type SelectedItemCardProps = {
   hashtags: string[];
   score: number;
   /** 지정 시 제목 위에 SingleBadge를 표시하고 체크박스를 항상 노출한다 */
-  property?: SeedPoolProperty;
+  businessDivision?: BusinessDivision;
   /** 지정 시 점수 텍스트를 해당 사업부 색으로 표시한다 (배지 표시 여부와 무관) */
-  scoreColorProperty?: SeedPoolProperty;
+  scoreColorDivision?: BusinessDivision;
   /** property가 없을 때만 체크박스 노출 여부를 결정한다 */
   showCheckbox?: boolean;
   checked?: boolean;
@@ -23,15 +23,15 @@ export function SelectedItemCard({
   title,
   hashtags,
   score,
-  property,
-  scoreColorProperty,
+  businessDivision,
+  scoreColorDivision,
   showCheckbox = true,
   checked = true,
   onClick,
   className,
 }: SelectedItemCardProps) {
-  const hasCheckbox = property ? true : showCheckbox;
-  const isUnselected = !!property && !checked;
+  const hasCheckbox = businessDivision ? true : showCheckbox;
+  const isUnselected = !!businessDivision && !checked;
   const Wrapper = onClick ? 'button' : 'div';
 
   return (
@@ -53,8 +53,12 @@ export function SelectedItemCard({
       )}
       <div className="flex min-w-0 flex-1 items-center justify-between">
         <div className="flex min-w-0 flex-col items-start gap-1">
-          {property && (
-            <SingleBadge property={property} size="S" className="h-5" />
+          {businessDivision && (
+            <SingleBadge
+              businessDivision={businessDivision}
+              size="S"
+              className="h-5"
+            />
           )}
           <div className="flex min-w-0 flex-col items-start gap-0.5">
             <p
@@ -84,8 +88,8 @@ export function SelectedItemCard({
         <p
           className={cn(
             'text-title-3 shrink-0',
-            scoreColorProperty
-              ? SEED_POOL_PROPERTY_STYLE[scoreColorProperty].text
+            scoreColorDivision
+              ? BUSINESS_DIVISION_STYLE[scoreColorDivision].text
               : 'text-foreground-primary'
           )}
         >

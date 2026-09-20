@@ -1,12 +1,12 @@
 import CloseIcon from '@/assets/icons/CloseS.svg?react';
 import EditPencilLineIcon from '@/assets/icons/EditPencilLine.svg?react';
 import { ChipButton } from '@/components/ChipButton';
-import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
+import { BUSINESS_DIVISION_LABELS } from '@/types/businessDivision';
 import {
-  SEED_POOL_PROPERTY_ORDER,
-  SEED_POOL_PROPERTY_STYLE,
-} from '@/constants/seedPoolPropertyStyle';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+  BUSINESS_DIVISION_ORDER,
+  BUSINESS_DIVISION_STYLE,
+} from '@/constants/businessDivisionStyle';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
 import type { Link } from '@tanstack/react-router';
 import { useState, type ComponentProps } from 'react';
@@ -25,7 +25,7 @@ export type SelectedBlockItem = {
   title: string;
   hashtags: string[];
   score: number;
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
 };
 
 export type SavedMapItem = { id: string } & Omit<
@@ -53,7 +53,7 @@ function RecentBlockList({
           title={item.title}
           hashtags={item.hashtags}
           score={item.score}
-          property={item.property}
+          businessDivision={item.businessDivision}
           showCheckbox
           checked={!uncheckedIds.has(item.id)}
           onClick={() => onToggle(item.id)}
@@ -71,13 +71,15 @@ function SelectedBlockGroups({
 }: BlockListProps & { items: SelectedBlockItem[] }) {
   return (
     <>
-      {SEED_POOL_PROPERTY_ORDER.map((property) => {
-        const groupItems = items.filter((block) => block.property === property);
+      {BUSINESS_DIVISION_ORDER.map((businessDivision) => {
+        const groupItems = items.filter(
+          (block) => block.businessDivision === businessDivision
+        );
         if (groupItems.length === 0) return null;
 
         return (
           <div
-            key={property}
+            key={businessDivision}
             className="flex w-full flex-col items-start gap-2"
           >
             <div className="flex w-full items-center justify-between px-3">
@@ -85,11 +87,11 @@ function SelectedBlockGroups({
                 <span
                   className={cn(
                     'size-3.75 shrink-0 rounded-xs',
-                    SEED_POOL_PROPERTY_STYLE[property].base
+                    BUSINESS_DIVISION_STYLE[businessDivision].base
                   )}
                 />
                 <p className="text-title-4 text-foreground-normal">
-                  {SEED_POOL_PROPERTY_LABEL[property]}
+                  {BUSINESS_DIVISION_LABELS[businessDivision]}
                 </p>
               </div>
               <p className="text-body-4 text-foreground-tetiary">
@@ -103,7 +105,7 @@ function SelectedBlockGroups({
                   title={item.title}
                   hashtags={item.hashtags}
                   score={item.score}
-                  scoreColorProperty={item.property}
+                  scoreColorDivision={item.businessDivision}
                   showCheckbox={!readOnly}
                   checked={!uncheckedIds.has(item.id)}
                   onClick={readOnly ? undefined : () => onToggle(item.id)}

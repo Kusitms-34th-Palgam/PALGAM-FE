@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Toast } from '@/components/Toast';
-import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
+import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
@@ -10,7 +10,6 @@ import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import type { BlockComment } from '@/types/comments/comments';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import type { RecentView } from '@/types/users/recentViews';
 import { cn } from '@/utils/cn';
@@ -19,10 +18,8 @@ import { BookmarkRightSidebar } from './BookmarkRightSidebar';
 import { BottomBar } from './BottomBar';
 import { CommentCardRightSidebar } from './CommentCardRightSidebar';
 import { ComponentList } from './ComponentList';
-import { FilterBar } from './FilterBar';
 import { Header } from './Header';
 import {
-  countVisibleSeeds,
   filterBlockListItems,
   resolveBusinessView,
   toBookmarkListProps,
@@ -65,9 +62,6 @@ export function SeedPoolPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [viewType, setViewType] = useState<ViewType>('trendMap');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [selectedProperties, setSelectedProperties] = useState<
-    SeedPoolProperty[]
-  >(SEED_POOL_PROPERTY_ORDER);
   const [selectedSeedId, setSelectedSeedId] = useState<string | null>(null);
   const [selectedListItemId, setSelectedListItemId] = useState<number | null>(
     null
@@ -153,14 +147,14 @@ export function SeedPoolPage() {
         title: name,
         date: formatDate(new Date().toLocaleDateString('sv-SE')),
         signal: savedSeeds.length,
-        signalsByProperty: Object.fromEntries(
-          SEED_POOL_PROPERTY_ORDER.map((property) => [
-            property,
+        signalsByDivision: Object.fromEntries(
+          BUSINESS_DIVISION_ORDER.map((businessDivision) => [
+            businessDivision,
             savedSeeds
-              .filter((seed) => seed.property === property)
+              .filter((seed) => seed.businessDivision === businessDivision)
               .map((seed) => seed.name),
           ])
-        ) as SavedMapItem['signalsByProperty'],
+        ) as SavedMapItem['signalsByDivision'],
         seedIds: savedSeeds.map((seed) => seed.id),
       },
       ...prev,
@@ -246,14 +240,10 @@ export function SeedPoolPage() {
     () => resolveBusinessView(selectedIds, SEED_POOL_MOCK_SEEDS),
     [selectedIds]
   );
-  const visibleCount = useMemo(
-    () => (view ? countVisibleSeeds(view.seeds, selectedProperties) : 0),
-    [view, selectedProperties]
-  );
 
-  // 사업부·상단 필터가 바뀌면 이전 필터 기준으로 보던 페이지가 아니라 1페이지부터 보여준다.
+  // 사업부가 바뀌면 이전 사업부 기준으로 보던 페이지가 아니라 1페이지부터 보여준다.
   // (렌더 중 상태 조정 패턴 — effect로 setState하면 리렌더가 한 번 더 발생한다)
-  const filterKey = `${view?.unit.id ?? 'all'}|${selectedProperties.join(',')}`;
+  const filterKey = view?.unit.id ?? 'all';
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
   if (prevFilterKey !== filterKey) {
     setPrevFilterKey(filterKey);
@@ -261,26 +251,19 @@ export function SeedPoolPage() {
   }
 
   const activeSeeds = view ? view.seeds : SEED_POOL_MOCK_SEEDS;
-  // 선택한 블록이 필터로 숨겨지면(사업부 변경·property 해제) 안 보이는 블록의 상세 패널이
+  // 선택한 블록이 사업부 변경으로 숨겨지면 안 보이는 블록의 상세 패널이
   // 계속 떠 있지 않게 선택을 해제한다
   if (
     selectedSeedId != null &&
-    !activeSeeds.some(
-      (seed) =>
-        seed.id === selectedSeedId && selectedProperties.includes(seed.property)
-    )
+    !activeSeeds.some((seed) => seed.id === selectedSeedId)
   ) {
     setSelectedSeedId(null);
   }
 
   const filteredListItems = useMemo(
     () =>
-      filterBlockListItems(
-        SEED_POOL_MOCK_BLOCK_LIST,
-        selectedProperties,
-        view?.unit.id ?? null
-      ),
-    [selectedProperties, view]
+      filterBlockListItems(SEED_POOL_MOCK_BLOCK_LIST, view?.unit.id ?? null),
+    [view]
   );
   const totalPages = Math.max(
     Math.ceil(filteredListItems.length / LIST_PAGE_SIZE),
@@ -415,9 +398,8 @@ export function SeedPoolPage() {
                   frame={{
                     label: view.unit.label,
                     products: [],
-                    count: visibleCount,
+                    count: view.seeds.length,
                   }}
-                  visibleProperties={selectedProperties}
                   selectedSeedId={selectedSeedId}
                   checkedIds={selectedBlockIds}
                   centerOnClick={!isPositioningPanelOpen}
@@ -439,7 +421,6 @@ export function SeedPoolPage() {
                 <TrendMap
                   ref={mapRef}
                   seeds={activeSeeds}
-                  visibleProperties={selectedProperties}
                   selectedSeedId={selectedSeedId}
                   checkedIds={selectedBlockIds}
                   centerOnClick={!isPositioningPanelOpen}
@@ -459,25 +440,6 @@ export function SeedPoolPage() {
                 />
               )}
             </div>
-            {!isPositioningPanelOpen && (
-              <FilterBar
-                // 생김새(패딩/gap/정렬/배경)는 FilterBar의 variant가 맡는다 — 여기서는 위치만 지정.
-                // 리스트는 목록 컨테이너와 같은 좌우 인셋(닫힘 160px/열림 66px)을 공유한다 — 위 px-40/px-16.5와 동일한 근거.
-                variant={viewType === 'list' ? 'list' : 'trendMap'}
-                className={cn(
-                  'absolute top-0',
-                  viewType === 'list'
-                    ? selectedListItemId != null ||
-                      isCommentPanelOpen ||
-                      isBookmarkPanelOpen ||
-                      isRecentViewPanelOpen
-                      ? 'right-16.5 left-16.5'
-                      : 'right-40 left-40'
-                    : 'left-0'
-                )}
-                onSelectedPropertiesChange={setSelectedProperties}
-              />
-            )}
             <BottomBar
               ref={bottomBarRef}
               onModeChange={(mode) => {

@@ -1,41 +1,43 @@
 import { render, screen } from '@testing-library/react';
-import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
-import { SEED_POOL_PROPERTY_ORDER } from '@/constants/seedPoolPropertyStyle';
+import { BUSINESS_DIVISION_LABELS } from '@/types/businessDivision';
+import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import { MenuItemShowcase } from '@/widgets/playground/MenuItemShowcase';
 
 describe('MenuItemShowcase', () => {
-  it('비선택 행에 SEED_POOL_PROPERTY_ORDER 순서대로 라벨이 렌더링된다', () => {
+  it('비선택 행에 BUSINESS_DIVISION_ORDER 순서대로 라벨이 렌더링된다', () => {
     render(<MenuItemShowcase />);
     const buttons = screen.getAllByRole('button');
-    const unselectedRow = buttons.slice(0, SEED_POOL_PROPERTY_ORDER.length);
+    const unselectedRow = buttons.slice(0, BUSINESS_DIVISION_ORDER.length);
 
     unselectedRow.forEach((button, index) => {
       expect(button).toHaveTextContent(
-        SEED_POOL_PROPERTY_LABEL[SEED_POOL_PROPERTY_ORDER[index]]
+        BUSINESS_DIVISION_LABELS[BUSINESS_DIVISION_ORDER[index]]
       );
     });
   });
 
-  it('각 property의 indicator가 SEED_POOL_PROPERTY_STYLE의 base 색상 클래스를 갖는다', () => {
+  it('각 property의 indicator가 BUSINESS_DIVISION_STYLE의 base 색상 클래스를 갖는다', () => {
     render(<MenuItemShowcase />);
     const buttons = screen.getAllByRole('button');
     const expectedIndicatorClassName: Record<string, string> = {
-      FUTURE: 'bg-background-pink',
-      INNOVATION: 'bg-background-green',
-      EXPANSION: 'bg-background-blue',
-      STABLE: 'bg-background-yellow',
+      KITCHEN_SOLUTION: 'bg-background-pink',
+      LIVING_SOLUTION: 'bg-background-green',
+      COMPONENT_SOLUTION: 'bg-background-blue',
+      BUILTIN_COOKING: 'bg-background-yellow',
     };
 
-    SEED_POOL_PROPERTY_ORDER.forEach((property, index) => {
+    BUSINESS_DIVISION_ORDER.forEach((businessDivision, index) => {
       const indicator = buttons[index].querySelector('span');
-      expect(indicator).toHaveClass(expectedIndicatorClassName[property]);
+      expect(indicator).toHaveClass(
+        expectedIndicatorClassName[businessDivision]
+      );
     });
   });
 
   it('비선택 그룹 버튼은 기본 배경색을 갖고 선택 배경색은 갖지 않는다', () => {
     render(<MenuItemShowcase />);
     const buttons = screen.getAllByRole('button');
-    const unselectedRow = buttons.slice(0, SEED_POOL_PROPERTY_ORDER.length);
+    const unselectedRow = buttons.slice(0, BUSINESS_DIVISION_ORDER.length);
 
     unselectedRow.forEach((button) => {
       expect(button).toHaveClass('bg-background-normal');
@@ -46,7 +48,7 @@ describe('MenuItemShowcase', () => {
   it('선택 그룹 버튼은 선택 배경색을 갖는다', () => {
     render(<MenuItemShowcase />);
     const buttons = screen.getAllByRole('button');
-    const selectedRow = buttons.slice(SEED_POOL_PROPERTY_ORDER.length);
+    const selectedRow = buttons.slice(BUSINESS_DIVISION_ORDER.length);
 
     selectedRow.forEach((button) => {
       expect(button).toHaveClass('bg-background-secondary-darker');
@@ -57,11 +59,11 @@ describe('MenuItemShowcase', () => {
     render(<MenuItemShowcase />);
 
     expect(screen.getAllByRole('button')).toHaveLength(
-      SEED_POOL_PROPERTY_ORDER.length * 2
+      BUSINESS_DIVISION_ORDER.length * 2
     );
-    SEED_POOL_PROPERTY_ORDER.forEach((property) => {
+    BUSINESS_DIVISION_ORDER.forEach((businessDivision) => {
       expect(
-        screen.getAllByText(SEED_POOL_PROPERTY_LABEL[property])
+        screen.getAllByText(BUSINESS_DIVISION_LABELS[businessDivision])
       ).toHaveLength(2);
     });
   });

@@ -1,27 +1,27 @@
 import { useId, useState } from 'react';
 import { MenuTrigger } from '@/components/MenuTrigger';
-import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
+import { BUSINESS_DIVISION_LABELS } from '@/types/businessDivision';
 import {
-  SEED_POOL_PROPERTY_ORDER,
-  SEED_POOL_PROPERTY_STYLE,
-} from '@/constants/seedPoolPropertyStyle';
+  BUSINESS_DIVISION_ORDER,
+  BUSINESS_DIVISION_STYLE,
+} from '@/constants/businessDivisionStyle';
 import { useCumulativeTrend } from '@/hooks/queries/dashboard/useCumulativeTrend';
 import type { CumulativeTrendPeriod } from '@/types/dashboard/cumulativeTrend';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
 import { toCumulativeTrendDataPoints } from '@/widgets/home/helpers';
 import { CumulativeTrendSkeleton } from '@/widgets/home/skeleton/CumulativeTrendSkeleton';
 
 export type CumulativeTrendDataPoint = {
   label: string;
-  values: Record<SeedPoolProperty, number>;
+  values: Record<BusinessDivision, number>;
 };
 
 export type CumulativeTrendProps = {
   className?: string;
 };
 
-type BusinessFilter = '전체 사업' | SeedPoolProperty;
+type BusinessFilter = '전체 사업' | BusinessDivision;
 
 type PeriodUnit = '일간' | '주간';
 
@@ -42,23 +42,23 @@ const GRID_LINE_TOP_CLASSES = [
   'top-[246px]',
 ];
 
-const PROPERTY_CHART_COLOR: Record<
-  SeedPoolProperty,
+const DIVISION_CHART_COLOR: Record<
+  BusinessDivision,
   { stroke: string; areaFrom: string }
 > = {
-  FUTURE: {
+  KITCHEN_SOLUTION: {
     stroke: 'var(--color-foreground-pink)',
     areaFrom: 'var(--color-background-pink-lighter)',
   },
-  INNOVATION: {
+  LIVING_SOLUTION: {
     stroke: 'var(--color-foreground-green)',
     areaFrom: 'var(--color-background-green-lighter)',
   },
-  STABLE: {
+  BUILTIN_COOKING: {
     stroke: 'var(--color-foreground-yellow)',
     areaFrom: 'var(--color-background-yellow-lighter)',
   },
-  EXPANSION: {
+  COMPONENT_SOLUTION: {
     stroke: 'var(--color-foreground-blue)',
     areaFrom: 'var(--color-background-blue-lighter)',
   },
@@ -99,10 +99,8 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
     period: PERIOD_UNIT_TO_QUERY_PARAM[periodUnit],
   });
 
-  const visibleProperties: SeedPoolProperty[] =
-    businessFilter === '전체 사업'
-      ? SEED_POOL_PROPERTY_ORDER
-      : [businessFilter];
+  const visibleDivisions: BusinessDivision[] =
+    businessFilter === '전체 사업' ? BUSINESS_DIVISION_ORDER : [businessFilter];
 
   function handlePeriodUnitSelect(label: string) {
     if (label === '일간' || label === '주간') setPeriodUnit(label);
@@ -110,26 +108,26 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
 
   const businessItems = [
     { label: '전체 사업' as const },
-    ...SEED_POOL_PROPERTY_ORDER.map((property) => ({
-      label: SEED_POOL_PROPERTY_LABEL[property],
-      indicatorClassName: SEED_POOL_PROPERTY_STYLE[property].base,
+    ...BUSINESS_DIVISION_ORDER.map((businessDivision) => ({
+      label: BUSINESS_DIVISION_LABELS[businessDivision],
+      indicatorClassName: BUSINESS_DIVISION_STYLE[businessDivision].base,
     })),
   ];
 
   const businessFilterLabel =
     businessFilter === '전체 사업'
       ? businessFilter
-      : SEED_POOL_PROPERTY_LABEL[businessFilter];
+      : BUSINESS_DIVISION_LABELS[businessFilter];
 
   function handleBusinessFilterSelect(label: string) {
     if (label === '전체 사업') {
       setBusinessFilter(label);
       return;
     }
-    const property = SEED_POOL_PROPERTY_ORDER.find(
-      (candidate) => SEED_POOL_PROPERTY_LABEL[candidate] === label
+    const businessDivision = BUSINESS_DIVISION_ORDER.find(
+      (candidate) => BUSINESS_DIVISION_LABELS[candidate] === label
     );
-    if (property) setBusinessFilter(property);
+    if (businessDivision) setBusinessFilter(businessDivision);
   }
 
   if (isPending) return <CumulativeTrendSkeleton className={className} />;
@@ -139,7 +137,7 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
   const maxValue = Math.max(
     1,
     ...data.flatMap((point) =>
-      visibleProperties.map((property) => point.values[property])
+      visibleDivisions.map((businessDivision) => point.values[businessDivision])
     )
   );
 
@@ -188,10 +186,10 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
             className="absolute top-0 left-0"
           >
             <defs>
-              {visibleProperties.map((property) => (
+              {visibleDivisions.map((businessDivision) => (
                 <linearGradient
-                  key={property}
-                  id={`${gradientIdPrefix}-${property}`}
+                  key={businessDivision}
+                  id={`${gradientIdPrefix}-${businessDivision}`}
                   x1="0"
                   y1="0"
                   x2="0"
@@ -199,33 +197,33 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
                 >
                   <stop
                     offset="0%"
-                    stopColor={PROPERTY_CHART_COLOR[property].areaFrom}
+                    stopColor={DIVISION_CHART_COLOR[businessDivision].areaFrom}
                     stopOpacity={0.6}
                   />
                   <stop
                     offset="100%"
-                    stopColor={PROPERTY_CHART_COLOR[property].areaFrom}
+                    stopColor={DIVISION_CHART_COLOR[businessDivision].areaFrom}
                     stopOpacity={0}
                   />
                 </linearGradient>
               ))}
             </defs>
-            {visibleProperties.map((property) => {
+            {visibleDivisions.map((businessDivision) => {
               const points = data.map((point, index) => ({
                 x: getPointX(index, data.length),
-                y: getPointY(point.values[property], maxValue),
+                y: getPointY(point.values[businessDivision], maxValue),
               }));
               return (
-                <g key={property}>
+                <g key={businessDivision}>
                   <path
                     d={buildAreaPath(points)}
-                    fill={`url(#${gradientIdPrefix}-${property})`}
+                    fill={`url(#${gradientIdPrefix}-${businessDivision})`}
                     stroke="none"
                   />
                   <path
                     d={buildLinePath(points)}
                     fill="none"
-                    stroke={PROPERTY_CHART_COLOR[property].stroke}
+                    stroke={DIVISION_CHART_COLOR[businessDivision].stroke}
                     strokeWidth={2}
                   />
                   {points.map((point, index) => (
@@ -234,7 +232,7 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
                       cx={point.x}
                       cy={point.y}
                       r={3}
-                      fill={PROPERTY_CHART_COLOR[property].stroke}
+                      fill={DIVISION_CHART_COLOR[businessDivision].stroke}
                       stroke="var(--color-background-normal)"
                       strokeWidth={1.5}
                     />

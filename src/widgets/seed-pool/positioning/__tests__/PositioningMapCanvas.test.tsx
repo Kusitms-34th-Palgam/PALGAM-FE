@@ -8,9 +8,8 @@ const seeds: Seed[] = [
     id: 'seed-001',
     name: '유아용품 살균건조기',
     score: 96,
-    category: 'kitchen-solution',
     product: '건조기',
-    property: 'INNOVATION',
+    businessDivision: 'LIVING_SOLUTION',
     marketabilityScore: 20,
     lgOpportunityScore: 80,
   },
@@ -18,9 +17,8 @@ const seeds: Seed[] = [
     id: 'seed-002',
     name: '펫 전용 청소기',
     score: 91,
-    category: 'kitchen-solution',
     product: '청소기',
-    property: 'FUTURE',
+    businessDivision: 'KITCHEN_SOLUTION',
     marketabilityScore: 90,
     lgOpportunityScore: 10,
   },
@@ -50,9 +48,8 @@ describe('PositioningMapCanvas', () => {
       id: 'seed-003',
       name: '축 점수 없는 시드',
       score: 70,
-      category: 'kitchen-solution',
       product: '냉장고',
-      property: 'STABLE',
+      businessDivision: 'BUILTIN_COOKING',
     };
 
     expect(() =>

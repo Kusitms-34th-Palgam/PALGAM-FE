@@ -1,24 +1,24 @@
 import { useState } from 'react';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { SelectedItemCard } from '@/widgets/seed-pool/positioning/SelectedItemCard';
 
 const HASHTAGS = ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조'];
-const PROPERTIES: SeedPoolProperty[] = [
-  'FUTURE',
-  'INNOVATION',
-  'STABLE',
-  'EXPANSION',
+const PROPERTIES: BusinessDivision[] = [
+  'KITCHEN_SOLUTION',
+  'LIVING_SOLUTION',
+  'BUILTIN_COOKING',
+  'COMPONENT_SOLUTION',
 ];
 
 export function SelectedItemCardShowcase() {
   const [checkedNoBadge, setCheckedNoBadge] = useState(true);
   const [checkedMap, setCheckedMap] = useState<
-    Record<SeedPoolProperty, boolean>
+    Record<BusinessDivision, boolean>
   >({
-    FUTURE: true,
-    INNOVATION: true,
-    STABLE: true,
-    EXPANSION: true,
+    KITCHEN_SOLUTION: true,
+    LIVING_SOLUTION: true,
+    BUILTIN_COOKING: true,
+    COMPONENT_SOLUTION: true,
   });
 
   return (
@@ -36,16 +36,19 @@ export function SelectedItemCardShowcase() {
         score={82}
         showCheckbox={false}
       />
-      {PROPERTIES.map((property) => (
+      {PROPERTIES.map((businessDivision) => (
         <SelectedItemCard
-          key={property}
+          key={businessDivision}
           title="신발 전용 소형 건조기"
           hashtags={HASHTAGS}
           score={82}
-          property={property}
-          checked={checkedMap[property]}
+          businessDivision={businessDivision}
+          checked={checkedMap[businessDivision]}
           onClick={() =>
-            setCheckedMap((prev) => ({ ...prev, [property]: !prev[property] }))
+            setCheckedMap((prev) => ({
+              ...prev,
+              [businessDivision]: !prev[businessDivision],
+            }))
           }
         />
       ))}

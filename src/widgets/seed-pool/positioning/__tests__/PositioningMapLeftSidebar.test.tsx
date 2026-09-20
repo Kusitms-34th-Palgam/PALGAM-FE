@@ -157,7 +157,7 @@ describe('PositioningMapLeftSidebar', () => {
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
-        property: 'INNOVATION',
+        businessDivision: 'LIVING_SOLUTION',
       },
     ];
     renderSidebar({ selectedBlocks: blocks });
@@ -166,27 +166,27 @@ describe('PositioningMapLeftSidebar', () => {
     expect(screen.queryByText('블록을 선택해 주세요.')).not.toBeInTheDocument();
   });
 
-  it('카테고리 그룹은 미래사업->혁신사업->확장사업->안정사업 순서로 렌더된다', async () => {
+  it('사업부 그룹은 키친솔루션사업부->리빙솔루션사업부->빌트인/쿠킹사업부->부품솔루션사업부 순서로 렌더된다', async () => {
     const blocks: SelectedBlockItem[] = [
       {
         id: '1',
         title: '혁신아이템',
         hashtags: ['태그1'],
         score: 10,
-        property: 'INNOVATION',
+        businessDivision: 'LIVING_SOLUTION',
       },
       {
         id: '2',
         title: '미래아이템',
         hashtags: ['태그2'],
         score: 20,
-        property: 'FUTURE',
+        businessDivision: 'KITCHEN_SOLUTION',
       },
     ];
     renderSidebar({ selectedBlocks: blocks });
 
-    const future = await screen.findByText('미래사업');
-    const innovation = screen.getByText('혁신사업');
+    const future = await screen.findByText('키친솔루션사업부');
+    const innovation = screen.getByText('리빙솔루션사업부');
 
     expect(
       future.compareDocumentPosition(innovation) &
@@ -201,15 +201,15 @@ describe('PositioningMapLeftSidebar', () => {
         title: '미래아이템',
         hashtags: ['태그1'],
         score: 10,
-        property: 'FUTURE',
+        businessDivision: 'KITCHEN_SOLUTION',
       },
     ];
     renderSidebar({ selectedBlocks: blocks });
-    await screen.findByText('미래사업');
+    await screen.findByText('키친솔루션사업부');
 
-    expect(screen.queryByText('혁신사업')).not.toBeInTheDocument();
-    expect(screen.queryByText('확장사업')).not.toBeInTheDocument();
-    expect(screen.queryByText('안정사업')).not.toBeInTheDocument();
+    expect(screen.queryByText('리빙솔루션사업부')).not.toBeInTheDocument();
+    expect(screen.queryByText('부품솔루션사업부')).not.toBeInTheDocument();
+    expect(screen.queryByText('빌트인/쿠킹사업부')).not.toBeInTheDocument();
   });
 
   it('카테고리 그룹 헤더 옆에 "N개" 형식으로 아이템 개수가 표시된다', async () => {
@@ -219,14 +219,14 @@ describe('PositioningMapLeftSidebar', () => {
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
-        property: 'FUTURE',
+        businessDivision: 'KITCHEN_SOLUTION',
       },
       {
         id: '2',
         title: '아이템2',
         hashtags: ['태그2'],
         score: 20,
-        property: 'FUTURE',
+        businessDivision: 'KITCHEN_SOLUTION',
       },
     ];
     renderSidebar({ selectedBlocks: blocks });
@@ -241,7 +241,7 @@ describe('PositioningMapLeftSidebar', () => {
         title: '냉장고 아이템',
         hashtags: ['가전', '신제품'],
         score: 99,
-        property: 'STABLE',
+        businessDivision: 'BUILTIN_COOKING',
       },
     ];
     renderSidebar({ selectedBlocks: blocks });
@@ -260,7 +260,7 @@ describe('PositioningMapLeftSidebar', () => {
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
-        property: 'INNOVATION',
+        businessDivision: 'LIVING_SOLUTION',
       },
     ];
     renderSidebar({ recentBlocks: blocks });
@@ -278,14 +278,14 @@ describe('PositioningMapLeftSidebar', () => {
         title: '안정아이템',
         hashtags: ['태그1'],
         score: 10,
-        property: 'STABLE',
+        businessDivision: 'BUILTIN_COOKING',
       },
       {
         id: '2',
         title: '미래아이템',
         hashtags: ['태그2'],
         score: 20,
-        property: 'FUTURE',
+        businessDivision: 'KITCHEN_SOLUTION',
       },
     ];
     renderSidebar({ recentBlocks: blocks });
@@ -308,14 +308,14 @@ describe('PositioningMapLeftSidebar', () => {
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
-        property: 'INNOVATION',
+        businessDivision: 'LIVING_SOLUTION',
       },
       {
         id: '2',
         title: '아이템2',
         hashtags: ['태그2'],
         score: 20,
-        property: 'INNOVATION',
+        businessDivision: 'LIVING_SOLUTION',
       },
     ];
     renderSidebar({ recentBlocks: blocks });
@@ -333,14 +333,14 @@ describe('PositioningMapLeftSidebar', () => {
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
-        property: 'INNOVATION',
+        businessDivision: 'LIVING_SOLUTION',
       },
     ];
     renderSidebar({ recentBlocks: blocks });
 
     await user.click(await screen.findByRole('button', { name: '최근 본' }));
 
-    expect(screen.getByText('혁신사업')).toBeInTheDocument();
+    expect(screen.getByText('리빙솔루션사업부')).toBeInTheDocument();
   });
 
   it('recentBlocks가 비어 있으면 "최근 본" 칩에서 빈 상태 안내와 시그널 확인하기 버튼이 렌더된다', async () => {
@@ -376,7 +376,7 @@ describe('PositioningMapLeftSidebar', () => {
         title: '공통아이템',
         hashtags: ['태그1'],
         score: 42,
-        property: 'EXPANSION',
+        businessDivision: 'COMPONENT_SOLUTION',
       },
     ];
     renderSidebar({ selectedBlocks: blocks, recentBlocks: blocks });
@@ -395,14 +395,14 @@ describe('PositioningMapLeftSidebar', () => {
         title: '자동 커튼 시스템',
         hashtags: [],
         score: 82,
-        property: 'EXPANSION',
+        businessDivision: 'COMPONENT_SOLUTION',
       },
       {
         id: '2',
         title: '지능형 교통 시스템',
         hashtags: [],
         score: 82,
-        property: 'EXPANSION',
+        businessDivision: 'COMPONENT_SOLUTION',
       },
     ];
 
@@ -455,7 +455,7 @@ describe('PositioningMapLeftSidebar', () => {
           title: '자동 커튼 시스템',
           hashtags: [],
           score: 82,
-          property: 'EXPANSION',
+          businessDivision: 'COMPONENT_SOLUTION',
         },
       ],
       isMapEditing: true,

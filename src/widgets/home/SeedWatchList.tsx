@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { NextButton } from '@/components/NextButton';
 import { SegmentedControl } from '@/components/SegmentedControl';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { RankingListItem } from '@/widgets/home/RankingListItem';
 import { SeedWatchListSkeleton } from '@/widgets/home/skeleton/SeedWatchListSkeleton';
 import { cn } from '@/utils/cn';
@@ -10,7 +10,7 @@ import { cn } from '@/utils/cn';
 export type SeedWatchListItem = {
   rank: number;
   title: string;
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
   score: number;
   rankChangeDirection?: 'up' | 'down' | 'none';
   rankChangeCount: number;
@@ -61,7 +61,7 @@ export function SeedWatchList({
       <div className="flex w-full flex-1 flex-col">
         {items.map((item) => (
           <RankingListItem
-            key={`${item.rank}-${item.title}-${item.property}`}
+            key={`${item.rank}-${item.title}-${item.businessDivision}`}
             {...item}
           />
         ))}

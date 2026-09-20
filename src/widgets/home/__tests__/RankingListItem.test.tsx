@@ -3,12 +3,12 @@ import { userEvent } from '@testing-library/user-event';
 import { RankingListItem } from '@/widgets/home/RankingListItem';
 
 describe('RankingListItem', () => {
-  it('rank, title, property, score가 그대로 렌더된다', () => {
+  it('rank, title, businessDivision, score가 그대로 렌더된다', () => {
     render(
       <RankingListItem
         rank={1}
         title="AI 냉장고"
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={85}
         rankChangeCount={2}
       />
@@ -16,7 +16,7 @@ describe('RankingListItem', () => {
 
     expect(screen.getByText('1')).toBeInTheDocument();
     expect(screen.getByText('AI 냉장고')).toBeInTheDocument();
-    expect(screen.getByText('미래사업')).toBeInTheDocument();
+    expect(screen.getByText('키친솔루션사업부')).toBeInTheDocument();
     expect(screen.getByText('85점')).toBeInTheDocument();
   });
 
@@ -25,7 +25,7 @@ describe('RankingListItem', () => {
       <RankingListItem
         rank={1}
         title="AI 냉장고"
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={0}
         rankChangeCount={0}
       />
@@ -39,7 +39,7 @@ describe('RankingListItem', () => {
       <RankingListItem
         rank={1}
         title="AI 냉장고"
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={85}
         rankChangeCount={3}
       />
@@ -53,7 +53,7 @@ describe('RankingListItem', () => {
       <RankingListItem
         rank={1}
         title="AI 냉장고"
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={85}
         rankChangeDirection="none"
         rankChangeCount={3}
@@ -69,7 +69,7 @@ describe('RankingListItem', () => {
       <RankingListItem
         rank={1}
         title="AI 냉장고"
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={85}
         rankChangeCount={5}
       />
@@ -85,7 +85,7 @@ describe('RankingListItem', () => {
       <RankingListItem
         rank={1}
         title="AI 냉장고"
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={85}
         rankChangeCount={5}
         selected
@@ -102,7 +102,7 @@ describe('RankingListItem', () => {
       <RankingListItem
         rank={1}
         title="AI 냉장고"
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={85}
         rankChangeCount={1}
       />
@@ -116,7 +116,7 @@ describe('RankingListItem', () => {
       <RankingListItem
         rank={1}
         title="AI 냉장고"
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={85}
         rankChangeCount={1}
         onClick={() => {}}
@@ -133,7 +133,7 @@ describe('RankingListItem', () => {
       <RankingListItem
         rank={1}
         title="AI 냉장고"
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={85}
         rankChangeCount={1}
         onClick={handleClick}
@@ -150,7 +150,7 @@ describe('RankingListItem', () => {
       <RankingListItem
         rank={1}
         title="AI 냉장고"
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={85}
         rankChangeCount={1}
         className="custom-class"

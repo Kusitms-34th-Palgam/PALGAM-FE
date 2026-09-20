@@ -2,11 +2,9 @@ import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import type { Seed } from '@/types/seed-pool/seed';
 import type { RecentView } from '@/types/users/recentViews';
 import {
-  countVisibleSeeds,
   filterBlockListItems,
   resolveBusinessView as resolve,
   toBookmarkListProps,
@@ -17,13 +15,6 @@ import {
   toSelectedBlockItemFromSeed,
 } from '@/widgets/seed-pool/helpers';
 
-const ALL_PROPERTIES: SeedPoolProperty[] = [
-  'FUTURE',
-  'INNOVATION',
-  'STABLE',
-  'EXPANSION',
-];
-
 const resolveBusinessView = (ids: string[]) =>
   resolve(ids, SEED_POOL_MOCK_SEEDS);
 
@@ -33,11 +24,11 @@ describe('resolveBusinessView', () => {
   });
 
   it('사업부를 선택하면 그 사업부의 seeds만 돌려준다', () => {
-    const view = resolveBusinessView(['kitchen-solution']);
+    const view = resolveBusinessView(['KITCHEN_SOLUTION']);
 
-    expect(view?.unit.id).toBe('kitchen-solution');
+    expect(view?.unit.id).toBe('KITCHEN_SOLUTION');
     expect(
-      view?.seeds.every((seed) => seed.category === 'kitchen-solution')
+      view?.seeds.every((seed) => seed.businessDivision === 'KITCHEN_SOLUTION')
     ).toBe(true);
   });
 
@@ -46,32 +37,12 @@ describe('resolveBusinessView', () => {
   });
 });
 
-describe('countVisibleSeeds', () => {
-  it('visibleProperties가 전체면 전체 개수를 돌려준다', () => {
-    const view = resolveBusinessView(['living-solution'])!;
-
-    expect(countVisibleSeeds(view.seeds, ALL_PROPERTIES)).toBe(
-      view.seeds.length
-    );
-  });
-
-  it('LG 연관성 필터로 걸러진 property만 센다', () => {
-    const view = resolveBusinessView(['living-solution'])!;
-    const futureCount = view.seeds.filter(
-      (seed) => seed.property === 'FUTURE'
-    ).length;
-
-    expect(countVisibleSeeds(view.seeds, ['FUTURE'])).toBe(futureCount);
-  });
-});
-
 const BLOCK_LIST_ITEM: BlockListItem = {
   id: 101,
   title: '1인 가구 맞춤 식기세척기 반복 검색 및 구매 전환',
   summary: '요약',
-  businessDivision: 'LIVING',
+  businessDivision: 'LIVING_SOLUTION',
   megaTrends: [{ code: 'SMART_HOME', name: '스마트홈·자동화' }],
-  relationType: 'INNOVATION',
   keywords: ['UV살균', '소형 송풍 모듈'],
   overallScore: 82,
   scoreStatus: 'SCORED',
@@ -81,9 +52,9 @@ const BLOCK_LIST_ITEM: BlockListItem = {
 };
 
 describe('toComponentListProps', () => {
-  it('relationType을 property로, overallScore/keywords를 score/hashtags로, analyzedAt 날짜 부분을 date로 매핑한다', () => {
+  it('businessDivision을 그대로, overallScore/keywords를 score/hashtags로, analyzedAt 날짜 부분을 date로 매핑한다', () => {
     expect(toComponentListProps(BLOCK_LIST_ITEM)).toEqual({
-      property: 'INNOVATION',
+      businessDivision: 'LIVING_SOLUTION',
       title: BLOCK_LIST_ITEM.title,
       score: 82,
       hashtags: ['UV살균', '소형 송풍 모듈'],
@@ -95,7 +66,7 @@ describe('toComponentListProps', () => {
 const BOOKMARK: Bookmark = {
   id: 201,
   title: '반려동물 전용 소형 공기청정기',
-  relationType: 'EXPANSION',
+  businessDivision: 'COMPONENT_SOLUTION',
   keywords: ['펫가전', '소형 공기청정기'],
   lgConnection: {
     type: 'OPPORTUNITY',
@@ -105,9 +76,9 @@ const BOOKMARK: Bookmark = {
 };
 
 describe('toBookmarkListProps', () => {
-  it('relationType을 property로, keywords를 hashtags로, lgConnection을 badgeText/technology/product로 매핑한다', () => {
+  it('businessDivision을 그대로, keywords를 hashtags로, lgConnection을 badgeText/technology/product로 매핑한다', () => {
     expect(toBookmarkListProps(BOOKMARK)).toEqual({
-      property: 'EXPANSION',
+      businessDivision: 'COMPONENT_SOLUTION',
       title: BOOKMARK.title,
       hashtags: ['펫가전', '소형 공기청정기'],
       badgeText: '기회',
@@ -140,7 +111,7 @@ describe('toBookmarkListProps', () => {
 const RECENT_VIEW: RecentView = {
   blockId: 301,
   title: '반려동물 전용 소형 공기청정기',
-  relationType: 'INNOVATION',
+  businessDivision: 'LIVING_SOLUTION',
   overallScore: 88,
   keywords: ['펫가전', '소형 공기청정기'],
   isBookmarked: true,
@@ -148,9 +119,9 @@ const RECENT_VIEW: RecentView = {
 };
 
 describe('toRecentViewListProps', () => {
-  it('relationType을 property로, overallScore를 score로, keywords를 hashtags로, viewedAt을 date로, isBookmarked를 bookmarked로 매핑한다', () => {
+  it('businessDivision을 그대로, overallScore를 score로, keywords를 hashtags로, viewedAt을 date로, isBookmarked를 bookmarked로 매핑한다', () => {
     expect(toRecentViewListProps(RECENT_VIEW)).toEqual({
-      property: 'INNOVATION',
+      businessDivision: 'LIVING_SOLUTION',
       title: RECENT_VIEW.title,
       hashtags: ['펫가전', '소형 공기청정기'],
       score: 88,
@@ -193,49 +164,33 @@ describe('toCommentItems', () => {
 });
 
 describe('filterBlockListItems', () => {
-  it('선택된 property에 해당하는 아이템만 남긴다', () => {
-    expect(
-      filterBlockListItems([BLOCK_LIST_ITEM], ['INNOVATION'], null)
-    ).toEqual([BLOCK_LIST_ITEM]);
-  });
-
-  it('선택된 property가 없으면 걸러진다', () => {
-    expect(filterBlockListItems([BLOCK_LIST_ITEM], ['FUTURE'], null)).toEqual(
-      []
-    );
-  });
-
   it('categoryId가 null이면 사업부 필터를 걸지 않는다', () => {
-    expect(
-      filterBlockListItems([BLOCK_LIST_ITEM], ['INNOVATION'], null)
-    ).toEqual([BLOCK_LIST_ITEM]);
+    expect(filterBlockListItems([BLOCK_LIST_ITEM], null)).toEqual([
+      BLOCK_LIST_ITEM,
+    ]);
   });
 
-  it('businessDivision이 매핑되는 categoryId와 일치하면 남긴다 (LIVING → living-solution)', () => {
-    expect(
-      filterBlockListItems([BLOCK_LIST_ITEM], ['INNOVATION'], 'living-solution')
-    ).toEqual([BLOCK_LIST_ITEM]);
+  it('businessDivision이 categoryId와 일치하면 남긴다', () => {
+    expect(filterBlockListItems([BLOCK_LIST_ITEM], 'LIVING_SOLUTION')).toEqual([
+      BLOCK_LIST_ITEM,
+    ]);
   });
 
   it('categoryId가 일치하지 않으면 걸러진다', () => {
-    expect(
-      filterBlockListItems(
-        [BLOCK_LIST_ITEM],
-        ['INNOVATION'],
-        'kitchen-solution'
-      )
-    ).toEqual([]);
+    expect(filterBlockListItems([BLOCK_LIST_ITEM], 'KITCHEN_SOLUTION')).toEqual(
+      []
+    );
   });
 });
 
 describe('toSelectedBlockItem', () => {
-  it('blockId를 id(문자열)로, title/keywords/overallScore/relationType을 title/hashtags/score/property로 매핑한다', () => {
+  it('blockId를 id(문자열)로, title/keywords/overallScore/businessDivision을 title/hashtags/score/businessDivision으로 매핑한다', () => {
     expect(toSelectedBlockItem(RECENT_VIEW)).toEqual({
       id: '301',
       title: RECENT_VIEW.title,
       hashtags: ['펫가전', '소형 공기청정기'],
       score: 88,
-      property: 'INNOVATION',
+      businessDivision: 'LIVING_SOLUTION',
     });
   });
 });
@@ -244,19 +199,18 @@ const SEED: Seed = {
   id: 'seed-1',
   name: '반려동물 전용 소형 공기청정기',
   score: 88,
-  category: 'living-solution',
   product: '공기청정기',
-  property: 'INNOVATION',
+  businessDivision: 'LIVING_SOLUTION',
 };
 
 describe('toSelectedBlockItemFromSeed', () => {
-  it('id/name/score/property를 id/title/score/property로 매핑하고 hashtags는 빈 배열이다', () => {
+  it('id/name/score/businessDivision을 id/title/score/businessDivision으로 매핑하고 hashtags는 빈 배열이다', () => {
     expect(toSelectedBlockItemFromSeed(SEED)).toEqual({
       id: 'seed-1',
       title: SEED.name,
       hashtags: [],
       score: 88,
-      property: 'INNOVATION',
+      businessDivision: 'LIVING_SOLUTION',
     });
   });
 });
