@@ -17,7 +17,9 @@ describe('WeeklyInsight', () => {
     );
 
     expect(screen.getByText('주간 인사이트')).toHaveClass('text-title-1');
-    expect(screen.getByText('이번 주 트렌드 요약')).toHaveClass('text-body-3');
+    expect(screen.getByText('이번 주 트렌드 요약').closest('p')).toHaveClass(
+      'text-body-3'
+    );
   });
 
   it('className prop으로 전달한 커스텀 클래스가 병합된다', () => {
