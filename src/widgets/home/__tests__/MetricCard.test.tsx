@@ -27,7 +27,7 @@ describe('MetricCard', () => {
       />
     );
 
-    expect(screen.getByText('0')).toBeInTheDocument();
+    expect(screen.getByText('0', { selector: '.sr-only' })).toBeInTheDocument();
   });
 
   it('rankChangeCount=0이면 "0" count 텍스트가 렌더된다', () => {
