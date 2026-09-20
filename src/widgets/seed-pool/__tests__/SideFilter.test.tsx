@@ -28,16 +28,31 @@ describe('SideFilter', () => {
     expect(screen.queryByText('키친솔루션사업부')).not.toBeInTheDocument();
   });
 
-  it('사업부 체크박스를 체크하면 선택되고, 다른 사업부를 켜면 이전 선택이 해제된다 (단일 선택)', async () => {
-    const user = userEvent.setup();
-    render(<SideFilter />);
+  it('selectedCategoryId에 해당하는 사업부만 체크되어 보인다', () => {
+    render(<SideFilter selectedCategoryId="LIVING_SOLUTION" />);
 
-    await user.click(getCheckboxByLabel('키친솔루션사업부'));
-    expect(getCheckboxByLabel('키친솔루션사업부')).toBeChecked();
-
-    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
     expect(getCheckboxByLabel('리빙솔루션사업부')).toBeChecked();
     expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
+  });
+
+  it('사업부를 체크하면 onCategoryChange가 해당 id로, 체크된 사업부를 다시 누르면 undefined로 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleCategoryChange = vi.fn();
+    const { rerender } = render(
+      <SideFilter onCategoryChange={handleCategoryChange} />
+    );
+
+    await user.click(getCheckboxByLabel('키친솔루션사업부'));
+    expect(handleCategoryChange).toHaveBeenLastCalledWith('KITCHEN_SOLUTION');
+
+    rerender(
+      <SideFilter
+        selectedCategoryId="KITCHEN_SOLUTION"
+        onCategoryChange={handleCategoryChange}
+      />
+    );
+    await user.click(getCheckboxByLabel('키친솔루션사업부'));
+    expect(handleCategoryChange).toHaveBeenLastCalledWith(undefined);
   });
 
   it('메가트렌드 체크박스는 여러 개를 동시에 체크할 수 있다 (다중 선택)', async () => {
@@ -54,9 +69,8 @@ describe('SideFilter', () => {
 
   it('사업부 선택 중 메가트렌드를 체크해도 사업부 선택은 유지된다', async () => {
     const user = userEvent.setup();
-    render(<SideFilter />);
+    render(<SideFilter selectedCategoryId="KITCHEN_SOLUTION" />);
 
-    await user.click(getCheckboxByLabel('키친솔루션사업부'));
     await user.click(screen.getByRole('button', { name: '메가트렌드' }));
     await user.click(getCheckboxByLabel('메가트렌드1'));
     await user.click(screen.getByRole('button', { name: '사업부' }));
@@ -87,17 +101,5 @@ describe('SideFilter', () => {
 
     expect(screen.getByText('키친솔루션사업부')).toBeInTheDocument();
     expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
-  });
-
-  it('체크 상태가 바뀔 때마다 onSelectedIdsChange가 선택된 id 목록과 함께 호출된다', async () => {
-    const user = userEvent.setup();
-    const handleSelectedIdsChange = vi.fn();
-    render(<SideFilter onSelectedIdsChange={handleSelectedIdsChange} />);
-
-    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
-
-    expect(handleSelectedIdsChange).toHaveBeenLastCalledWith([
-      'LIVING_SOLUTION',
-    ]);
   });
 });

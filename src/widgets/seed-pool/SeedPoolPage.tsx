@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { getRouteApi } from '@tanstack/react-router';
 import { Toast } from '@/components/Toast';
 import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
@@ -9,6 +10,7 @@ import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
+import type { BusinessDivision } from '@/types/businessDivision';
 import type { BlockComment } from '@/types/comments/comments';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import type { RecentView } from '@/types/users/recentViews';
@@ -55,13 +57,17 @@ type SavedMap = SavedMapItem & { seedIds: string[] };
 // 저장 완료 토스트 자동 숨김 시간
 const SAVE_TOAST_DURATION_MS = 3000;
 
+// 라우트 파일이 이 위젯을 import하므로 Route를 직접 import하면 순환된다
+const seedPoolRoute = getRouteApi('/_app/seed-pool');
+
 // "최근 본" 칩용 — 목데이터 고정값이라 모듈 스코프에서 한 번만 변환한다
 const RECENT_BLOCK_ITEMS = SEED_POOL_MOCK_RECENT_VIEWS.map(toSelectedBlockItem);
 
 export function SeedPoolPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [viewType, setViewType] = useState<ViewType>('trendMap');
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const { cat } = seedPoolRoute.useSearch();
+  const navigate = seedPoolRoute.useNavigate();
   const [selectedSeedId, setSelectedSeedId] = useState<string | null>(null);
   const [selectedListItemId, setSelectedListItemId] = useState<number | null>(
     null
@@ -237,9 +243,11 @@ export function SeedPoolPage() {
 
   // packSeedPool은 초선형이라 페이지네이션·카운트 리렌더마다 다시 돌지 않게 memo한다
   const view = useMemo(
-    () => resolveBusinessView(selectedIds, SEED_POOL_MOCK_SEEDS),
-    [selectedIds]
+    () => resolveBusinessView(cat ? [cat] : [], SEED_POOL_MOCK_SEEDS),
+    [cat]
   );
+  const handleCategoryChange = (next?: BusinessDivision) =>
+    navigate({ search: (prev) => ({ ...prev, cat: next }) });
 
   // 사업부가 바뀌면 이전 사업부 기준으로 보던 페이지가 아니라 1페이지부터 보여준다.
   // (렌더 중 상태 조정 패턴 — effect로 setState하면 리렌더가 한 번 더 발생한다)
@@ -319,7 +327,10 @@ export function SeedPoolPage() {
             onEditClick={() => {}}
           />
         ) : (
-          <SideFilter onSelectedIdsChange={setSelectedIds} />
+          <SideFilter
+            selectedCategoryId={cat}
+            onCategoryChange={handleCategoryChange}
+          />
         )}
         {/* 리스트 뷰의 상세 패널은 떠있는 카드가 아니라 실제 폭을 차지해 목록 영역을 밀어낸다 —
         트렌드맵 상세 패널(떠있는 카드, panelReservedWidth로 캔버스만 비켜줌)과는 다른 구조(Figma 두 variant 차이) */}

@@ -14,26 +14,31 @@ import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
+import { seedPoolSearchSchema } from '@/types/seed-pool/searchSchema';
 
 function getCheckboxByLabel(label: string) {
   return screen.getByRole('checkbox', { name: label });
 }
 
-// Header가 useMatches로 현재 라우트를 읽으므로 RouterProvider 컨텍스트가 필요하다
-function renderSeedPoolPage() {
+// Header가 useMatches로, SeedPoolPage가 getRouteApi('/_app/seed-pool')로 라우트를 읽으므로
+// 실제 라우트 id(/_app/seed-pool)와 validateSearch까지 맞춘 RouterProvider가 필요하다
+function renderSeedPoolPage(initialUrl = '/seed-pool') {
   const rootRoute = createRootRoute();
+  const appRoute = createRoute({ getParentRoute: () => rootRoute, id: '_app' });
   const seedPoolRoute = createRoute({
-    getParentRoute: () => rootRoute,
+    getParentRoute: () => appRoute,
     path: '/seed-pool',
+    validateSearch: seedPoolSearchSchema,
     staticData: { title: '트렌드 맵 — 신호 탐색' },
     component: SeedPoolPage,
   });
   const router = createRouter({
-    routeTree: rootRoute.addChildren([seedPoolRoute]),
-    history: createMemoryHistory({ initialEntries: ['/seed-pool'] }),
+    routeTree: rootRoute.addChildren([appRoute.addChildren([seedPoolRoute])]),
+    history: createMemoryHistory({ initialEntries: [initialUrl] }),
   });
 
-  return render(<RouterProvider router={router} />);
+  const result = render(<RouterProvider router={router} />);
+  return { ...result, router };
 }
 
 describe('SeedPoolPage', () => {
@@ -82,6 +87,35 @@ describe('SeedPoolPage', () => {
 
     await user.click(kitchenCheckbox);
     expect(screen.getAllByText('키친솔루션사업부')).toHaveLength(1);
+  });
+
+  it('사업부를 선택하면 URL의 cat에 반영되고, 해제하면 cat이 사라진다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage();
+
+    await user.click(
+      await screen.findByRole('checkbox', { name: '키친솔루션사업부' })
+    );
+    expect(router.state.location.search).toEqual({ cat: 'KITCHEN_SOLUTION' });
+
+    await user.click(getCheckboxByLabel('키친솔루션사업부'));
+    expect(router.state.location.search).toEqual({});
+  });
+
+  it('cat이 담긴 URL로 진입하면 해당 사업부가 선택된 사업부 뷰로 렌더된다', async () => {
+    renderSeedPoolPage('/seed-pool?cat=LIVING_SOLUTION');
+
+    expect(
+      await screen.findByRole('checkbox', { name: '리빙솔루션사업부' })
+    ).toBeChecked();
+    expect(screen.getAllByText('리빙솔루션사업부')).toHaveLength(2);
+  });
+
+  it('cat이 유효하지 않은 값이면 전체 트렌드로 렌더된다', async () => {
+    renderSeedPoolPage('/seed-pool?cat=INVALID');
+
+    expect(await screen.findAllByText('키친솔루션사업부')).toHaveLength(1);
+    expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
   });
 
   it('사업부 뷰 프레임의 N개 칩은 그 사업부의 블록 수를 보여준다', async () => {

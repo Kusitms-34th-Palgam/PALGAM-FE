@@ -1,47 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import ListSIcon from '@/assets/icons/ListS.svg?react';
 import WindowSidebarMIcon from '@/assets/icons/WindowSidebarM.svg?react';
 import { ChipButton } from '@/components/ChipButton';
 import { FilterItem } from '@/components/FilterItem';
 import { MEGATRENDS } from '@/constants/megatrends';
 import { SEED_POOL_CATEGORIES } from '@/constants/seedPoolCategories';
+import type { BusinessDivision } from '@/types/businessDivision';
 
 type SideFilterTab = 'category' | 'megatrend';
-
-const CATEGORY_IDS = new Set<string>(
-  SEED_POOL_CATEGORIES.map((category) => category.id)
-);
 
 type SideFilterProps = {
   /** 메가트렌드(Size=S) 항목의 뱃지 카운트. 실제 API 연동 전까지 상위 컴포넌트가 값을 채워 넣는다. */
   counts?: Record<string, number>;
-  /** 체크된 항목 id 목록이 바뀔 때마다 상위 컴포넌트에 알림 */
-  onSelectedIdsChange?: (selectedIds: string[]) => void;
+  /** 선택된 사업부 (URL `cat`이 source of truth). 없으면 전체 트렌드 */
+  selectedCategoryId?: BusinessDivision;
+  /** 사업부 선택이 바뀔 때 알림. 해제하면 undefined */
+  onCategoryChange?: (categoryId?: BusinessDivision) => void;
 };
 
 export function SideFilter({
   counts = {},
-  onSelectedIdsChange,
+  selectedCategoryId,
+  onCategoryChange,
 }: SideFilterProps) {
   const [activeTab, setActiveTab] = useState<SideFilterTab>('category');
+  // 메가트렌드는 아직 로컬 상태 — URL로 옮기기 전까지 유지
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    onSelectedIdsChange?.(Array.from(selectedIds));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedIds]);
-
-  // 사업부는 단일 선택 — 새로 켜는 사업부가 있으면 기존 사업부 선택만 비우고 메가트렌드 선택은 그대로 둔다
-  const toggleCategory = (categoryId: string, next: boolean) => {
-    setSelectedIds((prev) => {
-      const updated = new Set(prev);
-      for (const id of updated) {
-        if (CATEGORY_IDS.has(id)) updated.delete(id);
-      }
-      if (next) updated.add(categoryId);
-      return updated;
-    });
-  };
+  // 사업부는 단일 선택 — 다른 사업부를 켜면 URL 값이 그대로 교체된다
+  const toggleCategory = (categoryId: BusinessDivision, next: boolean) =>
+    onCategoryChange?.(next ? categoryId : undefined);
 
   const toggleMegatrend = (megatrendId: string, next: boolean) => {
     setSelectedIds((prev) => {
@@ -90,7 +78,7 @@ export function SideFilter({
                   key={category.id}
                   size="M"
                   text={category.label}
-                  selected={selectedIds.has(category.id)}
+                  selected={selectedCategoryId === category.id}
                   onSelectedChange={(next) => toggleCategory(category.id, next)}
                 />
               ))
