@@ -16,29 +16,41 @@ type SideFilterProps = {
   selectedCategoryId?: BusinessDivision;
   /** 사업부 선택이 바뀔 때 알림. 해제하면 undefined */
   onCategoryChange?: (categoryId?: BusinessDivision) => void;
+  /** 선택된 메가트렌드 (URL `mt`이 source of truth). 없으면 선택 없음 */
+  selectedMegatrendId?: string;
+  /** 메가트렌드 선택이 바뀔 때 알림. 해제하면 undefined */
+  onMegatrendChange?: (megatrendId?: string) => void;
 };
 
 export function SideFilter({
   counts = {},
   selectedCategoryId,
   onCategoryChange,
+  selectedMegatrendId,
+  onMegatrendChange,
 }: SideFilterProps) {
-  const [activeTab, setActiveTab] = useState<SideFilterTab>('category');
-  // 메가트렌드는 아직 로컬 상태 — URL로 옮기기 전까지 유지
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  // 기본은 사업부 탭에 아무것도 체크하지 않은 상태(= 전체 트렌드). 선택이 URL에 있으면 그 탭을 연다
+  const selectionTab: SideFilterTab | undefined = selectedCategoryId
+    ? 'category'
+    : selectedMegatrendId
+      ? 'megatrend'
+      : undefined;
+  const [activeTab, setActiveTab] = useState<SideFilterTab>(
+    selectionTab ?? 'category'
+  );
+  // 뒤로가기 등으로 선택이 바뀌면 그 선택이 있는 탭으로 따라간다. 선택이 해제될 땐 보던 탭을 유지한다
+  const [prevSelectionTab, setPrevSelectionTab] = useState(selectionTab);
+  if (prevSelectionTab !== selectionTab) {
+    setPrevSelectionTab(selectionTab);
+    if (selectionTab) setActiveTab(selectionTab);
+  }
 
-  // 사업부는 단일 선택 — 다른 사업부를 켜면 URL 값이 그대로 교체된다
+  // 사업부·메가트렌드 모두 단일 선택 — 다른 항목을 켜면 URL 값이 그대로 교체된다
   const toggleCategory = (categoryId: BusinessDivision, next: boolean) =>
     onCategoryChange?.(next ? categoryId : undefined);
 
-  const toggleMegatrend = (megatrendId: string, next: boolean) => {
-    setSelectedIds((prev) => {
-      const updated = new Set(prev);
-      if (next) updated.add(megatrendId);
-      else updated.delete(megatrendId);
-      return updated;
-    });
-  };
+  const toggleMegatrend = (megatrendId: string, next: boolean) =>
+    onMegatrendChange?.(next ? megatrendId : undefined);
 
   return (
     <div className="bg-background-normal border-border-secondary flex h-full w-[220px] flex-col gap-6 border-x px-5 py-4">
@@ -88,7 +100,7 @@ export function SideFilter({
                   size="S"
                   text={megatrend.label}
                   count={counts[megatrend.id]}
-                  selected={selectedIds.has(megatrend.id)}
+                  selected={selectedMegatrendId === megatrend.id}
                   onSelectedChange={(next) =>
                     toggleMegatrend(megatrend.id, next)
                   }

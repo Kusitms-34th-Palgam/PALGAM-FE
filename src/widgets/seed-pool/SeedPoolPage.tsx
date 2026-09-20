@@ -66,7 +66,7 @@ const RECENT_BLOCK_ITEMS = SEED_POOL_MOCK_RECENT_VIEWS.map(toSelectedBlockItem);
 export function SeedPoolPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [viewType, setViewType] = useState<ViewType>('trendMap');
-  const { cat } = seedPoolRoute.useSearch();
+  const { cat, mt } = seedPoolRoute.useSearch();
   const navigate = seedPoolRoute.useNavigate();
   const [selectedSeedId, setSelectedSeedId] = useState<string | null>(null);
   const [selectedListItemId, setSelectedListItemId] = useState<number | null>(
@@ -247,7 +247,9 @@ export function SeedPoolPage() {
     [cat]
   );
   const handleCategoryChange = (next?: BusinessDivision) =>
-    navigate({ search: (prev) => ({ ...prev, cat: next }) });
+    navigate({ search: (prev) => ({ ...prev, cat: next, mt: undefined }) });
+  const handleMegatrendChange = (next?: string) =>
+    navigate({ search: (prev) => ({ ...prev, mt: next, cat: undefined }) });
 
   // 사업부가 바뀌면 이전 사업부 기준으로 보던 페이지가 아니라 1페이지부터 보여준다.
   // (렌더 중 상태 조정 패턴 — effect로 setState하면 리렌더가 한 번 더 발생한다)
@@ -330,6 +332,8 @@ export function SeedPoolPage() {
           <SideFilter
             selectedCategoryId={cat}
             onCategoryChange={handleCategoryChange}
+            selectedMegatrendId={mt}
+            onMegatrendChange={handleMegatrendChange}
           />
         )}
         {/* 리스트 뷰의 상세 패널은 떠있는 카드가 아니라 실제 폭을 차지해 목록 영역을 밀어낸다 —

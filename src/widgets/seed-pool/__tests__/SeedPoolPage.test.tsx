@@ -42,10 +42,13 @@ function renderSeedPoolPage(initialUrl = '/seed-pool') {
 }
 
 describe('SeedPoolPage', () => {
-  it('기본 렌더 시 SideFilter의 사업부 항목과 BottomBar의 BubbleView 아이템이 함께 렌더된다', async () => {
+  it('기본 렌더 시 SideFilter의 사업부 항목(체크 없음)과 BottomBar의 BubbleView 아이템이 함께 렌더된다', async () => {
     renderSeedPoolPage();
 
     expect(await screen.findByText('키친솔루션사업부')).toBeInTheDocument();
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(
+      0
+    );
     expect(screen.getByText('포지셔닝 맵')).toBeInTheDocument();
   });
 
@@ -116,6 +119,39 @@ describe('SeedPoolPage', () => {
 
     expect(await screen.findAllByText('키친솔루션사업부')).toHaveLength(1);
     expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
+  });
+
+  it('메가트렌드를 선택하면 URL의 mt에 반영되고, 선택 중이던 사업부는 해제된다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage('/seed-pool?cat=KITCHEN_SOLUTION');
+
+    await user.click(await screen.findByRole('button', { name: '메가트렌드' }));
+    await user.click(getCheckboxByLabel('메가트렌드2'));
+    expect(router.state.location.search).toEqual({ mt: 'megatrend-2' });
+
+    await user.click(getCheckboxByLabel('메가트렌드3'));
+    expect(router.state.location.search.mt).toBe('megatrend-3');
+    expect(getCheckboxByLabel('메가트렌드2')).not.toBeChecked();
+  });
+
+  it('메가트렌드 선택 중 사업부를 선택하면 mt가 URL에서 사라진다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage('/seed-pool?mt=megatrend-1');
+
+    // mt가 있으면 메가트렌드 탭이 열려 있으므로 사업부 탭으로 전환한다
+    await user.click(await screen.findByRole('button', { name: '사업부' }));
+    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
+
+    expect(router.state.location.search).toEqual({ cat: 'LIVING_SOLUTION' });
+  });
+
+  it('mt가 담긴 URL로 진입하면 해당 메가트렌드가 체크된 상태로 렌더된다', async () => {
+    renderSeedPoolPage('/seed-pool?mt=megatrend-4');
+
+    // 탭을 누르지 않아도 선택이 있는 탭이 열려 있다
+    expect(
+      await screen.findByRole('checkbox', { name: '메가트렌드4' })
+    ).toBeChecked();
   });
 
   it('사업부 뷰 프레임의 N개 칩은 그 사업부의 블록 수를 보여준다', async () => {
