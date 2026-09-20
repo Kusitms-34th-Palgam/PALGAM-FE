@@ -5,4 +5,5 @@ export const useRankings = () =>
   useQuery({
     queryKey: ['rankings'],
     queryFn: dashboardService.getRankings,
+    staleTime: 60 * 60 * 1000,
   });

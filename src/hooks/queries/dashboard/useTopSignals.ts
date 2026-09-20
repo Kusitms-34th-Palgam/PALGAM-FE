@@ -6,4 +6,5 @@ export const useTopSignals = (params: TopSignalsParams = {}) =>
   useQuery({
     queryKey: ['topSignals', params],
     queryFn: () => dashboardService.getTopSignals(params),
+    staleTime: 60 * 60 * 1000,
   });

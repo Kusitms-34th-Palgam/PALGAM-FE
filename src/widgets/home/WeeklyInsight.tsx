@@ -1,3 +1,5 @@
+import { TextType } from '@/components/effects/TextType';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import { cn } from '@/utils/cn';
 
 export type WeeklyInsightProps = {
@@ -20,7 +22,11 @@ export function WeeklyInsight({
     >
       <p className="text-title-1 text-foreground-secondary w-full">{title}</p>
       <p className="text-body-3 text-foreground-secondary-lighter w-full">
-        {description}
+        <TextType
+          text={description}
+          duration={HOME_REVEAL_DURATION}
+          showCursor={false}
+        />
       </p>
     </div>
   );

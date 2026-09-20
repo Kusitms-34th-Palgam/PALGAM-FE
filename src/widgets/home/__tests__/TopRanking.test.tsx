@@ -46,19 +46,19 @@ describe('TopRanking', () => {
   it('상위 3개는 Top 랭크 색상, 4번째부터는 Default 랭크 색상 클래스가 적용된다', () => {
     render(<TopRanking items={items} />);
 
-    expect(screen.getByText('90').parentElement).toHaveClass(
+    expect(screen.getByText('90').closest('div')).toHaveClass(
       'bg-background-primary'
     );
-    expect(screen.getByText('80').parentElement).toHaveClass(
+    expect(screen.getByText('80').closest('div')).toHaveClass(
       'bg-background-primary'
     );
-    expect(screen.getByText('70').parentElement).toHaveClass(
+    expect(screen.getByText('70').closest('div')).toHaveClass(
       'bg-background-primary'
     );
-    expect(screen.getByText('60').parentElement).toHaveClass(
+    expect(screen.getByText('60').closest('div')).toHaveClass(
       'bg-background-tetiary-darker'
     );
-    expect(screen.getByText('60').parentElement).not.toHaveClass(
+    expect(screen.getByText('60').closest('div')).not.toHaveClass(
       'bg-background-primary'
     );
   });

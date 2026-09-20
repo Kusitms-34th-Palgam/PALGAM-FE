@@ -12,3 +12,13 @@ class ResizeObserverStub {
   disconnect() {}
 }
 globalThis.ResizeObserver = globalThis.ResizeObserver ?? ResizeObserverStub;
+
+// jsdom에는 IntersectionObserver가 없어 motion의 useInView(CountUp)가 throw한다. 콜백을 호출하지 않으므로 뷰포트 진입은 일어나지 않는다
+class IntersectionObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.IntersectionObserver =
+  globalThis.IntersectionObserver ??
+  (IntersectionObserverStub as unknown as typeof IntersectionObserver);

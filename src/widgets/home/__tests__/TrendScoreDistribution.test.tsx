@@ -83,4 +83,12 @@ describe('TrendScoreDistribution', () => {
 
     expect(wrapper).toHaveClass('bg-background-normal');
   });
+
+  it('마운트 직후 바 전체가 오른쪽부터 가려진 상태(clip-path)로 시작한다', () => {
+    render(<TrendScoreDistribution counts={[10, 20, 30, 25, 15]} />);
+
+    expect(
+      screen.getByText('1단계 · 10').parentElement?.parentElement
+    ).toHaveStyle({ clipPath: 'inset(0 100% 0 0)' });
+  });
 });
