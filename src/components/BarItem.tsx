@@ -1,3 +1,6 @@
+import { motion, useReducedMotion } from 'motion/react';
+import { CountUp } from '@/components/effects/CountUp';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import { cn } from '@/utils/cn';
 
 type BarItemRank = 'Top' | 'Default';
@@ -20,6 +23,7 @@ export function BarItem({
   rank = 'Default',
   className,
 }: BarItemProps) {
+  const reduceMotion = useReducedMotion();
   const percentage =
     maxValue > 0 ? Math.min(100, Math.max(0, (value / maxValue) * 100)) : 0;
 
@@ -30,17 +34,19 @@ export function BarItem({
         className
       )}
     >
-      <div
+      <motion.div
         className={cn(
           'flex h-full items-center rounded-full pl-2.5',
           fillStyles[rank]
         )}
-        style={{ width: `${percentage}%` }}
+        initial={reduceMotion ? false : { width: '0%' }}
+        animate={{ width: `${percentage}%` }}
+        transition={{ duration: HOME_REVEAL_DURATION, ease: 'easeOut' }}
       >
         <p className="text-body-4 text-foreground-normal-reverse whitespace-nowrap">
-          {value}
+          <CountUp to={value} duration={HOME_REVEAL_DURATION} />
         </p>
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { FoldText } from '@/components/effects/FoldText';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import { getTimeGreeting } from '@/utils/getTimeGreeting';
 import { HomeGreetingSkeleton } from '@/widgets/home/skeleton/HomeGreetingSkeleton';
 import { cn } from '@/utils/cn';
@@ -32,10 +34,16 @@ export function HomeGreeting({
     <div className={cn('flex w-full items-end justify-between', className)}>
       <div className="text-foreground-normal flex flex-col items-start">
         <p className="text-body-2 w-full">
-          지난 방문 이후 새롭게 주목할 시드가 {newSeedCount}개 있습니다.
+          <FoldText
+            text={`지난 방문 이후 새롭게 주목할 시드가 ${newSeedCount}개 있습니다.`}
+            totalDuration={HOME_REVEAL_DURATION}
+          />
         </p>
         <p className="text-display-5 w-full">
-          {userName}님, {timeGreeting}
+          <FoldText
+            text={`${userName}님, ${timeGreeting}`}
+            totalDuration={HOME_REVEAL_DURATION}
+          />
         </p>
       </div>
       <p className="text-title-4 text-background-tetiary-darker whitespace-nowrap">

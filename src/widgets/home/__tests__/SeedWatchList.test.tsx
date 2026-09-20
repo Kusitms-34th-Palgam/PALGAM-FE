@@ -107,6 +107,18 @@ describe('SeedWatchList', () => {
     expect(screen.queryByText('반려동물 공기청정기')).not.toBeInTheDocument();
   });
 
+  it('세그먼트를 전환하면 새로 나타나는 항목에는 등장 애니메이션이 적용되지 않는다', async () => {
+    const user = userEvent.setup();
+    renderSeedWatchListAt('/', { myDivisionItems, allDivisionItems });
+
+    await screen.findByText('AI 냉장고');
+    await user.click(screen.getByText('전체 사업부'));
+
+    expect(
+      screen.getByText('반려동물 공기청정기').closest('[style*="opacity"]')
+    ).toBeNull();
+  });
+
   it('다음 버튼 클릭 시 /seed-pool로 이동한다', async () => {
     const user = userEvent.setup();
     renderSeedWatchListAt('/', { myDivisionItems, allDivisionItems });

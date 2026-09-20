@@ -1,10 +1,12 @@
 import { useId, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { MenuTrigger } from '@/components/MenuTrigger';
 import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import {
   SEED_POOL_PROPERTY_ORDER,
   SEED_POOL_PROPERTY_STYLE,
 } from '@/constants/seedPoolPropertyStyle';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import { useCumulativeTrend } from '@/hooks/queries/dashboard/useCumulativeTrend';
 import type { CumulativeTrendPeriod } from '@/types/dashboard/cumulativeTrend';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
@@ -68,6 +70,10 @@ const CHART_WIDTH = 792;
 const CHART_HEIGHT = 246;
 const MARGIN_X = 24;
 const MARGIN_TOP = 8;
+const RISE_TRANSITION = {
+  duration: HOME_REVEAL_DURATION,
+  ease: 'easeOut',
+} as const;
 
 function getPointX(index: number, count: number) {
   if (count <= 1) return CHART_WIDTH / 2;
@@ -91,6 +97,7 @@ function buildAreaPath(points: { x: number; y: number }[]) {
 
 export function CumulativeTrend({ className }: CumulativeTrendProps) {
   const gradientIdPrefix = useId();
+  const reduceMotion = useReducedMotion();
   const [periodUnit, setPeriodUnit] = useState<PeriodUnit>('주간');
   const [businessFilter, setBusinessFilter] =
     useState<BusinessFilter>('전체 사업');
@@ -215,24 +222,36 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
                 x: getPointX(index, data.length),
                 y: getPointY(point.values[property], maxValue),
               }));
+              // 마운트 시 모든 점이 y값 0(바닥)에서 출발해 실제 값으로 올라간다
+              const flatPoints = points.map((p) => ({ ...p, y: CHART_HEIGHT }));
               return (
                 <g key={property}>
-                  <path
-                    d={buildAreaPath(points)}
+                  <motion.path
+                    initial={
+                      reduceMotion ? false : { d: buildAreaPath(flatPoints) }
+                    }
+                    animate={{ d: buildAreaPath(points) }}
+                    transition={RISE_TRANSITION}
                     fill={`url(#${gradientIdPrefix}-${property})`}
                     stroke="none"
                   />
-                  <path
-                    d={buildLinePath(points)}
+                  <motion.path
+                    initial={
+                      reduceMotion ? false : { d: buildLinePath(flatPoints) }
+                    }
+                    animate={{ d: buildLinePath(points) }}
+                    transition={RISE_TRANSITION}
                     fill="none"
                     stroke={PROPERTY_CHART_COLOR[property].stroke}
                     strokeWidth={2}
                   />
                   {points.map((point, index) => (
-                    <circle
+                    <motion.circle
                       key={index}
                       cx={point.x}
-                      cy={point.y}
+                      initial={reduceMotion ? false : { cy: CHART_HEIGHT }}
+                      animate={{ cy: point.y }}
+                      transition={RISE_TRANSITION}
                       r={3}
                       fill={PROPERTY_CHART_COLOR[property].stroke}
                       stroke="var(--color-background-normal)"

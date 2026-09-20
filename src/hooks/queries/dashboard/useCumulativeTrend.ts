@@ -6,4 +6,5 @@ export const useCumulativeTrend = (params: CumulativeTrendParams = {}) =>
   useQuery({
     queryKey: ['cumulativeTrend', params],
     queryFn: () => dashboardService.getCumulativeTrend(params),
+    staleTime: 60 * 60 * 1000,
   });
