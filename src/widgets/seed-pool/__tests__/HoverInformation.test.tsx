@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react';
-import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
+import { BUSINESS_DIVISION_LABELS } from '@/types/businessDivision';
 import { HoverInformation } from '@/widgets/seed-pool/HoverInformation';
 
 describe('HoverInformation', () => {
   it('기본 props로 렌더링하면 제목, 점수, 해시태그 텍스트가 화면에 표시된다', () => {
     render(
       <HoverInformation
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={87}
         title="스마트 냉장고 시장 진출"
         hashtags={['AI', '가전']}
@@ -22,7 +22,7 @@ describe('HoverInformation', () => {
   it('hashtags가 빈 배열이면 크래시 없이 제목과 점수는 정상 표시된다', () => {
     render(
       <HoverInformation
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={87}
         title="스마트 냉장고 시장 진출"
         hashtags={[]}
@@ -33,12 +33,17 @@ describe('HoverInformation', () => {
     expect(screen.getByText('87점')).toBeInTheDocument();
   });
 
-  it.each(['FUTURE', 'INNOVATION', 'STABLE', 'EXPANSION'] as const)(
+  it.each([
+    'KITCHEN_SOLUTION',
+    'LIVING_SOLUTION',
+    'BUILTIN_COOKING',
+    'COMPONENT_SOLUTION',
+  ] as const)(
     'property가 %s이면 해당 배지 텍스트가 노출된다',
-    (property) => {
+    (businessDivision) => {
       render(
         <HoverInformation
-          property={property}
+          businessDivision={businessDivision}
           score={87}
           title="스마트 냉장고 시장 진출"
           hashtags={['AI']}
@@ -46,7 +51,7 @@ describe('HoverInformation', () => {
       );
 
       expect(
-        screen.getByText(SEED_POOL_PROPERTY_LABEL[property])
+        screen.getByText(BUSINESS_DIVISION_LABELS[businessDivision])
       ).toBeInTheDocument();
     }
   );
@@ -54,7 +59,7 @@ describe('HoverInformation', () => {
   it('className prop 전달 시 기존 클래스와 병합된다', () => {
     const { container } = render(
       <HoverInformation
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         score={87}
         title="스마트 냉장고 시장 진출"
         hashtags={['AI']}

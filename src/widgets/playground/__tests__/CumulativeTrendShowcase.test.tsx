@@ -54,7 +54,7 @@ describe('CumulativeTrendShowcase', () => {
     }
   });
 
-  it("사업관련성 트리거에서 '미래사업'을 클릭하면 재요청 없이 line path가 4개에서 1개로 줄어든다", async () => {
+  it("사업부 트리거에서 '키친솔루션사업부'를 클릭하면 재요청 없이 line path가 4개에서 1개로 줄어든다", async () => {
     const user = userEvent.setup();
     const { container } = renderShowcase();
 
@@ -62,7 +62,9 @@ describe('CumulativeTrendShowcase', () => {
     expect(container.querySelectorAll('path[fill="none"]')).toHaveLength(4);
 
     await user.click(screen.getByRole('button', { name: '전체 사업' }));
-    await user.click(screen.getByRole('menuitem', { name: '미래사업' }));
+    await user.click(
+      screen.getByRole('menuitem', { name: '키친솔루션사업부' })
+    );
 
     expect(container.querySelectorAll('path[fill="none"]')).toHaveLength(1);
   });

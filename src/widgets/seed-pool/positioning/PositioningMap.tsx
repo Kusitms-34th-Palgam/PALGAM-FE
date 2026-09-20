@@ -2,10 +2,10 @@ import CopyIcon from '@/assets/icons/CopyM.svg?react';
 import TrashFullIcon from '@/assets/icons/TrashFullM.svg?react';
 import { SolidButton } from '@/components/SolidButton';
 import {
-  SEED_POOL_PROPERTY_ORDER,
-  SEED_POOL_PROPERTY_STYLE,
-} from '@/constants/seedPoolPropertyStyle';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+  BUSINESS_DIVISION_ORDER,
+  BUSINESS_DIVISION_STYLE,
+} from '@/constants/businessDivisionStyle';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
 
 type PositioningMapProps = {
@@ -16,7 +16,7 @@ type PositioningMapProps = {
    * 성격별 신호 항목 목록 — 각 배열의 길이만큼 해당 성격 색상의 점을 그린다.
    * 백엔드 응답 구조를 아직 확인하지 못해 임시로 가정한 형태이므로, 실제 API 스펙 확정 후 수정 필요.
    */
-  signalsByProperty: Record<SeedPoolProperty, string[]>;
+  signalsByDivision: Record<BusinessDivision, string[]>;
   selected?: boolean;
   onClick?: () => void;
   onDetailClick?: () => void;
@@ -29,7 +29,7 @@ export function PositioningMap({
   title,
   date,
   signal,
-  signalsByProperty,
+  signalsByDivision,
   selected = false,
   onClick,
   onDetailClick,
@@ -82,13 +82,13 @@ export function PositioningMap({
         </div>
         <div className="flex w-full items-center justify-between">
           <div className="flex h-2 items-center gap-0.5">
-            {SEED_POOL_PROPERTY_ORDER.flatMap((property) =>
-              signalsByProperty[property].map((signalItem, index) => (
+            {BUSINESS_DIVISION_ORDER.flatMap((businessDivision) =>
+              signalsByDivision[businessDivision].map((signalItem, index) => (
                 <span
-                  key={`${property}-${index}-${signalItem}`}
+                  key={`${businessDivision}-${index}-${signalItem}`}
                   className={cn(
                     'size-2 shrink-0 rounded-full',
-                    SEED_POOL_PROPERTY_STYLE[property].darker
+                    BUSINESS_DIVISION_STYLE[businessDivision].darker
                   )}
                 />
               ))

@@ -6,7 +6,8 @@ import type { ViewType } from '@/types/seed-pool/viewType';
 // - selection: 포지셔닝 맵을 만들기 위해 버블(시드)을 선택하는 중
 // - mapEdit: 선택을 마치고 맵 이름(mapText)을 입력하는 중
 // - mapEditAddBlock: 맵 저장 완료 후, 추가 블록 선택 진입을 기다리는 상태
-type BottomBarMode = 'view' | 'selection' | 'mapEdit' | 'mapEditAddBlock';
+export type BottomBarMode =
+  'view' | 'selection' | 'mapEdit' | 'mapEditAddBlock';
 
 type UseBottomBarModeParams = {
   // 뷰 타입(트렌드 맵 ↔ 리스트) 변경을 상위(SeedPoolPage)에 알리는 콜백.
@@ -15,8 +16,10 @@ type UseBottomBarModeParams = {
   // 맵 저장(handleSaveMap) 시 실제 생성 요청을 트리거하는 콜백.
   // 이름 유효성 검사(빈 문자열 방지)는 이 훅이 맡고, 실제 생성 로직은 상위에 위임한다.
   onCreateMap?: (mapName: string) => void;
-  // 추가 블록 선택 화면으로 돌아갈 때(handleAddBlock) 이전 선택을 초기화하기 위해 호출.
-  onClearSelection: () => void;
+  // mapText는 좌측 사이드바 제목 입력란과 동시에 편집돼야 해서(§한글 조합 이슈로 ref 왕복
+  // 대신 단일 상태 공유가 필요) 이 훅이 아니라 상위(SeedPoolPage)가 소유한다.
+  mapText: string;
+  onMapTextChange: (text: string) => void;
 };
 
 // BottomBar의 모드 전환 상태 머신을 담당하는 훅.
@@ -25,17 +28,17 @@ type UseBottomBarModeParams = {
 export function useBottomBarMode({
   onViewTypeChange,
   onCreateMap,
-  onClearSelection,
+  mapText,
+  onMapTextChange,
 }: UseBottomBarModeParams) {
   const [mode, setMode] = useState<BottomBarMode>('view');
   const [viewType, setViewType] = useState<ViewType>('trendMap');
-  const [mapText, setMapText] = useState('');
 
   // selection/mapEdit 등 어느 모드에서든 기본 view 모드로 복귀.
   // 입력 중이던 맵 이름도 함께 비워, 다음에 mapEdit에 다시 진입했을 때 이전 입력이 남지 않게 한다.
   const backToView = () => {
     setMode('view');
-    setMapText('');
+    onMapTextChange('');
   };
 
   const startSelection = () => setMode('selection');
@@ -54,28 +57,17 @@ export function useBottomBarMode({
   // 맵을 만들고 나면 곧바로 블록을 채우는 플로우이기 때문.
   const handleSaveMap = () => {
     if (!mapText.trim()) return;
-    onCreateMap?.(mapText);
+    onCreateMap?.(mapText.trim());
     setMode('mapEditAddBlock');
-  };
-
-  // "추가 블록 선택" 클릭 시 이전 selection 상태(선택된 시드)를 지우고 selection 모드로 재진입한다.
-  // mapText도 함께 초기화해, 다음 맵 생성 시 이전에 입력했던 이름이 남지 않게 한다.
-  const handleAddBlock = () => {
-    onClearSelection();
-    setMode('selection');
-    setMapText('');
   };
 
   return {
     mode,
     viewType,
-    mapText,
-    setMapText,
     backToView,
     startSelection,
     startMapEdit,
     handleViewTypeChange,
     handleSaveMap,
-    handleAddBlock,
   };
 }

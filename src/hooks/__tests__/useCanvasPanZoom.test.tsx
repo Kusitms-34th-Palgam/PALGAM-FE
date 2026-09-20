@@ -3,7 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 
 function Harness({ w = 1000, h = 1000 }: { w?: number; h?: number }) {
-  const { ref, transform, reset, panBy, wasDragging } = useCanvasPanZoom(w, h);
+  const { ref, transform, reset, panBy, centerOn, wasDragging } =
+    useCanvasPanZoom(w, h);
   const [draggingText, setDraggingText] = useState('unknown');
   return (
     <div data-testid="viewport" ref={ref}>
@@ -16,6 +17,15 @@ function Harness({ w = 1000, h = 1000 }: { w?: number; h?: number }) {
       </button>
       <button type="button" onClick={() => panBy(30, -20)}>
         panBy
+      </button>
+      <span data-testid="target" />
+      <button
+        type="button"
+        onClick={() =>
+          centerOn(screen.getByTestId('target') as HTMLElement, 200)
+        }
+      >
+        centerOn
       </button>
       <button
         type="button"
@@ -214,6 +224,15 @@ describe('useCanvasPanZoom', () => {
     render(<Harness />);
     fireEvent.click(screen.getByText('panBy'));
     expect(readTransform()).toMatchObject({ x: 30, y: -20 });
+  });
+
+  it('centerOn(target, reservedWidth)은 target을 예약 폭을 뺀 가시 영역 중앙으로 옮긴다', () => {
+    render(<Harness />);
+    stubRect(screen.getByTestId('viewport'), 800, 600);
+    stubRect(screen.getByTestId('target'), 100, 100);
+    fireEvent.click(screen.getByText('centerOn'));
+    // dx = (800-200)/2 - 50, dy = 600/2 - 50
+    expect(readTransform()).toMatchObject({ x: 250, y: 250 });
   });
 
   it('임계값 미만으로 움직이면 wasDragging은 false로 유지된다', () => {

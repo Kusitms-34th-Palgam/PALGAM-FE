@@ -2,7 +2,7 @@ import type { BlockListItem } from '@/types/blocks/blockList';
 
 // 목 데이터 — API 계약(plan_spec §3) 확정 전까지 사용.
 // ponytail: 목 데이터 직접 import — API 계약 확정 시 hooks/queries로 교체.
-// relationType은 백엔드에서 확인된 값이 'INNOVATION'뿐이라 전 항목 동일
+// businessDivision은 백엔드에서 확인된 값이 'LIVING'(→ LIVING_SOLUTION)뿐이라 전 항목 동일
 // (SEED_POOL_MOCK_BLOCK_DETAIL과 같은 제약, 새로 생긴 문제 아님).
 
 const THEMES = [
@@ -47,9 +47,8 @@ export const SEED_POOL_MOCK_BLOCK_LIST: BlockListItem[] = Array.from(
       id: 101 + index,
       title: `${theme} ${product} 반복 검색 및 구매 전환`,
       summary: `${theme} ${product} 관련 검색·구매 트렌드를 조사한 후보입니다.`,
-      businessDivision: 'LIVING',
+      businessDivision: 'LIVING_SOLUTION',
       megaTrends: [{ code: 'SMART_HOME', name: '스마트홈·자동화' }],
-      relationType: 'INNOVATION',
       keywords: [
         KEYWORD_POOL[index % KEYWORD_POOL.length],
         KEYWORD_POOL[(index + 1) % KEYWORD_POOL.length],

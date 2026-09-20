@@ -1,10 +1,10 @@
 import { Checkbox } from '@/components/Checkbox';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
 import { SingleBadge } from '@/components/SingleBadge';
 
 type ComponentListProps = {
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
   title: string;
   score: number;
   hashtags: string[];
@@ -18,7 +18,7 @@ type ComponentListProps = {
 };
 
 export function ComponentList({
-  property,
+  businessDivision,
   title,
   score,
   hashtags,
@@ -46,7 +46,7 @@ export function ComponentList({
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex w-full items-center justify-between">
-          <SingleBadge property={property} size="S" />
+          <SingleBadge businessDivision={businessDivision} size="S" />
           <span className="text-body-6 text-foreground-tetiary">{date}</span>
         </div>
         <div className="flex w-full flex-col gap-1">

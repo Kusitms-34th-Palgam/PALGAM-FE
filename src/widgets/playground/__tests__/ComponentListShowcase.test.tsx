@@ -9,8 +9,8 @@ describe('ComponentListShowcase', () => {
   it('두 행 모두 배지 속성, 제목, 점수, 해시태그, 날짜가 올바르게 렌더링된다', () => {
     render(<ComponentListShowcase />);
 
-    expect(screen.getByText('미래사업')).toBeInTheDocument();
-    expect(screen.getByText('혁신사업')).toBeInTheDocument();
+    expect(screen.getByText('키친솔루션사업부')).toBeInTheDocument();
+    expect(screen.getByText('리빙솔루션사업부')).toBeInTheDocument();
     expect(screen.getAllByText(TITLE)).toHaveLength(2);
     expect(screen.getAllByText('82점')).toHaveLength(2);
     expect(screen.getAllByText('2026-08-27')).toHaveLength(2);

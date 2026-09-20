@@ -7,7 +7,6 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
-import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
@@ -85,61 +84,21 @@ describe('SeedPoolPage', () => {
     expect(screen.getAllByText('키친솔루션사업부')).toHaveLength(1);
   });
 
-  it('전체뷰에서 상단 필터 칩을 해제하면 해당 LG 연관성 블록만 숨겨진다', async () => {
-    const user = userEvent.setup();
-    const { container } = renderSeedPoolPage();
-    const futureCount = SEED_POOL_MOCK_SEEDS.filter(
-      (seed) => seed.property === 'FUTURE'
-    ).length;
-
-    await user.click(await screen.findByRole('button', { name: '미래사업' }));
-
-    expect(container.querySelectorAll('div[hidden]')).toHaveLength(futureCount);
-  });
-
-  it('사업부 뷰에서도 상단 필터 칩 해제가 동일하게 동작한다', async () => {
-    const user = userEvent.setup();
-    const { container } = renderSeedPoolPage();
-    const kitchenSeeds = SEED_POOL_MOCK_SEEDS.filter(
-      (seed) => seed.category === 'kitchen-solution'
-    );
-    const kitchenFutureCount = kitchenSeeds.filter(
-      (seed) => seed.property === 'FUTURE'
-    ).length;
-
-    await user.click(
-      await screen.findByRole('checkbox', { name: '키친솔루션사업부' })
-    );
-    await user.click(screen.getByRole('button', { name: '미래사업' }));
-
-    expect(container.querySelectorAll('div[hidden]')).toHaveLength(
-      kitchenFutureCount
-    );
-  });
-
-  it('사업부 뷰에서 상단 필터로 걸러지면 프레임의 N개 칩 숫자도 줄어든다', async () => {
+  it('사업부 뷰 프레임의 N개 칩은 그 사업부의 블록 수를 보여준다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
-    const kitchenSeeds = SEED_POOL_MOCK_SEEDS.filter(
-      (seed) => seed.category === 'kitchen-solution'
-    );
-    const kitchenVisibleAfterFilter = kitchenSeeds.filter(
-      (seed) => seed.property !== 'FUTURE'
+    const kitchenCount = SEED_POOL_MOCK_SEEDS.filter(
+      (seed) => seed.businessDivision === 'KITCHEN_SOLUTION'
     ).length;
 
     await user.click(
       await screen.findByRole('checkbox', { name: '키친솔루션사업부' })
     );
-    expect(screen.getByText(`${kitchenSeeds.length}개`)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: '미래사업' }));
-
-    expect(
-      screen.getByText(`${kitchenVisibleAfterFilter}개`)
-    ).toBeInTheDocument();
+    expect(screen.getByText(`${kitchenCount}개`)).toBeInTheDocument();
   });
 
-  it('선택한 블록이 상단 필터로 숨겨지면 상세 패널이 닫힌다', async () => {
+  it('선택한 블록이 사업부 변경으로 숨겨지면 상세 패널이 닫힌다', async () => {
     const user = userEvent.setup();
     const selectedSeed = SEED_POOL_MOCK_SEEDS[0];
     renderSeedPoolPage();
@@ -149,11 +108,8 @@ describe('SeedPoolPage', () => {
       screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
     ).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole('button', {
-        name: SEED_POOL_PROPERTY_LABEL[selectedSeed.property],
-      })
-    );
+    // 첫 시드는 키친솔루션 — 다른 사업부 뷰로 바꾸면 그 블록이 사라진다
+    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
 
     expect(
       screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
@@ -217,7 +173,7 @@ describe('SeedPoolPage', () => {
     );
   });
 
-  it('리스트 뷰에서 사이드바 사업부를 선택하면 businessDivision 매핑에 따라 걸러진다 (LIVING→리빙솔루션사업부는 남고, 키친솔루션사업부는 비워진다)', async () => {
+  it('리스트 뷰에서 사이드바 사업부를 선택하면 businessDivision에 따라 걸러진다 (리빙솔루션사업부는 남고, 키친솔루션사업부는 비워진다)', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
 
@@ -235,13 +191,13 @@ describe('SeedPoolPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('리스트 뷰에서 상단 필터로 모든 항목이 걸러지면 빈 화면이 되고 총 페이지는 1로 보정된다', async () => {
+  it('리스트 뷰에서 사업부 선택으로 모든 항목이 걸러지면 빈 화면이 되고 총 페이지는 1로 보정된다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
-    // mock 블록은 전부 relationType 'INNOVATION'(혁신사업)이라, 이 칩을 끄면 리스트가 비어야 한다
-    await user.click(screen.getByRole('button', { name: '혁신사업' }));
+    // mock 블록은 전부 LIVING_SOLUTION이라, 키친솔루션사업부를 고르면 리스트가 비어야 한다
+    await user.click(getCheckboxByLabel('키친솔루션사업부'));
 
     expect(
       screen.queryByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
@@ -460,5 +416,84 @@ describe('SeedPoolPage', () => {
     expect(screen.getAllByRole('button', { name: '북마크 해제' })).toHaveLength(
       removeButtonsBefore.length + 1
     );
+  });
+
+  describe('저장 맵 열람', () => {
+    async function saveMapWithFirstTwoBlocks(
+      user: ReturnType<typeof userEvent.setup>,
+      name: string
+    ) {
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      const blocks = screen.getAllByRole('button', { pressed: false });
+      await user.click(blocks[0]);
+      await user.click(blocks[1]);
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+      await user.type(screen.getByPlaceholderText('내용을 입력하세요'), name);
+      await user.click(screen.getByRole('button', { name: '맵 저장' }));
+    }
+
+    it('저장하면 토스트가 뜨고, 저장 맵 탭에서 "자세히"를 누르면 열람중 표시와 함께 해당 맵이 캔버스에 나타난다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      expect(
+        screen.getByText('[테스트 맵]을 저장했습니다.')
+      ).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+
+      expect(screen.getByText('테스트 맵')).toBeInTheDocument();
+      expect(screen.queryByText('열람중')).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: '자세히' }));
+
+      expect(screen.getByText('열람중')).toBeInTheDocument();
+      // 저장했던 2개 블록만 캔버스에 그려진다 (빈 화면이 아니다)
+      expect(
+        screen
+          .getAllByRole('button')
+          .filter((b) => b.closest('.origin-top-left'))
+      ).toHaveLength(2);
+    });
+
+    it('열람 중인 맵의 블록을 클릭하면 select 상태가 되고 상세 패널이 열린다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+      await user.click(screen.getByRole('button', { name: '자세히' }));
+
+      const [canvasBlock] = screen
+        .getAllByRole('button')
+        .filter((b) => b.closest('.origin-top-left'));
+      await user.click(canvasBlock);
+
+      expect(canvasBlock).toHaveAttribute('aria-current', 'true');
+      expect(
+        screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+      ).toBeInTheDocument();
+    });
+
+    it('탭을 옮기면 열람이 해제되어 열람중 표시가 사라진다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+      await user.click(screen.getByRole('button', { name: '자세히' }));
+
+      await user.click(screen.getByRole('button', { name: '포지셔닝 맵' }));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+
+      expect(screen.queryByText('열람중')).not.toBeInTheDocument();
+    });
   });
 });

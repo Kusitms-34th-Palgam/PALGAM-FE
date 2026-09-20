@@ -3,7 +3,7 @@ import { userEvent } from '@testing-library/user-event';
 import { ComponentList } from '@/widgets/seed-pool/ComponentList';
 
 const baseProps = {
-  property: 'FUTURE' as const,
+  businessDivision: 'KITCHEN_SOLUTION' as const,
   title: 'AI 냉장고',
   score: 85,
   hashtags: ['가전', 'AI'],
@@ -22,9 +22,9 @@ describe('ComponentList', () => {
   });
 
   it('property에 해당하는 SingleBadge 텍스트가 렌더된다', () => {
-    render(<ComponentList {...baseProps} property="INNOVATION" />);
+    render(<ComponentList {...baseProps} businessDivision="LIVING_SOLUTION" />);
 
-    expect(screen.getByText('혁신사업')).toBeInTheDocument();
+    expect(screen.getByText('리빙솔루션사업부')).toBeInTheDocument();
   });
 
   it('select 기본값(false)이면 체크박스가 렌더되지 않는다', () => {

@@ -1,6 +1,6 @@
-import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
-import { SEED_POOL_PROPERTY_STYLE } from '@/constants/seedPoolPropertyStyle';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import { BUSINESS_DIVISION_LABELS } from '@/types/businessDivision';
+import { BUSINESS_DIVISION_STYLE } from '@/constants/businessDivisionStyle';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
 
 type SingleBadgeSize = 'M' | 'S';
@@ -12,19 +12,19 @@ const SIZE_STYLE: Record<SingleBadgeSize, string> = {
 };
 
 type SingleBadgeProps = {
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
   size?: SingleBadgeSize;
   tone?: SingleBadgeTone;
   className?: string;
 };
 
 export function SingleBadge({
-  property,
+  businessDivision,
   size = 'M',
   tone = 'Strong',
   className,
 }: SingleBadgeProps) {
-  const style = SEED_POOL_PROPERTY_STYLE[property];
+  const style = BUSINESS_DIVISION_STYLE[businessDivision];
 
   return (
     <span
@@ -36,7 +36,7 @@ export function SingleBadge({
         className
       )}
     >
-      {SEED_POOL_PROPERTY_LABEL[property]}
+      {BUSINESS_DIVISION_LABELS[businessDivision]}
     </span>
   );
 }

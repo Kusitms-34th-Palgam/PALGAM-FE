@@ -1,4 +1,4 @@
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 
 export type CumulativeTrendPeriod = 'WEEKLY' | 'DAILY';
 
@@ -12,7 +12,7 @@ export type CumulativeTrendResponse = {
     items: {
       period: string;
       categories: {
-        relationType: SeedPoolProperty;
+        businessDivision: BusinessDivision;
         count: number;
       }[];
     }[];

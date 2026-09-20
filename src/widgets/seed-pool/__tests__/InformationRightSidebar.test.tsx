@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { InformationRightSidebar } from '@/widgets/seed-pool/InformationRightSidebar';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 
-const defaultProperty: SeedPoolProperty = 'FUTURE';
+const defaultProperty: BusinessDivision = 'KITCHEN_SOLUTION';
 
 const defaultProps = {
-  property: defaultProperty,
+  businessDivision: defaultProperty,
   title: '스마트 냉장고 트렌드',
   score: 87,
   repeatabilityScore: 90,

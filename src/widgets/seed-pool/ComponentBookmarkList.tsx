@@ -1,11 +1,11 @@
 import { Badge } from '@/components/Badge';
 import { IconButton } from '@/components/IconButton';
 import { SingleBadge } from '@/components/SingleBadge';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
 
 export type ComponentBookmarkListProps = {
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
   title: string;
   hashtags: string[];
   badgeText: string;
@@ -17,7 +17,7 @@ export type ComponentBookmarkListProps = {
 };
 
 export function ComponentBookmarkList({
-  property,
+  businessDivision,
   title,
   hashtags,
   badgeText,
@@ -37,7 +37,11 @@ export function ComponentBookmarkList({
     >
       <div className="flex w-full flex-col items-start gap-2">
         <div className="flex w-full items-center justify-between">
-          <SingleBadge property={property} size="S" tone="Strong" />
+          <SingleBadge
+            businessDivision={businessDivision}
+            size="S"
+            tone="Strong"
+          />
           <IconButton
             selected={bookmarked}
             onClick={onBookmarkClick}

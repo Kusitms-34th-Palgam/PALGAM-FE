@@ -4,7 +4,7 @@ import { NextButton } from '@/components/NextButton';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { AnimatedContent } from '@/components/effects/AnimatedContent';
 import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { RankingListItem } from '@/widgets/home/RankingListItem';
 import { SeedWatchListSkeleton } from '@/widgets/home/skeleton/SeedWatchListSkeleton';
 import { cn } from '@/utils/cn';
@@ -14,7 +14,7 @@ const ITEM_DURATION = 0.5;
 export type SeedWatchListItem = {
   rank: number;
   title: string;
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
   score: number;
   rankChangeDirection?: 'up' | 'down' | 'none';
   rankChangeCount: number;
@@ -76,7 +76,7 @@ export function SeedWatchList({
       <div className="flex w-full flex-1 flex-col">
         {items.map((item, index) => (
           <AnimatedContent
-            key={`${item.rank}-${item.title}-${item.property}`}
+            key={`${item.rank}-${item.title}-${item.businessDivision}`}
             duration={ITEM_DURATION}
             delay={index * itemStagger}
             disabled={hasSwitched}

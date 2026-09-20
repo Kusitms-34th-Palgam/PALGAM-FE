@@ -8,7 +8,7 @@ import { SEED_POOL_CATEGORIES } from '@/constants/seedPoolCategories';
 
 type SideFilterTab = 'category' | 'megatrend';
 
-const CATEGORY_IDS = new Set(
+const CATEGORY_IDS = new Set<string>(
   SEED_POOL_CATEGORIES.map((category) => category.id)
 );
 

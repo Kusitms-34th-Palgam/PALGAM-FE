@@ -1,13 +1,13 @@
 import { Badge } from '@/components/Badge';
 import { RankChange } from '@/components/RankChange';
 import { SingleBadge } from '@/components/SingleBadge';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
 
 type RankingListItemProps = {
   rank: number;
   title: string;
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
   score: number;
   rankChangeDirection?: 'up' | 'down' | 'none';
   rankChangeCount: number;
@@ -19,7 +19,7 @@ type RankingListItemProps = {
 export function RankingListItem({
   rank,
   title,
-  property,
+  businessDivision,
   score,
   rankChangeDirection = 'up',
   rankChangeCount,
@@ -47,7 +47,11 @@ export function RankingListItem({
             {title}
           </p>
           <div className="flex items-center gap-1">
-            <SingleBadge property={property} tone="Natural" size="S" />
+            <SingleBadge
+              businessDivision={businessDivision}
+              tone="Natural"
+              size="S"
+            />
             <Badge tone="Light" color="Dark" size="S">
               {score}점
             </Badge>

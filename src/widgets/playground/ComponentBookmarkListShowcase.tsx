@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ComponentBookmarkList } from '@/widgets/seed-pool/ComponentBookmarkList';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 
 type BookmarkItem = {
   id: string;
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
   title: string;
   hashtags: string[];
   badgeText: string;
@@ -15,7 +15,7 @@ type BookmarkItem = {
 const initialItems: BookmarkItem[] = [
   {
     id: '1',
-    property: 'FUTURE',
+    businessDivision: 'KITCHEN_SOLUTION',
     title: '1인 가구 반려동물 냄새 관리 제품 반복 구매',
     hashtags: ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조'],
     badgeText: '기회',
@@ -24,7 +24,7 @@ const initialItems: BookmarkItem[] = [
   },
   {
     id: '2',
-    property: 'EXPANSION',
+    businessDivision: 'COMPONENT_SOLUTION',
     title: '반려동물 전용 소형 공기청정기',
     hashtags: ['펫가전'],
     badgeText: '위협',
@@ -55,7 +55,7 @@ export function ComponentBookmarkListShowcase() {
       {initialItems.map((item) => (
         <ComponentBookmarkList
           key={item.id}
-          property={item.property}
+          businessDivision={item.businessDivision}
           title={item.title}
           hashtags={item.hashtags}
           badgeText={item.badgeText}

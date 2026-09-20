@@ -15,8 +15,9 @@ import { SegmentedControl } from '@/components/SegmentedControl';
 import { SolidButton } from '@/components/SolidButton';
 import { TextField } from '@/components/TextField';
 import type { ViewType } from '@/types/seed-pool/viewType';
-import { useBottomBarMode } from '@/hooks/useBottomBarMode';
+import { useBottomBarMode, type BottomBarMode } from '@/hooks/useBottomBarMode';
 import { cn } from '@/utils/cn';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
 const PAGE_WINDOW_SIZE = 4;
 
@@ -350,36 +351,6 @@ function MapEditBar({
   );
 }
 
-type MapEditAddBlockBarProps = {
-  mapText: string;
-  onAddBlock: () => void;
-  className?: string;
-};
-
-function MapEditAddBlockBar({
-  mapText,
-  onAddBlock,
-  className,
-}: MapEditAddBlockBarProps) {
-  return (
-    <div className={cn(barClassName, className)}>
-      <BottombatItem
-        icon={<ArrowUndoUpLeftIcon className="size-5" />}
-        text="추가 블록 선택"
-        label="추가 블록 선택"
-        onClick={onAddBlock}
-      />
-      <Divider />
-      <TextField className="flex-1" icon={false} value={mapText} readOnly />
-      <Divider />
-      {/* 맵 저장 API 미구현 — API 나오면 onClick 연결 필요 */}
-      <SolidButton size="M" leftIcon={false} rightIcon={false}>
-        맵 저장
-      </SolidButton>
-    </div>
-  );
-}
-
 type BottomBarProps = {
   /** 상위(SeedPoolPage)가 소유하는 버블 선택 개수. 최대 10개 강제는 버블 클릭 쪽 책임이다. */
   selectedCount: number;
@@ -391,6 +362,13 @@ type BottomBarProps = {
   onCreateMap?: (mapName: string) => void;
   /** 「전체 보기」 클릭 — 트렌드 맵을 화면에 맞춰 재정렬 */
   onFitView?: () => void;
+  /** 모드(view/selection/mapEdit/mapEditAddBlock)가 바뀔 때마다 상위에 알린다 —
+   * 포지셔닝 맵 진입 여부에 따라 좌측 사이드바를 전환하는 데 쓰인다. */
+  onModeChange?: (mode: BottomBarMode) => void;
+  /** 입력 중인 맵 이름 — 좌측 사이드바 제목 입력란과 같은 상태를 공유한다(상위가 소유).
+   * 훅 내부 상태로 두고 ref로 왕복시키면 두 입력란 사이 지연이 생겨 한글 조합이 깨진다. */
+  mapText: string;
+  onMapTextChange: (mapText: string) => void;
   /** 우측 코멘트 패널이 열려있는지 — 코멘트 버튼 강조 표시에 쓰인다 */
   isCommentPanelOpen?: boolean;
   onCommentClick?: () => void;
@@ -403,97 +381,118 @@ type BottomBarProps = {
   className?: string;
 };
 
-export function BottomBar({
-  selectedCount,
-  onClearSelection,
-  currentPage,
-  totalPages,
-  onPageChange,
-  onViewTypeChange,
-  onCreateMap,
-  onFitView,
-  isCommentPanelOpen = false,
-  onCommentClick,
-  isBookmarkPanelOpen = false,
-  onBookmarkClick,
-  isRecentViewPanelOpen = false,
-  onRecentViewClick,
-  className,
-}: BottomBarProps) {
-  const {
-    mode,
-    viewType,
-    mapText,
-    setMapText,
-    backToView,
-    startSelection,
-    startMapEdit,
-    handleViewTypeChange,
-    handleSaveMap,
-    handleAddBlock,
-  } = useBottomBarMode({ onViewTypeChange, onCreateMap, onClearSelection });
+/** 상위가 ref로 모드를 명령할 때 쓴다(TrendMapHandle과 같은 패턴) — 사이드바·빈 캔버스의
+ * "블럭 선택하기"/닫기 버튼이 이 훅 상태를 직접 모르면서도 모드를 바꿀 수 있게 한다. */
+export type BottomBarHandle = {
+  startSelection: () => void;
+  backToView: () => void;
+};
 
-  if (mode === 'mapEdit') {
-    return (
-      <MapEditBar
-        mapText={mapText}
-        onMapTextChange={setMapText}
-        onBack={backToView}
-        onSave={handleSaveMap}
-        className={className}
-      />
-    );
-  }
+export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
+  function BottomBar(
+    {
+      selectedCount,
+      onClearSelection,
+      currentPage,
+      totalPages,
+      onPageChange,
+      onViewTypeChange,
+      onCreateMap,
+      onFitView,
+      onModeChange,
+      mapText,
+      onMapTextChange,
+      isCommentPanelOpen = false,
+      onCommentClick,
+      isBookmarkPanelOpen = false,
+      onBookmarkClick,
+      isRecentViewPanelOpen = false,
+      onRecentViewClick,
+      className,
+    },
+    ref
+  ) {
+    const {
+      mode,
+      viewType,
+      backToView,
+      startSelection,
+      startMapEdit,
+      handleViewTypeChange,
+      handleSaveMap,
+    } = useBottomBarMode({
+      onViewTypeChange,
+      onCreateMap,
+      mapText,
+      onMapTextChange,
+    });
 
-  if (mode === 'mapEditAddBlock') {
-    return (
-      <MapEditAddBlockBar
-        mapText={mapText}
-        onAddBlock={handleAddBlock}
-        className={className}
-      />
-    );
-  }
+    // 상위가 인라인 함수를 넘겨도 매 렌더 재호출되지 않도록 최신 콜백만 ref로 들고 mode 변경 시에만 알린다
+    const onModeChangeRef = useRef(onModeChange);
+    useEffect(() => {
+      onModeChangeRef.current = onModeChange;
+    });
+    useEffect(() => onModeChangeRef.current?.(mode), [mode]);
+    useImperativeHandle(ref, () => ({ startSelection, backToView }), [
+      startSelection,
+      backToView,
+    ]);
 
-  if (mode === 'selection') {
-    return (
-      <SelectionBar
-        selectedCount={selectedCount}
-        onClearSelection={onClearSelection}
-        onBack={backToView}
-        onCreateMap={startMapEdit}
+    if (mode === 'mapEdit') {
+      return (
+        <MapEditBar
+          mapText={mapText}
+          onMapTextChange={onMapTextChange}
+          onBack={backToView}
+          onSave={handleSaveMap}
+          className={className}
+        />
+      );
+    }
+
+    // 저장 완료 후엔 바 없이 토스트만 보여준다(사이드바 "편집"·뒤로가기로 이어간다)
+    if (mode === 'mapEditAddBlock') return null;
+
+    if (mode === 'selection') {
+      return (
+        <SelectionBar
+          selectedCount={selectedCount}
+          onClearSelection={onClearSelection}
+          onBack={backToView}
+          onCreateMap={startMapEdit}
+          onFitView={onFitView}
+          className={className}
+        />
+      );
+    }
+
+    return viewType === 'trendMap' ? (
+      <BubbleViewBar
+        onViewTypeChange={handleViewTypeChange}
+        onStartSelection={startSelection}
         onFitView={onFitView}
+        isCommentPanelOpen={isCommentPanelOpen}
+        onCommentClick={onCommentClick}
+        isBookmarkPanelOpen={isBookmarkPanelOpen}
+        onBookmarkClick={onBookmarkClick}
+        isRecentViewPanelOpen={isRecentViewPanelOpen}
+        onRecentViewClick={onRecentViewClick}
+        className={className}
+      />
+    ) : (
+      <ListViewBar
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+        onViewTypeChange={handleViewTypeChange}
+        isCommentPanelOpen={isCommentPanelOpen}
+        onCommentClick={onCommentClick}
+        isBookmarkPanelOpen={isBookmarkPanelOpen}
+        onBookmarkClick={onBookmarkClick}
+        isRecentViewPanelOpen={isRecentViewPanelOpen}
+        onRecentViewClick={onRecentViewClick}
         className={className}
       />
     );
   }
-
-  return viewType === 'trendMap' ? (
-    <BubbleViewBar
-      onViewTypeChange={handleViewTypeChange}
-      onStartSelection={startSelection}
-      onFitView={onFitView}
-      isCommentPanelOpen={isCommentPanelOpen}
-      onCommentClick={onCommentClick}
-      isBookmarkPanelOpen={isBookmarkPanelOpen}
-      onBookmarkClick={onBookmarkClick}
-      isRecentViewPanelOpen={isRecentViewPanelOpen}
-      onRecentViewClick={onRecentViewClick}
-      className={className}
-    />
-  ) : (
-    <ListViewBar
-      currentPage={currentPage}
-      totalPages={totalPages}
-      onPageChange={onPageChange}
-      onViewTypeChange={handleViewTypeChange}
-      isCommentPanelOpen={isCommentPanelOpen}
-      onCommentClick={onCommentClick}
-      isBookmarkPanelOpen={isBookmarkPanelOpen}
-      onBookmarkClick={onBookmarkClick}
-      isRecentViewPanelOpen={isRecentViewPanelOpen}
-      onRecentViewClick={onRecentViewClick}
-      className={className}
-    />
-  );
-}
+);

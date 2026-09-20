@@ -4,18 +4,18 @@ import blueGradient from '@/assets/images/BlueGradient.svg';
 import greenGradient from '@/assets/images/GreenGradient.svg';
 import pinkGradient from '@/assets/images/PinkGradient.svg';
 import yellowGradient from '@/assets/images/YellowGradient.svg';
-import { SEED_POOL_PROPERTY_LABEL } from '@/constants/seedPoolPropertyLabel';
-import { SEED_POOL_PROPERTY_STYLE } from '@/constants/seedPoolPropertyStyle';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import { BUSINESS_DIVISION_LABELS } from '@/types/businessDivision';
+import { BUSINESS_DIVISION_STYLE } from '@/constants/businessDivisionStyle';
+import type { BusinessDivision } from '@/types/businessDivision';
 import type { BlockSize } from '@/types/seed-pool/seed';
 import { cn } from '@/utils/cn';
 
-// 사분면 색상별 블록 배경 (src/assets/images/*Gradient.svg 원본, blob 하이라이트 포함)
-const GRADIENT_SRC: Record<SeedPoolProperty, string> = {
-  FUTURE: pinkGradient,
-  INNOVATION: greenGradient,
-  STABLE: yellowGradient,
-  EXPANSION: blueGradient,
+// 사업부 색상별 블록 배경 (src/assets/images/*Gradient.svg 원본, blob 하이라이트 포함)
+const GRADIENT_SRC: Record<BusinessDivision, string> = {
+  KITCHEN_SOLUTION: pinkGradient,
+  LIVING_SOLUTION: greenGradient,
+  BUILTIN_COOKING: yellowGradient,
+  COMPONENT_SOLUTION: blueGradient,
 };
 
 type SizeStyle = {
@@ -76,7 +76,7 @@ const SIZE_STYLE: Record<BlockSize, SizeStyle> = {
 };
 
 type BlockProps = {
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
   size?: BlockSize;
   score?: number;
   item?: string;
@@ -90,7 +90,7 @@ type BlockProps = {
 };
 
 export function Block({
-  property,
+  businessDivision,
   size = 'm',
   score,
   item,
@@ -101,7 +101,7 @@ export function Block({
   className,
 }: BlockProps) {
   const sizeStyle = SIZE_STYLE[size];
-  const style = SEED_POOL_PROPERTY_STYLE[property];
+  const style = BUSINESS_DIVISION_STYLE[businessDivision];
   const dimmed = Boolean(selected) || Boolean(checked);
 
   return (
@@ -112,7 +112,7 @@ export function Block({
       aria-label={
         sizeStyle.hasContent
           ? undefined
-          : (item ?? SEED_POOL_PROPERTY_LABEL[property])
+          : (item ?? BUSINESS_DIVISION_LABELS[businessDivision])
       }
       onClick={onClick}
       className={cn(
@@ -126,7 +126,7 @@ export function Block({
     >
       {sizeStyle.hasContent && (
         <img
-          src={GRADIENT_SRC[property]}
+          src={GRADIENT_SRC[businessDivision]}
           alt=""
           className="pointer-events-none absolute inset-0 size-full object-cover"
         />
