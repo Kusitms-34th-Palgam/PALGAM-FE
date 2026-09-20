@@ -105,14 +105,14 @@ describe('SeedPoolPage', () => {
 
     await user.click(await screen.findByText(selectedSeed.name));
     expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).toBeInTheDocument();
 
     // 첫 시드는 키친솔루션 — 다른 사업부 뷰로 바꾸면 그 블록이 사라진다
     await user.click(getCheckboxByLabel('리빙솔루션사업부'));
 
     expect(
-      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).not.toBeInTheDocument();
   });
 
@@ -213,7 +213,7 @@ describe('SeedPoolPage', () => {
     await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
 
     expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).toBeInTheDocument();
   });
 
@@ -224,13 +224,13 @@ describe('SeedPoolPage', () => {
     await user.click(await screen.findByRole('button', { name: '리스트' }));
     await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
     expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '2' }));
 
     expect(
-      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).not.toBeInTheDocument();
   });
 
@@ -257,7 +257,7 @@ describe('SeedPoolPage', () => {
     await user.click(await screen.findByRole('button', { name: '리스트' }));
     await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
     expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).toBeInTheDocument();
 
     // .overflow-y-auto는 SideFilter에도 있어 리스트 컨텐츠 wrapper 전용 클래스(pt-15.25)로 좁혀 특정한다.
@@ -265,7 +265,7 @@ describe('SeedPoolPage', () => {
     await user.click(container.querySelector('.overflow-y-auto.pt-15\\.25')!);
 
     expect(
-      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).not.toBeInTheDocument();
   });
 
@@ -276,13 +276,13 @@ describe('SeedPoolPage', () => {
     await user.click(await screen.findByRole('button', { name: '리스트' }));
     await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
     expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '트렌드 맵' }));
 
     expect(
-      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).not.toBeInTheDocument();
   });
 
@@ -292,13 +292,13 @@ describe('SeedPoolPage', () => {
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
     await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
-    // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.title이
+    // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.name이
     // 우연히 SEED_POOL_MOCK_BOOKMARKS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
-    expect(screen.getByText('Why Trending')).toBeInTheDocument();
+    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
 
     await user.click(screen.getByText('북마크'));
 
-    expect(screen.queryByText('Why Trending')).not.toBeInTheDocument();
+    expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
     expect(
       screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
     ).toBeInTheDocument();
@@ -340,13 +340,13 @@ describe('SeedPoolPage', () => {
     renderSeedPoolPage();
 
     await user.click(await screen.findByText(selectedSeed.name));
-    // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.title이
+    // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.name이
     // 우연히 SEED_POOL_MOCK_BOOKMARKS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
-    expect(screen.getByText('Why Trending')).toBeInTheDocument();
+    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
 
     await user.click(screen.getByText('북마크'));
 
-    expect(screen.queryByText('Why Trending')).not.toBeInTheDocument();
+    expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
     expect(
       screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
     ).toBeInTheDocument();
@@ -477,7 +477,7 @@ describe('SeedPoolPage', () => {
 
       expect(canvasBlock).toHaveAttribute('aria-current', 'true');
       expect(
-        screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
+        screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
       ).toBeInTheDocument();
     });
 

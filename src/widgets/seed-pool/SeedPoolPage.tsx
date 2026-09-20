@@ -502,6 +502,7 @@ export function SeedPoolPage() {
                   detailBookmarked
                 )}
                 onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+                onClose={() => setSelectedSeedId(null)}
               />
             )}
             {viewType === 'trendMap' && isCommentPanelOpen && (
@@ -541,6 +542,7 @@ export function SeedPoolPage() {
                 detailBookmarked
               )}
               onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+              onClose={() => setSelectedListItemId(null)}
             />
           )}
           {viewType === 'list' && isCommentPanelOpen && (

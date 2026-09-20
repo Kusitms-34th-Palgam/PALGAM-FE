@@ -5,7 +5,10 @@ import {
 import { LG_CONNECTION_TYPE_TO_LABEL } from '@/constants/seedLgConnectionType';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type { Seed } from '@/types/seed-pool/seed';
-import type { BlockDetail } from '@/types/blocks/blockDetail';
+import type {
+  BlockDetailWithComments,
+  MarketSize,
+} from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
@@ -38,25 +41,69 @@ export function resolveBusinessView(
   };
 }
 
+// 시장 규모를 화면 표기 조각으로 나눈다. 억원 → 1500 + 억원, 백만달러 → $ + 2.4B(1000 미만은 850M)
+// ponytail: 백만달러 값이 1,000,000(=1T) 이상이어도 B로 표기한다 — 그 규모가 나오면 T 단위를 추가
+export function formatMarketSize({
+  value,
+  unit,
+}: Pick<MarketSize, 'value' | 'unit'>): {
+  prefix?: string;
+  amount: string;
+  suffix?: string;
+} {
+  if (unit === '억원') return { amount: String(value), suffix: unit };
+  return {
+    prefix: '$',
+    amount:
+      value >= 1000 ? `${Number((value / 1000).toFixed(1))}B` : `${value}M`,
+  };
+}
+
+// 고객 근거 축 점수(1.0~5.0)를 화면 척도(0~100)로 환산한다
+function toPercentScale(score: number | null | undefined): number | null {
+  return score == null ? null : ((score - 1) / 4) * 100;
+}
+
 // 상세 응답(§3) → InformationRightSidebar가 요구하는 props로 변환. 필요한 필드만 골라 쓴다.
 // TODO: 실제 상세 조회 훅(hooks/queries/seed-pool)을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
 export function toInformationRightSidebarProps(
-  detail: BlockDetail,
+  detail: BlockDetailWithComments,
   bookmarked: boolean
 ) {
   const latestComment = detail.comments.items[0];
+  const { overall, customerEvidence, market, lgOpportunity } = detail;
+  const axisScore = (name: string) =>
+    toPercentScale(
+      customerEvidence?.axes.find((axis) => axis.name === name)?.score
+    );
 
   return {
-    businessDivision: detail.businessDivision,
-    title: detail.title,
-    score: detail.overallScore,
-    // ponytail: 반복성·증가성·출처 다양성 점수는 아직 API 계약에 없음 — 임시 고정값.
-    // 백엔드 필드가 정해지면 detail.analysis에서 매핑하도록 교체한다.
-    repeatabilityScore: 90,
-    growthScore: 85,
-    sourceDiversityScore: 70,
+    businessDivision: detail.businessType,
+    title: detail.name,
+    priorityScore: overall.score,
+    provisionalSummary: overall.summary,
     hashtags: detail.keywords,
-    commentCount: detail.commentCount,
+    market: {
+      currentSize: market?.currentSize ?? null,
+      recentGrowth: market?.recentGrowth ?? null,
+      forecastCagr: market?.forecastCagr ?? null,
+      historicalCagr: market?.historicalCagr ?? null,
+    },
+    // 4칸 중 해결 가능성은 PRODUCT 축에 대응시킨다 — TECHNOLOGY 축은 이 패널에서 쓰지 않는다
+    customerOpportunity: {
+      score: customerEvidence?.score ?? null,
+      problemExperience: axisScore('PAIN'),
+      solvability: axisScore('PRODUCT'),
+      purchaseBehavior: axisScore('COMMITMENT'),
+      interestSignal: axisScore('ATTENTION'),
+    },
+    lgOpportunity: {
+      score: lgOpportunity?.score ?? null,
+      technologyFit: lgOpportunity?.technologyFit ?? null,
+      customerChannelFit: lgOpportunity?.customerChannelFit ?? null,
+      portfolioFit: lgOpportunity?.portfolioFit ?? null,
+    },
+    commentCount: detail.comments.totalCount,
     // "전체보기"로 여는 ModalComment는 이 블록 자신의 코멘트만 보여줘야 한다 — 바텀바 코멘트
     // 패널(전체 트렌드맵 코멘트함)과는 다른 데이터 소스다.
     comments: toCommentItems(detail.comments.items),
@@ -68,19 +115,6 @@ export function toInformationRightSidebarProps(
           content: latestComment.content,
         }
       : undefined,
-    connectionBadgeText:
-      LG_CONNECTION_TYPE_TO_LABEL[detail.analysis.lgConnection.type],
-    // 보유 기술·제품이 여러 건일 수 있어 하나의 줄로 합친다 (Figma는 한 줄 표기)
-    technology: detail.analysis.lgConnection.ownedTechnologies.join(', '),
-    product: detail.analysis.lgConnection.ownedProducts.join(', '),
-    whyTrending: detail.analysis.whyTrending.map((item) => ({
-      text: item.text,
-      href: item.sourceUrl,
-    })),
-    competitorStartup: detail.analysis.competitorStartup.map((item) => ({
-      text: item.text,
-      href: item.sourceUrl,
-    })),
     bookmarked,
   };
 }

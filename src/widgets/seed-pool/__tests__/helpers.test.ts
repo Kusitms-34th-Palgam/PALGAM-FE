@@ -1,3 +1,4 @@
+import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
@@ -6,10 +7,12 @@ import type { Seed } from '@/types/seed-pool/seed';
 import type { RecentView } from '@/types/users/recentViews';
 import {
   filterBlockListItems,
+  formatMarketSize,
   resolveBusinessView as resolve,
   toBookmarkListProps,
   toCommentItems,
   toComponentListProps,
+  toInformationRightSidebarProps,
   toRecentViewListProps,
   toSelectedBlockItem,
   toSelectedBlockItemFromSeed,
@@ -212,5 +215,76 @@ describe('toSelectedBlockItemFromSeed', () => {
       score: 88,
       businessDivision: 'LIVING_SOLUTION',
     });
+  });
+});
+
+describe('formatMarketSize', () => {
+  it('억원이면 숫자 그대로 + 단위를 뒤에 붙인다', () => {
+    expect(formatMarketSize({ value: 1500, unit: '억원' })).toEqual({
+      amount: '1500',
+      suffix: '억원',
+    });
+  });
+
+  it('백만달러 1000 이상이면 "$" + 소수 1자리 B로 변환한다', () => {
+    expect(formatMarketSize({ value: 2400, unit: '백만달러' })).toEqual({
+      prefix: '$',
+      amount: '2.4B',
+    });
+    expect(formatMarketSize({ value: 3000, unit: '백만달러' }).amount).toBe(
+      '3B'
+    );
+  });
+
+  it('백만달러 1000 미만이면 "$" + M으로 표기한다', () => {
+    expect(formatMarketSize({ value: 850, unit: '백만달러' })).toEqual({
+      prefix: '$',
+      amount: '850M',
+    });
+  });
+});
+
+describe('toInformationRightSidebarProps', () => {
+  it('상세 응답을 사이드바 props로 매핑하고 축 점수(1~5)를 0~100으로 환산한다', () => {
+    const props = toInformationRightSidebarProps(
+      SEED_POOL_MOCK_BLOCK_DETAIL,
+      true
+    );
+
+    expect(props.title).toBe(SEED_POOL_MOCK_BLOCK_DETAIL.name);
+    expect(props.businessDivision).toBe('LIVING_SOLUTION');
+    expect(props.priorityScore).toBe(70.67);
+    expect(props.market.forecastCagr).toBe(18.2);
+    expect(props.market.historicalCagr).toBeNull();
+    // PAIN 4.0 → 75, PRODUCT 3.8 → 70, COMMITMENT 3.0 → 50, ATTENTION 3.5 → 62.5
+    expect(props.customerOpportunity.problemExperience).toBeCloseTo(75);
+    expect(props.customerOpportunity.solvability).toBeCloseTo(70);
+    expect(props.customerOpportunity.purchaseBehavior).toBeCloseTo(50);
+    expect(props.customerOpportunity.interestSignal).toBeCloseTo(62.5);
+    expect(props.lgOpportunity.portfolioFit).toBe(70);
+    expect(props.commentCount).toBe(2);
+    expect(props.bookmarked).toBe(true);
+  });
+
+  it('평가 블록이 null이거나 축 점수가 null이면 해당 값들이 null로 채워진다', () => {
+    const props = toInformationRightSidebarProps(
+      {
+        ...SEED_POOL_MOCK_BLOCK_DETAIL,
+        customerEvidence: null,
+        market: null,
+        lgOpportunity: null,
+      },
+      false
+    );
+
+    expect(props.market).toEqual({
+      currentSize: null,
+      recentGrowth: null,
+      forecastCagr: null,
+      historicalCagr: null,
+    });
+    expect(props.customerOpportunity.score).toBeNull();
+    expect(props.customerOpportunity.problemExperience).toBeNull();
+    expect(props.lgOpportunity.score).toBeNull();
   });
 });

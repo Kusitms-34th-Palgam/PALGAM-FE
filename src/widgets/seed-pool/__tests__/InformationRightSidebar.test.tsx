@@ -8,71 +8,134 @@ const defaultProperty: BusinessDivision = 'KITCHEN_SOLUTION';
 const defaultProps = {
   businessDivision: defaultProperty,
   title: '스마트 냉장고 트렌드',
-  score: 87,
-  repeatabilityScore: 90,
-  growthScore: 85,
-  sourceDiversityScore: 70,
+  priorityScore: 48.29,
+  provisionalSummary: '구매 행동은 추가 검증이 필요합니다.',
   hashtags: ['가전', 'AI'],
+  market: {
+    currentSize: { year: 2025, value: 1500, unit: '억원' as const },
+    recentGrowth: 35,
+    forecastCagr: 4.8,
+    historicalCagr: null,
+  },
+  customerOpportunity: {
+    score: 38.88,
+    problemExperience: 58.33,
+    solvability: 50,
+    purchaseBehavior: 33.33,
+    interestSignal: null,
+  },
+  lgOpportunity: {
+    score: 58.88,
+    technologyFit: 50,
+    customerChannelFit: 50,
+    portfolioFit: 75,
+  },
   commentCount: 3,
   comments: [],
-  connectionBadgeText: '연결 가능',
-  technology: 'AI 비전 센서',
-  product: '냉장고',
-  whyTrending: ['1인 가구 증가', 'AI 신선도 관리 수요 증가'],
-  competitorStartup: ['삼성전자', '스타트업 A'],
 };
 
 describe('InformationRightSidebar', () => {
-  it('기본 props로 렌더 시 title, score, connectionBadgeText, technology, product가 화면에 표시된다', () => {
+  it('기본 props로 렌더 시 title, 고정 카드 제목, 조사 우선 순위가 화면에 표시된다', () => {
     render(<InformationRightSidebar {...defaultProps} />);
 
     expect(screen.getByText(defaultProps.title)).toBeInTheDocument();
-    expect(screen.getAllByText('87점').length).toBeGreaterThan(0);
+    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+    expect(screen.getByText('시장성')).toBeInTheDocument();
+    expect(screen.getByText('고객 기회')).toBeInTheDocument();
+    expect(screen.getByText('LG 기회도')).toBeInTheDocument();
+  });
+  it('조사 우선 순위 점수는 소수로 와도 정수로 반올림해 표시하고, null이면 "-"를 표시한다', () => {
+    const { rerender } = render(<InformationRightSidebar {...defaultProps} />);
+    expect(screen.getByText('48점')).toBeInTheDocument();
+
+    rerender(
+      <InformationRightSidebar {...defaultProps} priorityScore={70.67} />
+    );
+    expect(screen.getByText('71점')).toBeInTheDocument();
+
+    rerender(
+      <InformationRightSidebar {...defaultProps} priorityScore={null} />
+    );
+    expect(screen.queryByText('71점')).not.toBeInTheDocument();
     expect(
-      screen.getByText(defaultProps.connectionBadgeText)
+      screen.getByText('조사 우선 순위').nextElementSibling
+    ).toHaveTextContent('-');
+  });
+  it('provisionalSummary가 있으면 잠정평가 문구로 렌더되고, null이면 문구 없이 제목만 남는다', () => {
+    const { rerender } = render(<InformationRightSidebar {...defaultProps} />);
+    expect(screen.getByText('잠정평가')).toBeInTheDocument();
+    expect(
+      screen.getByText(defaultProps.provisionalSummary)
     ).toBeInTheDocument();
-    expect(screen.getByText(defaultProps.technology)).toBeInTheDocument();
-    expect(screen.getByText(defaultProps.product)).toBeInTheDocument();
-  });
 
-  it('whyTrending 항목에 href가 있으면 링크로 렌더되고 target·rel이 적용된다', () => {
+    rerender(
+      <InformationRightSidebar {...defaultProps} provisionalSummary={null} />
+    );
+    expect(screen.getByText('잠정평가')).toBeInTheDocument();
+    expect(
+      screen.queryByText(defaultProps.provisionalSummary)
+    ).not.toBeInTheDocument();
+  });
+  it('고객 기회·LG 기회도 점수는 소수 2자리까지 표시하고 값이 없으면 "-"를 표시한다', () => {
+    render(<InformationRightSidebar {...defaultProps} />);
+
+    expect(screen.getByText('38.88점')).toBeInTheDocument();
+    expect(screen.getByText('58.33점')).toBeInTheDocument();
+    expect(screen.getAllByText('50점').length).toBeGreaterThan(0);
+    expect(screen.getByText('75점')).toBeInTheDocument();
+    expect(screen.getByText('관심 신호').nextElementSibling).toHaveTextContent(
+      '-'
+    );
+  });
+  it('시장성: 시장 규모·작년 대비·전망 CAGR을 표시하고 과거 CAGR이 null이면 "미확인" 뱃지를 표시한다', () => {
+    render(<InformationRightSidebar {...defaultProps} />);
+
+    expect(screen.getByText('1500')).toBeInTheDocument();
+    expect(screen.getByText('억원')).toBeInTheDocument();
+    expect(screen.getByText('35%')).toBeInTheDocument();
+    expect(screen.getByText('+4.8%')).toBeInTheDocument();
+    expect(screen.getByText('미확인')).toBeInTheDocument();
+  });
+  it('시장성: 단위가 백만달러면 "$"와 "2.4B"로 나눠 표시한다', () => {
     render(
       <InformationRightSidebar
         {...defaultProps}
-        whyTrending={[
-          { text: '러닝 인구 증가', href: 'https://example.com/trend' },
-        ]}
+        market={{
+          ...defaultProps.market,
+          currentSize: { year: 2025, value: 2400, unit: '백만달러' },
+        }}
       />
     );
 
-    const link = screen.getByRole('link', { name: '러닝 인구 증가' });
-    expect(link).toHaveAttribute('href', 'https://example.com/trend');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByText('$')).toBeInTheDocument();
+    expect(screen.getByText('2.4B')).toBeInTheDocument();
+    expect(screen.queryByText('백만달러')).not.toBeInTheDocument();
   });
 
-  it('technology·product·connectionBadgeText가 모두 없으면 LG Connection 박스가 렌더되지 않는다', () => {
+  it('시장성: 과거 CAGR 값이 있으면 뱃지 대신 부호 있는 %로, 작년 대비 성장률이 null이면 해당 줄을 숨긴다', () => {
     render(
       <InformationRightSidebar
         {...defaultProps}
-        technology={undefined}
-        product={undefined}
-        connectionBadgeText={undefined}
+        market={{
+          ...defaultProps.market,
+          historicalCagr: 3.2,
+          recentGrowth: null,
+        }}
       />
     );
 
-    expect(screen.queryByText('LG Connection')).not.toBeInTheDocument();
+    expect(screen.getByText('+3.2%')).toBeInTheDocument();
+    expect(screen.queryByText('미확인')).not.toBeInTheDocument();
+    expect(screen.queryByText(/작년 대비/)).not.toBeInTheDocument();
   });
+  it('닫기 버튼 클릭 시 onClose가 1회 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleClose = vi.fn();
+    render(<InformationRightSidebar {...defaultProps} onClose={handleClose} />);
 
-  it('competitorStartup이 undefined면 Competitor & Startup 박스가 렌더되지 않는다', () => {
-    render(
-      <InformationRightSidebar
-        {...defaultProps}
-        competitorStartup={undefined}
-      />
-    );
+    await user.click(screen.getByRole('button', { name: '닫기' }));
 
-    expect(screen.queryByText('Competitor & Startup')).not.toBeInTheDocument();
+    expect(handleClose).toHaveBeenCalledTimes(1);
   });
 
   it('variant="trendMap"(기본값)이면 루트에 w-[501px], rounded-lg 클래스가 적용된다', () => {
@@ -115,36 +178,6 @@ describe('InformationRightSidebar', () => {
       container.querySelectorAll('span')
     ).filter((span) => span.textContent === '#');
     expect(hashtagMarkers).toHaveLength(0);
-  });
-
-  it('whyTrending 배열 각 항목이 li로 렌더된다', () => {
-    render(<InformationRightSidebar {...defaultProps} />);
-
-    expect(screen.getByText('1인 가구 증가')).toBeInTheDocument();
-    expect(screen.getByText('AI 신선도 관리 수요 증가')).toBeInTheDocument();
-  });
-
-  it('whyTrending이 빈 배열이면 li가 렌더되지 않는다', () => {
-    render(<InformationRightSidebar {...defaultProps} whyTrending={[]} />);
-
-    expect(screen.getByText('Why Trending')).toBeInTheDocument();
-    expect(screen.queryByText('1인 가구 증가')).not.toBeInTheDocument();
-  });
-
-  it('competitorStartup 배열 각 항목이 li로 렌더된다', () => {
-    render(<InformationRightSidebar {...defaultProps} />);
-
-    expect(screen.getByText('삼성전자')).toBeInTheDocument();
-    expect(screen.getByText('스타트업 A')).toBeInTheDocument();
-  });
-
-  it('competitorStartup이 빈 배열이면 li가 렌더되지 않는다', () => {
-    render(
-      <InformationRightSidebar {...defaultProps} competitorStartup={[]} />
-    );
-
-    expect(screen.getByText('Competitor & Startup')).toBeInTheDocument();
-    expect(screen.queryByText('삼성전자')).not.toBeInTheDocument();
   });
 
   it('latestComment가 있으면 닉네임/날짜/내용이 렌더된다', () => {
@@ -231,11 +264,7 @@ describe('InformationRightSidebar', () => {
       />
     );
 
-    const buttons = screen.getAllByRole('button');
-    const bookmarkButton = buttons.find(
-      (button) => button.textContent !== '전체보기'
-    );
-    await user.click(bookmarkButton!);
+    await user.click(screen.getByRole('button', { name: '북마크 추가' }));
 
     expect(handleBookmarkClick).toHaveBeenCalledTimes(1);
   });
