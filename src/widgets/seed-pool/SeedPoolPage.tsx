@@ -331,6 +331,7 @@ export function SeedPoolPage() {
             mapName={mapName}
             onMapNameChange={setMapName}
             onUncheckedIdsChange={setUncheckedIds}
+            onBlockDeselect={togglePositioningBlock}
             // ponytail: "편집" 동작(편집 모드 재진입) 미정 — 추후 연결
             onEditClick={() => {}}
           />
@@ -366,7 +367,8 @@ export function SeedPoolPage() {
                   seeds={SEED_POOL_MOCK_SEEDS.filter((seed) =>
                     viewingMap
                       ? viewingMap.seedIds.includes(seed.id)
-                      : selectedBlockIds.has(seed.id)
+                      : selectedBlockIds.has(seed.id) &&
+                        !uncheckedIds.has(seed.id)
                   )}
                   {...(isPositioningCanvasInteractive && {
                     selectedSeedId,

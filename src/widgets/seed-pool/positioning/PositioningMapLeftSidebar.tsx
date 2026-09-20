@@ -146,6 +146,8 @@ type PositioningMapLeftSidebarProps = {
   onEditClick?: () => void;
   /** 체크 해제된 블록 id 집합이 바뀔 때마다 상위에 알린다 — 저장 시 제외 대상 계산에 쓰인다 */
   onUncheckedIdsChange?: (ids: Set<string>) => void;
+  /** 선택 모드(맵 생성 전)에서 "선택 블럭" 체크 해제 — 체크 상태를 따로 두지 않고 선택 자체를 취소한다 */
+  onBlockDeselect?: (id: string) => void;
 };
 
 export function PositioningMapLeftSidebar({
@@ -163,6 +165,7 @@ export function PositioningMapLeftSidebar({
   isMapSaved = false,
   onEditClick,
   onUncheckedIdsChange,
+  onBlockDeselect,
 }: PositioningMapLeftSidebarProps) {
   const [activeTab, setActiveTab] = useState<MapTab>('positioningMap');
   const changeTab = (tab: MapTab) => {
@@ -317,7 +320,9 @@ export function PositioningMapLeftSidebar({
                   : selectedBlocks
               }
               uncheckedIds={uncheckedIds}
-              onToggle={toggleChecked}
+              onToggle={
+                isMapEditing ? toggleChecked : (id) => onBlockDeselect?.(id)
+              }
               readOnly={isMapSaved}
             />
           )
