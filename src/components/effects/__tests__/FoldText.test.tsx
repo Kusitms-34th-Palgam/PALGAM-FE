@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { FoldText } from '@/components/effects/FoldText';
 
 const getPieces = (container: HTMLElement) =>
@@ -43,4 +43,19 @@ describe('FoldText', () => {
 
     expect(getPieces(container)).toHaveLength(4);
   });
+
+  it.each(['a', 'ab', '가나다라마바사아자차카타파하'])(
+    '글자 수(%s)와 무관하게 totalDuration 안에 모든 조각이 나타난다',
+    async (text) => {
+      const { container } = render(
+        <FoldText text={text} duration={0.1} totalDuration={0.3} />
+      );
+
+      await waitFor(() =>
+        getPieces(container).forEach((piece) =>
+          expect((piece as HTMLElement).style.opacity).toBe('1')
+        )
+      );
+    }
+  );
 });

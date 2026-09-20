@@ -6,6 +6,7 @@ import {
   SEED_POOL_PROPERTY_ORDER,
   SEED_POOL_PROPERTY_STYLE,
 } from '@/constants/seedPoolPropertyStyle';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import { useCumulativeTrend } from '@/hooks/queries/dashboard/useCumulativeTrend';
 import type { CumulativeTrendPeriod } from '@/types/dashboard/cumulativeTrend';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
@@ -69,7 +70,10 @@ const CHART_WIDTH = 792;
 const CHART_HEIGHT = 246;
 const MARGIN_X = 24;
 const MARGIN_TOP = 8;
-const RISE_TRANSITION = { duration: 1, ease: 'easeOut' } as const;
+const RISE_TRANSITION = {
+  duration: HOME_REVEAL_DURATION,
+  ease: 'easeOut',
+} as const;
 
 function getPointX(index: number, count: number) {
   if (count <= 1) return CHART_WIDTH / 2;

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
+import { animate } from 'motion/react';
 import { cn } from '@/utils/cn';
 
 type TextTypeProps = {
   text: string;
-  typingSpeed?: number;
+  duration?: number;
   showCursor?: boolean;
   className?: string;
 };
@@ -13,9 +14,10 @@ const prefersReducedMotion = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 // React Bits TextType(단일 문장·1회 타이핑만 남김). 글꼴·색·자간은 부모에서 상속한다
+// 글자 수와 무관하게 duration(초)에 정확히 끝나도록 글자당 속도를 시간에서 역산한다
 export function TextType({
   text,
-  typingSpeed = 50,
+  duration = 2,
   showCursor = true,
   className,
 }: TextTypeProps) {
@@ -30,12 +32,17 @@ export function TextType({
     setCount(0);
   }
 
+  // setTimeout 체인은 틱마다 리렌더 지연이 누적돼 duration을 못 지키므로 경과 시간으로 글자 수를 구동한다
   useEffect(() => {
-    if (reduceMotion || count >= chars.length) return;
+    if (reduceMotion || chars.length === 0) return;
 
-    const id = setTimeout(() => setCount(count + 1), typingSpeed);
-    return () => clearTimeout(id);
-  }, [count, chars.length, typingSpeed, reduceMotion]);
+    const controls = animate(0, chars.length, {
+      duration,
+      ease: 'linear',
+      onUpdate: (latest) => setCount(Math.floor(latest)),
+    });
+    return () => controls.stop();
+  }, [text, chars.length, duration, reduceMotion]);
 
   useEffect(() => {
     if (!showCursor || reduceMotion) return;

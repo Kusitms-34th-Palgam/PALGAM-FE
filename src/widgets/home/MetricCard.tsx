@@ -1,6 +1,7 @@
 import { Badge } from '@/components/Badge';
 import { RankChange } from '@/components/RankChange';
 import { CountUp } from '@/components/effects/CountUp';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import { cn } from '@/utils/cn';
 
 export type MetricCardProps = {
@@ -30,7 +31,7 @@ export function MetricCard({
       </Badge>
       <div className="flex min-h-px w-full flex-[1_0_0] flex-col items-start justify-end gap-1">
         <p className="text-display-3 text-foreground-secondary">
-          <CountUp to={value} />
+          <CountUp to={value} duration={HOME_REVEAL_DURATION} />
         </p>
         <div className="flex items-center gap-2">
           <p className="text-body-2 text-foreground-secondary-lighter">

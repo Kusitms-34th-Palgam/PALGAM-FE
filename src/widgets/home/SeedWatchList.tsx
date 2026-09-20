@@ -3,12 +3,13 @@ import { useNavigate } from '@tanstack/react-router';
 import { NextButton } from '@/components/NextButton';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { AnimatedContent } from '@/components/effects/AnimatedContent';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import type { SeedPoolProperty } from '@/types/seed-pool/property';
 import { RankingListItem } from '@/widgets/home/RankingListItem';
 import { SeedWatchListSkeleton } from '@/widgets/home/skeleton/SeedWatchListSkeleton';
 import { cn } from '@/utils/cn';
 
-const ITEM_STAGGER = 0.4;
+const ITEM_DURATION = 0.5;
 
 export type SeedWatchListItem = {
   rank: number;
@@ -36,6 +37,11 @@ export function SeedWatchList({
   const [hasSwitched, setHasSwitched] = useState(false);
   const navigate = useNavigate();
   const items = segment === 'left' ? myDivisionItems : allDivisionItems;
+  // 마지막 항목이 다 나타나는 시점이 HOME_REVEAL_DURATION이 되도록 항목 간 간격을 역산한다
+  const itemStagger =
+    items.length > 1
+      ? (HOME_REVEAL_DURATION - ITEM_DURATION) / (items.length - 1)
+      : 0;
 
   const handleSegmentChange = (next: 'left' | 'right') => {
     setSegment(next);
@@ -71,7 +77,8 @@ export function SeedWatchList({
         {items.map((item, index) => (
           <AnimatedContent
             key={`${item.rank}-${item.title}-${item.property}`}
-            delay={index * ITEM_STAGGER}
+            duration={ITEM_DURATION}
+            delay={index * itemStagger}
             disabled={hasSwitched}
           >
             <RankingListItem {...item} />

@@ -1,8 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { CountUp } from '@/components/effects/CountUp';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import { cn } from '@/utils/cn';
-
-const REVEAL_DURATION = 2;
 
 type HeatmapItemLevel = 1 | 2 | 3 | 4 | 5;
 
@@ -45,10 +44,10 @@ export function HeatmapItem({ number, level, className }: HeatmapItemProps) {
         )}
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: REVEAL_DURATION, ease: 'easeOut' }}
+        transition={{ duration: HOME_REVEAL_DURATION, ease: 'easeOut' }}
       />
       <p className={cn('text-body-3 relative text-center', textStyles[level])}>
-        <CountUp to={number} duration={REVEAL_DURATION} />
+        <CountUp to={number} duration={HOME_REVEAL_DURATION} />
       </p>
     </div>
   );

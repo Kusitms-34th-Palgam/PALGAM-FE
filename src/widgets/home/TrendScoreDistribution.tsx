@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import { cn } from '@/utils/cn';
 
 export type TrendScoreDistributionProps = {
@@ -34,8 +35,6 @@ const LEVELS = [
   },
 ] as const;
 
-const REVEAL_DURATION = 2;
-
 export function TrendScoreDistribution({
   counts,
   className,
@@ -56,7 +55,7 @@ export function TrendScoreDistribution({
         className="flex items-center"
         initial={reduceMotion ? false : { clipPath: 'inset(0 100% 0 0)' }}
         animate={{ clipPath: 'inset(0 0% 0 0)' }}
-        transition={{ duration: REVEAL_DURATION, ease: 'easeOut' }}
+        transition={{ duration: HOME_REVEAL_DURATION, ease: 'easeOut' }}
       >
         {LEVELS.map((level, index) => (
           <div

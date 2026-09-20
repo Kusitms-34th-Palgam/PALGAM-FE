@@ -45,13 +45,7 @@ describe('CountUp', () => {
 
     enterViewport();
 
-    // 스프링이 과감쇠라 정수 반올림으로 최종값에 안착하기까지 duration보다 오래 걸린다
-    await waitFor(
-      () => expect(getAnimated(container)).toHaveTextContent('10'),
-      {
-        timeout: 4000,
-      }
-    );
+    await waitFor(() => expect(getAnimated(container)).toHaveTextContent('10'));
   });
 
   it('className이 루트에 병합된다', () => {

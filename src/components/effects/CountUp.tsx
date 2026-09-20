@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import {
+  animate,
   useInView,
   useMotionValue,
   useReducedMotion,
-  useSpring,
 } from 'motion/react';
 import { cn } from '@/utils/cn';
 
@@ -15,6 +15,7 @@ type CountUpProps = {
 };
 
 // React Bits CountUp(정수·증가 방향만 남김). 글꼴·색은 부모에서 상속한다
+// 스프링은 안착 시간이 to 크기에 따라 달라져 다른 효과와 끝을 맞출 수 없으므로 duration에 정확히 끝나는 tween을 쓴다
 export function CountUp({
   to,
   from = 0,
@@ -23,10 +24,6 @@ export function CountUp({
 }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const motionValue = useMotionValue(from);
-  const springValue = useSpring(motionValue, {
-    damping: 20 + 40 / duration,
-    stiffness: 100 / duration,
-  });
   const isInView = useInView(ref, { once: true });
   const reduceMotion = useReducedMotion();
 
@@ -36,16 +33,21 @@ export function CountUp({
 
   useEffect(() => {
     if (!isInView) return;
-    if (reduceMotion) springValue.jump(to);
-    else motionValue.set(to);
-  }, [isInView, reduceMotion, to, motionValue, springValue]);
+    if (reduceMotion) {
+      motionValue.set(to);
+      return;
+    }
+
+    const controls = animate(motionValue, to, { duration, ease: 'easeOut' });
+    return () => controls.stop();
+  }, [isInView, reduceMotion, to, duration, motionValue]);
 
   useEffect(
     () =>
-      springValue.on('change', (latest) => {
+      motionValue.on('change', (latest) => {
         if (ref.current) ref.current.textContent = String(Math.round(latest));
       }),
-    [springValue]
+    [motionValue]
   );
 
   return (

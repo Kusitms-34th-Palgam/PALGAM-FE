@@ -1,8 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { CountUp } from '@/components/effects/CountUp';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import { cn } from '@/utils/cn';
-
-const FILL_DURATION = 0.7;
 
 type BarItemRank = 'Top' | 'Default';
 
@@ -42,10 +41,10 @@ export function BarItem({
         )}
         initial={reduceMotion ? false : { width: '0%' }}
         animate={{ width: `${percentage}%` }}
-        transition={{ duration: FILL_DURATION, ease: 'easeOut' }}
+        transition={{ duration: HOME_REVEAL_DURATION, ease: 'easeOut' }}
       >
         <p className="text-body-4 text-foreground-normal-reverse whitespace-nowrap">
-          <CountUp to={value} duration={FILL_DURATION} />
+          <CountUp to={value} duration={HOME_REVEAL_DURATION} />
         </p>
       </motion.div>
     </div>

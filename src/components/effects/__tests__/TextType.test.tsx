@@ -1,25 +1,11 @@
-import { act, render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { TextType } from '@/components/effects/TextType';
 
 const getTyped = (container: HTMLElement) =>
   container.querySelector('[aria-hidden="true"]') as HTMLElement;
 
-// 다음 글자 타이머는 리렌더 뒤에 걸리므로 한 틱씩 act로 진행한다
-const tick = (ms: number, times: number) => {
-  for (let i = 0; i < times; i++) {
-    act(() => {
-      vi.advanceTimersByTime(ms);
-    });
-  }
-};
-
 describe('TextType', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
   afterEach(() => {
-    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -29,31 +15,48 @@ describe('TextType', () => {
     expect(screen.getByText('은우님, Good Morning!')).toBeInTheDocument();
   });
 
-  it('typingSpeed마다 한 글자씩 타이핑되고 끝까지 치면 멈춘다', () => {
+  it('시작하면 비어 있다가 duration 안에 문장 전체가 타이핑된다', async () => {
     const { container } = render(
-      <TextType text="안녕하세요" typingSpeed={10} showCursor={false} />
+      <TextType text="안녕하세요" duration={0.2} showCursor={false} />
     );
     expect(getTyped(container).textContent).toBe('');
 
-    tick(10, 2);
-    expect(getTyped(container).textContent).toBe('안녕');
-
-    tick(10, 10);
-    expect(getTyped(container).textContent).toBe('안녕하세요');
+    await waitFor(() =>
+      expect(getTyped(container).textContent).toBe('안녕하세요')
+    );
   });
 
-  it('text가 바뀌면 처음부터 다시 타이핑한다', () => {
-    const { container, rerender } = render(
-      <TextType text="가나다" typingSpeed={10} showCursor={false} />
+  it('글자 수가 달라도 같은 duration 안에 끝까지 타이핑된다', async () => {
+    const { container } = render(
+      <>
+        <TextType text="가" duration={0.2} showCursor={false} />
+        <TextType
+          text="가나다라마바사아자차카타파하"
+          duration={0.2}
+          showCursor={false}
+        />
+      </>
     );
-    tick(10, 5);
-    expect(getTyped(container).textContent).toBe('가나다');
 
-    rerender(<TextType text="라마" typingSpeed={10} showCursor={false} />);
+    await waitFor(() => {
+      const [short, long] = Array.from(
+        container.querySelectorAll('[aria-hidden="true"]')
+      );
+      expect(short.textContent).toBe('가');
+      expect(long.textContent).toBe('가나다라마바사아자차카타파하');
+    });
+  });
+
+  it('text가 바뀌면 처음부터 다시 타이핑한다', async () => {
+    const { container, rerender } = render(
+      <TextType text="가나다" duration={0.1} showCursor={false} />
+    );
+    await waitFor(() => expect(getTyped(container).textContent).toBe('가나다'));
+
+    rerender(<TextType text="라마바" duration={0.1} showCursor={false} />);
     expect(getTyped(container).textContent).toBe('');
 
-    tick(10, 1);
-    expect(getTyped(container).textContent).toBe('라');
+    await waitFor(() => expect(getTyped(container).textContent).toBe('라마바'));
   });
 
   it('showCursor가 true일 때만 커서가 그려진다', () => {

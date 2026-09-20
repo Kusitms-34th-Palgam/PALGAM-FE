@@ -1,5 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { HeatmapItem } from '@/components/HeatmapItem';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
+// 진입 효과가 끝날 때까지 기다려야 하므로 기본 timeout(1초)보다 길게 잡는다
+const REVEAL_TIMEOUT = HOME_REVEAL_DURATION * 1000 + 1000;
 
 describe('HeatmapItem', () => {
   it('number가 텍스트로 그대로 렌더된다', () => {
@@ -89,6 +92,8 @@ describe('HeatmapItem', () => {
 
     expect(container.firstElementChild).toHaveClass('bg-red-050');
     expect(overlay).toHaveStyle({ opacity: '0' });
-    await waitFor(() => expect(overlay).toHaveStyle({ opacity: '1' }));
+    await waitFor(() => expect(overlay).toHaveStyle({ opacity: '1' }), {
+      timeout: REVEAL_TIMEOUT,
+    });
   });
 });
