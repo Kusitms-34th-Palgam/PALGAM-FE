@@ -2,10 +2,14 @@ import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { NextButton } from '@/components/NextButton';
 import { SegmentedControl } from '@/components/SegmentedControl';
+import { AnimatedContent } from '@/components/effects/AnimatedContent';
+import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import type { BusinessDivision } from '@/types/businessDivision';
 import { RankingListItem } from '@/widgets/home/RankingListItem';
 import { SeedWatchListSkeleton } from '@/widgets/home/skeleton/SeedWatchListSkeleton';
 import { cn } from '@/utils/cn';
+
+const ITEM_DURATION = 0.5;
 
 export type SeedWatchListItem = {
   rank: number;
@@ -30,8 +34,19 @@ export function SeedWatchList({
   className,
 }: SeedWatchListProps) {
   const [segment, setSegment] = useState<'left' | 'right'>('left');
+  const [hasSwitched, setHasSwitched] = useState(false);
   const navigate = useNavigate();
   const items = segment === 'left' ? myDivisionItems : allDivisionItems;
+  // 마지막 항목이 다 나타나는 시점이 HOME_REVEAL_DURATION이 되도록 항목 간 간격을 역산한다
+  const itemStagger =
+    items.length > 1
+      ? (HOME_REVEAL_DURATION - ITEM_DURATION) / (items.length - 1)
+      : 0;
+
+  const handleSegmentChange = (next: 'left' | 'right') => {
+    setSegment(next);
+    setHasSwitched(true);
+  };
 
   if (isLoading) {
     return <SeedWatchListSkeleton className={className} />;
@@ -54,16 +69,20 @@ export function SeedWatchList({
           rightIcon={undefined}
           rightText="전체 사업부"
           selected={segment}
-          onSelectedChange={setSegment}
+          onSelectedChange={handleSegmentChange}
         />
         <NextButton onClick={() => navigate({ to: '/seed-pool' })} />
       </div>
       <div className="flex w-full flex-1 flex-col">
-        {items.map((item) => (
-          <RankingListItem
+        {items.map((item, index) => (
+          <AnimatedContent
             key={`${item.rank}-${item.title}-${item.businessDivision}`}
-            {...item}
-          />
+            duration={ITEM_DURATION}
+            delay={index * itemStagger}
+            disabled={hasSwitched}
+          >
+            <RankingListItem {...item} />
+          </AnimatedContent>
         ))}
       </div>
     </div>

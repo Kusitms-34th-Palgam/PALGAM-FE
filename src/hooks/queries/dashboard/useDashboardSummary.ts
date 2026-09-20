@@ -5,4 +5,5 @@ export const useDashboardSummary = () =>
   useQuery({
     queryKey: ['dashboardSummary'],
     queryFn: dashboardService.getSummary,
+    staleTime: 60 * 60 * 1000,
   });

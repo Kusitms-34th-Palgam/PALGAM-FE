@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { CumulativeTrend } from '@/widgets/home/CumulativeTrend';
 
@@ -65,6 +65,22 @@ describe('CumulativeTrend', () => {
       screen.getByRole('menuitem', { name: '부품솔루션사업부' })
     ).toBeInTheDocument();
   });
+
+  // 가짜 타이머 테스트 뒤에서는 motion 프레임 루프가 멈춰 애니메이션이 진행되지 않으므로 그보다 앞에 둔다
+  it('마운트 직후 점들이 바닥(y=246)에서 시작해 실제 y값으로 올라간다', async () => {
+    const { container } = renderCumulativeTrend();
+
+    await screen.findByText('8월 1째주', {}, { timeout: 3000 });
+    const getCys = () =>
+      Array.from(container.querySelectorAll('circle')).map((circle) =>
+        Number(circle.getAttribute('cy'))
+      );
+
+    expect(getCys().every((cy) => cy > 200)).toBe(true);
+    await waitFor(() => expect(Math.min(...getCys())).toBeLessThan(200), {
+      timeout: 3000,
+    });
+  }, 10000);
 
   it("기간 트리거에서 '일간'을 선택하면 오늘을 포함한 7개의 축 라벨이 표시된다", async () => {
     // shouldAdvanceTime: userEvent 클릭·MSW 응답까지 함께 멈추지 않도록 실제 시간 흐름은 유지한 채 Date만 고정

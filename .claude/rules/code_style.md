@@ -42,6 +42,7 @@ paths:
 - **`components/`**: 여러 페이지에서 재사용하는 공통 UI. 비즈니스 로직과 독립적으로 유지
   - **컴포넌트 분리**: 한 파일 안에 컴포넌트가 2개 이상이면 별도 파일로 분리
   - 원자 컴포넌트도 하위 폴더 없이 `src/components/` 바로 아래 둔다 (예: `src/components/Button.tsx`)
+  - 예외: 텍스트·모션 등 애니메이션 효과 컴포넌트(React Bits 계열)는 `src/components/effects/`에 모은다 (예: `src/components/effects/FoldText.tsx`)
 - **`hooks/queries/`** (조회, `useQuery`) / **`hooks/mutations/`** (변경, `useMutation`): HTTP 요청 구현을 직접 작성하지 않고 반드시 `api` service를 통한다
 - **`hooks/` 직속**: 서버와 무관한 React 훅(pan/zoom, 포커스 트랩 등). 지금은 도메인색 여부와 무관하게 전부 여기 평면 배치. `widgets`·`components` import 금지(DOM은 ref·인자로 받는다). 공통/도메인 분리 규칙은 [ui_hooks_location.md](../../docs/decisions/ui_hooks_location.md) 「미확정」
 - **`api/`**: 서버와의 HTTP 통신. 도메인별 service 파일로 배치, 신규 작성 전 기존 파일 확인
