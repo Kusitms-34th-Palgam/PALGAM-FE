@@ -56,7 +56,10 @@ export function useBottomBarMode({
   }, [isPositioning, onMapTextChange]);
 
   const backToView = () => onPositioningChange(false);
-  const startSelection = () => onPositioningChange(true);
+  const startSelection = () => {
+    setStep('selection');
+    onPositioningChange(true);
+  };
   const startMapEdit = () => setStep('mapEdit');
 
   // 세그먼트 컨트롤의 left/right 선택값을 실제 ViewType으로 변환해 상위에 요청한다.

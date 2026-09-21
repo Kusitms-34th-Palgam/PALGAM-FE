@@ -8,10 +8,29 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
+import { useState } from 'react';
 import {
   PositioningMapLeftSidebar,
+  type MapTab,
   type SelectedBlockItem,
 } from '@/widgets/seed-pool/positioning/PositioningMapLeftSidebar';
+
+// 활성 탭은 상위(SeedPoolPage, URL)가 소유하는 controlled prop이다 — 이 래퍼가 그 역할을 대신한다.
+function SidebarHarness(
+  props: React.ComponentProps<typeof PositioningMapLeftSidebar>
+) {
+  const [activeTab, setActiveTab] = useState<MapTab>('positioningMap');
+  return (
+    <PositioningMapLeftSidebar
+      {...props}
+      activeTab={activeTab}
+      onTabChange={(tab) => {
+        setActiveTab(tab);
+        props.onTabChange?.(tab);
+      }}
+    />
+  );
+}
 
 function renderSidebar(
   props: Partial<React.ComponentProps<typeof PositioningMapLeftSidebar>> = {}
@@ -22,9 +41,7 @@ function renderSidebar(
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/',
-    component: () => (
-      <PositioningMapLeftSidebar signalPath="/seed-pool" {...props} />
-    ),
+    component: () => <SidebarHarness signalPath="/seed-pool" {...props} />,
   });
   const seedPoolRoute = createRoute({
     getParentRoute: () => rootRoute,

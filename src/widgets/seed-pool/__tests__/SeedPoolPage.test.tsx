@@ -654,5 +654,89 @@ describe('SeedPoolPage', () => {
 
       expect(screen.queryByText('열람중')).not.toBeInTheDocument();
     });
+
+    it('저장 맵 탭으로 전환하면 URL에 tab=saved가 담기고, 포지셔닝 맵 탭으로 돌아오면 사라진다', async () => {
+      const user = userEvent.setup();
+      const { router } = renderSeedPoolPage();
+      await user.click(await screen.findByText('포지셔닝 맵'));
+
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+      expect(router.state.location.search).toEqual({
+        view: 'positioning',
+        tab: 'saved',
+      });
+
+      await user.click(screen.getByRole('button', { name: '포지셔닝 맵' }));
+      expect(router.state.location.search).toEqual({ view: 'positioning' });
+    });
+
+    it('tab=saved URL로 진입하면 저장 맵 탭이 열린 상태로 시작한다', async () => {
+      renderSeedPoolPage('/seed-pool?view=positioning&tab=saved');
+
+      expect(
+        await screen.findByRole('button', { name: '블럭 선택하기' })
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '저장 맵' })).toHaveClass(
+        'text-foreground-normal'
+      );
+    });
+
+    it('저장 맵의 "자세히"를 누르면 URL에 map이 담기고, 탭을 옮기면 map이 사라진다', async () => {
+      const user = userEvent.setup();
+      const { router } = renderSeedPoolPage();
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+
+      await user.click(screen.getByRole('button', { name: '자세히' }));
+      expect(router.state.location.search).toMatchObject({
+        view: 'positioning',
+        tab: 'saved',
+        map: expect.any(String),
+      });
+
+      await user.click(screen.getByRole('button', { name: '포지셔닝 맵' }));
+      expect(router.state.location.search).toEqual({ view: 'positioning' });
+    });
+
+    it('목록에 없는 map으로 진입하면 열람중 표시 없이 빈 저장 맵 화면이다', async () => {
+      renderSeedPoolPage('/seed-pool?view=positioning&tab=saved&map=unknown');
+
+      expect(
+        await screen.findByRole('button', { name: '블럭 선택하기' })
+      ).toBeInTheDocument();
+      expect(screen.queryByText('열람중')).not.toBeInTheDocument();
+    });
+
+    it('저장 맵 탭에서 "블럭 선택하기"를 누르면 tab이 URL에서 사라지고 포지셔닝 맵 탭으로 돌아온다', async () => {
+      const user = userEvent.setup();
+      const { router } = renderSeedPoolPage(
+        '/seed-pool?view=positioning&tab=saved'
+      );
+
+      await user.click(
+        await screen.findByRole('button', { name: '블럭 선택하기' })
+      );
+
+      expect(router.state.location.search).toEqual({ view: 'positioning' });
+      expect(screen.getByRole('button', { name: '포지셔닝 맵' })).toHaveClass(
+        'text-foreground-normal'
+      );
+    });
+
+    it('저장 맵 탭에서 브라우저 뒤로가기를 하면 포지셔닝 맵 탭으로 돌아온다', async () => {
+      const user = userEvent.setup();
+      const { router } = renderSeedPoolPage();
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+
+      act(() => router.history.back());
+
+      expect(
+        await screen.findByRole('button', { name: '선택 블럭' })
+      ).toBeInTheDocument();
+      expect(router.state.location.search).toEqual({ view: 'positioning' });
+    });
   });
 });

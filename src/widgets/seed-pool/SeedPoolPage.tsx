@@ -37,6 +37,7 @@ import { PositioningMapCanvas } from './positioning/PositioningMapCanvas';
 import { PositioningMapEmptyView } from './positioning/PositioningMapEmptyView';
 import {
   PositioningMapLeftSidebar,
+  type MapTab,
   type SavedMapItem,
 } from './positioning/PositioningMapLeftSidebar';
 import { SideFilter } from './SideFilter';
@@ -65,7 +66,13 @@ const RECENT_BLOCK_ITEMS = SEED_POOL_MOCK_RECENT_VIEWS.map(toSelectedBlockItem);
 
 export function SeedPoolPage() {
   const [currentPage, setCurrentPage] = useState(1);
-  const { cat, mt, view: viewParam } = seedPoolRoute.useSearch();
+  const {
+    cat,
+    mt,
+    view: viewParam,
+    tab: tabParam,
+    map: viewingMapId,
+  } = seedPoolRoute.useSearch();
   const navigate = seedPoolRoute.useNavigate();
   // 트렌드맵이 기본이라 view가 없으면 트렌드맵이다. 포지셔닝 맵은 트렌드맵 위에서 열린다
   const isPositioning = viewParam === 'positioning';
@@ -99,23 +106,22 @@ export function SeedPoolPage() {
   const [uncheckedIds, setUncheckedIds] = useState<Set<string>>(new Set());
   // ponytail: 맵 저장 API 미구현 — 로컬 상태로만 보관(새로고침 시 사라짐). API 나오면 mutation 훅으로 교체
   const [savedMaps, setSavedMaps] = useState<SavedMap[]>([]);
-  // '저장 맵' 탭에서 "자세히"로 열람 중인 맵 id
-  const [viewingMapId, setViewingMapId] = useState<string | null>(null);
   const [saveToastText, setSaveToastText] = useState<string | null>(null);
   const mapRef = useRef<TrendMapHandle>(null);
   const {
     bottomBarRef,
     isOpen: isPositioningPanelOpen,
-    activeTab: positioningMapTab,
     selectedBlockIds,
     onModeChange: handlePositioningModeChange,
-    onTabChange: handlePositioningTabChange,
     toggleBlock: togglePositioningBlock,
     clearSelection: clearPositioningSelection,
     startSelecting: startPositioningSelection,
     close: closePositioningPanel,
   } = usePositioningMapPanel();
 
+  // 저장 맵 탭 여부와 그 탭에서 열람 중인 맵 id(viewingMapId)는 URL(`tab`, `map`)에서 온다
+  const positioningMapTab: MapTab =
+    tabParam === 'saved' ? 'savedMap' : 'positioningMap';
   const viewingMap =
     isPositioningPanelOpen &&
     !isPositioningMapCreated &&
@@ -130,7 +136,7 @@ export function SeedPoolPage() {
       ...item,
       selected: item.id === viewingMap?.id,
       onDetailClick: () => {
-        setViewingMapId(item.id);
+        navigate({ search: (prev) => ({ ...prev, map: item.id }) });
         setSelectedSeedId(null);
       },
     })
@@ -263,10 +269,26 @@ export function SeedPoolPage() {
     setSelectedSeedId(null);
     setSelectedListItemId(null);
   };
+  // 열거나 닫을 땐 탭·열람 중인 맵도 함께 초기화한다 — 다시 열면 항상 '포지셔닝 맵' 탭에서 시작한다
   const handlePositioningChange = (open: boolean) =>
     navigate({
-      search: (prev) => ({ ...prev, view: open ? 'positioning' : undefined }),
+      search: (prev) => ({
+        ...prev,
+        view: open ? 'positioning' : undefined,
+        tab: undefined,
+        map: undefined,
+      }),
     });
+  const handlePositioningTabChange = (tab: MapTab) => {
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        tab: tab === 'savedMap' ? 'saved' : undefined,
+        map: undefined,
+      }),
+    });
+    setSelectedSeedId(null);
+  };
 
   // 사업부가 바뀌면 이전 사업부 기준으로 보던 페이지가 아니라 1페이지부터 보여준다.
   // (렌더 중 상태 조정 패턴 — effect로 setState하면 리렌더가 한 번 더 발생한다)
@@ -326,14 +348,10 @@ export function SeedPoolPage() {
             signalPath="/seed-pool"
             onClose={() => {
               setSelectedSeedId(null);
-              setViewingMapId(null);
               closePositioningPanel();
             }}
-            onTabChange={(tab) => {
-              handlePositioningTabChange(tab);
-              setSelectedSeedId(null);
-              setViewingMapId(null);
-            }}
+            activeTab={positioningMapTab}
+            onTabChange={handlePositioningTabChange}
             onStartSelecting={startPositioningSelection}
             savedMaps={savedMapItems}
             isMapEditing={isPositioningMapCreated}

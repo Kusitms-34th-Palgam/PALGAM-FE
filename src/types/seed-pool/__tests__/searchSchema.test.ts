@@ -49,4 +49,31 @@ describe('seedPoolSearchSchema', () => {
       })
     ).toEqual({ cat: 'LIVING_SOLUTION', view: 'list' });
   });
+
+  it('tab=saved와 map은 view=positioning일 때만 유지된다', () => {
+    expect(
+      seedPoolSearchSchema.parse({
+        view: 'positioning',
+        tab: 'saved',
+        map: 'map-1',
+      })
+    ).toMatchObject({ tab: 'saved', map: 'map-1' });
+
+    const outside = seedPoolSearchSchema.parse({
+      view: 'list',
+      tab: 'saved',
+      map: 'map-1',
+    });
+    expect(outside.tab).toBeUndefined();
+    expect(outside.map).toBeUndefined();
+  });
+
+  it('map은 tab=saved일 때만 유지되고, 유효하지 않은 tab은 undefined로 fallback된다', () => {
+    expect(
+      seedPoolSearchSchema.parse({ view: 'positioning', map: 'map-1' }).map
+    ).toBeUndefined();
+    expect(
+      seedPoolSearchSchema.parse({ view: 'positioning', tab: 'INVALID' }).tab
+    ).toBeUndefined();
+  });
 });

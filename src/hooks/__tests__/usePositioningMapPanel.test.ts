@@ -2,11 +2,10 @@ import { act, renderHook } from '@testing-library/react';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 
 describe('usePositioningMapPanel', () => {
-  it('초기 상태는 isOpen=false, activeTab="positioningMap"이다', () => {
+  it('초기 상태는 isOpen=false다', () => {
     const { result } = renderHook(() => usePositioningMapPanel());
 
     expect(result.current.isOpen).toBe(false);
-    expect(result.current.activeTab).toBe('positioningMap');
   });
 
   it("onModeChange('view') 호출 시 isOpen은 false로 유지된다", () => {
@@ -23,23 +22,6 @@ describe('usePositioningMapPanel', () => {
     act(() => result.current.onModeChange('selection'));
 
     expect(result.current.isOpen).toBe(true);
-  });
-
-  it("onTabChange('savedMap') 호출 시 activeTab이 'savedMap'으로 바뀐다", () => {
-    const { result } = renderHook(() => usePositioningMapPanel());
-
-    act(() => result.current.onTabChange('savedMap'));
-
-    expect(result.current.activeTab).toBe('savedMap');
-  });
-
-  it("'savedMap' 탭에서 onModeChange('view')를 호출하면 activeTab이 'positioningMap'으로 돌아온다", () => {
-    const { result } = renderHook(() => usePositioningMapPanel());
-    act(() => result.current.onTabChange('savedMap'));
-
-    act(() => result.current.onModeChange('view'));
-
-    expect(result.current.activeTab).toBe('positioningMap');
   });
 
   it('startSelecting() 호출 시 bottomBarRef.current.startSelection이 호출된다', () => {
