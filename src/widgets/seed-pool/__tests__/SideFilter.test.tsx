@@ -7,9 +7,12 @@ function getCheckboxByLabel(label: string) {
 }
 
 describe('SideFilter', () => {
-  it('초기 렌더 시 사업부 탭이 선택되어 사업부 목록만 보인다', () => {
+  it('초기 렌더 시 사업부 탭이 열려 있고 아무것도 체크되지 않아 사업부 목록만 보인다', () => {
     render(<SideFilter />);
 
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(
+      0
+    );
     expect(screen.getByText('키친솔루션사업부')).toBeInTheDocument();
     expect(screen.getByText('리빙솔루션사업부')).toBeInTheDocument();
     expect(screen.getByText('빌트인/쿠킹사업부')).toBeInTheDocument();
@@ -28,40 +31,106 @@ describe('SideFilter', () => {
     expect(screen.queryByText('키친솔루션사업부')).not.toBeInTheDocument();
   });
 
-  it('사업부 체크박스를 체크하면 선택되고, 다른 사업부를 켜면 이전 선택이 해제된다 (단일 선택)', async () => {
-    const user = userEvent.setup();
-    render(<SideFilter />);
+  it('selectedCategoryId에 해당하는 사업부만 체크되어 보인다', () => {
+    render(<SideFilter selectedCategoryId="LIVING_SOLUTION" />);
 
-    await user.click(getCheckboxByLabel('키친솔루션사업부'));
-    expect(getCheckboxByLabel('키친솔루션사업부')).toBeChecked();
-
-    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
     expect(getCheckboxByLabel('리빙솔루션사업부')).toBeChecked();
     expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
   });
 
-  it('메가트렌드 체크박스는 여러 개를 동시에 체크할 수 있다 (다중 선택)', async () => {
+  it('사업부를 체크하면 onCategoryChange가 해당 id로, 체크된 사업부를 다시 누르면 undefined로 호출된다', async () => {
     const user = userEvent.setup();
-    render(<SideFilter />);
-    await user.click(screen.getByRole('button', { name: '메가트렌드' }));
-
-    await user.click(getCheckboxByLabel('메가트렌드1'));
-    await user.click(getCheckboxByLabel('메가트렌드2'));
-
-    expect(getCheckboxByLabel('메가트렌드1')).toBeChecked();
-    expect(getCheckboxByLabel('메가트렌드2')).toBeChecked();
-  });
-
-  it('사업부 선택 중 메가트렌드를 체크해도 사업부 선택은 유지된다', async () => {
-    const user = userEvent.setup();
-    render(<SideFilter />);
+    const handleCategoryChange = vi.fn();
+    const { rerender } = render(
+      <SideFilter onCategoryChange={handleCategoryChange} />
+    );
 
     await user.click(getCheckboxByLabel('키친솔루션사업부'));
+    expect(handleCategoryChange).toHaveBeenLastCalledWith('KITCHEN_SOLUTION');
+
+    rerender(
+      <SideFilter
+        selectedCategoryId="KITCHEN_SOLUTION"
+        onCategoryChange={handleCategoryChange}
+      />
+    );
+    await user.click(getCheckboxByLabel('키친솔루션사업부'));
+    expect(handleCategoryChange).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('selectedMegatrendId에 해당하는 메가트렌드만 체크되어 보인다', async () => {
+    const user = userEvent.setup();
+    render(<SideFilter selectedMegatrendId="megatrend-2" />);
     await user.click(screen.getByRole('button', { name: '메가트렌드' }));
+
+    expect(getCheckboxByLabel('메가트렌드2')).toBeChecked();
+    expect(getCheckboxByLabel('메가트렌드1')).not.toBeChecked();
+  });
+
+  it('메가트렌드를 체크하면 onMegatrendChange가 해당 id로, 체크된 항목을 다시 누르면 undefined로 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleMegatrendChange = vi.fn();
+    const { rerender } = render(
+      <SideFilter onMegatrendChange={handleMegatrendChange} />
+    );
+    await user.click(screen.getByRole('button', { name: '메가트렌드' }));
+
     await user.click(getCheckboxByLabel('메가트렌드1'));
+    expect(handleMegatrendChange).toHaveBeenLastCalledWith('megatrend-1');
+
+    rerender(
+      <SideFilter
+        selectedMegatrendId="megatrend-1"
+        onMegatrendChange={handleMegatrendChange}
+      />
+    );
+    await user.click(getCheckboxByLabel('메가트렌드1'));
+    expect(handleMegatrendChange).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('다른 탭으로 전환하면 이전 탭의 선택이 해제 요청된다', async () => {
+    const user = userEvent.setup();
+    const handleCategoryChange = vi.fn();
+    const handleMegatrendChange = vi.fn();
+    const { rerender } = render(
+      <SideFilter
+        selectedCategoryId="KITCHEN_SOLUTION"
+        onCategoryChange={handleCategoryChange}
+        onMegatrendChange={handleMegatrendChange}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: '메가트렌드' }));
+    expect(handleCategoryChange).toHaveBeenLastCalledWith(undefined);
+    expect(handleMegatrendChange).not.toHaveBeenCalled();
+
+    rerender(
+      <SideFilter
+        selectedMegatrendId="megatrend-1"
+        onCategoryChange={handleCategoryChange}
+        onMegatrendChange={handleMegatrendChange}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: '사업부' }));
+    expect(handleMegatrendChange).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('선택이 없을 때 탭을 전환해도 해제 요청은 발생하지 않는다', async () => {
+    const user = userEvent.setup();
+    const handleCategoryChange = vi.fn();
+    const handleMegatrendChange = vi.fn();
+    render(
+      <SideFilter
+        onCategoryChange={handleCategoryChange}
+        onMegatrendChange={handleMegatrendChange}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: '메가트렌드' }));
     await user.click(screen.getByRole('button', { name: '사업부' }));
 
-    expect(getCheckboxByLabel('키친솔루션사업부')).toBeChecked();
+    expect(handleCategoryChange).not.toHaveBeenCalled();
+    expect(handleMegatrendChange).not.toHaveBeenCalled();
   });
 
   it('counts로 메가트렌드 id에 값을 주면 해당 항목에만 뱃지가 표시된다', async () => {
@@ -89,15 +158,27 @@ describe('SideFilter', () => {
     expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
   });
 
-  it('체크 상태가 바뀔 때마다 onSelectedIdsChange가 선택된 id 목록과 함께 호출된다', async () => {
-    const user = userEvent.setup();
-    const handleSelectedIdsChange = vi.fn();
-    render(<SideFilter onSelectedIdsChange={handleSelectedIdsChange} />);
+  it('선택된 사업부·메가트렌드가 있으면 탭을 누르지 않아도 그 탭의 목록이 열려 있다', () => {
+    const { unmount } = render(
+      <SideFilter selectedCategoryId="KITCHEN_SOLUTION" />
+    );
+    expect(getCheckboxByLabel('키친솔루션사업부')).toBeChecked();
+    unmount();
 
-    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
+    render(<SideFilter selectedMegatrendId="megatrend-3" />);
+    expect(getCheckboxByLabel('메가트렌드3')).toBeChecked();
+  });
 
-    expect(handleSelectedIdsChange).toHaveBeenLastCalledWith([
-      'LIVING_SOLUTION',
-    ]);
+  it('선택이 다른 탭의 항목으로 바뀌면(뒤로가기 등) 그 탭으로 따라가고, 선택이 해제되면 보던 탭을 유지한다', () => {
+    const { rerender } = render(
+      <SideFilter selectedCategoryId="KITCHEN_SOLUTION" />
+    );
+
+    rerender(<SideFilter selectedMegatrendId="megatrend-1" />);
+    expect(getCheckboxByLabel('메가트렌드1')).toBeChecked();
+
+    rerender(<SideFilter />);
+    expect(getCheckboxByLabel('메가트렌드1')).not.toBeChecked();
+    expect(screen.queryByText('키친솔루션사업부')).not.toBeInTheDocument();
   });
 });

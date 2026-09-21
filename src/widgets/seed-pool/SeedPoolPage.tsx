@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { getRouteApi } from '@tanstack/react-router';
 import { Toast } from '@/components/Toast';
 import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
@@ -9,6 +10,7 @@ import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
+import type { BusinessDivision } from '@/types/businessDivision';
 import type { BlockComment } from '@/types/comments/comments';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import type { RecentView } from '@/types/users/recentViews';
@@ -35,6 +37,7 @@ import { PositioningMapCanvas } from './positioning/PositioningMapCanvas';
 import { PositioningMapEmptyView } from './positioning/PositioningMapEmptyView';
 import {
   PositioningMapLeftSidebar,
+  type MapTab,
   type SavedMapItem,
 } from './positioning/PositioningMapLeftSidebar';
 import { SideFilter } from './SideFilter';
@@ -55,13 +58,25 @@ type SavedMap = SavedMapItem & { seedIds: string[] };
 // 저장 완료 토스트 자동 숨김 시간
 const SAVE_TOAST_DURATION_MS = 3000;
 
+// 라우트 파일이 이 위젯을 import하므로 Route를 직접 import하면 순환된다
+const seedPoolRoute = getRouteApi('/_app/seed-pool');
+
 // "최근 본" 칩용 — 목데이터 고정값이라 모듈 스코프에서 한 번만 변환한다
 const RECENT_BLOCK_ITEMS = SEED_POOL_MOCK_RECENT_VIEWS.map(toSelectedBlockItem);
 
 export function SeedPoolPage() {
   const [currentPage, setCurrentPage] = useState(1);
-  const [viewType, setViewType] = useState<ViewType>('trendMap');
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const {
+    cat,
+    mt,
+    view: viewParam,
+    tab: tabParam,
+    map: viewingMapId,
+  } = seedPoolRoute.useSearch();
+  const navigate = seedPoolRoute.useNavigate();
+  // 트렌드맵이 기본이라 view가 없으면 트렌드맵이다. 포지셔닝 맵은 트렌드맵 위에서 열린다
+  const isPositioning = viewParam === 'positioning';
+  const viewType: ViewType = viewParam === 'list' ? 'list' : 'trendMap';
   const [selectedSeedId, setSelectedSeedId] = useState<string | null>(null);
   const [selectedListItemId, setSelectedListItemId] = useState<number | null>(
     null
@@ -91,25 +106,22 @@ export function SeedPoolPage() {
   const [uncheckedIds, setUncheckedIds] = useState<Set<string>>(new Set());
   // ponytail: 맵 저장 API 미구현 — 로컬 상태로만 보관(새로고침 시 사라짐). API 나오면 mutation 훅으로 교체
   const [savedMaps, setSavedMaps] = useState<SavedMap[]>([]);
-  // '저장 맵' 탭에서 "자세히"로 열람 중인 맵 id
-  const [viewingMapId, setViewingMapId] = useState<string | null>(null);
   const [saveToastText, setSaveToastText] = useState<string | null>(null);
   const mapRef = useRef<TrendMapHandle>(null);
   const {
     bottomBarRef,
-    isOpen: isPositioningPanelOpen,
-    activeTab: positioningMapTab,
     selectedBlockIds,
-    onModeChange: handlePositioningModeChange,
-    onTabChange: handlePositioningTabChange,
     toggleBlock: togglePositioningBlock,
     clearSelection: clearPositioningSelection,
     startSelecting: startPositioningSelection,
     close: closePositioningPanel,
-  } = usePositioningMapPanel();
+  } = usePositioningMapPanel(isPositioning);
 
+  // 저장 맵 탭 여부와 그 탭에서 열람 중인 맵 id(viewingMapId)는 URL(`tab`, `map`)에서 온다
+  const positioningMapTab: MapTab =
+    tabParam === 'saved' ? 'savedMap' : 'positioningMap';
   const viewingMap =
-    isPositioningPanelOpen &&
+    isPositioning &&
     !isPositioningMapCreated &&
     positioningMapTab === 'savedMap'
       ? savedMaps.find((map) => map.id === viewingMapId)
@@ -122,7 +134,7 @@ export function SeedPoolPage() {
       ...item,
       selected: item.id === viewingMap?.id,
       onDetailClick: () => {
-        setViewingMapId(item.id);
+        navigate({ search: (prev) => ({ ...prev, map: item.id }) });
         setSelectedSeedId(null);
       },
     })
@@ -237,9 +249,44 @@ export function SeedPoolPage() {
 
   // packSeedPool은 초선형이라 페이지네이션·카운트 리렌더마다 다시 돌지 않게 memo한다
   const view = useMemo(
-    () => resolveBusinessView(selectedIds, SEED_POOL_MOCK_SEEDS),
-    [selectedIds]
+    () => resolveBusinessView(cat ? [cat] : [], SEED_POOL_MOCK_SEEDS),
+    [cat]
   );
+  const handleCategoryChange = (next?: BusinessDivision) =>
+    navigate({ search: (prev) => ({ ...prev, cat: next, mt: undefined }) });
+  const handleMegatrendChange = (next?: string) =>
+    navigate({ search: (prev) => ({ ...prev, mt: next, cat: undefined }) });
+  const handleViewTypeChange = (next: ViewType) => {
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        view: next === 'trendMap' ? undefined : next,
+      }),
+    });
+    // 상세보기(선택 상태)는 각 뷰 전용 — 다른 뷰로 전환하면 닫는다
+    setSelectedSeedId(null);
+    setSelectedListItemId(null);
+  };
+  // 열거나 닫을 땐 탭·열람 중인 맵도 함께 초기화한다 — 다시 열면 항상 '포지셔닝 맵' 탭에서 시작한다
+  const handlePositioningChange = (open: boolean) =>
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        view: open ? 'positioning' : undefined,
+        tab: undefined,
+        map: undefined,
+      }),
+    });
+  const handlePositioningTabChange = (tab: MapTab) => {
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        tab: tab === 'savedMap' ? 'saved' : undefined,
+        map: undefined,
+      }),
+    });
+    setSelectedSeedId(null);
+  };
 
   // 사업부가 바뀌면 이전 사업부 기준으로 보던 페이지가 아니라 1페이지부터 보여준다.
   // (렌더 중 상태 조정 패턴 — effect로 setState하면 리렌더가 한 번 더 발생한다)
@@ -290,7 +337,7 @@ export function SeedPoolPage() {
       {/* count API 미구현 — 목 데이터 개수로 대체, 연동되면 seed pool 쿼리 결과로 교체 */}
       <Header seedCount={SEED_POOL_MOCK_SEEDS.length} />
       <div className="flex min-h-0 flex-1 bg-gray-200">
-        {isPositioningPanelOpen ? (
+        {isPositioning ? (
           <PositioningMapLeftSidebar
             selectedBlocks={SEED_POOL_MOCK_SEEDS.filter((seed) =>
               selectedBlockIds.has(seed.id)
@@ -299,14 +346,10 @@ export function SeedPoolPage() {
             signalPath="/seed-pool"
             onClose={() => {
               setSelectedSeedId(null);
-              setViewingMapId(null);
               closePositioningPanel();
             }}
-            onTabChange={(tab) => {
-              handlePositioningTabChange(tab);
-              setSelectedSeedId(null);
-              setViewingMapId(null);
-            }}
+            activeTab={positioningMapTab}
+            onTabChange={handlePositioningTabChange}
             onStartSelecting={startPositioningSelection}
             savedMaps={savedMapItems}
             isMapEditing={isPositioningMapCreated}
@@ -319,7 +362,12 @@ export function SeedPoolPage() {
             onEditClick={() => {}}
           />
         ) : (
-          <SideFilter onSelectedIdsChange={setSelectedIds} />
+          <SideFilter
+            selectedCategoryId={cat}
+            onCategoryChange={handleCategoryChange}
+            selectedMegatrendId={mt}
+            onMegatrendChange={handleMegatrendChange}
+          />
         )}
         {/* 리스트 뷰의 상세 패널은 떠있는 카드가 아니라 실제 폭을 차지해 목록 영역을 밀어낸다 —
         트렌드맵 상세 패널(떠있는 카드, panelReservedWidth로 캔버스만 비켜줌)과는 다른 구조(Figma 두 variant 차이) */}
@@ -334,7 +382,7 @@ export function SeedPoolPage() {
                   ? 'positioningMapCanvas'
                   : viewingMap
                     ? `positioningMapView-${viewingMap.id}`
-                    : isPositioningPanelOpen && positioningMapTab === 'savedMap'
+                    : isPositioning && positioningMapTab === 'savedMap'
                       ? 'positioningMapEmpty'
                       : viewType === 'list'
                         ? 'list'
@@ -360,7 +408,7 @@ export function SeedPoolPage() {
                     panelReservedWidth: DETAIL_PANEL_RESERVED_WIDTH,
                   })}
                 />
-              ) : isPositioningPanelOpen && positioningMapTab === 'savedMap' ? (
+              ) : isPositioning && positioningMapTab === 'savedMap' ? (
                 <PositioningMapEmptyView />
               ) : viewType === 'list' ? (
                 <div
@@ -406,9 +454,9 @@ export function SeedPoolPage() {
                   }
                   selectedSeedId={selectedSeedId}
                   checkedIds={selectedBlockIds}
-                  centerOnClick={!isPositioningPanelOpen}
+                  centerOnClick={!isPositioning}
                   onSeedClick={(id) => {
-                    if (isPositioningPanelOpen) {
+                    if (isPositioning) {
                       togglePositioningBlock(id);
                       return;
                     }
@@ -444,7 +492,6 @@ export function SeedPoolPage() {
                   );
                 }
                 setBottomBarMode(mode);
-                handlePositioningModeChange(mode);
               }}
               mapText={mapName}
               onMapTextChange={setMapName}
@@ -452,21 +499,17 @@ export function SeedPoolPage() {
               className={cn(
                 'absolute bottom-4 left-1/2 -translate-x-1/2',
                 // 저장 맵 탭에서는 바텀바를 숨긴다. unmount 대신 display:none만
-                isPositioningPanelOpen &&
-                  positioningMapTab === 'savedMap' &&
-                  'hidden'
+                isPositioning && positioningMapTab === 'savedMap' && 'hidden'
               )}
               selectedCount={selectedBlockIds.size}
               onClearSelection={clearPositioningSelection}
               currentPage={safePage}
               totalPages={totalPages}
               onPageChange={setCurrentPage}
-              onViewTypeChange={(next) => {
-                setViewType(next);
-                // 상세보기(선택 상태)는 각 뷰 전용 — 다른 뷰로 전환하면 닫는다
-                setSelectedSeedId(null);
-                setSelectedListItemId(null);
-              }}
+              viewType={viewType}
+              onViewTypeChange={handleViewTypeChange}
+              isPositioning={isPositioning}
+              onPositioningChange={handlePositioningChange}
               onFitView={() => mapRef.current?.resetView()}
               isCommentPanelOpen={isCommentPanelOpen}
               onCommentClick={handleCommentClick}
@@ -493,7 +536,7 @@ export function SeedPoolPage() {
                 // (overflow-y가 왼쪽 팝오버를 자르지만 포지셔닝 맵에선 합의된 트레이드오프 — 트렌드맵 패널엔 걸지 않는다).
                 // 캔버스 안내 문구(z-10)·축 라벨보다 항상 위에 오도록 z-30을 명시한다(토스트 z-40이 그 위)
                 className={
-                  isPositioningPanelOpen
+                  isPositioning
                     ? 'absolute top-4.5 right-5 z-30 max-h-[calc(100%-36px)] overflow-y-auto'
                     : 'absolute top-8 right-5 max-h-[calc(100%-144px)]'
                 }

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import {
   RouterProvider,
@@ -14,33 +14,41 @@ import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
+import { seedPoolSearchSchema } from '@/types/seed-pool/searchSchema';
 
 function getCheckboxByLabel(label: string) {
   return screen.getByRole('checkbox', { name: label });
 }
 
-// Header가 useMatches로 현재 라우트를 읽으므로 RouterProvider 컨텍스트가 필요하다
-function renderSeedPoolPage() {
+// Header가 useMatches로, SeedPoolPage가 getRouteApi('/_app/seed-pool')로 라우트를 읽으므로
+// 실제 라우트 id(/_app/seed-pool)와 validateSearch까지 맞춘 RouterProvider가 필요하다
+function renderSeedPoolPage(initialUrl = '/seed-pool') {
   const rootRoute = createRootRoute();
+  const appRoute = createRoute({ getParentRoute: () => rootRoute, id: '_app' });
   const seedPoolRoute = createRoute({
-    getParentRoute: () => rootRoute,
+    getParentRoute: () => appRoute,
     path: '/seed-pool',
+    validateSearch: seedPoolSearchSchema,
     staticData: { title: '트렌드 맵 — 신호 탐색' },
     component: SeedPoolPage,
   });
   const router = createRouter({
-    routeTree: rootRoute.addChildren([seedPoolRoute]),
-    history: createMemoryHistory({ initialEntries: ['/seed-pool'] }),
+    routeTree: rootRoute.addChildren([appRoute.addChildren([seedPoolRoute])]),
+    history: createMemoryHistory({ initialEntries: [initialUrl] }),
   });
 
-  return render(<RouterProvider router={router} />);
+  const result = render(<RouterProvider router={router} />);
+  return { ...result, router };
 }
 
 describe('SeedPoolPage', () => {
-  it('기본 렌더 시 SideFilter의 사업부 항목과 BottomBar의 BubbleView 아이템이 함께 렌더된다', async () => {
+  it('기본 렌더 시 SideFilter의 사업부 항목(체크 없음)과 BottomBar의 BubbleView 아이템이 함께 렌더된다', async () => {
     renderSeedPoolPage();
 
     expect(await screen.findByText('키친솔루션사업부')).toBeInTheDocument();
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(
+      0
+    );
     expect(screen.getByText('포지셔닝 맵')).toBeInTheDocument();
   });
 
@@ -84,6 +92,78 @@ describe('SeedPoolPage', () => {
     expect(screen.getAllByText('키친솔루션사업부')).toHaveLength(1);
   });
 
+  it('사업부를 선택하면 URL의 cat에 반영되고, 해제하면 cat이 사라진다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage();
+
+    await user.click(
+      await screen.findByRole('checkbox', { name: '키친솔루션사업부' })
+    );
+    expect(router.state.location.search).toEqual({ cat: 'KITCHEN_SOLUTION' });
+
+    await user.click(getCheckboxByLabel('키친솔루션사업부'));
+    expect(router.state.location.search).toEqual({});
+  });
+
+  it('cat이 담긴 URL로 진입하면 해당 사업부가 선택된 사업부 뷰로 렌더된다', async () => {
+    renderSeedPoolPage('/seed-pool?cat=LIVING_SOLUTION');
+
+    expect(
+      await screen.findByRole('checkbox', { name: '리빙솔루션사업부' })
+    ).toBeChecked();
+    expect(screen.getAllByText('리빙솔루션사업부')).toHaveLength(2);
+  });
+
+  it('cat이 유효하지 않은 값이면 전체 트렌드로 렌더된다', async () => {
+    renderSeedPoolPage('/seed-pool?cat=INVALID');
+
+    expect(await screen.findAllByText('키친솔루션사업부')).toHaveLength(1);
+    expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
+  });
+
+  it('메가트렌드를 선택하면 URL의 mt에 반영되고, 선택 중이던 사업부는 해제된다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage('/seed-pool?cat=KITCHEN_SOLUTION');
+
+    await user.click(await screen.findByRole('button', { name: '메가트렌드' }));
+    await user.click(getCheckboxByLabel('메가트렌드2'));
+    expect(router.state.location.search).toEqual({ mt: 'megatrend-2' });
+
+    await user.click(getCheckboxByLabel('메가트렌드3'));
+    expect(router.state.location.search.mt).toBe('megatrend-3');
+    expect(getCheckboxByLabel('메가트렌드2')).not.toBeChecked();
+  });
+
+  it('메가트렌드 선택 중 사업부를 선택하면 mt가 URL에서 사라진다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage('/seed-pool?mt=megatrend-1');
+
+    // mt가 있으면 메가트렌드 탭이 열려 있으므로 사업부 탭으로 전환한다
+    await user.click(await screen.findByRole('button', { name: '사업부' }));
+    await user.click(getCheckboxByLabel('리빙솔루션사업부'));
+
+    expect(router.state.location.search).toEqual({ cat: 'LIVING_SOLUTION' });
+  });
+
+  it('mt가 선택된 채 사업부 탭으로 전환하면 mt가 URL에서 해제된다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage('/seed-pool?mt=megatrend-1');
+
+    await user.click(await screen.findByRole('button', { name: '사업부' }));
+
+    expect(router.state.location.search).toEqual({});
+    expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
+  });
+
+  it('mt가 담긴 URL로 진입하면 해당 메가트렌드가 체크된 상태로 렌더된다', async () => {
+    renderSeedPoolPage('/seed-pool?mt=megatrend-4');
+
+    // 탭을 누르지 않아도 선택이 있는 탭이 열려 있다
+    expect(
+      await screen.findByRole('checkbox', { name: '메가트렌드4' })
+    ).toBeChecked();
+  });
+
   it('사업부 뷰 프레임의 N개 칩은 그 사업부의 블록 수를 보여준다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
@@ -114,6 +194,85 @@ describe('SeedPoolPage', () => {
     expect(
       screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.title)
     ).not.toBeInTheDocument();
+  });
+
+  it("'리스트'를 누르면 URL의 view=list에 반영되고 '트렌드 맵'을 누르면 view가 사라진다", async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    expect(router.state.location.search).toEqual({ view: 'list' });
+
+    await user.click(screen.getByText('트렌드 맵'));
+    expect(router.state.location.search).toEqual({});
+  });
+
+  it('뷰를 전환해도 cat 필터는 URL에 유지된다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage('/seed-pool?cat=LIVING_SOLUTION');
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+
+    expect(router.state.location.search).toEqual({
+      cat: 'LIVING_SOLUTION',
+      view: 'list',
+    });
+  });
+
+  it('view=list URL로 진입하면 리스트 뷰로 렌더된다', async () => {
+    renderSeedPoolPage('/seed-pool?view=list');
+
+    expect(
+      await screen.findByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
+  });
+
+  it('view가 유효하지 않으면 기본인 트렌드맵으로 렌더된다', async () => {
+    renderSeedPoolPage('/seed-pool?view=INVALID');
+
+    expect(await screen.findByText('포지셔닝 맵')).toBeInTheDocument();
+    expect(
+      screen.queryByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
+    ).not.toBeInTheDocument();
+  });
+
+  it("'포지셔닝 맵'을 누르면 URL의 view=positioning에 반영되고 사이드필터가 포지셔닝 사이드바로 바뀐다", async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage();
+
+    await user.click(await screen.findByText('포지셔닝 맵'));
+
+    expect(router.state.location.search).toEqual({ view: 'positioning' });
+    expect(
+      screen.queryByRole('button', { name: '메가트렌드' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('view=positioning URL로 진입하면 포지셔닝 맵이 블록 선택 단계로 열린다', async () => {
+    renderSeedPoolPage('/seed-pool?view=positioning');
+
+    expect(
+      await screen.findByText('블록을 선택해 주세요.')
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '메가트렌드' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('포지셔닝 맵이 열린 상태에서 브라우저 뒤로가기를 하면 트렌드맵으로 돌아온다', async () => {
+    const user = userEvent.setup();
+    const { router } = renderSeedPoolPage();
+
+    await user.click(await screen.findByText('포지셔닝 맵'));
+    expect(router.state.location.search).toEqual({ view: 'positioning' });
+
+    act(() => router.history.back());
+
+    expect(
+      await screen.findByRole('button', { name: '메가트렌드' })
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({});
   });
 
   it("'리스트' 세그먼트 클릭 시 블록 목록 항목이 리스트 행으로 렌더된다", async () => {
@@ -494,6 +653,90 @@ describe('SeedPoolPage', () => {
       await user.click(screen.getByRole('button', { name: '저장 맵' }));
 
       expect(screen.queryByText('열람중')).not.toBeInTheDocument();
+    });
+
+    it('저장 맵 탭으로 전환하면 URL에 tab=saved가 담기고, 포지셔닝 맵 탭으로 돌아오면 사라진다', async () => {
+      const user = userEvent.setup();
+      const { router } = renderSeedPoolPage();
+      await user.click(await screen.findByText('포지셔닝 맵'));
+
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+      expect(router.state.location.search).toEqual({
+        view: 'positioning',
+        tab: 'saved',
+      });
+
+      await user.click(screen.getByRole('button', { name: '포지셔닝 맵' }));
+      expect(router.state.location.search).toEqual({ view: 'positioning' });
+    });
+
+    it('tab=saved URL로 진입하면 저장 맵 탭이 열린 상태로 시작한다', async () => {
+      renderSeedPoolPage('/seed-pool?view=positioning&tab=saved');
+
+      expect(
+        await screen.findByRole('button', { name: '블럭 선택하기' })
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '저장 맵' })).toHaveClass(
+        'text-foreground-normal'
+      );
+    });
+
+    it('저장 맵의 "자세히"를 누르면 URL에 map이 담기고, 탭을 옮기면 map이 사라진다', async () => {
+      const user = userEvent.setup();
+      const { router } = renderSeedPoolPage();
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+
+      await user.click(screen.getByRole('button', { name: '자세히' }));
+      expect(router.state.location.search).toMatchObject({
+        view: 'positioning',
+        tab: 'saved',
+        map: expect.any(String),
+      });
+
+      await user.click(screen.getByRole('button', { name: '포지셔닝 맵' }));
+      expect(router.state.location.search).toEqual({ view: 'positioning' });
+    });
+
+    it('목록에 없는 map으로 진입하면 열람중 표시 없이 빈 저장 맵 화면이다', async () => {
+      renderSeedPoolPage('/seed-pool?view=positioning&tab=saved&map=unknown');
+
+      expect(
+        await screen.findByRole('button', { name: '블럭 선택하기' })
+      ).toBeInTheDocument();
+      expect(screen.queryByText('열람중')).not.toBeInTheDocument();
+    });
+
+    it('저장 맵 탭에서 "블럭 선택하기"를 누르면 tab이 URL에서 사라지고 포지셔닝 맵 탭으로 돌아온다', async () => {
+      const user = userEvent.setup();
+      const { router } = renderSeedPoolPage(
+        '/seed-pool?view=positioning&tab=saved'
+      );
+
+      await user.click(
+        await screen.findByRole('button', { name: '블럭 선택하기' })
+      );
+
+      expect(router.state.location.search).toEqual({ view: 'positioning' });
+      expect(screen.getByRole('button', { name: '포지셔닝 맵' })).toHaveClass(
+        'text-foreground-normal'
+      );
+    });
+
+    it('저장 맵 탭에서 브라우저 뒤로가기를 하면 포지셔닝 맵 탭으로 돌아온다', async () => {
+      const user = userEvent.setup();
+      const { router } = renderSeedPoolPage();
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+
+      act(() => router.history.back());
+
+      expect(
+        await screen.findByRole('button', { name: '선택 블럭' })
+      ).toBeInTheDocument();
+      expect(router.state.location.search).toEqual({ view: 'positioning' });
     });
   });
 });

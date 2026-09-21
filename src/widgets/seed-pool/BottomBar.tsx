@@ -358,12 +358,18 @@ type BottomBarProps = {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-  onViewTypeChange?: (viewType: ViewType) => void;
+  /** 현재 뷰 타입 — URL(`view`)이 source of truth라 상위가 소유한다 */
+  viewType: ViewType;
+  onViewTypeChange: (viewType: ViewType) => void;
+  /** 포지셔닝 맵이 열려 있는지 — 이것도 URL(`view=positioning`)에서 온다. 하위 단계만 이 컴포넌트가 가진다 */
+  isPositioning: boolean;
+  onPositioningChange: (isPositioning: boolean) => void;
   onCreateMap?: (mapName: string) => void;
   /** 「전체 보기」 클릭 — 트렌드 맵을 화면에 맞춰 재정렬 */
   onFitView?: () => void;
   /** 모드(view/selection/mapEdit/mapEditAddBlock)가 바뀔 때마다 상위에 알린다 —
-   * 포지셔닝 맵 진입 여부에 따라 좌측 사이드바를 전환하는 데 쓰인다. */
+   * 하위 단계(맵 생성 중·저장 완료)에 따라 사이드바·캔버스를 전환하는 데 쓰인다.
+   * 포지셔닝 맵 열림 여부는 URL에서 오므로 이 콜백으로 판단하지 않는다. */
   onModeChange?: (mode: BottomBarMode) => void;
   /** 입력 중인 맵 이름 — 좌측 사이드바 제목 입력란과 같은 상태를 공유한다(상위가 소유).
    * 훅 내부 상태로 두고 ref로 왕복시키면 두 입력란 사이 지연이 생겨 한글 조합이 깨진다. */
@@ -396,7 +402,10 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       currentPage,
       totalPages,
       onPageChange,
+      viewType,
       onViewTypeChange,
+      isPositioning,
+      onPositioningChange,
       onCreateMap,
       onFitView,
       onModeChange,
@@ -414,7 +423,6 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
   ) {
     const {
       mode,
-      viewType,
       backToView,
       startSelection,
       startMapEdit,
@@ -422,6 +430,8 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       handleSaveMap,
     } = useBottomBarMode({
       onViewTypeChange,
+      isPositioning,
+      onPositioningChange,
       onCreateMap,
       mapText,
       onMapTextChange,

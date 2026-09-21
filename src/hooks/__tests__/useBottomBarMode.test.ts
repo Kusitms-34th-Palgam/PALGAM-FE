@@ -1,23 +1,40 @@
 import { act, renderHook } from '@testing-library/react';
 import { useState } from 'react';
 import { useBottomBarMode } from '@/hooks/useBottomBarMode';
+import type { ViewType } from '@/types/seed-pool/viewType';
 
-// mapText는 이제 훅이 아니라 호출부가 소유한다(사이드바와 상태 공유를 위해) — 테스트에서는
-// 이 얇은 래퍼가 그 "호출부" 역할을 대신하고, mapText/setMapText를 그대로 다시 노출해 아래
-// 테스트 바디를 그대로 유지한다.
+// mapText·viewType·포지셔닝 열림 여부는 훅이 아니라 호출부(SeedPoolPage, URL)가 소유한다 — 테스트에서는
+// 이 얇은 래퍼가 그 "호출부" 역할을 대신하고, 값과 setter를 그대로 다시 노출한다.
 function useHarness(
-  params: Omit<
-    Parameters<typeof useBottomBarMode>[0],
-    'mapText' | 'onMapTextChange'
-  >
+  params: Partial<
+    Pick<
+      Parameters<typeof useBottomBarMode>[0],
+      'onViewTypeChange' | 'onCreateMap'
+    >
+  > = {}
 ) {
   const [mapText, setMapText] = useState('');
+  const [viewType, setViewType] = useState<ViewType>('trendMap');
+  const [isPositioning, setIsPositioning] = useState(false);
   const bottomBar = useBottomBarMode({
-    ...params,
+    onCreateMap: params.onCreateMap,
+    onViewTypeChange: (next) => {
+      setViewType(next);
+      params.onViewTypeChange?.(next);
+    },
+    isPositioning,
+    onPositioningChange: setIsPositioning,
     mapText,
     onMapTextChange: setMapText,
   });
-  return { ...bottomBar, mapText, setMapText };
+  return {
+    ...bottomBar,
+    mapText,
+    setMapText,
+    viewType,
+    isPositioning,
+    setIsPositioning,
+  };
 }
 
 describe('useBottomBarMode', () => {
@@ -40,6 +57,7 @@ describe('useBottomBarMode', () => {
   it('startMapEdit() 호출 시 mode가 mapEdit으로 바뀐다', () => {
     const { result } = renderHook(() => useHarness({}));
 
+    act(() => result.current.startSelection());
     act(() => result.current.startMapEdit());
 
     expect(result.current.mode).toBe('mapEdit');
@@ -47,6 +65,7 @@ describe('useBottomBarMode', () => {
 
   it('mapText가 채워진 상태에서 backToView() 호출 시 mode=view, mapText=""로 초기화된다', () => {
     const { result } = renderHook(() => useHarness({}));
+    act(() => result.current.startSelection());
     act(() => result.current.startMapEdit());
     act(() => result.current.setMapText('신규 맵'));
 
@@ -91,6 +110,7 @@ describe('useBottomBarMode', () => {
         onCreateMap: handleCreateMap,
       })
     );
+    act(() => result.current.startSelection());
     act(() => result.current.startMapEdit());
     act(() => result.current.setMapText('   '));
 
@@ -107,6 +127,7 @@ describe('useBottomBarMode', () => {
         onCreateMap: handleCreateMap,
       })
     );
+    act(() => result.current.startSelection());
     act(() => result.current.startMapEdit());
     act(() => result.current.setMapText('신규 맵'));
 
@@ -126,5 +147,35 @@ describe('useBottomBarMode', () => {
     act(() => result.current.handleSaveMap());
 
     expect(handleCreateMap).toHaveBeenCalledWith('신규 맵');
+  });
+
+  it('startSelection() 호출 시 포지셔닝 열림이 요청되어 isPositioning이 true가 된다', () => {
+    const { result } = renderHook(() => useHarness({}));
+
+    act(() => result.current.startSelection());
+
+    expect(result.current.isPositioning).toBe(true);
+  });
+
+  it('포지셔닝이 열려 있지 않으면 startMapEdit()을 호출해도 mode는 view다', () => {
+    const { result } = renderHook(() => useHarness({}));
+
+    act(() => result.current.startMapEdit());
+
+    expect(result.current.mode).toBe('view');
+  });
+
+  it('포지셔닝이 외부(URL 뒤로가기 등)에서 닫히면 하위 단계와 맵 이름이 초기화되어, 다시 열면 selection부터 시작한다', () => {
+    const { result } = renderHook(() => useHarness({}));
+    act(() => result.current.startSelection());
+    act(() => result.current.startMapEdit());
+    act(() => result.current.setMapText('신규 맵'));
+
+    act(() => result.current.setIsPositioning(false));
+    expect(result.current.mode).toBe('view');
+    expect(result.current.mapText).toBe('');
+
+    act(() => result.current.setIsPositioning(true));
+    expect(result.current.mode).toBe('selection');
   });
 });
