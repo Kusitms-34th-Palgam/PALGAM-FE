@@ -16,10 +16,7 @@ export type CommentListParams = {
 
 export type CommentListResponse = {
   success: boolean;
-  data: {
-    items: BlockComment[];
-    totalCount: number;
-  };
+  data: BlockComment[];
 };
 
 // 코멘트 삭제(DELETE /comments/{commentId}) 응답.

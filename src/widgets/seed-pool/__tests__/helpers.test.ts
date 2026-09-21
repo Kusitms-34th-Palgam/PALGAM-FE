@@ -181,24 +181,20 @@ describe('toCommentItems', () => {
 
 describe('excludeDeletedComments', () => {
   const OTHER_COMMENT: BlockComment = { ...BLOCK_COMMENT, id: 402 };
-  const DATA = { items: [BLOCK_COMMENT, OTHER_COMMENT], totalCount: 12 };
+  const COMMENTS = [BLOCK_COMMENT, OTHER_COMMENT];
 
-  it('삭제한 id를 items에서 빼고 totalCount를 뺀 개수만큼 줄인다', () => {
-    const result = excludeDeletedComments(DATA, new Set([BLOCK_COMMENT.id]));
-
-    expect(result.items).toEqual([OTHER_COMMENT]);
-    expect(result.totalCount).toBe(11);
+  it('삭제한 id의 코멘트를 목록에서 뺀다', () => {
+    expect(
+      excludeDeletedComments(COMMENTS, new Set([BLOCK_COMMENT.id]))
+    ).toEqual([OTHER_COMMENT]);
   });
 
   it('삭제한 id가 없으면(빈 Set) 그대로 돌려준다', () => {
-    expect(excludeDeletedComments(DATA, new Set())).toEqual(DATA);
+    expect(excludeDeletedComments(COMMENTS, new Set())).toEqual(COMMENTS);
   });
 
-  it('data가 undefined면 빈 목록과 totalCount 0을 돌려준다', () => {
-    expect(excludeDeletedComments(undefined, new Set([1]))).toEqual({
-      items: [],
-      totalCount: 0,
-    });
+  it('코멘트가 undefined면 빈 배열을 돌려준다', () => {
+    expect(excludeDeletedComments(undefined, new Set([1]))).toEqual([]);
   });
 });
 

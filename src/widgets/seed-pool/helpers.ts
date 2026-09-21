@@ -8,10 +8,7 @@ import type { Seed } from '@/types/seed-pool/seed';
 import type { BlockDetail } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
-import type {
-  BlockComment,
-  CommentListResponse,
-} from '@/types/comments/comments';
+import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
 import type { CommentItem } from './ModalComment';
@@ -46,10 +43,10 @@ export function resolveBusinessView(
 export function toInformationRightSidebarProps(
   detail: BlockDetail,
   bookmarked: boolean,
-  comments: CommentListResponse['data'],
+  comments: BlockComment[],
   onCommentDelete?: (commentId: number) => void
 ) {
-  const latestComment = comments.items[0];
+  const latestComment = comments[0];
 
   return {
     businessDivision: detail.businessDivision,
@@ -61,10 +58,10 @@ export function toInformationRightSidebarProps(
     growthScore: 85,
     sourceDiversityScore: 70,
     hashtags: detail.keywords,
-    commentCount: comments.totalCount,
+    commentCount: comments.length,
     // "전체보기"로 여는 ModalComment는 이 블록 자신의 코멘트만 보여줘야 한다 — 바텀바 코멘트
     // 패널(전체 트렌드맵 코멘트함)과는 blockId 쿼리 유무만 다른 같은 API(GET /comments)다.
-    comments: toCommentItems(comments.items, false, onCommentDelete),
+    comments: toCommentItems(comments, false, onCommentDelete),
     latestComment: latestComment
       ? {
           id: String(latestComment.id),
@@ -188,12 +185,10 @@ export function toCommentItems(
   }));
 }
 
-// 화면에서 먼저 지운(서버 전송 전) 코멘트를 목록과 전체 개수에서 뺀다.
+// 화면에서 먼저 지운(서버 전송 전) 코멘트를 목록에서 뺀다.
 export function excludeDeletedComments(
-  data: CommentListResponse['data'] | undefined,
+  comments: BlockComment[] | undefined,
   deletedIds: Set<number>
-): CommentListResponse['data'] {
-  const items = (data?.items ?? []).filter((item) => !deletedIds.has(item.id));
-  const hiddenCount = (data?.items.length ?? 0) - items.length;
-  return { items, totalCount: (data?.totalCount ?? 0) - hiddenCount };
+): BlockComment[] {
+  return (comments ?? []).filter((comment) => !deletedIds.has(comment.id));
 }

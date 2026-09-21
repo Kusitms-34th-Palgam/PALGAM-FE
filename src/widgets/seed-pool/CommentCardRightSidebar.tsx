@@ -6,15 +6,12 @@ import type { CommentItem } from '@/widgets/seed-pool/ModalComment';
 type CommentCardRightSidebarProps = {
   viewType: ViewType;
   comments: CommentItem[];
-  /** 서버 전체 코멘트 수 — 생략하면 comments 길이를 쓴다 */
-  totalCount?: number;
   className?: string;
 };
 
 export function CommentCardRightSidebar({
   viewType,
   comments,
-  totalCount = comments.length,
   className,
 }: CommentCardRightSidebarProps) {
   const isTrendMap = viewType === 'trendMap';
@@ -31,7 +28,7 @@ export function CommentCardRightSidebar({
         <div className="flex w-full items-center justify-between px-3">
           <p className="text-title-2 text-foreground-secondary">코멘트</p>
           <p className="text-body-4 text-foreground-secondary-lighter">
-            {totalCount}개
+            {comments.length}개
           </p>
         </div>
         <div className="flex min-h-0 w-full flex-1 flex-col gap-1 overflow-y-auto">

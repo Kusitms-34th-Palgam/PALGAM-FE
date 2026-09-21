@@ -26,7 +26,7 @@ function recordRequests(status: 200 | 500 = 200) {
       requests.gets += 1;
       return HttpResponse.json({
         success: true,
-        data: { items: [], totalCount: 0 },
+        data: [],
       });
     }),
     http.post('*/comments', async ({ request }) => {

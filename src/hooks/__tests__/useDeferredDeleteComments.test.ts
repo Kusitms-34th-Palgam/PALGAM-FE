@@ -23,7 +23,7 @@ function recordRequests(failIds: number[] = []) {
       requests.gets += 1;
       return HttpResponse.json({
         success: true,
-        data: { items: [], totalCount: 0 },
+        data: [],
       });
     }),
     http.delete('*/comments/:commentId', ({ params }) => {
