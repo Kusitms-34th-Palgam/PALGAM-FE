@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
+import type { CreateBlockBookmarkResponse } from '@/types/blocks/blockBookmark';
 import type {
   CommentListResponse,
   CreateCommentResponse,
@@ -390,6 +391,10 @@ export const handlers: HttpHandler[] = [
 
   http.delete('*/comments/:commentId', () =>
     HttpResponse.json({ success: true } satisfies DeleteCommentResponse)
+  ),
+
+  http.post('*/blocks/:blockId/bookmark', () =>
+    HttpResponse.json({ success: true } satisfies CreateBlockBookmarkResponse)
   ),
 
   http.get('*/dashboard/channel-category-heatmap', async () => {

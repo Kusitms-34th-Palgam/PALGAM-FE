@@ -631,8 +631,15 @@ describe('SeedPoolPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('최근 본 패널에서 북마크 아이콘을 클릭하면 해당 항목의 북마크 상태가 토글된다', async () => {
+  it('최근 본 패널에서 북마크 안 된 항목의 아이콘을 클릭하면 해당 블록 id로 북마크 등록 POST가 나가고 성공 후 북마크 상태가 된다', async () => {
     const user = userEvent.setup();
+    const bookmarkedBlockIds: string[] = [];
+    server.use(
+      http.post('*/blocks/:blockId/bookmark', ({ params }) => {
+        bookmarkedBlockIds.push(String(params.blockId));
+        return HttpResponse.json({ success: true });
+      })
+    );
     renderSeedPoolPage();
 
     await user.click(await screen.findByText('최근 본'));
@@ -645,12 +652,42 @@ describe('SeedPoolPage', () => {
 
     await user.click(addButtonsBefore[0]);
 
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('button', { name: '북마크 해제' })
+      ).toHaveLength(removeButtonsBefore.length + 1)
+    );
     expect(screen.getAllByRole('button', { name: '북마크 추가' })).toHaveLength(
       addButtonsBefore.length - 1
     );
-    expect(screen.getAllByRole('button', { name: '북마크 해제' })).toHaveLength(
-      removeButtonsBefore.length + 1
+    expect(bookmarkedBlockIds).toEqual([
+      String(
+        SEED_POOL_MOCK_RECENT_VIEWS.find((view) => !view.isBookmarked)?.blockId
+      ),
+    ]);
+  });
+
+  it('최근 본 패널에서 이미 북마크된 항목의 아이콘을 클릭해도 요청이 나가지 않고 상태가 유지된다', async () => {
+    const user = userEvent.setup();
+    let requestCount = 0;
+    server.use(
+      http.post('*/blocks/:blockId/bookmark', () => {
+        requestCount += 1;
+        return HttpResponse.json({ success: true });
+      })
     );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('최근 본'));
+    const removeButtonsBefore = screen.getAllByRole('button', {
+      name: '북마크 해제',
+    });
+    await user.click(removeButtonsBefore[0]);
+
+    expect(screen.getAllByRole('button', { name: '북마크 해제' })).toHaveLength(
+      removeButtonsBefore.length
+    );
+    expect(requestCount).toBe(0);
   });
 
   describe('저장 맵 열람', () => {

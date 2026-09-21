@@ -4,6 +4,7 @@ import { Toast } from '@/components/Toast';
 import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
+import { useCreateBlockBookmark } from '@/hooks/mutations/block/useCreateBlockBookmark';
 import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
@@ -126,10 +127,11 @@ export function SeedPoolPage() {
   );
   // 북마크 리스트는 해제 기능이 없다 — 아이콘은 항상 채워진 상태로만 보여준다
   const bookmarks = SEED_POOL_MOCK_BOOKMARKS.items;
-  // ponytail: 북마크 토글 API 미구현 — 로컬 상태로만 처리. API 나오면 mutation 훅으로 교체
+  // ponytail: 북마크 해제 API 미구현 — 최근 본 목록은 등록만 서버에 반영하고, 이미 북마크된 항목은 클릭해도 동작하지 않는다
   const [recentViews, setRecentViews] = useState<RecentView[]>(
     SEED_POOL_MOCK_RECENT_VIEWS
   );
+  const { mutate: createBlockBookmark } = useCreateBlockBookmark();
   const [bottomBarMode, setBottomBarMode] = useState<BottomBarMode>('view');
   const isPositioningMapCreated =
     bottomBarMode === 'mapEdit' || bottomBarMode === 'mapEditAddBlock';
@@ -229,16 +231,21 @@ export function SeedPoolPage() {
       recentViews.map((recentView) => ({
         id: String(recentView.blockId),
         ...toRecentViewListProps(recentView),
-        onIconClick: () =>
-          setRecentViews((prev) =>
-            prev.map((rv) =>
-              rv.blockId === recentView.blockId
-                ? { ...rv, isBookmarked: !rv.isBookmarked }
-                : rv
-            )
-          ),
+        onIconClick: recentView.isBookmarked
+          ? undefined
+          : () =>
+              createBlockBookmark(recentView.blockId, {
+                onSuccess: () =>
+                  setRecentViews((prev) =>
+                    prev.map((rv) =>
+                      rv.blockId === recentView.blockId
+                        ? { ...rv, isBookmarked: true }
+                        : rv
+                    )
+                  ),
+              }),
       })),
-    [recentViews]
+    [recentViews, createBlockBookmark]
   );
 
   // 코멘트·북마크·최근 본 패널과 상세 패널은 같은 우측 위치를 나눠 쓰므로 상호 배타적으로 연다
