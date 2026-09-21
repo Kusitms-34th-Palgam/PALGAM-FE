@@ -7,7 +7,7 @@ import {
   type Ref,
 } from 'react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
-import type { Seed } from '@/types/seed-pool/seed';
+import type { BlockListItem } from '@/types/blocks/blocks';
 import { cn } from '@/utils/cn';
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import {
@@ -28,17 +28,15 @@ export type TrendMapHandle = { resetView: () => void };
 type TrendMapFrame = { label: string; count: number };
 
 type TrendMapProps = {
-  seeds: Seed[];
+  seeds: BlockListItem[];
   layoutMode?: SeedPoolLayoutMode;
   /** 있으면 사업부 뷰 — 배경 프레임 + 라벨 칩을 그린다 */
   frame?: TrendMapFrame;
-  /** null/미전달이면 전부 표시. 배열이면 product가 목록에 없는 블록을 그 자리에서 숨긴다 */
-  visibleProducts?: string[] | null;
   /** 상세 패널에 표시 중인 블록 id (§7.5) */
-  selectedSeedId?: string | null;
+  selectedSeedId?: number | null;
   /** 포지셔닝 맵 선택 중인 블록 id 집합 — 있으면 해당 블록에 checked 표시 */
-  checkedIds?: Set<string>;
-  onSeedClick?: (id: string) => void;
+  checkedIds?: Set<number>;
+  onSeedClick?: (id: number) => void;
   /** 블록이 아닌 빈 영역 클릭 시 (상세 패널 닫기) */
   onEmptyClick?: () => void;
   /** 우측에 겹치는 패널 너비(px) — 있으면 블록 클릭 시 그만큼 뺀 가시 영역 중앙으로 이동 */
@@ -52,7 +50,6 @@ export function TrendMap({
   seeds,
   layoutMode = 'centered',
   frame,
-  visibleProducts,
   selectedSeedId,
   checkedIds,
   onSeedClick,
@@ -66,9 +63,9 @@ export function TrendMap({
       packSeedPool(
         seeds.map((seed) => ({
           id: seed.id,
-          size: scoreToBlockSize(seed.score),
+          size: scoreToBlockSize(seed.overallScore),
           // 정렬 tie-break용 — 미산출은 맨 뒤로 보낸다
-          score: seed.score ?? 0,
+          score: seed.overallScore ?? 0,
         })),
         layoutMode
       ),
@@ -156,10 +153,6 @@ export function TrendMap({
             return (
               <div
                 key={block.id}
-                hidden={
-                  visibleProducts != null &&
-                  !visibleProducts.includes(seed.product ?? '')
-                }
                 className="absolute"
                 style={{
                   left: block.col * CELL_PX + padX,
@@ -169,9 +162,10 @@ export function TrendMap({
                 <Block
                   businessDivision={seed.businessDivision}
                   size={block.size}
-                  score={seed.score ?? undefined}
-                  item={seed.name}
-                  product={seed.product}
+                  score={seed.overallScore ?? undefined}
+                  item={seed.title}
+                  // 제품명 필드가 응답에 없어 keywords[1]을 라벨로 쓴다
+                  product={seed.keywords[1]}
                   selected={seed.id === selectedSeedId}
                   checked={checkedIds?.has(seed.id)}
                   onClick={(e) => {

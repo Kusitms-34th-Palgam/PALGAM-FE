@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import { useState, useLayoutEffect, useMemo } from 'react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
-import type { Seed } from '@/types/seed-pool/seed';
+import type { BlockListItem } from '@/types/blocks/blocks';
 import {
   AXIS_OVERDRAW_PX,
   packPositioningMap,
@@ -16,10 +16,10 @@ import {
 } from './PositioningMapQuadrantBackground';
 
 type PositioningMapCanvasProps = {
-  seeds: Seed[];
+  seeds: BlockListItem[];
   /** 상세 패널에 표시 중인 블록 — select 상태로 그리고, 놓인 사분면을 강조한다 */
-  selectedSeedId?: string | null;
-  onSeedClick?: (id: string) => void;
+  selectedSeedId?: number | null;
+  onSeedClick?: (id: number) => void;
   onEmptyClick?: () => void;
   /** 블록 클릭 시 우측 상세 패널이 가리는 폭 — 이 폭을 뺀 가시 영역 중앙으로 블록을 옮긴다 */
   panelReservedWidth?: number;
@@ -70,9 +70,10 @@ export function PositioningMapCanvas({
     const placedBlocks = packPositioningMap(
       seeds.map((seed) => ({
         id: seed.id,
-        marketabilityScore: seed.marketabilityScore ?? 0,
-        lgOpportunityScore: seed.lgOpportunityScore ?? 0,
-        size: scoreToBlockSize(seed.score),
+        // TODO: 블록 목록 응답에 시장성·LG 기회 점수가 없어 0으로 둔다 — 백엔드 필드 확정 후 반영
+        marketabilityScore: 0,
+        lgOpportunityScore: 0,
+        size: scoreToBlockSize(seed.overallScore),
       })),
       contentSize.width,
       contentSize.height
@@ -135,10 +136,10 @@ export function PositioningMapCanvas({
               >
                 <Block
                   businessDivision={seed.businessDivision}
-                  size={scoreToBlockSize(seed.score)}
-                  score={seed.score ?? undefined}
-                  item={seed.name}
-                  product={seed.product}
+                  size={scoreToBlockSize(seed.overallScore)}
+                  score={seed.overallScore ?? undefined}
+                  item={seed.title}
+                  product={seed.keywords[1]}
                   selected={seed.id === selectedSeedId}
                   onClick={(e) => {
                     if (wasDragging.current) return;

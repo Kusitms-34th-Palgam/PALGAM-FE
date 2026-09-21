@@ -16,7 +16,7 @@ const MAX_SELECTABLE_BLOCKS = 10;
 // source of truth라 상위가 isOpen으로 넘겨주고, 이 훅은 블록 선택과 BottomBar 명령(ref)만 가진다.
 export function usePositioningMapPanel(isOpen: boolean) {
   const bottomBarRef = useRef<PositioningModeHandle>(null);
-  const [selectedBlockIds, setSelectedBlockIds] = useState<Set<string>>(
+  const [selectedBlockIds, setSelectedBlockIds] = useState<Set<number>>(
     new Set()
   );
 
@@ -31,7 +31,7 @@ export function usePositioningMapPanel(isOpen: boolean) {
     }
   }
 
-  const toggleBlock = (id: string) => {
+  const toggleBlock = (id: number) => {
     setSelectedBlockIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {

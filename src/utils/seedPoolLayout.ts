@@ -9,10 +9,10 @@ export function seedPoolContentPx(cells: number): number {
   return Math.max(0, cells * CELL_PX - GUTTER_PX);
 }
 
-export type LayoutItem = { id: string; size: BlockSize; score: number };
+export type LayoutItem = { id: number; size: BlockSize; score: number };
 
 export type PlacedBlock = {
-  id: string;
+  id: number;
   col: number;
   row: number;
   size: BlockSize;
@@ -50,10 +50,7 @@ export function packSeedPool(
   mode: SeedPoolLayoutMode = 'centered'
 ): SeedPoolLayout {
   const sorted = [...items].sort(
-    (a, b) =>
-      SIDE[b.size] - SIDE[a.size] ||
-      b.score - a.score ||
-      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+    (a, b) => SIDE[b.size] - SIDE[a.size] || b.score - a.score || a.id - b.id
   );
 
   const key = (c: number, r: number) => `${c},${r}`;
