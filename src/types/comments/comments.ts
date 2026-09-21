@@ -21,3 +21,8 @@ export type CommentListResponse = {
     totalCount: number;
   };
 };
+
+// 코멘트 삭제(DELETE /comments/{commentId}) 응답.
+export type DeleteCommentResponse = {
+  success: boolean;
+};

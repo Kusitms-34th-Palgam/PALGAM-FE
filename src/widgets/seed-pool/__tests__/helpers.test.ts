@@ -5,6 +5,7 @@ import type { BlockComment } from '@/types/comments/comments';
 import type { Seed } from '@/types/seed-pool/seed';
 import type { RecentView } from '@/types/users/recentViews';
 import {
+  excludeDeletedComments,
   filterBlockListItems,
   resolveBusinessView as resolve,
   toBookmarkListProps,
@@ -160,6 +161,44 @@ describe('toCommentItems', () => {
 
     expect(item.linkText).toBe(BLOCK_COMMENT.blockTitle);
     expect(item.url).toBe('#');
+  });
+
+  it('onDelete를 주면 onDeleteClick 호출 시 해당 코멘트 id를 넘긴다', () => {
+    const onDelete = vi.fn();
+
+    const [item] = toCommentItems([BLOCK_COMMENT], false, onDelete);
+    item.onDeleteClick?.();
+
+    expect(onDelete).toHaveBeenCalledExactlyOnceWith(BLOCK_COMMENT.id);
+  });
+
+  it('onDelete를 안 주면 onDeleteClick이 undefined다', () => {
+    const [item] = toCommentItems([BLOCK_COMMENT]);
+
+    expect(item.onDeleteClick).toBeUndefined();
+  });
+});
+
+describe('excludeDeletedComments', () => {
+  const OTHER_COMMENT: BlockComment = { ...BLOCK_COMMENT, id: 402 };
+  const DATA = { items: [BLOCK_COMMENT, OTHER_COMMENT], totalCount: 12 };
+
+  it('삭제한 id를 items에서 빼고 totalCount를 뺀 개수만큼 줄인다', () => {
+    const result = excludeDeletedComments(DATA, new Set([BLOCK_COMMENT.id]));
+
+    expect(result.items).toEqual([OTHER_COMMENT]);
+    expect(result.totalCount).toBe(11);
+  });
+
+  it('삭제한 id가 없으면(빈 Set) 그대로 돌려준다', () => {
+    expect(excludeDeletedComments(DATA, new Set())).toEqual(DATA);
+  });
+
+  it('data가 undefined면 빈 목록과 totalCount 0을 돌려준다', () => {
+    expect(excludeDeletedComments(undefined, new Set([1]))).toEqual({
+      items: [],
+      totalCount: 0,
+    });
   });
 });
 

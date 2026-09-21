@@ -2,6 +2,7 @@ import { baseApi } from '@/api/baseApi';
 import type {
   CommentListParams,
   CommentListResponse,
+  DeleteCommentResponse,
 } from '@/types/comments/comments';
 
 export const commentService = {
@@ -9,4 +10,9 @@ export const commentService = {
     baseApi
       .get<CommentListResponse>('/comments', { params })
       .then((res) => res.data.data),
+
+  deleteComment: (commentId: number) =>
+    baseApi
+      .delete<DeleteCommentResponse>(`/comments/${commentId}`)
+      .then((res) => res.data.success),
 };

@@ -1,6 +1,9 @@
 import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
-import type { CommentListResponse } from '@/types/comments/comments';
+import type {
+  CommentListResponse,
+  DeleteCommentResponse,
+} from '@/types/comments/comments';
 import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { User } from '@/types/user';
@@ -378,6 +381,10 @@ export const handlers: HttpHandler[] = [
         totalCount: 2,
       },
     } satisfies CommentListResponse)
+  ),
+
+  http.delete('*/comments/:commentId', () =>
+    HttpResponse.json({ success: true } satisfies DeleteCommentResponse)
   ),
 
   http.get('*/dashboard/channel-category-heatmap', async () => {

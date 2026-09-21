@@ -46,7 +46,8 @@ export function resolveBusinessView(
 export function toInformationRightSidebarProps(
   detail: BlockDetail,
   bookmarked: boolean,
-  comments: CommentListResponse['data']
+  comments: CommentListResponse['data'],
+  onCommentDelete?: (commentId: number) => void
 ) {
   const latestComment = comments.items[0];
 
@@ -63,7 +64,7 @@ export function toInformationRightSidebarProps(
     commentCount: comments.totalCount,
     // "전체보기"로 여는 ModalComment는 이 블록 자신의 코멘트만 보여줘야 한다 — 바텀바 코멘트
     // 패널(전체 트렌드맵 코멘트함)과는 blockId 쿼리 유무만 다른 같은 API(GET /comments)다.
-    comments: toCommentItems(comments.items),
+    comments: toCommentItems(comments.items, false, onCommentDelete),
     latestComment: latestComment
       ? {
           id: String(latestComment.id),
@@ -172,7 +173,8 @@ export function filterBlockListItems(
 // TextLink(앵커)도 버튼 onClick 방식으로 바꿔야 한다.
 export function toCommentItems(
   items: BlockComment[],
-  showBlockLink = false
+  showBlockLink = false,
+  onDelete?: (commentId: number) => void
 ): CommentItem[] {
   return items.map((item) => ({
     id: String(item.id),
@@ -180,7 +182,18 @@ export function toCommentItems(
     date: formatDate(item.createdAt),
     content: item.content,
     isMine: item.isDeletable,
+    onDeleteClick: onDelete ? () => onDelete(item.id) : undefined,
     linkText: showBlockLink ? item.blockTitle : undefined,
     url: showBlockLink ? '#' : undefined,
   }));
+}
+
+// 화면에서 먼저 지운(서버 전송 전) 코멘트를 목록과 전체 개수에서 뺀다.
+export function excludeDeletedComments(
+  data: CommentListResponse['data'] | undefined,
+  deletedIds: Set<number>
+): CommentListResponse['data'] {
+  const items = (data?.items ?? []).filter((item) => !deletedIds.has(item.id));
+  const hiddenCount = (data?.items.length ?? 0) - items.length;
+  return { items, totalCount: (data?.totalCount ?? 0) - hiddenCount };
 }

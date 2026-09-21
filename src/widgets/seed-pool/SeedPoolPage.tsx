@@ -3,6 +3,7 @@ import { getRouteApi } from '@tanstack/react-router';
 import { Toast } from '@/components/Toast';
 import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
+import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
@@ -21,6 +22,7 @@ import { CommentCardRightSidebar } from './CommentCardRightSidebar';
 import { ComponentList } from './ComponentList';
 import { Header } from './Header';
 import {
+  excludeDeletedComments,
   filterBlockListItems,
   resolveBusinessView,
   toBookmarkListProps,
@@ -86,10 +88,6 @@ export function SeedPoolPage() {
   const [isRecentViewPanelOpen, setIsRecentViewPanelOpen] = useState(false);
   const [bookmarkSearchValue, setBookmarkSearchValue] = useState('');
   const { data: commentData } = useComments();
-  // ponytail: 삭제 API 미구현 — 삭제한 id를 로컬로만 걸러낸다. API 나오면 mutation 훅으로 교체
-  const [deletedCommentIds, setDeletedCommentIds] = useState<Set<number>>(
-    new Set()
-  );
   // ponytail: 목 데이터 때문에 트렌드맵(string id)과 리스트(number id)의 선택 상태가 나뉘어 있다.
   // 블록 목록 API 연결 시 하나로 합치면 이 삼항은 사라진다
   // 선택 블록이 없으면 blockId가 빠져 전체 코멘트 쿼리와 같은 키가 된다 — 이때 결과는 상세 패널이 안 떠서 쓰이지 않는다
@@ -102,7 +100,17 @@ export function SeedPoolPage() {
   const { data: blockCommentData } = useComments({
     blockId: selectedBlockId ?? undefined,
   });
-  const blockComments = blockCommentData ?? { items: [], totalCount: 0 };
+  // 삭제는 화면에서 먼저 숨기고, 코멘트함·상세 패널이 모두 닫히면 서버로 한꺼번에 보낸다
+  const { pendingIds: deletedCommentIds, markDeleted } =
+    useDeferredDeleteComments(isCommentPanelOpen || selectedBlockId != null);
+  const visibleComments = useMemo(
+    () => excludeDeletedComments(commentData, deletedCommentIds),
+    [commentData, deletedCommentIds]
+  );
+  const blockComments = useMemo(
+    () => excludeDeletedComments(blockCommentData, deletedCommentIds),
+    [blockCommentData, deletedCommentIds]
+  );
   // 북마크 리스트는 해제 기능이 없다 — 아이콘은 항상 채워진 상태로만 보여준다
   const bookmarks = SEED_POOL_MOCK_BOOKMARKS.items;
   // ponytail: 북마크 토글 API 미구현 — 로컬 상태로만 처리. API 나오면 mutation 훅으로 교체
@@ -188,24 +196,9 @@ export function SeedPoolPage() {
   };
 
   const commentItems = useMemo(
-    () =>
-      toCommentItems(
-        (commentData?.items ?? []).filter(
-          (comment) => !deletedCommentIds.has(comment.id)
-        ),
-        true
-      ).map((item) => ({
-        ...item,
-        onDeleteClick: item.isMine
-          ? () =>
-              setDeletedCommentIds((prev) => new Set(prev).add(Number(item.id)))
-          : undefined,
-      })),
-    [commentData, deletedCommentIds]
+    () => toCommentItems(visibleComments.items, true, markDeleted),
+    [visibleComments, markDeleted]
   );
-
-  const commentTotalCount =
-    (commentData?.totalCount ?? 0) - deletedCommentIds.size;
 
   // ponytail: 검색어(bookmarkSearchValue) 필터링 미구현 — 입력만 받고 목록은 그대로 보여준다. 추후 반영 예정.
   const bookmarkItems = useMemo(
@@ -562,7 +555,8 @@ export function SeedPoolPage() {
                 {...toInformationRightSidebarProps(
                   SEED_POOL_MOCK_BLOCK_DETAIL,
                   detailBookmarked,
-                  blockComments
+                  blockComments,
+                  markDeleted
                 )}
                 onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
               />
@@ -572,7 +566,7 @@ export function SeedPoolPage() {
               <CommentCardRightSidebar
                 viewType={viewType}
                 comments={commentItems}
-                totalCount={commentTotalCount}
+                totalCount={visibleComments.totalCount}
                 className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
               />
             )}
@@ -603,7 +597,8 @@ export function SeedPoolPage() {
               {...toInformationRightSidebarProps(
                 SEED_POOL_MOCK_BLOCK_DETAIL,
                 detailBookmarked,
-                blockComments
+                blockComments,
+                markDeleted
               )}
               onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
             />
@@ -613,7 +608,7 @@ export function SeedPoolPage() {
             <CommentCardRightSidebar
               viewType={viewType}
               comments={commentItems}
-              totalCount={commentTotalCount}
+              totalCount={visibleComments.totalCount}
               className="shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
             />
           )}
