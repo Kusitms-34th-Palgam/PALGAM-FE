@@ -82,7 +82,11 @@ export function SeedPoolPage() {
     isPending: isMegatrendsPending,
     isError: isMegatrendsError,
   } = useMegatrends();
-  const { data: blockData, isPending: isBlocksPending } = useBlocks({
+  const {
+    data: blockData,
+    isPending: isBlocksPending,
+    isError: isBlocksError,
+  } = useBlocks({
     size: TREND_MAP_FETCH_SIZE,
   });
   const seeds = useMemo(() => blockData?.items ?? [], [blockData]);
@@ -442,7 +446,8 @@ export function SeedPoolPage() {
                   }}
                   className={cn(
                     'h-full overflow-y-auto pt-6 pb-20.75',
-                    isListEmpty && 'flex items-center justify-center',
+                    (isListEmpty || isBlocksError) &&
+                      'flex items-center justify-center',
                     selectedBlockId != null ||
                       isCommentPanelOpen ||
                       isBookmarkPanelOpen ||
@@ -452,6 +457,11 @@ export function SeedPoolPage() {
                   )}
                 >
                   {isBlocksPending && <ComponentListSkeleton />}
+                  {isBlocksError && (
+                    <p className="text-body-4 text-foreground-secondary">
+                      불러오지 못했습니다
+                    </p>
+                  )}
                   {isListEmpty && (
                     <p className="text-body-4 text-foreground-tetiary">
                       조회된 데이터가 없습니다.
@@ -478,6 +488,7 @@ export function SeedPoolPage() {
                   ref={mapRef}
                   seeds={activeSeeds}
                   isLoading={isBlocksPending}
+                  isError={isBlocksError}
                   layoutMode={trendFrame ? 'business' : undefined}
                   frame={
                     trendFrame

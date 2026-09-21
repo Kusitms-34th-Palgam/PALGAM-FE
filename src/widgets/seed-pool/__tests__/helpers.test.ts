@@ -8,6 +8,7 @@ import {
   excludeDeletedComments,
   filterBlocksByMegatrend,
   formatMarketSize,
+  getBlockProductLabel,
   resolveBusinessView as resolve,
   resolveMegatrendView,
   toBookmarkListProps,
@@ -543,5 +544,17 @@ describe('toInformationRightSidebarProps', () => {
         market: 0,
       });
     });
+  });
+});
+
+describe('getBlockProductLabel', () => {
+  it('keywords[1]을 제품명 라벨로 반환한다', () => {
+    expect(getBlockProductLabel(BLOCK_ITEM)).toBe('소형 송풍 모듈');
+  });
+
+  it('keywords가 하나뿐이면 undefined를 반환한다', () => {
+    expect(
+      getBlockProductLabel({ ...BLOCK_ITEM, keywords: ['not_comparable'] })
+    ).toBeUndefined();
   });
 });

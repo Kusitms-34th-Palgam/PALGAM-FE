@@ -18,6 +18,7 @@ import {
   type SeedPoolLayoutMode,
 } from '@/utils/seedPoolLayout';
 import { Block } from '@/widgets/seed-pool/Block';
+import { getBlockProductLabel } from '@/widgets/seed-pool/helpers';
 import {
   BUSINESS_FRAME_PAD,
   BUSINESS_FRAME_PAD_TOP,
@@ -30,8 +31,10 @@ type TrendMapFrame = { label: string; count: number };
 
 type TrendMapProps = {
   seeds: BlockListItem[];
-  /** true면 블록 대신 스피너를 그린다 */
+  /** true면 캔버스 위에 스피너를 그린다 — 팬/줌 리스너가 마운트 시 ref에 붙으므로 캔버스 div는 로딩 중에도 유지한다 */
   isLoading?: boolean;
+  /** true면 캔버스 위에 조회 실패 문구를 그린다 */
+  isError?: boolean;
   layoutMode?: SeedPoolLayoutMode;
   /** 있으면 사업부 뷰 — 배경 프레임 + 라벨 칩을 그린다 */
   frame?: TrendMapFrame;
@@ -52,6 +55,7 @@ type TrendMapProps = {
 export function TrendMap({
   seeds,
   isLoading = false,
+  isError = false,
   layoutMode = 'centered',
   frame,
   selectedSeedId,
@@ -114,14 +118,6 @@ export function TrendMap({
   } = useCanvasPanZoom(contentWidth, contentHeight);
   useImperativeHandle(ref, () => ({ resetView: reset }), [reset]);
 
-  if (isLoading) {
-    return (
-      <div className="absolute inset-0 flex items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
-
   return (
     <div
       ref={canvasRef}
@@ -135,6 +131,16 @@ export function TrendMap({
       }}
       className="absolute inset-0 cursor-grab touch-none overflow-hidden active:cursor-grabbing"
     >
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <Spinner />
+        </div>
+      )}
+      {isError && (
+        <p className="text-body-4 text-foreground-secondary absolute inset-0 flex items-center justify-center">
+          불러오지 못했습니다
+        </p>
+      )}
       <div
         // 중앙 정렬 이동은 블록별이 아니라 캔버스 전체에 트랜지션을 걸어 배경 프레임과 블록이 함께 움직이게 한다.
         // 드래그·휠 줌은 animated === false라 트랜지션 없이 즉시 따라간다.
@@ -176,8 +182,7 @@ export function TrendMap({
                   size={block.size}
                   score={seed.overallScore ?? undefined}
                   item={seed.title}
-                  // 제품명 필드가 응답에 없어 keywords[1]을 라벨로 쓴다
-                  product={seed.keywords[1]}
+                  product={getBlockProductLabel(seed)}
                   selected={seed.id === selectedSeedId}
                   checked={checkedIds?.has(seed.id)}
                   onClick={(e) => {

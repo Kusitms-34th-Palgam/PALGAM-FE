@@ -28,11 +28,29 @@ describe('TrendMap', () => {
     expect(screen.getAllByRole('button')).toHaveLength(3);
   });
 
-  it('isLoading이면 블록 대신 스피너를 렌더한다', () => {
-    render(<TrendMap seeds={[makeSeed({ id: 1 })]} isLoading />);
+  it('isLoading이면 스피너를 렌더한다', () => {
+    render(<TrendMap seeds={[]} isLoading />);
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getByRole('status', { name: '로딩 중' })).toBeInTheDocument();
+  });
+
+  it('로딩 중 마운트되어도 데이터 도착 후 Alt+휠 줌 리스너가 동작한다', () => {
+    const { container, rerender } = render(<TrendMap seeds={[]} isLoading />);
+    rerender(<TrendMap seeds={[makeSeed({ id: 1 })]} />);
+
+    const canvas = container.firstElementChild as HTMLElement;
+    const content = canvas.querySelector<HTMLElement>('.origin-top-left')!;
+    const before = content.style.transform;
+    fireEvent.wheel(canvas, { altKey: true, deltaY: -100 });
+
+    expect(content.style.transform).not.toBe(before);
+  });
+
+  it('isError이면 조회 실패 문구를 렌더한다', () => {
+    render(<TrendMap seeds={[]} isError />);
+
+    expect(screen.getByText('불러오지 못했습니다')).toBeInTheDocument();
   });
 
   it('강도 높은 seed는 큰 블록으로 렌더되어 점수와 트렌드명이 함께 보인다', () => {

@@ -9,6 +9,7 @@ import {
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import { cn } from '@/utils/cn';
 import { Block } from '@/widgets/seed-pool/Block';
+import { getBlockProductLabel } from '@/widgets/seed-pool/helpers';
 import { PositioningMapCaption } from './PositioningMapCaption';
 import {
   PositioningMapQuadrantBackground,
@@ -139,7 +140,7 @@ export function PositioningMapCanvas({
                   size={scoreToBlockSize(seed.overallScore)}
                   score={seed.overallScore ?? undefined}
                   item={seed.title}
-                  product={seed.keywords[1]}
+                  product={getBlockProductLabel(seed)}
                   selected={seed.id === selectedSeedId}
                   onClick={(e) => {
                     if (wasDragging.current) return;

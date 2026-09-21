@@ -516,6 +516,16 @@ describe('SeedPoolPage', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('블록 목록 조회가 실패하면 실패 문구를 보여주고 빈 상태 문구는 숨긴다', async () => {
+    server.use(http.get('*/blocks', () => HttpResponse.error()));
+    renderSeedPoolPage('/seed-pool?view=list');
+
+    expect(await screen.findByText('불러오지 못했습니다')).toBeInTheDocument();
+    expect(
+      screen.queryByText('조회된 데이터가 없습니다.')
+    ).not.toBeInTheDocument();
+  });
+
   it('리스트 뷰에서 조회된 블록이 없으면 안내 문구를 보여준다', async () => {
     // 기본 응답에는 빌트인/쿠킹사업부 블록이 없다
     renderSeedPoolPage('/seed-pool?view=list&cat=BUILTIN_COOKING');

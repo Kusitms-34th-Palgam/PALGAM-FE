@@ -21,6 +21,12 @@ import type { CustomerOpportunityDetail } from './CustomerOpportunityDetailPanel
 import type { CommentItem } from './ModalComment';
 import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
 
+// 응답에 제품명 필드가 없어 keywords[1]을 제품명 라벨로 쓴다 (keywords[0]은 카테고리 코드).
+// 백엔드가 keywords 순서·구성을 바꾸면 라벨이 어긋나므로 제품명 필드가 생기면 여기서만 교체한다.
+export function getBlockProductLabel(block: BlockListItem) {
+  return block.keywords[1];
+}
+
 export type BusinessView = {
   unit: SeedPoolCategory;
   seeds: BlockListItem[];
