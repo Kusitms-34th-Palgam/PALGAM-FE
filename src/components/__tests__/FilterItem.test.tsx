@@ -31,7 +31,7 @@ describe('FilterItem', () => {
     const { container } = render(<FilterItem text="전자레인지" selected />);
     const outer = container.firstElementChild as HTMLElement;
 
-    expect(outer.className).toContain('bg-background-secondary');
+    expect(outer.className).toContain('bg-foreground-normal-reverse');
   });
 
   it('selected=false(default)일 때 최상위 div에 normal 배경 클래스가 적용된다', () => {

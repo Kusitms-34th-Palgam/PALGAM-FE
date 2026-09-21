@@ -2,15 +2,23 @@ import {
   SEED_POOL_CATEGORIES,
   type SeedPoolCategory,
 } from '@/constants/seedPoolCategories';
+import type { EvidenceSourceType } from '@/constants/evidenceSourceType';
 import { LG_CONNECTION_TYPE_TO_LABEL } from '@/constants/seedLgConnectionType';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type { Seed } from '@/types/seed-pool/seed';
-import type { BlockDetail } from '@/types/blocks/blockDetail';
+import type {
+  BlockDetail,
+  CustomerEvidence,
+  CustomerEvidenceAxis,
+  CustomerEvidenceDisplayGroup,
+  MarketSize,
+} from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
+import type { CustomerOpportunityDetail } from './CustomerOpportunityDetailPanel';
 import type { CommentItem } from './ModalComment';
 import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
 
@@ -38,6 +46,85 @@ export function resolveBusinessView(
   };
 }
 
+// 시장 규모를 화면 표기 조각으로 나눈다. 억원 → 1500 + 억원, USD_MILLION → $ + 2.4B(1000 미만은 850M)
+// ponytail: USD_MILLION 값이 1,000,000(=1T) 이상이어도 B로 표기한다 — 그 규모가 나오면 T 단위를 추가
+export function formatMarketSize({
+  value,
+  unit,
+}: Pick<MarketSize, 'value' | 'unit'>): {
+  prefix?: string;
+  amount: string;
+  suffix?: string;
+} {
+  if (unit === '억원') return { amount: String(value), suffix: unit };
+  return {
+    prefix: '$',
+    amount:
+      value >= 1000 ? `${Number((value / 1000).toFixed(1))}B` : `${value}M`,
+  };
+}
+
+// 고객 근거 축 점수(1.0~5.0)를 화면 척도(0~100)로 환산한다
+function toPercentScale(score: number | null | undefined): number | null {
+  return score == null ? null : ((score - 1) / 4) * 100;
+}
+
+// 고객 기회 상세의 "항목별 평가 근거" 표시 순서와 이름 — 응답 축 순서에 기대지 않는다
+const CUSTOMER_EVIDENCE_AXIS_LABELS: [CustomerEvidenceAxis['name'], string][] =
+  [
+    ['PAIN', '문제 경험'],
+    ['ATTENTION', '관심 신호'],
+    ['PRODUCT', '제품 등장'],
+    ['TECHNOLOGY', '해결 가능성'],
+    ['COMMITMENT', '구매 · 사용 행동'],
+  ];
+
+const DISPLAY_GROUP_TO_SOURCE_TYPE: Record<
+  CustomerEvidenceDisplayGroup,
+  EvidenceSourceType
+> = {
+  COMMUNITY: 'community',
+  USER_REVIEW: 'review',
+  PRODUCT_ARTICLE: 'article',
+  TECHNICAL: 'technical',
+  MARKET: 'market',
+};
+
+// 고객 기회 상세 화면 props
+function toCustomerOpportunityDetail(
+  customerEvidence: CustomerEvidence
+): CustomerOpportunityDetail {
+  const countOf = (group: CustomerEvidenceDisplayGroup) =>
+    customerEvidence.sourceCounts.find((item) => item.displayGroup === group)
+      ?.count ?? 0;
+
+  return {
+    axes: CUSTOMER_EVIDENCE_AXIS_LABELS.flatMap(([name, label]) => {
+      const axis = customerEvidence.axes.find((item) => item.name === name);
+      return axis
+        ? [{ label, score: toPercentScale(axis.score), reason: axis.reason }]
+        : [];
+    }),
+    evidence: customerEvidence.evidence.map(
+      ({ title, summary, date, url, displayGroup }) => ({
+        text: summary ?? title,
+        date: date?.replaceAll('-', '.') ?? null,
+        url,
+        sourceType: displayGroup
+          ? DISPLAY_GROUP_TO_SOURCE_TYPE[displayGroup]
+          : undefined,
+      })
+    ),
+    sourceCounts: {
+      community: countOf('COMMUNITY'),
+      review: countOf('USER_REVIEW'),
+      article: countOf('PRODUCT_ARTICLE'),
+      technical: countOf('TECHNICAL'),
+      market: countOf('MARKET'),
+    },
+  };
+}
+
 // 상세 응답(§3) → InformationRightSidebar가 요구하는 props로 변환. 필요한 필드만 골라 쓴다.
 // TODO: 실제 상세 조회 훅(hooks/queries/seed-pool)을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
 export function toInformationRightSidebarProps(
@@ -47,17 +134,63 @@ export function toInformationRightSidebarProps(
   onCommentDelete?: (commentId: number) => void
 ) {
   const latestComment = comments[0];
+  const { overall, customerEvidence, market, lgOpportunity } = detail;
+  const axisScore = (name: string) =>
+    toPercentScale(
+      customerEvidence?.axes.find((axis) => axis.name === name)?.score
+    );
 
   return {
-    businessDivision: detail.businessDivision,
-    title: detail.title,
-    score: detail.overallScore,
-    // ponytail: 반복성·증가성·출처 다양성 점수는 아직 API 계약에 없음 — 임시 고정값.
-    // 백엔드 필드가 정해지면 detail.analysis에서 매핑하도록 교체한다.
-    repeatabilityScore: 90,
-    growthScore: 85,
-    sourceDiversityScore: 70,
+    businessDivision: detail.businessType,
+    title: detail.name,
+    priorityScore: overall.score,
+    provisionalSummary: overall.summary,
     hashtags: detail.keywords,
+    market: {
+      currentSize: market?.currentSize ?? null,
+      recentGrowth: market?.recentGrowth ?? null,
+      forecastCagr: market?.forecastCagr ?? null,
+      historicalCagr: market?.historicalCagr ?? null,
+    },
+    marketDetail: market
+      ? {
+          score: market.score,
+          growthTrendLabel: market.growthTrendLabel,
+          growthRateChangePp: market.growthRateChangePp,
+          series: market.series,
+          scopeType: market.scopeType,
+          scopeLabel: market.scopeLabel,
+          geography: market.geography,
+          currency: market.currency,
+          baseYear: market.baseYear,
+        }
+      : undefined,
+    // 4칸 중 PRODUCT("제품 등장")는 카드에 없고 상세 화면에서만 보여준다
+    customerOpportunity: {
+      score: customerEvidence?.score ?? null,
+      problemExperience: axisScore('PAIN'),
+      solvability: axisScore('TECHNOLOGY'),
+      purchaseBehavior: axisScore('COMMITMENT'),
+      interestSignal: axisScore('ATTENTION'),
+    },
+    customerOpportunityDetail: customerEvidence
+      ? toCustomerOpportunityDetail(customerEvidence)
+      : undefined,
+    lgOpportunity: {
+      score: lgOpportunity?.score ?? null,
+      technologyFit: lgOpportunity?.technologyFit ?? null,
+      customerChannelFit: lgOpportunity?.customerChannelFit ?? null,
+      portfolioFit: lgOpportunity?.portfolioFit ?? null,
+    },
+    lgOpportunityDetail: lgOpportunity
+      ? {
+          customerTask: lgOpportunity.customerTask,
+          business: lgOpportunity.business,
+          relatedProducts: lgOpportunity.relatedProducts,
+          relatedTechnologies: lgOpportunity.relatedTechnologies,
+          internalChecks: lgOpportunity.internalChecks,
+        }
+      : undefined,
     commentCount: comments.length,
     // "전체보기"로 여는 ModalComment는 이 블록 자신의 코멘트만 보여줘야 한다 — 바텀바 코멘트
     // 패널(전체 트렌드맵 코멘트함)과는 blockId 쿼리 유무만 다른 같은 API(GET /comments)다.
@@ -70,19 +203,6 @@ export function toInformationRightSidebarProps(
           content: latestComment.content,
         }
       : undefined,
-    connectionBadgeText:
-      LG_CONNECTION_TYPE_TO_LABEL[detail.analysis.lgConnection.type],
-    // 보유 기술·제품이 여러 건일 수 있어 하나의 줄로 합친다 (Figma는 한 줄 표기)
-    technology: detail.analysis.lgConnection.ownedTechnologies.join(', '),
-    product: detail.analysis.lgConnection.ownedProducts.join(', '),
-    whyTrending: detail.analysis.whyTrending.map((item) => ({
-      text: item.text,
-      href: item.sourceUrl,
-    })),
-    competitorStartup: detail.analysis.competitorStartup.map((item) => ({
-      text: item.text,
-      href: item.sourceUrl,
-    })),
     bookmarked,
   };
 }

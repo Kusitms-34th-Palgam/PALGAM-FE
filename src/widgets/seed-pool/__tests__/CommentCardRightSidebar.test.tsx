@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { CommentCardRightSidebar } from '@/widgets/seed-pool/CommentCardRightSidebar';
 import type { CommentItem } from '@/widgets/seed-pool/ModalComment';
 
@@ -77,6 +78,21 @@ describe('CommentCardRightSidebar', () => {
     );
 
     expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
+  });
+
+  it('닫기 버튼을 클릭하면 onClose가 호출된다', async () => {
+    const onClose = vi.fn();
+    render(
+      <CommentCardRightSidebar
+        viewType="list"
+        comments={defaultComments}
+        onClose={onClose}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: '닫기' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('className prop 전달 시 커스텀 클래스가 기본 클래스와 함께 병합된다', () => {

@@ -1,4 +1,6 @@
+import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
+import type { BlockMarket, CustomerEvidence } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
@@ -7,10 +9,12 @@ import type { RecentView } from '@/types/users/recentViews';
 import {
   excludeDeletedComments,
   filterBlockListItems,
+  formatMarketSize,
   resolveBusinessView as resolve,
   toBookmarkListProps,
   toCommentItems,
   toComponentListProps,
+  toInformationRightSidebarProps,
   toRecentViewListProps,
   toSelectedBlockItem,
   toSelectedBlockItemFromSeed,
@@ -246,6 +250,304 @@ describe('toSelectedBlockItemFromSeed', () => {
       hashtags: [],
       score: 88,
       businessDivision: 'LIVING_SOLUTION',
+    });
+  });
+});
+
+describe('formatMarketSize', () => {
+  it('억원이면 숫자 그대로 + 단위를 뒤에 붙인다', () => {
+    expect(formatMarketSize({ value: 1500, unit: '억원' })).toEqual({
+      amount: '1500',
+      suffix: '억원',
+    });
+  });
+
+  it('USD_MILLION 1000 이상이면 "$" + 소수 1자리 B로 변환한다', () => {
+    expect(formatMarketSize({ value: 2400, unit: 'USD_MILLION' })).toEqual({
+      prefix: '$',
+      amount: '2.4B',
+    });
+    expect(formatMarketSize({ value: 3000, unit: 'USD_MILLION' }).amount).toBe(
+      '3B'
+    );
+  });
+
+  it('USD_MILLION 1000 미만이면 "$" + M으로 표기한다', () => {
+    expect(formatMarketSize({ value: 850, unit: 'USD_MILLION' })).toEqual({
+      prefix: '$',
+      amount: '850M',
+    });
+  });
+});
+
+describe('toInformationRightSidebarProps', () => {
+  const comments = SEED_POOL_MOCK_BLOCK_DETAIL.comments.items;
+
+  it('상세 응답을 사이드바 props로 매핑하고 축 점수(1~5)를 0~100으로 환산한다', () => {
+    const props = toInformationRightSidebarProps(
+      SEED_POOL_MOCK_BLOCK_DETAIL,
+      true,
+      comments
+    );
+
+    expect(props.title).toBe(SEED_POOL_MOCK_BLOCK_DETAIL.name);
+    expect(props.businessDivision).toBe('LIVING_SOLUTION');
+    expect(props.priorityScore).toBe(70.67);
+    expect(props.market.forecastCagr).toBe(18.2);
+    expect(props.market.historicalCagr).toBeNull();
+    // PAIN 4.0 → 75, TECHNOLOGY 4.2 → 80, COMMITMENT 3.0 → 50, ATTENTION 3.5 → 62.5
+    expect(props.customerOpportunity.problemExperience).toBeCloseTo(75);
+    expect(props.customerOpportunity.solvability).toBeCloseTo(80);
+    expect(props.customerOpportunity.purchaseBehavior).toBeCloseTo(50);
+    expect(props.customerOpportunity.interestSignal).toBeCloseTo(62.5);
+    expect(props.lgOpportunity.portfolioFit).toBe(70);
+    expect(props.commentCount).toBe(2);
+    expect(props.bookmarked).toBe(true);
+  });
+
+  it('평가 블록이 null이거나 축 점수가 null이면 해당 값들이 null로 채워진다', () => {
+    const props = toInformationRightSidebarProps(
+      {
+        ...SEED_POOL_MOCK_BLOCK_DETAIL,
+        customerEvidence: null,
+        market: null,
+        lgOpportunity: null,
+      },
+      false,
+      comments
+    );
+
+    expect(props.market).toEqual({
+      currentSize: null,
+      recentGrowth: null,
+      forecastCagr: null,
+      historicalCagr: null,
+    });
+    expect(props.customerOpportunity.score).toBeNull();
+    expect(props.customerOpportunity.problemExperience).toBeNull();
+    expect(props.lgOpportunity.score).toBeNull();
+  });
+
+  it('market이 있으면 시장성 상세용 marketDetail로 매핑한다', () => {
+    const props = toInformationRightSidebarProps(
+      SEED_POOL_MOCK_BLOCK_DETAIL,
+      false,
+      comments
+    );
+
+    expect(props.marketDetail).toEqual({
+      score: 77.5,
+      growthTrendLabel: '급가속',
+      growthRateChangePp: 5.7,
+      series: SEED_POOL_MOCK_BLOCK_DETAIL.market?.series,
+      scopeType: 'adjacent',
+      scopeLabel: '인접 시장 참고',
+      geography: '글로벌',
+      currency: 'USD',
+      baseYear: 2025,
+    });
+  });
+
+  it('lgOpportunity가 있으면 LG 기회도 상세용 lgOpportunityDetail로 매핑한다', () => {
+    const props = toInformationRightSidebarProps(
+      SEED_POOL_MOCK_BLOCK_DETAIL,
+      false,
+      comments
+    );
+
+    expect(props.lgOpportunityDetail).toEqual({
+      customerTask: '실내 바닥 정리 및 자율 위생 관리',
+      business: '리빙솔루션',
+      relatedProducts: ['LG 코드제로 R9', 'LG 클로이 홈'],
+      relatedTechnologies: ['스마트 페어링', '3D 듀얼아이 센서'],
+      internalChecks: SEED_POOL_MOCK_BLOCK_DETAIL.lgOpportunity?.internalChecks,
+    });
+  });
+
+  it('lgOpportunity가 null이면 lgOpportunityDetail은 undefined다', () => {
+    const props = toInformationRightSidebarProps(
+      { ...SEED_POOL_MOCK_BLOCK_DETAIL, lgOpportunity: null },
+      false,
+      comments
+    );
+
+    expect(props.lgOpportunityDetail).toBeUndefined();
+  });
+
+  it('market이 null이면 marketDetail은 undefined다', () => {
+    const props = toInformationRightSidebarProps(
+      { ...SEED_POOL_MOCK_BLOCK_DETAIL, market: null },
+      false,
+      comments
+    );
+
+    expect(props.marketDetail).toBeUndefined();
+  });
+
+  it('점수·성장 추이·성장률 변화가 null이면 null 그대로 전달한다', () => {
+    const props = toInformationRightSidebarProps(
+      {
+        ...SEED_POOL_MOCK_BLOCK_DETAIL,
+        market: {
+          ...(SEED_POOL_MOCK_BLOCK_DETAIL.market as BlockMarket),
+          score: null,
+          growthTrendLabel: null,
+          growthRateChangePp: null,
+        },
+      },
+      false,
+      comments
+    );
+
+    expect(props.marketDetail?.score).toBeNull();
+    expect(props.marketDetail?.growthTrendLabel).toBeNull();
+    expect(props.marketDetail?.growthRateChangePp).toBeNull();
+  });
+
+  describe('customerOpportunityDetail', () => {
+    const customerEvidence =
+      SEED_POOL_MOCK_BLOCK_DETAIL.customerEvidence as CustomerEvidence;
+    const toDetail = (evidence: CustomerEvidence) =>
+      toInformationRightSidebarProps(
+        { ...SEED_POOL_MOCK_BLOCK_DETAIL, customerEvidence: evidence },
+        false,
+        comments
+      ).customerOpportunityDetail;
+
+    it('항목별 평가는 응답 축 순서와 무관하게 고정 순서·라벨로 나오고 0~100으로 환산된다', () => {
+      const detail = toDetail({
+        ...customerEvidence,
+        axes: [...customerEvidence.axes].reverse(),
+      });
+
+      expect(detail?.axes.map((axis) => axis.label)).toEqual([
+        '문제 경험',
+        '관심 신호',
+        '제품 등장',
+        '해결 가능성',
+        '구매 · 사용 행동',
+      ]);
+      // PAIN 4.0 → 75, TECHNOLOGY 4.2 → 80
+      expect(detail?.axes[0].score).toBeCloseTo(75);
+      expect(detail?.axes[3].score).toBeCloseTo(80);
+      expect(detail?.axes[0].reason).toBe(customerEvidence.axes[0].reason);
+    });
+
+    it('응답에 없는 축은 행에서 생략한다', () => {
+      const detail = toDetail({
+        ...customerEvidence,
+        axes: customerEvidence.axes.filter((axis) => axis.name !== 'PRODUCT'),
+      });
+
+      expect(detail?.axes.map((axis) => axis.label)).not.toContain('제품 등장');
+      expect(detail?.axes).toHaveLength(4);
+    });
+
+    it('근거 본문은 summary(없으면 title)를 쓰고 날짜는 "."으로 구분하며 null은 그대로 둔다', () => {
+      const detail = toDetail({
+        ...customerEvidence,
+        evidence: [
+          {
+            title: '제목 A',
+            summary: '요약 A',
+            date: '2026-09-01',
+            url: 'https://example.com/a',
+            sourceType: 'BLOG_REVIEW',
+            displayGroup: 'USER_REVIEW',
+          },
+          {
+            title: '제목 B',
+            summary: null,
+            date: null,
+            url: null,
+            sourceType: null,
+            displayGroup: null,
+          },
+        ],
+      });
+
+      expect(detail?.evidence).toEqual([
+        {
+          text: '요약 A',
+          date: '2026.09.01',
+          url: 'https://example.com/a',
+          sourceType: 'review',
+        },
+        { text: '제목 B', date: null, url: null, sourceType: undefined },
+      ]);
+    });
+
+    it('근거의 displayGroup을 칩 종류로 매핑하고, null(legacy)이면 비운다', () => {
+      const item = {
+        title: '제목',
+        summary: null,
+        date: null,
+        url: null,
+        sourceType: null,
+      } as const;
+      const detail = toDetail({
+        ...customerEvidence,
+        evidence: [
+          { ...item, displayGroup: 'COMMUNITY' },
+          { ...item, displayGroup: 'USER_REVIEW' },
+          { ...item, displayGroup: 'PRODUCT_ARTICLE' },
+          { ...item, displayGroup: 'TECHNICAL' },
+          { ...item, displayGroup: 'MARKET' },
+          { ...item, displayGroup: null },
+        ],
+      });
+
+      expect(detail?.evidence.map((e) => e.sourceType)).toEqual([
+        'community',
+        'review',
+        'article',
+        'technical',
+        'market',
+        undefined,
+      ]);
+    });
+
+    it('customerEvidence가 null이면 customerOpportunityDetail은 undefined다', () => {
+      const props = toInformationRightSidebarProps(
+        { ...SEED_POOL_MOCK_BLOCK_DETAIL, customerEvidence: null },
+        false,
+        comments
+      );
+
+      expect(props.customerOpportunityDetail).toBeUndefined();
+    });
+
+    it('출처 종류별 건수는 sourceCounts의 그룹별 count를 쓴다', () => {
+      const detail = toInformationRightSidebarProps(
+        SEED_POOL_MOCK_BLOCK_DETAIL,
+        false,
+        comments
+      ).customerOpportunityDetail;
+
+      expect(detail?.sourceCounts).toEqual({
+        community: 8,
+        review: 5,
+        article: 1,
+        technical: 0,
+        market: 0,
+      });
+    });
+
+    it('sourceCounts에 없는 그룹은 0건으로 둔다', () => {
+      const detail = toDetail({
+        ...customerEvidence,
+        sourceCounts: customerEvidence.sourceCounts.filter(
+          (group) => group.displayGroup !== 'USER_REVIEW'
+        ),
+      });
+
+      expect(detail?.sourceCounts).toEqual({
+        community: 8,
+        review: 0,
+        article: 1,
+        technical: 0,
+        market: 0,
+      });
     });
   });
 });
