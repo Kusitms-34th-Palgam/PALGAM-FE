@@ -1,4 +1,3 @@
-import { motion } from 'motion/react';
 import {
   useImperativeHandle,
   useLayoutEffect,
@@ -9,6 +8,7 @@ import {
 } from 'react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 import type { Seed } from '@/types/seed-pool/seed';
+import { cn } from '@/utils/cn';
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import {
   CELL_PX,
@@ -127,7 +127,12 @@ export function TrendMap({
       className="absolute inset-0 cursor-grab touch-none overflow-hidden active:cursor-grabbing"
     >
       <div
-        className="absolute top-1/2 left-1/2 origin-top-left"
+        // 중앙 정렬 이동은 블록별이 아니라 캔버스 전체에 트랜지션을 걸어 배경 프레임과 블록이 함께 움직이게 한다.
+        // 드래그·휠 줌은 animated === false라 트랜지션 없이 즉시 따라간다.
+        className={cn(
+          'absolute top-1/2 left-1/2 origin-top-left',
+          transform.animated && 'transition-transform duration-400 ease-in-out'
+        )}
         style={{
           transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
         }}
@@ -149,18 +154,8 @@ export function TrendMap({
             // block.id는 seeds에서 그대로 온 값이라 항상 매칭된다
             const seed = seedById.get(block.id)!;
             return (
-              <motion.div
+              <div
                 key={block.id}
-                layoutId={`seed-map-block-${seed.id}`}
-                // 드래그·휠 줌 중엔 캔버스 transform이 계속 바뀌면서 블록의 화면상 위치도
-                // 매번 바뀐 것처럼 측정된다 — 이걸 매번 애니메이션하면 흐물거리는 느낌이 나서
-                // (transform.animated === false) duration 0으로 즉시 스냅시킨다. panBy로
-                // 발생하는 중앙 정렬(블록 클릭)만 animated === true라 부드럽게 전환된다.
-                transition={{
-                  layout: transform.animated
-                    ? { duration: 0.4, ease: 'easeInOut' }
-                    : { duration: 0 },
-                }}
                 hidden={
                   visibleProducts != null &&
                   !visibleProducts.includes(seed.product ?? '')
@@ -188,7 +183,7 @@ export function TrendMap({
                       centerOn(e.currentTarget, panelReservedWidth);
                   }}
                 />
-              </motion.div>
+              </div>
             );
           })}
         </div>
