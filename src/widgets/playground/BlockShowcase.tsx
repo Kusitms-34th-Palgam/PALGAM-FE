@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { Block } from '@/widgets/seed-pool/Block';
 
-const properties: SeedPoolProperty[] = [
-  'FUTURE',
-  'INNOVATION',
-  'STABLE',
-  'EXPANSION',
+const properties: BusinessDivision[] = [
+  'KITCHEN_SOLUTION',
+  'LIVING_SOLUTION',
+  'BUILTIN_COOKING',
+  'COMPONENT_SOLUTION',
 ];
 const sizes = ['xs', 's', 'm', 'l', 'xl'] as const;
 const views = ['default', 'selected', 'checked'] as const;
@@ -18,11 +18,17 @@ const buttonClass =
 const activeClass = 'bg-background-secondary-darker';
 
 export function BlockShowcase() {
-  const [property, setProperty] = useState<SeedPoolProperty>('FUTURE');
+  const [businessDivision, setProperty] =
+    useState<BusinessDivision>('KITCHEN_SOLUTION');
   const [view, setView] = useState<View>('default');
 
   const rows = [
-    { label: '사업부', options: properties, value: property, set: setProperty },
+    {
+      label: '사업부',
+      options: properties,
+      value: businessDivision,
+      set: setProperty,
+    },
     { label: '상태', options: views, value: view, set: setView },
   ] as const;
 
@@ -50,7 +56,7 @@ export function BlockShowcase() {
         {sizes.map((size) => (
           <Block
             key={size}
-            property={property}
+            businessDivision={businessDivision}
             size={size}
             score={96}
             product="건조기"

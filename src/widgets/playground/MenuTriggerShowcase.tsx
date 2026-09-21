@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { MenuTrigger } from '@/components/MenuTrigger';
 import {
-  SEED_POOL_PROPERTY_ORDER,
-  SEED_POOL_PROPERTY_STYLE,
-} from '@/constants/seedPoolPropertyStyle';
+  BUSINESS_DIVISION_ORDER,
+  BUSINESS_DIVISION_STYLE,
+} from '@/constants/businessDivisionStyle';
 
-const items = SEED_POOL_PROPERTY_ORDER.map((property) => ({
-  label: property,
-  indicatorClassName: SEED_POOL_PROPERTY_STYLE[property].base,
+const items = BUSINESS_DIVISION_ORDER.map((businessDivision) => ({
+  label: businessDivision,
+  indicatorClassName: BUSINESS_DIVISION_STYLE[businessDivision].base,
 }));
 
 export function MenuTriggerShowcase() {

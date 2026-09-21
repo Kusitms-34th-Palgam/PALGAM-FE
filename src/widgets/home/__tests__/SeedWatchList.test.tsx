@@ -15,14 +15,14 @@ const myDivisionItems: SeedWatchListItem[] = [
   {
     rank: 1,
     title: 'AI 냉장고',
-    property: 'FUTURE',
+    businessDivision: 'KITCHEN_SOLUTION',
     score: 85,
     rankChangeCount: 2,
   },
   {
     rank: 2,
     title: '스마트 세탁기',
-    property: 'INNOVATION',
+    businessDivision: 'LIVING_SOLUTION',
     score: 72,
     rankChangeCount: 1,
   },
@@ -32,7 +32,7 @@ const allDivisionItems: SeedWatchListItem[] = [
   {
     rank: 1,
     title: '반려동물 공기청정기',
-    property: 'STABLE',
+    businessDivision: 'BUILTIN_COOKING',
     score: 91,
     rankChangeCount: 3,
   },

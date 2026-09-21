@@ -1,4 +1,4 @@
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 
 export type TopSignalsParams = {
   businessScope?: 'MY_DIVISION' | 'ALL';
@@ -11,7 +11,7 @@ export type TopSignalsResponse = {
       rank: number;
       id: number;
       title: string;
-      relationType: SeedPoolProperty;
+      businessDivision: BusinessDivision;
       overallScore: number;
       scoreChange: number;
     }[];

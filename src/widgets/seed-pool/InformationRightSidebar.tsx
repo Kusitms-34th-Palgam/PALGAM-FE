@@ -4,7 +4,7 @@ import { Badge } from '@/components/Badge';
 import { BulletList, type BulletItem } from '@/components/BulletList';
 import { IconButton } from '@/components/IconButton';
 import { MentionText } from '@/components/MentionText';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
 import { ModalComment, type CommentItem } from './ModalComment';
 import { ModalScore } from './ModalScore';
@@ -21,7 +21,7 @@ type LatestComment = {
 
 type InformationRightSidebarProps = {
   variant?: InformationRightSidebarVariant;
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
   title: string;
   score: number;
   repeatabilityScore: number;
@@ -47,7 +47,7 @@ type InformationRightSidebarProps = {
 
 export function InformationRightSidebar({
   variant = 'trendMap',
-  property,
+  businessDivision,
   title,
   score,
   repeatabilityScore,
@@ -84,7 +84,11 @@ export function InformationRightSidebar({
       <div className="flex w-full flex-col gap-5">
         <div className="border-border-secondary flex w-full flex-col gap-2 border-b pb-3">
           <div className="flex w-full items-center justify-between">
-            <SingleBadge property={property} size="S" tone="Strong" />
+            <SingleBadge
+              businessDivision={businessDivision}
+              size="S"
+              tone="Strong"
+            />
             <IconButton
               selected={bookmarked}
               onClick={onBookmarkClick}

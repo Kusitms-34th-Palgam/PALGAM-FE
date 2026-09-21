@@ -1,20 +1,20 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { PositioningMap } from '@/widgets/seed-pool/PositioningMap';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import { PositioningMap } from '@/widgets/seed-pool/positioning/PositioningMap';
+import type { BusinessDivision } from '@/types/businessDivision';
 
-const emptySignalsByProperty: Record<SeedPoolProperty, string[]> = {
-  FUTURE: [],
-  INNOVATION: [],
-  EXPANSION: [],
-  STABLE: [],
+const emptySignalsByProperty: Record<BusinessDivision, string[]> = {
+  KITCHEN_SOLUTION: [],
+  LIVING_SOLUTION: [],
+  COMPONENT_SOLUTION: [],
+  BUILTIN_COOKING: [],
 };
 
 const defaultProps = {
   title: 'AI 냉장고',
   date: '2024.05.01',
   signal: 3,
-  signalsByProperty: emptySignalsByProperty,
+  signalsByDivision: emptySignalsByProperty,
 };
 
 describe('PositioningMap', () => {
@@ -59,15 +59,15 @@ describe('PositioningMap', () => {
     expect(handleDeleteClick).toHaveBeenCalledTimes(1);
   });
 
-  it('signalsByProperty 각 성격별 배열 길이 합만큼 점이 렌더된다', () => {
+  it('signalsByDivision 각 사업부별 배열 길이 합만큼 점이 렌더된다', () => {
     const { container } = render(
       <PositioningMap
         {...defaultProps}
-        signalsByProperty={{
-          FUTURE: ['a', 'b'],
-          INNOVATION: ['c'],
-          EXPANSION: [],
-          STABLE: ['d'],
+        signalsByDivision={{
+          KITCHEN_SOLUTION: ['a', 'b'],
+          LIVING_SOLUTION: ['c'],
+          COMPONENT_SOLUTION: [],
+          BUILTIN_COOKING: ['d'],
         }}
       />
     );
@@ -75,15 +75,15 @@ describe('PositioningMap', () => {
     expect(container.querySelectorAll('span')).toHaveLength(4);
   });
 
-  it('성격별 1개씩 있으면 점이 미래->혁신->확장->안정 순서의 색상 클래스로 렌더된다', () => {
+  it('사업부별 1개씩 있으면 점이 키친->리빙->빌트인/쿠킹->부품 순서의 색상 클래스로 렌더된다', () => {
     const { container } = render(
       <PositioningMap
         {...defaultProps}
-        signalsByProperty={{
-          FUTURE: ['a'],
-          INNOVATION: ['b'],
-          EXPANSION: ['c'],
-          STABLE: ['d'],
+        signalsByDivision={{
+          KITCHEN_SOLUTION: ['a'],
+          LIVING_SOLUTION: ['b'],
+          COMPONENT_SOLUTION: ['c'],
+          BUILTIN_COOKING: ['d'],
         }}
       />
     );
@@ -91,19 +91,19 @@ describe('PositioningMap', () => {
     const dots = container.querySelectorAll('span');
     expect(dots[0]).toHaveClass('bg-background-pink-darker');
     expect(dots[1]).toHaveClass('bg-background-green-darker');
-    expect(dots[2]).toHaveClass('bg-background-blue-darker');
-    expect(dots[3]).toHaveClass('bg-background-yellow-darker');
+    expect(dots[2]).toHaveClass('bg-background-yellow-darker');
+    expect(dots[3]).toHaveClass('bg-background-blue-darker');
   });
 
-  it('일부 성격만 존재하면 해당 성격의 점만 순서대로 개수만큼 렌더된다', () => {
+  it('일부 사업부만 존재하면 해당 사업부의 점만 순서대로 개수만큼 렌더된다', () => {
     const { container } = render(
       <PositioningMap
         {...defaultProps}
-        signalsByProperty={{
-          FUTURE: ['a', 'b'],
-          INNOVATION: [],
-          EXPANSION: ['c'],
-          STABLE: [],
+        signalsByDivision={{
+          KITCHEN_SOLUTION: ['a', 'b'],
+          LIVING_SOLUTION: [],
+          COMPONENT_SOLUTION: ['c'],
+          BUILTIN_COOKING: [],
         }}
       />
     );
@@ -115,7 +115,7 @@ describe('PositioningMap', () => {
     expect(dots[2]).toHaveClass('bg-background-blue-darker');
   });
 
-  it('signalsByProperty가 모두 빈 배열이면 점이 하나도 렌더되지 않는다', () => {
+  it('signalsByDivision가 모두 빈 배열이면 점이 하나도 렌더되지 않는다', () => {
     const { container } = render(<PositioningMap {...defaultProps} />);
 
     expect(container.querySelectorAll('span')).toHaveLength(0);

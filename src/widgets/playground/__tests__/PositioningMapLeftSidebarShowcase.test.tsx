@@ -12,9 +12,9 @@ describe('PositioningMapLeftSidebarShowcase', () => {
   it('두 번째 패널에는 SELECTED_BLOCKS 데모 데이터가 실제로 전달된다', () => {
     render(<PositioningMapLeftSidebarShowcase />);
 
-    expect(screen.getByText('혁신사업')).toBeInTheDocument();
-    expect(screen.getByText('미래사업')).toBeInTheDocument();
-    expect(screen.getByText('확장사업')).toBeInTheDocument();
+    expect(screen.getByText('리빙솔루션사업부')).toBeInTheDocument();
+    expect(screen.getByText('키친솔루션사업부')).toBeInTheDocument();
+    expect(screen.getByText('부품솔루션사업부')).toBeInTheDocument();
     expect(screen.getByText('지능형 교통 시스템')).toBeInTheDocument();
   });
 

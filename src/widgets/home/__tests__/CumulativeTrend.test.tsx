@@ -42,7 +42,7 @@ describe('CumulativeTrend', () => {
     ).toBeInTheDocument();
   });
 
-  it('사업관련성 트리거 클릭 시 전체 사업+4개 사업 항목이 노출된다', async () => {
+  it('사업부 트리거 클릭 시 전체 사업+4개 사업 항목이 노출된다', async () => {
     const user = userEvent.setup();
     renderCumulativeTrend();
 
@@ -53,16 +53,16 @@ describe('CumulativeTrend', () => {
       screen.getByRole('menuitem', { name: '전체 사업' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('menuitem', { name: '미래사업' })
+      screen.getByRole('menuitem', { name: '키친솔루션사업부' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('menuitem', { name: '혁신사업' })
+      screen.getByRole('menuitem', { name: '리빙솔루션사업부' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('menuitem', { name: '안정사업' })
+      screen.getByRole('menuitem', { name: '빌트인/쿠킹사업부' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('menuitem', { name: '확장사업' })
+      screen.getByRole('menuitem', { name: '부품솔루션사업부' })
     ).toBeInTheDocument();
   });
 
@@ -107,7 +107,7 @@ describe('CumulativeTrend', () => {
     }
   });
 
-  it("사업관련성에서 '미래사업'을 선택하면 트리거 라벨이 바뀌고 line path가 4개에서 1개로 줄어든다", async () => {
+  it("사업부에서 '키친솔루션사업부'를 선택하면 트리거 라벨이 바뀌고 line path가 4개에서 1개로 줄어든다", async () => {
     const user = userEvent.setup();
     const { container } = renderCumulativeTrend();
 
@@ -115,10 +115,12 @@ describe('CumulativeTrend', () => {
     expect(container.querySelectorAll('path[fill="none"]')).toHaveLength(4);
 
     await user.click(screen.getByRole('button', { name: '전체 사업' }));
-    await user.click(screen.getByRole('menuitem', { name: '미래사업' }));
+    await user.click(
+      screen.getByRole('menuitem', { name: '키친솔루션사업부' })
+    );
 
     expect(
-      screen.getByRole('button', { name: '미래사업' })
+      screen.getByRole('button', { name: '키친솔루션사업부' })
     ).toBeInTheDocument();
     expect(container.querySelectorAll('path[fill="none"]')).toHaveLength(1);
   });

@@ -5,7 +5,12 @@ import { Block } from '@/widgets/seed-pool/Block';
 describe('Block', () => {
   it('size가 m이면 score·점·item·product 텍스트를 렌더한다', () => {
     render(
-      <Block property="FUTURE" score={96} product="건조기" item="살균건조기" />
+      <Block
+        businessDivision="KITCHEN_SOLUTION"
+        score={96}
+        product="건조기"
+        item="살균건조기"
+      />
     );
 
     expect(screen.getByText('96')).toBeInTheDocument();
@@ -18,7 +23,12 @@ describe('Block', () => {
     'size가 %s이면 내용을 렌더하지 않고 item을 접근 가능한 이름으로 노출한다',
     (size) => {
       render(
-        <Block property="FUTURE" size={size} score={96} item="살균건조기" />
+        <Block
+          businessDivision="KITCHEN_SOLUTION"
+          size={size}
+          score={96}
+          item="살균건조기"
+        />
       );
 
       expect(screen.queryByText('96')).not.toBeInTheDocument();
@@ -29,15 +39,19 @@ describe('Block', () => {
   );
 
   it.each([
-    ['FUTURE', 'bg-background-pink'],
-    ['INNOVATION', 'bg-background-green'],
-    ['STABLE', 'bg-background-yellow'],
-    ['EXPANSION', 'bg-background-blue'],
+    ['KITCHEN_SOLUTION', 'bg-background-pink'],
+    ['LIVING_SOLUTION', 'bg-background-green'],
+    ['BUILTIN_COOKING', 'bg-background-yellow'],
+    ['COMPONENT_SOLUTION', 'bg-background-blue'],
   ] as const)(
     'size가 xs이면 property가 %s일 때 배경 이미지 없이 %s 단색 클래스가 적용된다',
-    (property, expectedClass) => {
+    (businessDivision, expectedClass) => {
       const { container } = render(
-        <Block property={property} size="xs" item="살균건조기" />
+        <Block
+          businessDivision={businessDivision}
+          size="xs"
+          item="살균건조기"
+        />
       );
 
       expect(screen.getByRole('button')).toHaveClass(expectedClass);
@@ -47,15 +61,15 @@ describe('Block', () => {
 
   // 각 그라데이션 SVG의 첫 stop 색 (Figma 원본). property별로 다른 배경이 깔리는지 확인.
   it.each([
-    ['FUTURE', 'FF919E'],
-    ['INNOVATION', '41E295'],
-    ['STABLE', 'FFA747'],
-    ['EXPANSION', 'A5E8F8'],
+    ['KITCHEN_SOLUTION', 'FF919E'],
+    ['LIVING_SOLUTION', '41E295'],
+    ['BUILTIN_COOKING', 'FFA747'],
+    ['COMPONENT_SOLUTION', 'A5E8F8'],
   ] as const)(
     'size가 m이면 property가 %s일 때 해당 색(%s) 배경 이미지가 깔린다',
-    (property, stopColor) => {
+    (businessDivision, stopColor) => {
       const { container } = render(
-        <Block property={property} item="살균건조기" />
+        <Block businessDivision={businessDivision} item="살균건조기" />
       );
 
       const bg = container.querySelector('img');
@@ -65,7 +79,14 @@ describe('Block', () => {
   );
 
   it('selected이면 aria-current가 붙고 뱃지 배경만 회색으로 바뀐다 (텍스트 색은 유지)', () => {
-    render(<Block property="FUTURE" score={96} product="건조기" selected />);
+    render(
+      <Block
+        businessDivision="KITCHEN_SOLUTION"
+        score={96}
+        product="건조기"
+        selected
+      />
+    );
 
     const button = screen.getByRole('button');
     expect(button).toHaveAttribute('aria-current', 'true');
@@ -77,13 +98,17 @@ describe('Block', () => {
   });
 
   it('checked prop이 없으면 aria-pressed를 렌더하지 않는다', () => {
-    render(<Block property="FUTURE" score={96} item="살균건조기" />);
+    render(
+      <Block businessDivision="KITCHEN_SOLUTION" score={96} item="살균건조기" />
+    );
 
     expect(screen.getByRole('button')).not.toHaveAttribute('aria-pressed');
   });
 
   it('기본 상태에서 hover 시 뱃지 배경이 quanternary로 바뀌는 클래스를 갖는다', () => {
-    render(<Block property="FUTURE" score={96} product="건조기" />);
+    render(
+      <Block businessDivision="KITCHEN_SOLUTION" score={96} product="건조기" />
+    );
 
     expect(screen.getByText('건조기')).toHaveClass(
       'bg-background-normal',
@@ -93,7 +118,12 @@ describe('Block', () => {
 
   it('checked이면 aria-pressed=true, 6px 바깥 아웃라인, 체크 아이콘을 렌더한다', () => {
     const { container } = render(
-      <Block property="FUTURE" score={96} item="살균건조기" checked />
+      <Block
+        businessDivision="KITCHEN_SOLUTION"
+        score={96}
+        item="살균건조기"
+        checked
+      />
     );
 
     const button = screen.getByRole('button');
@@ -106,7 +136,12 @@ describe('Block', () => {
     'size가 %s이고 checked이면 체크 아이콘을 렌더한다',
     (size) => {
       const { container } = render(
-        <Block property="FUTURE" size={size} item="살균건조기" checked />
+        <Block
+          businessDivision="KITCHEN_SOLUTION"
+          size={size}
+          item="살균건조기"
+          checked
+        />
       );
 
       expect(container.querySelector('svg')).toBeInTheDocument();
@@ -115,10 +150,20 @@ describe('Block', () => {
 
   it('size가 xl이면 로고 워터마크 SVG가 추가로 렌더된다', () => {
     const { container: containerL } = render(
-      <Block property="FUTURE" score={96} item="살균건조기" size="l" />
+      <Block
+        businessDivision="KITCHEN_SOLUTION"
+        score={96}
+        item="살균건조기"
+        size="l"
+      />
     );
     const { container: containerXl } = render(
-      <Block property="FUTURE" score={96} item="살균건조기" size="xl" />
+      <Block
+        businessDivision="KITCHEN_SOLUTION"
+        score={96}
+        item="살균건조기"
+        size="xl"
+      />
     );
 
     expect(containerL.querySelectorAll('svg')).toHaveLength(0);
@@ -127,7 +172,13 @@ describe('Block', () => {
 
   it('클릭하면 onClick이 호출된다', async () => {
     const onClick = vi.fn();
-    render(<Block property="FUTURE" item="살균건조기" onClick={onClick} />);
+    render(
+      <Block
+        businessDivision="KITCHEN_SOLUTION"
+        item="살균건조기"
+        onClick={onClick}
+      />
+    );
 
     await userEvent.click(screen.getByRole('button'));
 
@@ -136,7 +187,11 @@ describe('Block', () => {
 
   it('className prop 전달 시 해당 클래스가 포함된다', () => {
     render(
-      <Block property="FUTURE" item="살균건조기" className="custom-class" />
+      <Block
+        businessDivision="KITCHEN_SOLUTION"
+        item="살균건조기"
+        className="custom-class"
+      />
     );
 
     expect(screen.getByRole('button')).toHaveClass('custom-class');

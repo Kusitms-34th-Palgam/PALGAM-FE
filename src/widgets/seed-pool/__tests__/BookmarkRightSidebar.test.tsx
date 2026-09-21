@@ -1,14 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { BookmarkRightSidebar } from '@/widgets/seed-pool/BookmarkRightSidebar';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 
-const defaultProperty: SeedPoolProperty = 'FUTURE';
+const defaultProperty: BusinessDivision = 'KITCHEN_SOLUTION';
 
 function createBookmark(id: string, title: string) {
   return {
     id,
-    property: defaultProperty,
+    businessDivision: defaultProperty,
     title,
     hashtags: ['가전'],
     badgeText: '연결 가능',

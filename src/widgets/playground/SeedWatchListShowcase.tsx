@@ -5,7 +5,7 @@ const MY_DIVISION_ITEMS: SeedWatchListItem[] = [
   {
     rank: 1,
     title: '반려동물 털 전용 캡슐 청소기',
-    property: 'FUTURE',
+    businessDivision: 'KITCHEN_SOLUTION',
     score: 96,
     rankChangeDirection: 'up',
     rankChangeCount: 2,
@@ -13,7 +13,7 @@ const MY_DIVISION_ITEMS: SeedWatchListItem[] = [
   {
     rank: 2,
     title: '반려동물 털 전용 캡슐 청소기',
-    property: 'STABLE',
+    businessDivision: 'BUILTIN_COOKING',
     score: 93,
     rankChangeDirection: 'up',
     rankChangeCount: 2,
@@ -21,7 +21,7 @@ const MY_DIVISION_ITEMS: SeedWatchListItem[] = [
   {
     rank: 3,
     title: '반려동물 털 전용 캡슐 청소기',
-    property: 'FUTURE',
+    businessDivision: 'KITCHEN_SOLUTION',
     score: 72,
     rankChangeDirection: 'up',
     rankChangeCount: 2,
@@ -29,7 +29,7 @@ const MY_DIVISION_ITEMS: SeedWatchListItem[] = [
   {
     rank: 4,
     title: '반려동물 털 전용 캡슐 청소기',
-    property: 'STABLE',
+    businessDivision: 'BUILTIN_COOKING',
     score: 61,
     rankChangeDirection: 'up',
     rankChangeCount: 2,
@@ -40,7 +40,7 @@ const ALL_DIVISION_ITEMS: SeedWatchListItem[] = [
   {
     rank: 1,
     title: '반려동물 전용 소형 공기청정기',
-    property: 'INNOVATION',
+    businessDivision: 'LIVING_SOLUTION',
     score: 91,
     rankChangeDirection: 'down',
     rankChangeCount: 1,
@@ -48,7 +48,7 @@ const ALL_DIVISION_ITEMS: SeedWatchListItem[] = [
   {
     rank: 2,
     title: '반려동물 털 전용 캡슐 청소기',
-    property: 'FUTURE',
+    businessDivision: 'KITCHEN_SOLUTION',
     score: 88,
     rankChangeDirection: 'up',
     rankChangeCount: 3,

@@ -1,9 +1,9 @@
 import { SingleBadge } from '@/components/SingleBadge';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
 
 type HoverInformationProps = {
-  property: SeedPoolProperty;
+  businessDivision: BusinessDivision;
   score: number;
   title: string;
   hashtags: string[];
@@ -11,7 +11,7 @@ type HoverInformationProps = {
 };
 
 export function HoverInformation({
-  property,
+  businessDivision,
   score,
   title,
   hashtags,
@@ -25,7 +25,11 @@ export function HoverInformation({
       )}
     >
       <div className="flex w-full items-center justify-between">
-        <SingleBadge property={property} size="S" tone="Strong" />
+        <SingleBadge
+          businessDivision={businessDivision}
+          size="S"
+          tone="Strong"
+        />
         <p className="text-title-2 text-foreground-normal-reverse font-semibold">
           {score}점
         </p>

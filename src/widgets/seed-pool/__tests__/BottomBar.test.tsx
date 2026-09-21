@@ -1,6 +1,41 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { useState, type ComponentProps } from 'react';
+import type { ViewType } from '@/types/seed-pool/viewType';
 import { BottomBar } from '@/widgets/seed-pool/BottomBar';
+
+type HarnessProps = Omit<
+  ComponentProps<typeof BottomBar>,
+  | 'mapText'
+  | 'onMapTextChange'
+  | 'viewType'
+  | 'onViewTypeChange'
+  | 'isPositioning'
+  | 'onPositioningChange'
+> &
+  Partial<Pick<ComponentProps<typeof BottomBar>, 'onViewTypeChange'>>;
+
+// mapText·viewType·포지셔닝 열림 여부는 상위(SeedPoolPage, URL)가 소유하는 controlled prop이다 —
+// 이 래퍼가 그 역할을 대신해서 아래 테스트들이 실제 사용 맥락과 동일하게 상태가 유지되는 걸 검증할 수 있게 한다.
+function BottomBarHarness({ onViewTypeChange, ...props }: HarnessProps) {
+  const [mapText, setMapText] = useState('');
+  const [viewType, setViewType] = useState<ViewType>('trendMap');
+  const [isPositioning, setIsPositioning] = useState(false);
+  return (
+    <BottomBar
+      {...props}
+      mapText={mapText}
+      onMapTextChange={setMapText}
+      viewType={viewType}
+      onViewTypeChange={(next) => {
+        setViewType(next);
+        onViewTypeChange?.(next);
+      }}
+      isPositioning={isPositioning}
+      onPositioningChange={setIsPositioning}
+    />
+  );
+}
 
 // label만 있고 text prop이 없는 BottombatItem은 접근성 이름이 아이콘뿐이라
 // tooltip 텍스트(role="tooltip")를 찾아 상위 button으로 클릭한다.
@@ -18,7 +53,7 @@ describe('BottomBar', () => {
   describe('BubbleView (기본 상태)', () => {
     it('기본 렌더 시 확대/전체 보기/코멘트/북마크/세그먼트/포지셔닝 맵 아이템이 모두 렌더된다', () => {
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -40,7 +75,7 @@ describe('BottomBar', () => {
       const user = userEvent.setup();
       const handleViewTypeChange = vi.fn();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -61,7 +96,7 @@ describe('BottomBar', () => {
       const user = userEvent.setup();
       const handleFitView = vi.fn();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -79,7 +114,7 @@ describe('BottomBar', () => {
     it("'포지셔닝 맵' 클릭 시 Selection 화면으로 전환된다", async () => {
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -99,7 +134,7 @@ describe('BottomBar', () => {
 
     it('isBookmarkPanelOpen이 true면 북마크 버튼이 aria-pressed=true로 강조 표시된다', () => {
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -117,7 +152,7 @@ describe('BottomBar', () => {
 
     it('isBookmarkPanelOpen 미지정 시(기본값) 북마크 버튼이 aria-pressed=false다', () => {
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -136,7 +171,7 @@ describe('BottomBar', () => {
       const user = userEvent.setup();
       const handleBookmarkClick = vi.fn();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -153,7 +188,7 @@ describe('BottomBar', () => {
 
     it('isRecentViewPanelOpen이 true면 최근 본 버튼이 aria-pressed=true로 강조 표시된다', () => {
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -171,7 +206,7 @@ describe('BottomBar', () => {
 
     it('isRecentViewPanelOpen 미지정 시(기본값) 최근 본 버튼이 aria-pressed=false다', () => {
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -190,7 +225,7 @@ describe('BottomBar', () => {
       const user = userEvent.setup();
       const handleRecentViewClick = vi.fn();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={1}
@@ -214,7 +249,7 @@ describe('BottomBar', () => {
       onViewTypeChange?: (viewType: 'trendMap' | 'list') => void;
     }) {
       const result = render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={0}
           onClearSelection={() => {}}
           currentPage={props.currentPage}
@@ -345,7 +380,7 @@ describe('BottomBar', () => {
     async function enterSelection(selectedCount: number) {
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={selectedCount}
           onClearSelection={() => {}}
           currentPage={1}
@@ -392,7 +427,7 @@ describe('BottomBar', () => {
       const user = userEvent.setup();
       const handleClearSelection = vi.fn();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={3}
           onClearSelection={handleClearSelection}
           currentPage={1}
@@ -433,7 +468,7 @@ describe('BottomBar', () => {
     async function enterMapEdit() {
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={3}
           onClearSelection={() => {}}
           currentPage={1}
@@ -452,7 +487,7 @@ describe('BottomBar', () => {
       const handleCreateMap = vi.fn();
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={3}
           onClearSelection={() => {}}
           currentPage={1}
@@ -475,7 +510,7 @@ describe('BottomBar', () => {
       const handleCreateMap = vi.fn();
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={3}
           onClearSelection={() => {}}
           currentPage={1}
@@ -497,11 +532,11 @@ describe('BottomBar', () => {
       expect(handleCreateMap).not.toHaveBeenCalled();
     });
 
-    it('텍스트 입력 후 맵 저장 클릭 시 onCreateMap이 입력한 텍스트로 호출되고 MapEditAddBlock 화면으로 전환된다', async () => {
+    it('텍스트 입력 후 맵 저장 클릭 시 onCreateMap이 입력한 텍스트로 호출되고 바가 사라진다', async () => {
       const handleCreateMap = vi.fn();
       const user = userEvent.setup();
       render(
-        <BottomBar
+        <BottomBarHarness
           selectedCount={3}
           onClearSelection={() => {}}
           currentPage={1}
@@ -521,7 +556,10 @@ describe('BottomBar', () => {
 
       expect(handleCreateMap).toHaveBeenCalledTimes(1);
       expect(handleCreateMap).toHaveBeenCalledWith('신규 맵');
-      expect(getBarButtonByLabel('추가 블록 선택')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: '맵 저장' })
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText('트렌드 맵')).not.toBeInTheDocument();
     });
 
     it('MapEdit 화면에서 뒤로가기 클릭 시 BubbleView로 복귀한다', async () => {
@@ -531,54 +569,6 @@ describe('BottomBar', () => {
 
       expect(screen.getByText('트렌드 맵')).toBeInTheDocument();
       expect(screen.getByText('포지셔닝 맵')).toBeInTheDocument();
-    });
-  });
-
-  describe('MapEditAddBlock 화면', () => {
-    it('추가 블록 선택 클릭 시 onClearSelection이 호출되고 Selection 화면으로 복귀한다', async () => {
-      const handleClearSelection = vi.fn();
-      const user = userEvent.setup();
-      const { rerender } = render(
-        <BottomBar
-          selectedCount={3}
-          onClearSelection={handleClearSelection}
-          currentPage={1}
-          totalPages={10}
-          onPageChange={() => {}}
-        />
-      );
-      await user.click(getBarButtonByLabel('포지셔닝 맵'));
-      await user.click(
-        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
-      );
-      const textField = screen.getByPlaceholderText('내용을 입력하세요');
-      await user.type(textField, '신규 맵');
-      await user.click(screen.getByRole('button', { name: '맵 저장' }));
-
-      await user.click(getBarButtonByLabel('추가 블록 선택'));
-
-      expect(handleClearSelection).toHaveBeenCalledTimes(1);
-      // MapEditAddBlock 화면을 벗어나 Selection 화면으로 돌아온다.
-      expect(
-        screen.queryAllByText('추가 블록 선택').find((el) => el.tagName === 'P')
-      ).toBeUndefined();
-      expect(
-        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
-      ).toBeInTheDocument();
-
-      // selectedCount는 상위가 소유하는 controlled prop이라, 컴포넌트가 스스로 0으로
-      // 되돌리지 않는다. onClearSelection에 응답해 상위가 0으로 갱신했다고 가정하고
-      // 카운트 헤더가 사라지는 순수 렌더 분기를 리렌더로 검증한다.
-      rerender(
-        <BottomBar
-          selectedCount={0}
-          onClearSelection={handleClearSelection}
-          currentPage={1}
-          totalPages={10}
-          onPageChange={() => {}}
-        />
-      );
-      expect(screen.queryByText('/10개 선택됨')).not.toBeInTheDocument();
     });
   });
 });

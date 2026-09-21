@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { ComponentBookmarkList } from '@/widgets/seed-pool/ComponentBookmarkList';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 
-const defaultProperty: SeedPoolProperty = 'FUTURE';
+const defaultProperty: BusinessDivision = 'KITCHEN_SOLUTION';
 
 const defaultProps = {
-  property: defaultProperty,
+  businessDivision: defaultProperty,
   title: '스마트 냉장고 트렌드',
   hashtags: ['가전', 'AI'],
   badgeText: '연결 가능',
@@ -24,10 +24,15 @@ describe('ComponentBookmarkList', () => {
     expect(screen.getByText(defaultProps.badgeText)).toBeInTheDocument();
   });
 
-  it('property 값에 해당하는 텍스트가 SingleBadge 영역에 렌더된다', () => {
-    render(<ComponentBookmarkList {...defaultProps} property="INNOVATION" />);
+  it('businessDivision 값에 해당하는 텍스트가 SingleBadge 영역에 렌더된다', () => {
+    render(
+      <ComponentBookmarkList
+        {...defaultProps}
+        businessDivision="LIVING_SOLUTION"
+      />
+    );
 
-    expect(screen.getByText('혁신사업')).toBeInTheDocument();
+    expect(screen.getByText('리빙솔루션사업부')).toBeInTheDocument();
   });
 
   it('hashtags 배열의 각 항목이 # 접두사와 함께 순서대로 렌더된다', () => {

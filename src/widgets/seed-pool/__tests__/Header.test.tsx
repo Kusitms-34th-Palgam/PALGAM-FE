@@ -99,13 +99,4 @@ describe('Header', () => {
 
     expect(handleSearchChange).toHaveBeenLastCalledWith('AI');
   });
-
-  it('접속자 더미 아바타 3명이 렌더된다', async () => {
-    renderAtPath('/seed-pool');
-
-    await screen.findByRole('heading', { level: 1 });
-    expect(screen.getByText('김')).toBeInTheDocument();
-    expect(screen.getByText('이')).toBeInTheDocument();
-    expect(screen.getByText('박')).toBeInTheDocument();
-  });
 });

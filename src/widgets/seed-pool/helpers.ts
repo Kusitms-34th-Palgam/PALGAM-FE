@@ -2,9 +2,8 @@ import {
   SEED_POOL_CATEGORIES,
   type SeedPoolCategory,
 } from '@/constants/seedPoolCategories';
-import { BUSINESS_DIVISION_TO_CATEGORY } from '@/constants/seedBusinessDivision';
 import { LG_CONNECTION_TYPE_TO_LABEL } from '@/constants/seedLgConnectionType';
-import type { SeedPoolProperty } from '@/types/seed-pool/property';
+import type { BusinessDivision } from '@/types/businessDivision';
 import type { Seed } from '@/types/seed-pool/seed';
 import type { BlockDetail } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
@@ -13,6 +12,7 @@ import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
 import type { CommentItem } from './ModalComment';
+import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
 
 export type BusinessView = {
   unit: SeedPoolCategory;
@@ -32,19 +32,10 @@ export function resolveBusinessView(
   );
   if (!unit) return null;
 
-  return { unit, seeds: seeds.filter((seed) => seed.category === unit.id) };
-}
-
-// 현재 화면에 실제로 보이는 블록 수 (LG 연관성 필터 반영).
-// resolveBusinessView와 분리한 이유: 배치(packSeedPool) 입력인 view.seeds는
-// LG 연관성 필터가 바뀌어도 재생성되면 안 되므로(§7.3 — 배치는 바꾸지 않는다),
-// 이 개수 계산은 별도 useMemo로 걸어 배치 재계산과 무관하게 둔다.
-export function countVisibleSeeds(
-  seeds: Seed[],
-  visibleProperties: SeedPoolProperty[]
-): number {
-  return seeds.filter((seed) => visibleProperties.includes(seed.property))
-    .length;
+  return {
+    unit,
+    seeds: seeds.filter((seed) => seed.businessDivision === unit.id),
+  };
 }
 
 // 상세 응답(§3) → InformationRightSidebar가 요구하는 props로 변환. 필요한 필드만 골라 쓴다.
@@ -56,7 +47,7 @@ export function toInformationRightSidebarProps(
   const latestComment = detail.comments.items[0];
 
   return {
-    property: detail.relationType,
+    businessDivision: detail.businessDivision,
     title: detail.title,
     score: detail.overallScore,
     // ponytail: 반복성·증가성·출처 다양성 점수는 아직 API 계약에 없음 — 임시 고정값.
@@ -99,7 +90,7 @@ export function toInformationRightSidebarProps(
 // TODO: 실제 북마크 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
 export function toBookmarkListProps(bookmark: Bookmark) {
   return {
-    property: bookmark.relationType,
+    businessDivision: bookmark.businessDivision,
     title: bookmark.title,
     hashtags: bookmark.keywords,
     badgeText: LG_CONNECTION_TYPE_TO_LABEL[bookmark.lgConnection.type],
@@ -112,7 +103,7 @@ export function toBookmarkListProps(bookmark: Bookmark) {
 // TODO: 실제 최근 본 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
 export function toRecentViewListProps(recentView: RecentView) {
   return {
-    property: recentView.relationType,
+    businessDivision: recentView.businessDivision,
     title: recentView.title,
     hashtags: recentView.keywords,
     score: recentView.overallScore,
@@ -121,11 +112,37 @@ export function toRecentViewListProps(recentView: RecentView) {
   };
 }
 
+// 최근 본 목록 응답(user 도메인) 아이템 → PositioningMapLeftSidebar의 "최근 본" 칩이
+// 요구하는 SelectedBlockItem으로 변환. TODO: 실제 조회 훅을 만들 때 select 매퍼로 옮긴다.
+export function toSelectedBlockItem(recentView: RecentView): SelectedBlockItem {
+  return {
+    id: String(recentView.blockId),
+    title: recentView.title,
+    hashtags: recentView.keywords,
+    score: recentView.overallScore,
+    businessDivision: recentView.businessDivision,
+  };
+}
+
+// 캔버스에서 선택한 Seed(§3 목록 응답 최소 필드) → "선택 블럭" 칩이 요구하는
+// SelectedBlockItem으로 변환.
+// ponytail: Seed엔 해시태그가 없다(목록/상세 분리 설계상 상세 응답에만 있음) — 빈 배열로 둔다.
+// 실제 API 연동 시 목록 응답에 해시태그가 필요하면 그때 §3 스펙을 다시 확인한다.
+export function toSelectedBlockItemFromSeed(seed: Seed): SelectedBlockItem {
+  return {
+    id: seed.id,
+    title: seed.name,
+    hashtags: [],
+    score: seed.score,
+    businessDivision: seed.businessDivision,
+  };
+}
+
 // 블록 목록 응답(§3) 아이템 → ComponentList가 요구하는 props로 변환.
 // TODO: 실제 블록 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
 export function toComponentListProps(item: BlockListItem) {
   return {
-    property: item.relationType,
+    businessDivision: item.businessDivision,
     title: item.title,
     score: item.overallScore,
     hashtags: item.keywords,
@@ -134,19 +151,15 @@ export function toComponentListProps(item: BlockListItem) {
   };
 }
 
-// 상단 필터 칩(property) + 사이드바 사업부 선택으로 리스트 뷰 아이템을 걸러낸다.
-// categoryId가 null이면(사이드바 미선택) 사업부 필터는 걸지 않는다 — 트렌드맵의 "전체 트렌드"와 동일한 의미.
+// 사이드바 사업부 선택으로 리스트 뷰 아이템을 걸러낸다.
+// categoryId가 null이면(사이드바 미선택) 필터를 걸지 않는다 — 트렌드맵의 "전체 트렌드"와 동일한 의미.
 export function filterBlockListItems(
   items: BlockListItem[],
-  visibleProperties: SeedPoolProperty[],
-  categoryId: string | null
+  categoryId: BusinessDivision | null
 ): BlockListItem[] {
-  return items.filter(
-    (item) =>
-      visibleProperties.includes(item.relationType) &&
-      (categoryId == null ||
-        BUSINESS_DIVISION_TO_CATEGORY[item.businessDivision] === categoryId)
-  );
+  return categoryId == null
+    ? items
+    : items.filter((item) => item.businessDivision === categoryId);
 }
 
 // 코멘트 목록 응답(§3) → ModalComment가 요구하는 CommentItem[]로 변환.

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { SelectedItemCard } from '@/widgets/seed-pool/SelectedItemCard';
+import { SelectedItemCard } from '@/widgets/seed-pool/positioning/SelectedItemCard';
 
 describe('SelectedItemCard', () => {
   it('title, hashtags, score가 그대로 렌더된다', () => {
@@ -18,7 +18,7 @@ describe('SelectedItemCard', () => {
     expect(screen.getByText('85점')).toBeInTheDocument();
   });
 
-  it('property 없이 showCheckbox 기본값이면 체크 아이콘이 노출된다', () => {
+  it('businessDivision 없이 showCheckbox 기본값이면 체크 아이콘이 노출된다', () => {
     const { container } = render(
       <SelectedItemCard title="AI 냉장고" hashtags={['가전']} score={85} />
     );
@@ -26,7 +26,7 @@ describe('SelectedItemCard', () => {
     expect(container.querySelector('svg')).toBeInTheDocument();
   });
 
-  it('property 없고 showCheckbox=false이면 체크 아이콘이 노출되지 않는다', () => {
+  it('businessDivision 없고 showCheckbox=false이면 체크 아이콘이 노출되지 않는다', () => {
     const { container } = render(
       <SelectedItemCard
         title="AI 냉장고"
@@ -45,7 +45,7 @@ describe('SelectedItemCard', () => {
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         showCheckbox={false}
       />
     );
@@ -59,11 +59,11 @@ describe('SelectedItemCard', () => {
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        property="INNOVATION"
+        businessDivision="LIVING_SOLUTION"
       />
     );
 
-    expect(screen.getByText('혁신사업')).toBeInTheDocument();
+    expect(screen.getByText('리빙솔루션사업부')).toBeInTheDocument();
   });
 
   it('property가 없으면 SingleBadge가 노출되지 않는다', () => {
@@ -71,10 +71,10 @@ describe('SelectedItemCard', () => {
       <SelectedItemCard title="AI 냉장고" hashtags={['가전']} score={85} />
     );
 
-    expect(screen.queryByText('미래사업')).not.toBeInTheDocument();
-    expect(screen.queryByText('혁신사업')).not.toBeInTheDocument();
-    expect(screen.queryByText('안정사업')).not.toBeInTheDocument();
-    expect(screen.queryByText('확장사업')).not.toBeInTheDocument();
+    expect(screen.queryByText('키친솔루션사업부')).not.toBeInTheDocument();
+    expect(screen.queryByText('리빙솔루션사업부')).not.toBeInTheDocument();
+    expect(screen.queryByText('빌트인/쿠킹사업부')).not.toBeInTheDocument();
+    expect(screen.queryByText('부품솔루션사업부')).not.toBeInTheDocument();
   });
 
   it('property가 없으면 점수에 text-foreground-primary 클래스가 적용된다', () => {
@@ -85,26 +85,26 @@ describe('SelectedItemCard', () => {
     expect(screen.getByText('85점')).toHaveClass('text-foreground-primary');
   });
 
-  it('scoreColorProperty가 있으면 점수에 해당 property의 텍스트 색 클래스가 적용된다', () => {
+  it('scoreColorDivision가 있으면 점수에 해당 property의 텍스트 색 클래스가 적용된다', () => {
     render(
       <SelectedItemCard
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        scoreColorProperty="EXPANSION"
+        scoreColorDivision="COMPONENT_SOLUTION"
       />
     );
 
     expect(screen.getByText('85점')).toHaveClass('text-foreground-blue');
   });
 
-  it('property만 있고 scoreColorProperty가 없으면 점수는 기본 색 그대로다', () => {
+  it('property만 있고 scoreColorDivision가 없으면 점수는 기본 색 그대로다', () => {
     render(
       <SelectedItemCard
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        property="EXPANSION"
+        businessDivision="COMPONENT_SOLUTION"
       />
     );
 
@@ -147,7 +147,7 @@ describe('SelectedItemCard', () => {
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         checked={false}
       />
     );
@@ -166,7 +166,7 @@ describe('SelectedItemCard', () => {
         title="AI 냉장고"
         hashtags={['가전']}
         score={85}
-        property="FUTURE"
+        businessDivision="KITCHEN_SOLUTION"
         checked
       />
     );
