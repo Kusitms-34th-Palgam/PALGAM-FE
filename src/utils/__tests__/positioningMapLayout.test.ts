@@ -9,13 +9,13 @@ describe('packPositioningMap', () => {
     const [low, high] = packPositioningMap(
       [
         {
-          id: 'low',
+          id: 1,
           marketabilityScore: 10,
           lgOpportunityScore: 10,
           size: 'm',
         },
         {
-          id: 'high',
+          id: 2,
           marketabilityScore: 90,
           lgOpportunityScore: 90,
           size: 'm',
@@ -34,8 +34,8 @@ describe('packPositioningMap', () => {
     const canvasHeight = 600;
     const [a, b] = packPositioningMap(
       [
-        { id: 'a', marketabilityScore: 50, lgOpportunityScore: 50, size: 'm' },
-        { id: 'b', marketabilityScore: 50, lgOpportunityScore: 50, size: 'm' },
+        { id: 1, marketabilityScore: 50, lgOpportunityScore: 50, size: 'm' },
+        { id: 2, marketabilityScore: 50, lgOpportunityScore: 50, size: 'm' },
       ],
       canvasWidth,
       canvasHeight
@@ -50,9 +50,9 @@ describe('packPositioningMap', () => {
   it('좌표는 캔버스 여백 안쪽에 위치한다', () => {
     const placed = packPositioningMap(
       [
-        { id: 'a', marketabilityScore: 0, lgOpportunityScore: 0, size: 'm' },
+        { id: 1, marketabilityScore: 0, lgOpportunityScore: 0, size: 'm' },
         {
-          id: 'b',
+          id: 2,
           marketabilityScore: 100,
           lgOpportunityScore: 100,
           size: 'm',

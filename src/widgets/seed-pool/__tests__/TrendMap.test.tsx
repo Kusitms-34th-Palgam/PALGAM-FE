@@ -1,15 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import type { Seed } from '@/types/seed-pool/seed';
+import { MOCK_BLOCK_LIST_ITEMS } from '@/mocks/handlers';
+import type { BlockListItem } from '@/types/blocks/blocks';
 import { CELL_PX } from '@/utils/seedPoolLayout';
 import { TrendMap } from '@/widgets/seed-pool/TrendMap';
 
-function makeSeed(over: Partial<Seed>): Seed {
+function makeSeed(over: Partial<BlockListItem>): BlockListItem {
   return {
-    id: 'x',
-    name: '트렌드',
-    score: 40,
-    product: '건조기',
+    ...MOCK_BLOCK_LIST_ITEMS[0],
+    id: 0,
+    title: '트렌드',
+    overallScore: 40,
+    keywords: ['kitchen', '건조기'],
     businessDivision: 'KITCHEN_SOLUTION',
     ...over,
   };
@@ -19,11 +21,7 @@ describe('TrendMap', () => {
   it('전달한 seed 개수만큼 블록 버튼을 렌더한다', () => {
     render(
       <TrendMap
-        seeds={[
-          makeSeed({ id: 'a' }),
-          makeSeed({ id: 'b' }),
-          makeSeed({ id: 'c' }),
-        ]}
+        seeds={[makeSeed({ id: 1 }), makeSeed({ id: 2 }), makeSeed({ id: 3 })]}
       />
     );
 
@@ -33,7 +31,7 @@ describe('TrendMap', () => {
   it('강도 높은 seed는 큰 블록으로 렌더되어 점수와 트렌드명이 함께 보인다', () => {
     render(
       <TrendMap
-        seeds={[makeSeed({ id: 'big', score: 96, name: '살균 건조기' })]}
+        seeds={[makeSeed({ id: 4, overallScore: 96, title: '살균 건조기' })]}
       />
     );
 
@@ -45,9 +43,9 @@ describe('TrendMap', () => {
     const { container } = render(
       <TrendMap
         seeds={[
-          makeSeed({ id: 'a', score: 96 }),
-          makeSeed({ id: 'b', score: 40 }),
-          makeSeed({ id: 'c', score: 40 }),
+          makeSeed({ id: 1, overallScore: 96 }),
+          makeSeed({ id: 2, overallScore: 40 }),
+          makeSeed({ id: 3, overallScore: 40 }),
         ]}
       />
     );
@@ -70,7 +68,7 @@ describe('TrendMap', () => {
     render(
       <TrendMap
         layoutMode="business"
-        seeds={[makeSeed({ id: 'a' }), makeSeed({ id: 'b' })]}
+        seeds={[makeSeed({ id: 1 }), makeSeed({ id: 2 })]}
         frame={{ label: '키친솔루션사업부', count: 2 }}
       />
     );
@@ -79,30 +77,13 @@ describe('TrendMap', () => {
     expect(screen.getByText('2개')).toBeInTheDocument();
   });
 
-  it('visibleProducts에 없는 product의 블록은 접근 트리에서 숨긴다 (DOM에는 남음)', () => {
-    const { container } = render(
-      <TrendMap
-        layoutMode="business"
-        seeds={[
-          makeSeed({ id: 'a', product: '냉장고' }),
-          makeSeed({ id: 'b', product: '정수기' }),
-          makeSeed({ id: 'c', product: '정수기' }),
-        ]}
-        visibleProducts={['냉장고']}
-      />
-    );
-
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(container.querySelectorAll('div[hidden]')).toHaveLength(2);
-  });
-
   it('블록을 클릭하면 onSeedClick이 해당 seed id로 호출되고 onEmptyClick은 호출되지 않는다', async () => {
     const user = userEvent.setup();
     const onSeedClick = vi.fn();
     const onEmptyClick = vi.fn();
     render(
       <TrendMap
-        seeds={[makeSeed({ id: 'a' })]}
+        seeds={[makeSeed({ id: 1 })]}
         onSeedClick={onSeedClick}
         onEmptyClick={onEmptyClick}
       />
@@ -110,15 +91,15 @@ describe('TrendMap', () => {
 
     await user.click(screen.getByRole('button'));
 
-    expect(onSeedClick).toHaveBeenCalledWith('a');
+    expect(onSeedClick).toHaveBeenCalledWith(1);
     expect(onEmptyClick).not.toHaveBeenCalled();
   });
 
   it('selectedSeedId와 일치하는 블록은 aria-current가 true다', () => {
     render(
       <TrendMap
-        seeds={[makeSeed({ id: 'a' }), makeSeed({ id: 'b' })]}
-        selectedSeedId="a"
+        seeds={[makeSeed({ id: 1 }), makeSeed({ id: 2 })]}
+        selectedSeedId={1}
       />
     );
 
@@ -134,7 +115,7 @@ describe('TrendMap', () => {
   it('블록이 아닌 빈 영역을 클릭하면 onEmptyClick이 호출된다', () => {
     const onEmptyClick = vi.fn();
     const { container } = render(
-      <TrendMap seeds={[makeSeed({ id: 'a' })]} onEmptyClick={onEmptyClick} />
+      <TrendMap seeds={[makeSeed({ id: 1 })]} onEmptyClick={onEmptyClick} />
     );
 
     fireEvent.click(container.firstChild as HTMLElement);
@@ -146,7 +127,7 @@ describe('TrendMap', () => {
     // 회귀 테스트: 패널을 열어둔 채 캔버스를 둘러보다 손을 떼는 순간 상세 패널이 닫히는 버그 방지
     const onEmptyClick = vi.fn();
     const { container } = render(
-      <TrendMap seeds={[makeSeed({ id: 'a' })]} onEmptyClick={onEmptyClick} />
+      <TrendMap seeds={[makeSeed({ id: 1 })]} onEmptyClick={onEmptyClick} />
     );
     const canvas = container.firstChild as HTMLElement;
 
@@ -168,7 +149,7 @@ describe('TrendMap', () => {
     // 드래그 후 버튼 위 클릭이 onSeedClick을 발생시키는 것을 막는다 (Block onClick의 wasDragging 체크)
     const onSeedClick = vi.fn();
     const { container } = render(
-      <TrendMap seeds={[makeSeed({ id: 'a' })]} onSeedClick={onSeedClick} />
+      <TrendMap seeds={[makeSeed({ id: 1 })]} onSeedClick={onSeedClick} />
     );
     const canvas = container.firstChild as HTMLElement;
     const block = screen.getByRole('button');
@@ -190,10 +171,10 @@ describe('TrendMap', () => {
     render(
       <TrendMap
         seeds={[
-          makeSeed({ id: 'a', name: '체크블록' }),
-          makeSeed({ id: 'b', name: '숨김블록' }),
+          makeSeed({ id: 1, title: '체크블록' }),
+          makeSeed({ id: 2, title: '숨김블록' }),
         ]}
-        checkedIds={new Set(['a'])}
+        checkedIds={new Set([1])}
       />
     );
 
@@ -210,7 +191,7 @@ describe('TrendMap', () => {
   it('centerOnClick={false}일 때 블록 클릭 시 캔버스 컨테이너의 transform이 클릭 전후로 바뀌지 않는다', async () => {
     const user = userEvent.setup();
     const { container } = render(
-      <TrendMap seeds={[makeSeed({ id: 'a' })]} centerOnClick={false} />
+      <TrendMap seeds={[makeSeed({ id: 1 })]} centerOnClick={false} />
     );
     const canvasInner =
       container.querySelector<HTMLElement>('.origin-top-left')!;
