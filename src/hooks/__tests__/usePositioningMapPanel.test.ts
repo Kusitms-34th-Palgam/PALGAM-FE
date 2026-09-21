@@ -2,30 +2,14 @@ import { act, renderHook } from '@testing-library/react';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 
 describe('usePositioningMapPanel', () => {
-  it('초기 상태는 isOpen=false다', () => {
-    const { result } = renderHook(() => usePositioningMapPanel());
+  it('초기 선택은 비어 있다', () => {
+    const { result } = renderHook(() => usePositioningMapPanel(false));
 
-    expect(result.current.isOpen).toBe(false);
-  });
-
-  it("onModeChange('view') 호출 시 isOpen은 false로 유지된다", () => {
-    const { result } = renderHook(() => usePositioningMapPanel());
-
-    act(() => result.current.onModeChange('view'));
-
-    expect(result.current.isOpen).toBe(false);
-  });
-
-  it("onModeChange('selection') 호출 시 isOpen이 true로 바뀐다", () => {
-    const { result } = renderHook(() => usePositioningMapPanel());
-
-    act(() => result.current.onModeChange('selection'));
-
-    expect(result.current.isOpen).toBe(true);
+    expect(result.current.selectedBlockIds.size).toBe(0);
   });
 
   it('startSelecting() 호출 시 bottomBarRef.current.startSelection이 호출된다', () => {
-    const { result } = renderHook(() => usePositioningMapPanel());
+    const { result } = renderHook(() => usePositioningMapPanel(true));
     const startSelection = vi.fn();
     result.current.bottomBarRef.current = {
       startSelection,
@@ -38,7 +22,7 @@ describe('usePositioningMapPanel', () => {
   });
 
   it('close() 호출 시 bottomBarRef.current.backToView가 호출된다', () => {
-    const { result } = renderHook(() => usePositioningMapPanel());
+    const { result } = renderHook(() => usePositioningMapPanel(true));
     const backToView = vi.fn();
     result.current.bottomBarRef.current = {
       startSelection: vi.fn(),
@@ -51,28 +35,44 @@ describe('usePositioningMapPanel', () => {
   });
 
   it('bottomBarRef.current가 null일 때 startSelecting/close 호출해도 에러가 발생하지 않는다', () => {
-    const { result } = renderHook(() => usePositioningMapPanel());
+    const { result } = renderHook(() => usePositioningMapPanel(true));
 
     expect(() => act(() => result.current.startSelecting())).not.toThrow();
     expect(() => act(() => result.current.close())).not.toThrow();
   });
 
-  it("toggleBlock으로 블록을 선택한 뒤 onModeChange('view') 호출 시 selectedBlockIds가 빈 Set이 된다", () => {
-    const { result } = renderHook(() => usePositioningMapPanel());
-
+  it('포지셔닝 맵이 닫히면(isOpen이 false가 되면) 선택한 블록이 해제된다', () => {
+    const { result, rerender } = renderHook(
+      ({ isOpen }) => usePositioningMapPanel(isOpen),
+      { initialProps: { isOpen: true } }
+    );
     act(() => result.current.toggleBlock('a'));
-    act(() => result.current.onModeChange('view'));
+    expect(result.current.selectedBlockIds.size).toBe(1);
+
+    rerender({ isOpen: false });
 
     expect(result.current.selectedBlockIds.size).toBe(0);
   });
 
-  it("selectedBlockIds가 이미 빈 상태면 onModeChange('view') 호출 전후로 참조가 동일하게 유지된다", () => {
-    // 회귀 테스트: 매번 새 Set을 만들면 BottomBar의 useEffect([mode, onModeChange])와
-    // 맞물려 무한 리렌더 루프가 나는 버그가 있었다.
-    const { result } = renderHook(() => usePositioningMapPanel());
+  it('열려 있는 동안에는 선택이 유지되고, 최대 10개까지만 선택된다', () => {
+    const { result } = renderHook(() => usePositioningMapPanel(true));
+
+    for (let i = 0; i < 12; i++) {
+      act(() => result.current.toggleBlock(`block-${i}`));
+    }
+
+    expect(result.current.selectedBlockIds.size).toBe(10);
+  });
+
+  it('선택이 이미 비어 있으면 닫혀도 참조가 그대로 유지된다', () => {
+    // 회귀 테스트: 매번 새 Set을 만들면 불필요한 리렌더가 반복된다.
+    const { result, rerender } = renderHook(
+      ({ isOpen }) => usePositioningMapPanel(isOpen),
+      { initialProps: { isOpen: true } }
+    );
     const before = result.current.selectedBlockIds;
 
-    act(() => result.current.onModeChange('view'));
+    rerender({ isOpen: false });
 
     expect(result.current.selectedBlockIds).toBe(before);
   });

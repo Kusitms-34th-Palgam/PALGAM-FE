@@ -110,20 +110,18 @@ export function SeedPoolPage() {
   const mapRef = useRef<TrendMapHandle>(null);
   const {
     bottomBarRef,
-    isOpen: isPositioningPanelOpen,
     selectedBlockIds,
-    onModeChange: handlePositioningModeChange,
     toggleBlock: togglePositioningBlock,
     clearSelection: clearPositioningSelection,
     startSelecting: startPositioningSelection,
     close: closePositioningPanel,
-  } = usePositioningMapPanel();
+  } = usePositioningMapPanel(isPositioning);
 
   // 저장 맵 탭 여부와 그 탭에서 열람 중인 맵 id(viewingMapId)는 URL(`tab`, `map`)에서 온다
   const positioningMapTab: MapTab =
     tabParam === 'saved' ? 'savedMap' : 'positioningMap';
   const viewingMap =
-    isPositioningPanelOpen &&
+    isPositioning &&
     !isPositioningMapCreated &&
     positioningMapTab === 'savedMap'
       ? savedMaps.find((map) => map.id === viewingMapId)
@@ -339,7 +337,7 @@ export function SeedPoolPage() {
       {/* count API 미구현 — 목 데이터 개수로 대체, 연동되면 seed pool 쿼리 결과로 교체 */}
       <Header seedCount={SEED_POOL_MOCK_SEEDS.length} />
       <div className="flex min-h-0 flex-1 bg-gray-200">
-        {isPositioningPanelOpen ? (
+        {isPositioning ? (
           <PositioningMapLeftSidebar
             selectedBlocks={SEED_POOL_MOCK_SEEDS.filter((seed) =>
               selectedBlockIds.has(seed.id)
@@ -384,7 +382,7 @@ export function SeedPoolPage() {
                   ? 'positioningMapCanvas'
                   : viewingMap
                     ? `positioningMapView-${viewingMap.id}`
-                    : isPositioningPanelOpen && positioningMapTab === 'savedMap'
+                    : isPositioning && positioningMapTab === 'savedMap'
                       ? 'positioningMapEmpty'
                       : viewType === 'list'
                         ? 'list'
@@ -410,7 +408,7 @@ export function SeedPoolPage() {
                     panelReservedWidth: DETAIL_PANEL_RESERVED_WIDTH,
                   })}
                 />
-              ) : isPositioningPanelOpen && positioningMapTab === 'savedMap' ? (
+              ) : isPositioning && positioningMapTab === 'savedMap' ? (
                 <PositioningMapEmptyView />
               ) : viewType === 'list' ? (
                 <div
@@ -456,9 +454,9 @@ export function SeedPoolPage() {
                   }
                   selectedSeedId={selectedSeedId}
                   checkedIds={selectedBlockIds}
-                  centerOnClick={!isPositioningPanelOpen}
+                  centerOnClick={!isPositioning}
                   onSeedClick={(id) => {
-                    if (isPositioningPanelOpen) {
+                    if (isPositioning) {
                       togglePositioningBlock(id);
                       return;
                     }
@@ -494,7 +492,6 @@ export function SeedPoolPage() {
                   );
                 }
                 setBottomBarMode(mode);
-                handlePositioningModeChange(mode);
               }}
               mapText={mapName}
               onMapTextChange={setMapName}
@@ -502,9 +499,7 @@ export function SeedPoolPage() {
               className={cn(
                 'absolute bottom-4 left-1/2 -translate-x-1/2',
                 // 저장 맵 탭에서는 바텀바를 숨긴다. unmount 대신 display:none만
-                isPositioningPanelOpen &&
-                  positioningMapTab === 'savedMap' &&
-                  'hidden'
+                isPositioning && positioningMapTab === 'savedMap' && 'hidden'
               )}
               selectedCount={selectedBlockIds.size}
               onClearSelection={clearPositioningSelection}
@@ -541,7 +536,7 @@ export function SeedPoolPage() {
                 // (overflow-y가 왼쪽 팝오버를 자르지만 포지셔닝 맵에선 합의된 트레이드오프 — 트렌드맵 패널엔 걸지 않는다).
                 // 캔버스 안내 문구(z-10)·축 라벨보다 항상 위에 오도록 z-30을 명시한다(토스트 z-40이 그 위)
                 className={
-                  isPositioningPanelOpen
+                  isPositioning
                     ? 'absolute top-4.5 right-5 z-30 max-h-[calc(100%-36px)] overflow-y-auto'
                     : 'absolute top-8 right-5 max-h-[calc(100%-144px)]'
                 }
