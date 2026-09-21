@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
+import type { BusinessDivision } from '@/types/businessDivision';
 import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { User } from '@/types/user';
@@ -323,7 +324,9 @@ export const handlers: HttpHandler[] = [
   }),
 
   http.patch('*/users/me/department', async ({ request }) => {
-    const body = (await request.json()) as { businessDivision: string };
+    const body = (await request.json()) as {
+      businessDivision: BusinessDivision;
+    };
 
     return HttpResponse.json({
       success: true,
