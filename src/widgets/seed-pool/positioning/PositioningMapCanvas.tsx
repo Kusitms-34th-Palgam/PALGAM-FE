@@ -136,7 +136,7 @@ export function PositioningMapCanvas({
                 <Block
                   businessDivision={seed.businessDivision}
                   size={scoreToBlockSize(seed.score)}
-                  score={seed.score}
+                  score={seed.score ?? undefined}
                   item={seed.name}
                   product={seed.product}
                   selected={seed.id === selectedSeedId}

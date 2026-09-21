@@ -1,7 +1,7 @@
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import type { BlockMarket, CustomerEvidence } from '@/types/blocks/blockDetail';
-import type { BlockListItem } from '@/types/blocks/blockList';
+import type { BlockListItem } from '@/types/blocks/blocks';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
 import type { Seed } from '@/types/seed-pool/seed';
@@ -50,7 +50,9 @@ const BLOCK_LIST_ITEM: BlockListItem = {
   megaTrends: [{ code: 'SMART_HOME', name: '스마트홈·자동화' }],
   keywords: ['UV살균', '소형 송풍 모듈'],
   overallScore: 82,
-  scoreStatus: 'SCORED',
+  relationType: null,
+  coverage: 1,
+  scoreStatus: 'READY',
   bookmarked: false,
   commentCount: 0,
   analyzedAt: '2026-09-14T03:30:00Z',

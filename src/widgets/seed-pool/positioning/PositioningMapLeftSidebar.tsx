@@ -24,7 +24,7 @@ export type SelectedBlockItem = {
   id: string;
   title: string;
   hashtags: string[];
-  score: number;
+  score: number | null;
   businessDivision: BusinessDivision;
 };
 

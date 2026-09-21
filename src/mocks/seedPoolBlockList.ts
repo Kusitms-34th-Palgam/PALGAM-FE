@@ -1,4 +1,4 @@
-import type { BlockListItem } from '@/types/blocks/blockList';
+import type { BlockListItem } from '@/types/blocks/blocks';
 
 // 목 데이터 — API 계약(plan_spec §3) 확정 전까지 사용.
 // ponytail: 목 데이터 직접 import — API 계약 확정 시 hooks/queries로 교체.
@@ -55,7 +55,9 @@ export const SEED_POOL_MOCK_BLOCK_LIST: BlockListItem[] = Array.from(
         KEYWORD_POOL[(index + 2) % KEYWORD_POOL.length],
       ],
       overallScore: Math.max(95 - index * 2, 30),
-      scoreStatus: 'SCORED',
+      relationType: null,
+      coverage: 1,
+      scoreStatus: 'READY',
       bookmarked: false,
       commentCount: 0,
       analyzedAt: ANALYZED_AT,

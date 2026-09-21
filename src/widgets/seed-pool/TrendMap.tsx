@@ -67,7 +67,8 @@ export function TrendMap({
         seeds.map((seed) => ({
           id: seed.id,
           size: scoreToBlockSize(seed.score),
-          score: seed.score,
+          // 정렬 tie-break용 — 미산출은 맨 뒤로 보낸다
+          score: seed.score ?? 0,
         })),
         layoutMode
       ),
@@ -156,7 +157,7 @@ export function TrendMap({
                 }}
                 hidden={
                   visibleProducts != null &&
-                  !visibleProducts.includes(seed.product)
+                  !visibleProducts.includes(seed.product ?? '')
                 }
                 className="absolute"
                 style={{
@@ -167,7 +168,7 @@ export function TrendMap({
                 <Block
                   businessDivision={seed.businessDivision}
                   size={block.size}
-                  score={seed.score}
+                  score={seed.score ?? undefined}
                   item={seed.name}
                   product={seed.product}
                   selected={seed.id === selectedSeedId}

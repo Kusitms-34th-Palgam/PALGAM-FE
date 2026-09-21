@@ -13,7 +13,7 @@ import type {
   CustomerEvidenceDisplayGroup,
   MarketSize,
 } from '@/types/blocks/blockDetail';
-import type { BlockListItem } from '@/types/blocks/blockList';
+import type { BlockListItem } from '@/types/blocks/blocks';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
@@ -257,6 +257,17 @@ export function toSelectedBlockItemFromSeed(seed: Seed): SelectedBlockItem {
     hashtags: [],
     score: seed.score,
     businessDivision: seed.businessDivision,
+  };
+}
+
+// 블록 목록 응답 아이템 → 트렌드맵 Seed. product 라벨은 keywords[1]을 쓴다(제품명 필드가 응답에 없다)
+export function toSeed(item: BlockListItem): Seed {
+  return {
+    id: String(item.id),
+    name: item.title,
+    score: item.overallScore,
+    product: item.keywords[1],
+    businessDivision: item.businessDivision,
   };
 }
 

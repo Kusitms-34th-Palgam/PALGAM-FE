@@ -6,12 +6,12 @@ import type { BottomBarMode } from '@/hooks/useBottomBarMode';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
 import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useComments } from '@/hooks/queries/comment/useComments';
+import { useBlocks } from '@/hooks/queries/block/useBlocks';
 import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
-import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type { ViewType } from '@/types/seed-pool/viewType';
@@ -33,6 +33,7 @@ import {
   toInformationRightSidebarProps,
   toRecentViewListProps,
   toSelectedBlockItem,
+  toSeed,
   toSelectedBlockItemFromSeed,
 } from './helpers';
 import { InformationRightSidebar } from './InformationRightSidebar';
@@ -47,13 +48,14 @@ import { SideFilter } from './SideFilter';
 import { TrendMap, type TrendMapHandle } from './TrendMap';
 import { ViewCardRightSidebar } from './ViewCardRightSidebar';
 
-// ponytail: 목 데이터 직접 import — API 계약(§3) 확정 시 hooks/queries로 교체
-
 // InformationRightSidebar(trendMap variant) w-[501px] + right-5(20px)와 맞춰둔다 — 하나가 바뀌면 같이 바꿔야 한다
 const DETAIL_PANEL_RESERVED_WIDTH = 521;
 
 // 블록 목록 API 응답 예시의 기본 페이지 크기(size: 20)에 맞춘 값
 const LIST_PAGE_SIZE = 20;
+
+// 트렌드맵은 전체 블록을 한 화면에 배치하므로 한 번에 가져온다
+const TREND_MAP_FETCH_SIZE = 100;
 
 // 저장된 맵 — 목록 표시용 정보 + 캔버스에 다시 그릴 블록 id(배치는 시드 점수로 재계산되는 순수 함수라 저장하지 않는다)
 type SavedMap = SavedMapItem & { seedIds: string[] };
@@ -82,6 +84,8 @@ export function SeedPoolPage() {
     isPending: isMegatrendsPending,
     isError: isMegatrendsError,
   } = useMegatrends();
+  const { data: blockData } = useBlocks({ size: TREND_MAP_FETCH_SIZE });
+  const seeds = useMemo(() => blockData?.items.map(toSeed) ?? [], [blockData]);
   // 트렌드맵이 기본이라 view가 없으면 트렌드맵이다. 포지셔닝 맵은 트렌드맵 위에서 열린다
   const isPositioning = viewParam === 'positioning';
   const viewType: ViewType = viewParam === 'list' ? 'list' : 'trendMap';
@@ -190,7 +194,7 @@ export function SeedPoolPage() {
   }, [saveToastText]);
 
   const handleCreateMap = (name: string) => {
-    const savedSeeds = SEED_POOL_MOCK_SEEDS.filter(
+    const savedSeeds = seeds.filter(
       (seed) => selectedBlockIds.has(seed.id) && !uncheckedIds.has(seed.id)
     );
     setSavedMaps((prev) => [
@@ -280,8 +284,8 @@ export function SeedPoolPage() {
 
   // packSeedPool은 초선형이라 페이지네이션·카운트 리렌더마다 다시 돌지 않게 memo한다
   const view = useMemo(
-    () => resolveBusinessView(cat ? [cat] : [], SEED_POOL_MOCK_SEEDS),
-    [cat]
+    () => resolveBusinessView(cat ? [cat] : [], seeds),
+    [cat, seeds]
   );
   const handleCategoryChange = (next?: BusinessDivision) =>
     navigate({ search: (prev) => ({ ...prev, cat: next, mt: undefined }) });
@@ -328,7 +332,7 @@ export function SeedPoolPage() {
     setCurrentPage(1);
   }
 
-  const activeSeeds = view ? view.seeds : SEED_POOL_MOCK_SEEDS;
+  const activeSeeds = view ? view.seeds : seeds;
   // 선택한 블록이 사업부 변경으로 숨겨지면 안 보이는 블록의 상세 패널이
   // 계속 떠 있지 않게 선택을 해제한다
   if (
@@ -365,14 +369,13 @@ export function SeedPoolPage() {
   return (
     // h-full 대신 h-screen — AppLayout 루트가 min-h-screen(하한선만 있음)이라 h-full로는 실제 높이가 확정되지 않는다.
     <div className="flex h-screen flex-col">
-      {/* count API 미구현 — 목 데이터 개수로 대체, 연동되면 seed pool 쿼리 결과로 교체 */}
-      <Header seedCount={SEED_POOL_MOCK_SEEDS.length} />
+      <Header seedCount={blockData?.totalCount ?? 0} />
       <div className="flex min-h-0 flex-1 bg-gray-200">
         {isPositioning ? (
           <PositioningMapLeftSidebar
-            selectedBlocks={SEED_POOL_MOCK_SEEDS.filter((seed) =>
-              selectedBlockIds.has(seed.id)
-            ).map(toSelectedBlockItemFromSeed)}
+            selectedBlocks={seeds
+              .filter((seed) => selectedBlockIds.has(seed.id))
+              .map(toSelectedBlockItemFromSeed)}
             recentBlocks={RECENT_BLOCK_ITEMS}
             signalPath="/seed-pool"
             onClose={() => {
@@ -429,7 +432,7 @@ export function SeedPoolPage() {
             >
               {isPositioningMapCreated || viewingMap ? (
                 <PositioningMapCanvas
-                  seeds={SEED_POOL_MOCK_SEEDS.filter((seed) =>
+                  seeds={seeds.filter((seed) =>
                     viewingMap
                       ? viewingMap.seedIds.includes(seed.id)
                       : selectedBlockIds.has(seed.id) &&

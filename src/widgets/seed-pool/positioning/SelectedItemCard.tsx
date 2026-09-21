@@ -7,7 +7,7 @@ import { SingleBadge } from '@/components/SingleBadge';
 type SelectedItemCardProps = {
   title: string;
   hashtags: string[];
-  score: number;
+  score: number | null;
   /** 지정 시 제목 위에 SingleBadge를 표시하고 체크박스를 항상 노출한다 */
   businessDivision?: BusinessDivision;
   /** 지정 시 점수 텍스트를 해당 사업부 색으로 표시한다 (배지 표시 여부와 무관) */
@@ -93,7 +93,7 @@ export function SelectedItemCard({
               : 'text-foreground-primary'
           )}
         >
-          {score}점
+          {score != null && `${score}점`}
         </p>
       </div>
     </Wrapper>
