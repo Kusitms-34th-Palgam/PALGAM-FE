@@ -9,7 +9,6 @@ import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
 import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
-import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
@@ -26,6 +25,7 @@ import { Header } from './Header';
 import {
   excludeDeletedComments,
   filterBlockListItems,
+  filterBlocksByMegatrend,
   resolveBusinessView,
   resolveMegatrendView,
   toBookmarkListProps,
@@ -351,11 +351,12 @@ export function SeedPoolPage() {
     setSelectedSeedId(null);
   }
 
-  const filteredListItems = useMemo(
-    () =>
-      filterBlockListItems(SEED_POOL_MOCK_BLOCK_LIST, view?.unit.id ?? null),
-    [view]
-  );
+  const filteredListItems = useMemo(() => {
+    const items = blockData?.items ?? [];
+    return megatrendView
+      ? filterBlocksByMegatrend(items, megatrendView.label)
+      : filterBlockListItems(items, view?.unit.id ?? null);
+  }, [blockData, view, megatrendView]);
   const totalPages = Math.max(
     Math.ceil(filteredListItems.length / LIST_PAGE_SIZE),
     1
