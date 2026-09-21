@@ -8,7 +8,10 @@ import type { Seed } from '@/types/seed-pool/seed';
 import type { BlockDetail } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
-import type { BlockComment } from '@/types/comments/comments';
+import type {
+  BlockComment,
+  CommentListResponse,
+} from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
 import type { CommentItem } from './ModalComment';
@@ -43,9 +46,9 @@ export function resolveBusinessView(
 export function toInformationRightSidebarProps(
   detail: BlockDetail,
   bookmarked: boolean,
-  comments: BlockComment[]
+  comments: CommentListResponse['data']
 ) {
-  const latestComment = comments[0];
+  const latestComment = comments.items[0];
 
   return {
     businessDivision: detail.businessDivision,
@@ -57,10 +60,10 @@ export function toInformationRightSidebarProps(
     growthScore: 85,
     sourceDiversityScore: 70,
     hashtags: detail.keywords,
-    commentCount: detail.commentCount,
+    commentCount: comments.totalCount,
     // "전체보기"로 여는 ModalComment는 이 블록 자신의 코멘트만 보여줘야 한다 — 바텀바 코멘트
     // 패널(전체 트렌드맵 코멘트함)과는 blockId 쿼리 유무만 다른 같은 API(GET /comments)다.
-    comments: toCommentItems(comments),
+    comments: toCommentItems(comments.items),
     latestComment: latestComment
       ? {
           id: String(latestComment.id),

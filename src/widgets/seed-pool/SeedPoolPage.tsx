@@ -102,7 +102,7 @@ export function SeedPoolPage() {
   const { data: blockCommentData } = useComments({
     blockId: selectedBlockId ?? undefined,
   });
-  const blockComments = blockCommentData?.items ?? [];
+  const blockComments = blockCommentData ?? { items: [], totalCount: 0 };
   // 북마크 리스트는 해제 기능이 없다 — 아이콘은 항상 채워진 상태로만 보여준다
   const bookmarks = SEED_POOL_MOCK_BOOKMARKS.items;
   // ponytail: 북마크 토글 API 미구현 — 로컬 상태로만 처리. API 나오면 mutation 훅으로 교체
@@ -203,6 +203,9 @@ export function SeedPoolPage() {
       })),
     [commentData, deletedCommentIds]
   );
+
+  const commentTotalCount =
+    (commentData?.totalCount ?? 0) - deletedCommentIds.size;
 
   // ponytail: 검색어(bookmarkSearchValue) 필터링 미구현 — 입력만 받고 목록은 그대로 보여준다. 추후 반영 예정.
   const bookmarkItems = useMemo(
@@ -569,6 +572,7 @@ export function SeedPoolPage() {
               <CommentCardRightSidebar
                 viewType={viewType}
                 comments={commentItems}
+                totalCount={commentTotalCount}
                 className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
               />
             )}
@@ -609,6 +613,7 @@ export function SeedPoolPage() {
             <CommentCardRightSidebar
               viewType={viewType}
               comments={commentItems}
+              totalCount={commentTotalCount}
               className="shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
             />
           )}
