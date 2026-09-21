@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   RouterProvider,
   createMemoryHistory,
@@ -9,12 +10,14 @@ import {
 } from '@tanstack/react-router';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
-import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
 import { seedPoolSearchSchema } from '@/types/seed-pool/searchSchema';
+
+// MSW GET /comments 핸들러가 내려주는 첫 코멘트 내용
+const MOCK_COMMENT_CONTENT = '내용내용내용내용내용내용내용내용내용';
 
 function getCheckboxByLabel(label: string) {
   return screen.getByRole('checkbox', { name: label });
@@ -37,7 +40,14 @@ function renderSeedPoolPage(initialUrl = '/seed-pool') {
     history: createMemoryHistory({ initialEntries: [initialUrl] }),
   });
 
-  const result = render(<RouterProvider router={router} />);
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const result = render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  );
   return { ...result, router };
 }
 
@@ -480,14 +490,12 @@ describe('SeedPoolPage', () => {
 
     await user.click(await screen.findByText('코멘트'));
     expect(
-      screen.getAllByText(SEED_POOL_MOCK_COMMENTS.items[0].content).length
+      (await screen.findAllByText(MOCK_COMMENT_CONTENT)).length
     ).toBeGreaterThan(0);
 
     await user.click(screen.getByText('북마크'));
 
-    expect(
-      screen.queryByText(SEED_POOL_MOCK_COMMENTS.items[0].content)
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
     expect(
       screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
     ).toBeInTheDocument();

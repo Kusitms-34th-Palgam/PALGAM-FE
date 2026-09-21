@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
+import type { CommentListResponse } from '@/types/comments/comments';
 import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { User } from '@/types/user';
@@ -349,6 +350,35 @@ export const handlers: HttpHandler[] = [
       data: { businessDivision: body.businessDivision },
     });
   }),
+
+  http.get('*/comments', () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        items: [
+          {
+            id: 1,
+            blockId: 101,
+            blockTitle: '블록 제목1',
+            authorName: '이름1',
+            content: '내용내용내용내용내용내용내용내용내용',
+            createdAt: '2026-08-27',
+            isDeletable: false,
+          },
+          {
+            id: 2,
+            blockId: 102,
+            blockTitle: '블록 제목2',
+            authorName: '이름1',
+            content: '내용내용내용내용내용내용내용내용내용',
+            createdAt: '2026-08-27',
+            isDeletable: true,
+          },
+        ],
+        totalCount: 2,
+      },
+    } satisfies CommentListResponse)
+  ),
 
   http.get('*/dashboard/channel-category-heatmap', async () => {
     // CategoryHeatmap 스켈레톤 확인용 인위적 지연

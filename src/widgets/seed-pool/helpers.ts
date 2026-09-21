@@ -42,9 +42,10 @@ export function resolveBusinessView(
 // TODO: 실제 상세 조회 훅(hooks/queries/seed-pool)을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
 export function toInformationRightSidebarProps(
   detail: BlockDetail,
-  bookmarked: boolean
+  bookmarked: boolean,
+  comments: BlockComment[]
 ) {
-  const latestComment = detail.comments.items[0];
+  const latestComment = comments[0];
 
   return {
     businessDivision: detail.businessDivision,
@@ -58,8 +59,8 @@ export function toInformationRightSidebarProps(
     hashtags: detail.keywords,
     commentCount: detail.commentCount,
     // "전체보기"로 여는 ModalComment는 이 블록 자신의 코멘트만 보여줘야 한다 — 바텀바 코멘트
-    // 패널(전체 트렌드맵 코멘트함)과는 다른 데이터 소스다.
-    comments: toCommentItems(detail.comments.items),
+    // 패널(전체 트렌드맵 코멘트함)과는 blockId 쿼리 유무만 다른 같은 API(GET /comments)다.
+    comments: toCommentItems(comments),
     latestComment: latestComment
       ? {
           id: String(latestComment.id),
@@ -163,7 +164,6 @@ export function filterBlockListItems(
 }
 
 // 코멘트 목록 응답(§3) → ModalComment가 요구하는 CommentItem[]로 변환.
-// TODO: 실제 코멘트 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
 // TODO: url은 실제 라우팅 전까지의 placeholder다 — 원본 블록 이동은 외부 링크가 아니라 클릭 시
 // SeedPoolPage의 setSelectedSeedId(String(item.blockId)) 호출로 구현해야 한다. 그때 CommentCard의
 // TextLink(앵커)도 버튼 onClick 방식으로 바꿔야 한다.
