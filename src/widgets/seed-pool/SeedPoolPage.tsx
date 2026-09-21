@@ -466,7 +466,7 @@ export function SeedPoolPage() {
                     setIsCommentPanelOpen(false);
                   }}
                   className={cn(
-                    'h-full overflow-y-auto pt-15.25 pb-20.75',
+                    'h-full overflow-y-auto pt-6 pb-20.75',
                     selectedListItemId != null ||
                       isCommentPanelOpen ||
                       isBookmarkPanelOpen ||

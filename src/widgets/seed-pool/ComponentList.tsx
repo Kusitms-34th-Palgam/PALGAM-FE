@@ -47,7 +47,7 @@ export function ComponentList({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex w-full items-center justify-between">
           <SingleBadge businessDivision={businessDivision} size="S" />
-          <span className="text-body-6 text-foreground-tetiary">{date}</span>
+          <span className="text-body-5 text-foreground-tetiary">{date}</span>
         </div>
         <div className="flex w-full flex-col gap-1">
           <div className="flex items-center gap-2">
