@@ -10,7 +10,6 @@ const MARKET = {
   recentGrowth: 35,
   forecastCagr: 4.8,
   historicalCagr: null,
-  historicalCagrPeriodYears: null,
 };
 const MARKET_DETAIL = {
   score: 58.33,

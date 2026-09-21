@@ -149,7 +149,6 @@ export function toInformationRightSidebarProps(
       recentGrowth: market?.recentGrowth ?? null,
       forecastCagr: market?.forecastCagr ?? null,
       historicalCagr: market?.historicalCagr ?? null,
-      historicalCagrPeriodYears: market?.historicalCagrPeriodYears ?? null,
     },
     marketDetail: market
       ? {

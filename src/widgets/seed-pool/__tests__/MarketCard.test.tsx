@@ -7,7 +7,6 @@ const defaultMarket = {
   recentGrowth: 35,
   forecastCagr: 4.8,
   historicalCagr: null,
-  historicalCagrPeriodYears: null,
 };
 
 const getGrowthArrow = () =>
@@ -82,25 +81,6 @@ describe('MarketCard', () => {
     rerender(<MarketCard market={{ ...defaultMarket, historicalCagr: 3.2 }} />);
     expect(screen.getByText('+3.2%')).toBeInTheDocument();
     expect(screen.queryByText('미확인')).not.toBeInTheDocument();
-  });
-
-  it('과거 CAGR 값과 산정 기간이 있으면 "22-25년 기준"을 표시하고, 없으면 기간 문구를 숨긴다', () => {
-    const { rerender } = render(<MarketCard market={defaultMarket} />);
-    expect(screen.queryByText(/년 기준/)).not.toBeInTheDocument();
-
-    rerender(
-      <MarketCard
-        market={{
-          ...defaultMarket,
-          historicalCagr: 3.2,
-          historicalCagrPeriodYears: 3,
-        }}
-      />
-    );
-    expect(screen.getByText('22-25년 기준')).toBeInTheDocument();
-
-    rerender(<MarketCard market={{ ...defaultMarket, historicalCagr: 3.2 }} />);
-    expect(screen.queryByText(/년 기준/)).not.toBeInTheDocument();
   });
 
   it('onClick을 주면 헤더가 버튼이 되어 클릭 시 onClick이 1회 호출된다', async () => {

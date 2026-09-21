@@ -283,7 +283,6 @@ describe('toInformationRightSidebarProps', () => {
       recentGrowth: null,
       forecastCagr: null,
       historicalCagr: null,
-      historicalCagrPeriodYears: null,
     });
     expect(props.customerOpportunity.score).toBeNull();
     expect(props.customerOpportunity.problemExperience).toBeNull();
