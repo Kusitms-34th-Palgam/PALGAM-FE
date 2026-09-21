@@ -379,6 +379,8 @@ export function SeedPoolPage() {
   return (
     // h-full 대신 h-screen — AppLayout 루트가 min-h-screen(하한선만 있음)이라 h-full로는 실제 높이가 확정되지 않는다.
     <div className="flex h-screen flex-col">
+      {/* TODO: 헤더 검색 미구현 — 디자인 확정 후 반영. 결정할 것: 클라이언트 필터(받아둔 100개) vs 서버 keyword,
+      검색어 상태(페이지 state vs URL), 즉시 검색 vs Enter, 결과 표시(일치 블록만 재배치 vs 강조), 검색 대상(title만 vs keywords 포함) */}
       <Header seedCount={blockData?.totalCount ?? 0} />
       <div className="flex min-h-0 flex-1 bg-gray-200">
         {isPositioning ? (
