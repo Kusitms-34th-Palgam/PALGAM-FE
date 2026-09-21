@@ -510,6 +510,7 @@ export function SeedPoolPage() {
               <CommentCardRightSidebar
                 viewType={viewType}
                 comments={commentItems}
+                onClose={() => setIsCommentPanelOpen(false)}
                 className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
               />
             )}
@@ -550,6 +551,7 @@ export function SeedPoolPage() {
             <CommentCardRightSidebar
               viewType={viewType}
               comments={commentItems}
+              onClose={() => setIsCommentPanelOpen(false)}
               className="shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
             />
           )}
