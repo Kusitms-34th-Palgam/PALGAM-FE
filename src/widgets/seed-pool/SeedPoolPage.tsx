@@ -41,6 +41,7 @@ import {
   type MapTab,
   type SavedMapItem,
 } from './positioning/PositioningMapLeftSidebar';
+import { ComponentListSkeleton } from './skeleton/ComponentListSkeleton';
 import { SideFilter } from './SideFilter';
 import { TrendMap, type TrendMapHandle } from './TrendMap';
 import { ViewCardRightSidebar } from './ViewCardRightSidebar';
@@ -450,6 +451,7 @@ export function SeedPoolPage() {
                       : 'px-40'
                   )}
                 >
+                  {isBlocksPending && <ComponentListSkeleton />}
                   {isListEmpty && (
                     <p className="text-body-4 text-foreground-tetiary">
                       조회된 데이터가 없습니다.

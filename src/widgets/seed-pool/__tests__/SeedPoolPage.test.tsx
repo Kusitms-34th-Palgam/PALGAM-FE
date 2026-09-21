@@ -500,6 +500,22 @@ describe('SeedPoolPage', () => {
     expect(screen.queryByRole('button', { name: '2' })).not.toBeInTheDocument();
   });
 
+  it('리스트 뷰에서 블록 목록 응답을 기다리는 동안 스켈레톤을 보여주고 빈 상태 문구는 숨긴다', async () => {
+    server.use(http.get('*/blocks', () => new Promise(() => {})));
+    const { container } = renderSeedPoolPage('/seed-pool?view=list');
+
+    await waitFor(() =>
+      expect(
+        container.querySelector(
+          '.overflow-y-auto.pt-6 .bg-background-secondary-darker'
+        )
+      ).toBeInTheDocument()
+    );
+    expect(
+      screen.queryByText('조회된 데이터가 없습니다.')
+    ).not.toBeInTheDocument();
+  });
+
   it('리스트 뷰에서 조회된 블록이 없으면 안내 문구를 보여준다', async () => {
     // 기본 응답에는 빌트인/쿠킹사업부 블록이 없다
     renderSeedPoolPage('/seed-pool?view=list&cat=BUILTIN_COOKING');
