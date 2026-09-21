@@ -43,24 +43,20 @@ describe('TopRanking', () => {
     expect(screen.queryByText('항목9')).not.toBeInTheDocument();
   });
 
-  it('상위 3개는 Top 랭크 색상, 4번째부터는 Default 랭크 색상 클래스가 적용된다', () => {
+  it('1위만 Top 랭크 색상, 2번째부터는 Default 랭크 색상 클래스가 적용된다', () => {
     render(<TopRanking items={items} />);
 
     expect(screen.getByText('90').closest('div')).toHaveClass(
       'bg-background-primary'
     );
-    expect(screen.getByText('80').closest('div')).toHaveClass(
-      'bg-background-primary'
-    );
-    expect(screen.getByText('70').closest('div')).toHaveClass(
-      'bg-background-primary'
-    );
-    expect(screen.getByText('60').closest('div')).toHaveClass(
-      'bg-background-tetiary-darker'
-    );
-    expect(screen.getByText('60').closest('div')).not.toHaveClass(
-      'bg-background-primary'
-    );
+    ['80', '70', '60'].forEach((value) => {
+      expect(screen.getByText(value).closest('div')).toHaveClass(
+        'bg-background-tetiary-darker'
+      );
+      expect(screen.getByText(value).closest('div')).not.toHaveClass(
+        'bg-background-primary'
+      );
+    });
   });
 
   it('onItemClick이 있으면 button으로 렌더되고 클릭 시 해당 item 객체로 정확히 1회 호출된다', async () => {
