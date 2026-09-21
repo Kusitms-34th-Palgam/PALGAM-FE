@@ -1,4 +1,5 @@
 import { useChannelCategoryHeatmap } from '@/hooks/queries/dashboard/useChannelCategoryHeatmap';
+import { useCumulativeTrend } from '@/hooks/queries/dashboard/useCumulativeTrend';
 import { useDashboardSummary } from '@/hooks/queries/dashboard/useDashboardSummary';
 import { useRankings } from '@/hooks/queries/dashboard/useRankings';
 import { useTopSignals } from '@/hooks/queries/dashboard/useTopSignals';
@@ -9,6 +10,7 @@ import { CumulativeTrend } from '@/widgets/home/CumulativeTrend';
 import {
   isValidChannelCategoryHeatmap,
   toCategoryHeatmapProps,
+  toCumulativeTrendDataPoints,
   toMetricCardProps,
   toScoreDistributionCounts,
   toSeedWatchListItems,
@@ -29,6 +31,10 @@ export function HomePage() {
     });
   const { data: keywordRankings, isPending: isKeywordRankingsPending } =
     useRankings();
+  const { data: weeklyTrend, isPending: isWeeklyTrendPending } =
+    useCumulativeTrend({ period: 'WEEKLY' });
+  const { data: dailyTrend, isPending: isDailyTrendPending } =
+    useCumulativeTrend({ period: 'DAILY' });
   const { data: channelCategoryHeatmap } = useChannelCategoryHeatmap();
   const lastVisitDate = useLastVisitDate();
   const { containerRef, contentRef, scale } = useFitScale();
@@ -87,7 +93,11 @@ export function HomePage() {
           />
         </div>
         <div className="flex w-full items-center gap-3.5">
-          <CumulativeTrend />
+          <CumulativeTrend
+            weeklyData={toCumulativeTrendDataPoints(weeklyTrend?.items ?? [])}
+            dailyData={toCumulativeTrendDataPoints(dailyTrend?.items ?? [])}
+            isLoading={isWeeklyTrendPending || isDailyTrendPending}
+          />
           {channelCategoryHeatmap &&
           isValidChannelCategoryHeatmap(channelCategoryHeatmap) ? (
             <CategoryHeatmap

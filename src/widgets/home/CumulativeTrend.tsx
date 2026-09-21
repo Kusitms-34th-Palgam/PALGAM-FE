@@ -6,12 +6,8 @@ import {
   BUSINESS_DIVISION_ORDER,
   BUSINESS_DIVISION_STYLE,
 } from '@/constants/businessDivisionStyle';
-import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
-import { useCumulativeTrend } from '@/hooks/queries/dashboard/useCumulativeTrend';
-import type { CumulativeTrendPeriod } from '@/types/dashboard/cumulativeTrend';
 import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
-import { toCumulativeTrendDataPoints } from '@/widgets/home/helpers';
 import { CumulativeTrendSkeleton } from '@/widgets/home/skeleton/CumulativeTrendSkeleton';
 
 export type CumulativeTrendDataPoint = {
@@ -20,6 +16,9 @@ export type CumulativeTrendDataPoint = {
 };
 
 export type CumulativeTrendProps = {
+  weeklyData: CumulativeTrendDataPoint[];
+  dailyData: CumulativeTrendDataPoint[];
+  isLoading?: boolean;
   className?: string;
 };
 
@@ -28,14 +27,9 @@ type BusinessFilter = '전체 사업' | BusinessDivision;
 type PeriodUnit = '일간' | '주간';
 
 const PERIOD_UNIT_ITEMS: { label: PeriodUnit }[] = [
-  { label: '일간' },
   { label: '주간' },
+  { label: '일간' },
 ];
-
-const PERIOD_UNIT_TO_QUERY_PARAM: Record<PeriodUnit, CumulativeTrendPeriod> = {
-  일간: 'DAILY',
-  주간: 'WEEKLY',
-};
 
 const GRID_LINE_TOP_CLASSES = [
   'top-0',
@@ -71,7 +65,7 @@ const CHART_HEIGHT = 246;
 const MARGIN_X = 24;
 const MARGIN_TOP = 8;
 const RISE_TRANSITION = {
-  duration: HOME_REVEAL_DURATION,
+  duration: 1.5,
   ease: 'easeOut',
 } as const;
 
@@ -95,16 +89,17 @@ function buildAreaPath(points: { x: number; y: number }[]) {
   return `${buildLinePath(points)} L${last.x},${CHART_HEIGHT} L${first.x},${CHART_HEIGHT} Z`;
 }
 
-export function CumulativeTrend({ className }: CumulativeTrendProps) {
+export function CumulativeTrend({
+  weeklyData,
+  dailyData,
+  isLoading = false,
+  className,
+}: CumulativeTrendProps) {
   const gradientIdPrefix = useId();
   const reduceMotion = useReducedMotion();
   const [periodUnit, setPeriodUnit] = useState<PeriodUnit>('주간');
   const [businessFilter, setBusinessFilter] =
     useState<BusinessFilter>('전체 사업');
-
-  const { data: response, isPending } = useCumulativeTrend({
-    period: PERIOD_UNIT_TO_QUERY_PARAM[periodUnit],
-  });
 
   const visibleDivisions: BusinessDivision[] =
     businessFilter === '전체 사업' ? BUSINESS_DIVISION_ORDER : [businessFilter];
@@ -137,9 +132,9 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
     if (businessDivision) setBusinessFilter(businessDivision);
   }
 
-  if (isPending) return <CumulativeTrendSkeleton className={className} />;
+  if (isLoading) return <CumulativeTrendSkeleton className={className} />;
 
-  const data = toCumulativeTrendDataPoints(response?.items ?? []);
+  const data = periodUnit === '주간' ? weeklyData : dailyData;
 
   const maxValue = Math.max(
     1,
@@ -170,6 +165,7 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
           />
           <MenuTrigger
             label={businessFilterLabel}
+            className="w-auto min-w-30"
             items={businessItems}
             onSelect={handleBusinessFilterSelect}
           />
@@ -186,7 +182,9 @@ export function CumulativeTrend({ className }: CumulativeTrendProps) {
               )}
             />
           ))}
+          {/* 필터가 바뀔 때마다 재마운트해야 initial(바닥에서 상승) 애니메이션이 다시 재생된다 */}
           <svg
+            key={`${periodUnit}-${businessFilter}`}
             width={CHART_WIDTH}
             height={CHART_HEIGHT}
             viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
