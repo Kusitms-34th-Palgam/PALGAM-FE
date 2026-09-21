@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { InformationRightSidebar } from '@/widgets/seed-pool/InformationRightSidebar';
 import type { BusinessDivision } from '@/types/businessDivision';
@@ -284,6 +284,153 @@ describe('InformationRightSidebar', () => {
     await user.click(screen.getByRole('button', { name: '닫기' }));
 
     expect(handleClose).toHaveBeenCalledTimes(1);
+  });
+
+  describe('스크롤 영역과 코멘트 팝오버', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    const rect = (values: Partial<DOMRect>) =>
+      ({
+        top: 0,
+        left: 0,
+        width: 0,
+        height: 0,
+        right: 0,
+        bottom: 0,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+        ...values,
+      }) as DOMRect;
+
+    const getScrollArea = () =>
+      screen.getByText('조사 우선 순위').closest('.overflow-y-auto');
+    const getCommentRow = () =>
+      screen.getByText('코멘트').parentElement?.parentElement as HTMLElement;
+
+    it('기본 화면: 코멘트 영역이 헤더·카드와 같은 스크롤 영역 안에 있다', () => {
+      render(
+        <InformationRightSidebar
+          {...defaultProps}
+          latestComment={{
+            id: '1',
+            nickname: '김철수',
+            date: '2024.01.01',
+            content: '좋은 정보네요',
+          }}
+        />
+      );
+
+      const scrollArea = getScrollArea();
+      expect(scrollArea).not.toBeNull();
+      expect(scrollArea).toContainElement(screen.getByText('시장성'));
+      expect(scrollArea).toContainElement(screen.getByText('코멘트'));
+      expect(scrollArea).toContainElement(screen.getByText('좋은 정보네요'));
+    });
+
+    it('상세 화면(시장성·고객 기회)도 스크롤 영역 안에 렌더된다', async () => {
+      const user = userEvent.setup();
+      render(
+        <InformationRightSidebar
+          {...defaultProps}
+          marketDetail={marketDetail}
+          customerOpportunityDetail={customerOpportunityDetail}
+        />
+      );
+
+      await user.click(screen.getByRole('button', { name: '시장성' }));
+      expect(
+        screen.getByText('부분 평가').closest('.overflow-y-auto')
+      ).not.toBeNull();
+
+      await user.click(screen.getByRole('button', { name: '시장성 상세' }));
+      await user.click(screen.getByRole('button', { name: /고객 기회/ }));
+      expect(
+        screen.getByText('고객 기회 근거 점수').closest('.overflow-y-auto')
+      ).not.toBeNull();
+    });
+
+    it('"전체보기"를 누르면 코멘트 팝오버가 사이드바 밖(body)에 렌더되고, 다시 누르면 닫힌다', async () => {
+      const user = userEvent.setup();
+      const { container } = render(
+        <InformationRightSidebar {...defaultProps} />
+      );
+
+      await user.click(screen.getByRole('button', { name: '전체보기' }));
+
+      const dialog = screen.getByRole('dialog', { name: '댓글' });
+      expect(container).not.toContainElement(dialog);
+      expect(document.body).toContainElement(dialog);
+
+      await user.click(screen.getByRole('button', { name: '전체보기' }));
+      expect(
+        screen.queryByRole('dialog', { name: '댓글' })
+      ).not.toBeInTheDocument();
+    });
+
+    it('팝오버 위치는 코멘트 행 세로 중심(top)과 사이드바 바깥 경계 − 386px(left)로 계산되고, 스크롤·리사이즈 시 갱신된다', async () => {
+      const user = userEvent.setup();
+      render(<InformationRightSidebar {...defaultProps} />);
+      const scrollArea = getScrollArea();
+      const commentRow = getCommentRow();
+      let areaLeft = 700;
+      let rowTop = 300;
+      vi.spyOn(
+        HTMLElement.prototype,
+        'getBoundingClientRect'
+      ).mockImplementation(function (this: HTMLElement) {
+        if (this === scrollArea) return rect({ left: areaLeft });
+        if (this === commentRow) return rect({ top: rowTop, height: 40 });
+        return rect({});
+      });
+
+      await user.click(screen.getByRole('button', { name: '전체보기' }));
+      const popover = screen.getByRole('dialog', {
+        name: '댓글',
+      }).parentElement;
+      expect(popover).toHaveStyle({ top: '320px', left: '314px' });
+
+      rowTop = 100;
+      fireEvent.scroll(window);
+      expect(popover).toHaveStyle({ top: '120px', left: '314px' });
+
+      areaLeft = 500;
+      fireEvent(window, new Event('resize'));
+      expect(popover).toHaveStyle({ top: '120px', left: '114px' });
+    });
+
+    it.each([
+      { name: '시장성', card: '시장성', back: '시장성 상세' },
+      { name: '고객 기회', card: /고객 기회/, back: '고객 기회 근거' },
+    ])(
+      '팝오버가 열린 채 $name 상세로 이동하면 팝오버가 닫히고, 뒤로 돌아와도 다시 열려 있지 않다',
+      async ({ card, back }) => {
+        const user = userEvent.setup();
+        render(
+          <InformationRightSidebar
+            {...defaultProps}
+            marketDetail={marketDetail}
+            customerOpportunityDetail={customerOpportunityDetail}
+          />
+        );
+
+        await user.click(screen.getByRole('button', { name: '전체보기' }));
+        expect(
+          screen.getByRole('dialog', { name: '댓글' })
+        ).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: card }));
+        expect(
+          screen.queryByRole('dialog', { name: '댓글' })
+        ).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: back }));
+        expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+        expect(
+          screen.queryByRole('dialog', { name: '댓글' })
+        ).not.toBeInTheDocument();
+      }
+    );
   });
 
   it('variant="trendMap"(기본값)이면 루트에 w-[501px], rounded-lg 클래스가 적용된다', () => {

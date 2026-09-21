@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import CloseIcon from '@/assets/icons/CloseM.svg?react';
 import { IconButton } from '@/components/IconButton';
 import { MentionText } from '@/components/MentionText';
@@ -13,6 +14,7 @@ import {
   CustomerOpportunityDetailPanel,
   type CustomerOpportunityDetail,
 } from './CustomerOpportunityDetailPanel';
+import { HashtagList } from './HashtagList';
 import {
   LgOpportunityCard,
   type LgOpportunitySummary,
@@ -23,6 +25,10 @@ import { ModalComment, type CommentItem } from './ModalComment';
 import { SingleBadge } from '@/components/SingleBadge';
 
 type InformationRightSidebarVariant = 'trendMap' | 'list';
+
+// 꼬리 clip-path 꼭짓점(ModalComment box 밖으로 약 25.4px 튀어나옴)이 sidebar 바깥 경계와
+// 8px 겹치도록 역산한 값(ModalComment 폭 369px 기준이 아니다)
+const COMMENT_POPOVER_OFFSET = 386;
 
 type LatestComment = {
   id: string;
@@ -85,6 +91,41 @@ export function InformationRightSidebar({
   const [openDetail, setOpenDetail] = useState<
     'market' | 'customerOpportunity' | null
   >(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const commentRowRef = useRef<HTMLDivElement>(null);
+  const [commentPopoverPosition, setCommentPopoverPosition] = useState({
+    top: 0,
+    left: 0,
+  });
+
+  // 스크롤 컨테이너 안에서는 왼쪽 밖으로 튀어나가는 ModalComment가 잘리므로 body로 포털해 fixed로 띄우고,
+  // sidebar 바깥 경계(left)와 코멘트 행 세로 중심(top)을 직접 계산한다
+  const updateCommentPopoverPosition = useCallback(() => {
+    const areaRect = scrollAreaRef.current?.getBoundingClientRect();
+    const rowRect = commentRowRef.current?.getBoundingClientRect();
+    if (!areaRect || !rowRect) return;
+    setCommentPopoverPosition({
+      top: rowRect.top + rowRect.height / 2,
+      left: areaRect.left - COMMENT_POPOVER_OFFSET,
+    });
+  }, []);
+
+  // 열려 있는 동안 스크롤·리사이즈를 따라간다 (scroll은 버블링하지 않아 capture로 받는다)
+  useEffect(() => {
+    if (!isCommentModalOpen) return;
+    window.addEventListener('scroll', updateCommentPopoverPosition, true);
+    window.addEventListener('resize', updateCommentPopoverPosition);
+    return () => {
+      window.removeEventListener('scroll', updateCommentPopoverPosition, true);
+      window.removeEventListener('resize', updateCommentPopoverPosition);
+    };
+  }, [isCommentModalOpen, updateCommentPopoverPosition]);
+
+  // 상세 화면으로 가면 코멘트 행이 사라지므로 팝오버도 닫는다
+  const openDetailView = (detailView: 'market' | 'customerOpportunity') => {
+    setIsCommentModalOpen(false);
+    setOpenDetail(detailView);
+  };
 
   const containerClassName = cn(
     // 같은 우측 패널(BookmarkRightSidebar 등)과 동일한 Figma 그림자 값
@@ -92,18 +133,25 @@ export function InformationRightSidebar({
     isList ? 'h-full w-full justify-between' : 'w-[501px] rounded-lg',
     className
   );
+  // 내용이 바깥 div의 높이(trendMap max-h / list h-full)를 넘으면 이 영역이 스크롤된다.
+  // -mx-5/px-5로 sidebar의 px-5를 상쇄해, 스크롤 영역의 바깥 경계를 sidebar 바깥 경계와 맞춘다
+  // (안쪽 요소가 패딩 쪽으로 튀어나가도 잘리지 않게). 스크롤바는 숨겨 Figma 폭이 밀리지 않게 한다.
+  const scrollAreaClassName =
+    'scrollbar-none -mx-5 min-h-0 self-stretch overflow-y-auto px-5';
 
   if (openDetail === 'market' && marketDetail) {
     return (
       <div className={containerClassName}>
-        <MarketDetailPanel
-          title={title}
-          hashtags={hashtags}
-          market={market}
-          detail={marketDetail}
-          onBack={() => setOpenDetail(null)}
-          onClose={onClose}
-        />
+        <div className={scrollAreaClassName}>
+          <MarketDetailPanel
+            title={title}
+            hashtags={hashtags}
+            market={market}
+            detail={marketDetail}
+            onBack={() => setOpenDetail(null)}
+            onClose={onClose}
+          />
+        </div>
       </div>
     );
   }
@@ -111,21 +159,26 @@ export function InformationRightSidebar({
   if (openDetail === 'customerOpportunity' && customerOpportunityDetail) {
     return (
       <div className={containerClassName}>
-        <CustomerOpportunityDetailPanel
-          title={title}
-          hashtags={hashtags}
-          score={customerOpportunity.score}
-          detail={customerOpportunityDetail}
-          onBack={() => setOpenDetail(null)}
-          onClose={onClose}
-        />
+        <div className={scrollAreaClassName}>
+          <CustomerOpportunityDetailPanel
+            title={title}
+            hashtags={hashtags}
+            score={customerOpportunity.score}
+            detail={customerOpportunityDetail}
+            onBack={() => setOpenDetail(null)}
+            onClose={onClose}
+          />
+        </div>
       </div>
     );
   }
 
   return (
     <div className={containerClassName}>
-      <div className="flex w-full flex-col gap-5">
+      <div
+        ref={scrollAreaRef}
+        className={cn(scrollAreaClassName, 'flex flex-col gap-5')}
+      >
         <div className="flex w-full flex-col gap-4">
           <div className="flex w-full flex-col gap-2">
             <div className="flex w-full items-center justify-between">
@@ -156,19 +209,7 @@ export function InformationRightSidebar({
                   className="shrink-0"
                 />
               </div>
-              <div className="leading-xl flex items-center gap-1 text-[13px]">
-                {hashtags.map((hashtag, index) => (
-                  <span
-                    key={`${index}-${hashtag}`}
-                    className="inline-flex items-center"
-                  >
-                    <span className="text-foreground-tetiary">#</span>
-                    <span className="text-foreground-secondary-lighter">
-                      {hashtag}
-                    </span>
-                  </span>
-                ))}
-              </div>
+              <HashtagList hashtags={hashtags} />
             </div>
           </div>
           <div className="border-border-secondary flex w-full items-center gap-5 border-y px-3 py-4">
@@ -195,13 +236,13 @@ export function InformationRightSidebar({
         <div className="flex w-full flex-col gap-3">
           <MarketCard
             market={market}
-            onClick={marketDetail ? () => setOpenDetail('market') : undefined}
+            onClick={marketDetail ? () => openDetailView('market') : undefined}
           />
           <CustomerOpportunityCard
             customerOpportunity={customerOpportunity}
             onClick={
               customerOpportunityDetail
-                ? () => setOpenDetail('customerOpportunity')
+                ? () => openDetailView('customerOpportunity')
                 : undefined
             }
           />
@@ -209,45 +250,49 @@ export function InformationRightSidebar({
         </div>
 
         <div className="border-background-secondary flex w-full flex-col gap-3 border-t pt-3">
-          {/* -mx-5/px-5로 sidebar의 px-5를 상쇄해, 이 wrapper의 바깥 경계가 sidebar 자체의 바깥 경계와 정확히 일치하도록 만든다 (ModalComment의 8px 겹침 기준을 row가 아닌 sidebar로 잡기 위함). */}
-          <div className="relative -mx-5 px-5">
-            <div
-              className={cn(
-                '-mx-2 flex w-full items-center justify-between px-2 py-1.5',
-                isCommentModalOpen && 'bg-background-secondary rounded-lg'
-              )}
-            >
-              <div className="text-body-4 text-foreground-normal flex items-center gap-1">
-                <span>코멘트</span>
-                <span className="text-title-6">{commentCount}개</span>
-              </div>
-              {commentCount > 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsCommentModalOpen((prev) => !prev);
-                    onViewAllCommentsClick?.();
-                  }}
-                  className="text-body-4 text-foreground-secondary underline hover:cursor-pointer"
-                >
-                  전체보기
-                </button>
-              )}
+          <div
+            ref={commentRowRef}
+            className={cn(
+              '-mx-2 flex items-center justify-between px-2 py-1.5',
+              isCommentModalOpen && 'bg-background-secondary rounded-lg'
+            )}
+          >
+            <div className="text-body-4 text-foreground-normal flex items-center gap-1">
+              <span>코멘트</span>
+              <span className="text-title-6">{commentCount}개</span>
             </div>
-            {isCommentModalOpen && (
-              // 꼬리 중심(top-1/2 -translate-y-11)은 위 row와 같은 높이를 공유하는 이 wrapper 기준이라 그대로 유지된다.
-              // left는 ModalComment 오른쪽 끝(369px) 기준이 아니라, 꼬리 clip-path 꼭짓점(box 밖으로 약 25.4px 튀어나옴)이
-              // sidebar 바깥 경계와 8px 겹치도록 역산한 -386px로 고정.
-              <ModalComment
-                commentCount={commentCount}
-                comments={comments}
-                value={commentValue}
-                onChange={setCommentValue}
-                onSubmit={() => setCommentValue('')}
-                className="absolute top-1/2 -left-96.5 z-10 max-h-[737px] -translate-y-11"
-              />
+            {commentCount > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  updateCommentPopoverPosition();
+                  setIsCommentModalOpen((prev) => !prev);
+                  onViewAllCommentsClick?.();
+                }}
+                className="text-body-4 text-foreground-secondary underline hover:cursor-pointer"
+              >
+                전체보기
+              </button>
             )}
           </div>
+          {isCommentModalOpen &&
+            createPortal(
+              // 꼬리 중심은 위 row 세로 중심(top)에서 -translate-y-11만큼 올려 맞춘다
+              <div
+                className="fixed z-50 -translate-y-11"
+                style={commentPopoverPosition}
+              >
+                <ModalComment
+                  commentCount={commentCount}
+                  comments={comments}
+                  value={commentValue}
+                  onChange={setCommentValue}
+                  onSubmit={() => setCommentValue('')}
+                  className="max-h-[737px]"
+                />
+              </div>,
+              document.body
+            )}
           {latestComment && (
             <div className="flex w-full items-start gap-2">
               <div className="bg-background-normal-inverse flex size-8 shrink-0 items-center justify-center rounded-full">
