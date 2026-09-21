@@ -9,17 +9,56 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
-import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
+import { MOCK_BLOCK_LIST_ITEMS } from '@/mocks/handlers';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
-import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { server } from '@/mocks/server';
+import type { BlockListItem } from '@/types/blocks/blocks';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
 import { seedPoolSearchSchema } from '@/types/seed-pool/searchSchema';
 
 // MSW GET /comments 핸들러가 내려주는 첫 코멘트 내용
 const MOCK_COMMENT_CONTENT = '내용내용내용내용내용내용내용내용내용';
+
+// MSW GET /blocks 기본 응답(5개) — 순서: 키친 1개(45), 리빙 4개(41, 42, 35, 49)
+const KITCHEN_BLOCK = MOCK_BLOCK_LIST_ITEMS[0];
+const LIVING_BLOCK = MOCK_BLOCK_LIST_ITEMS[1];
+const SECOND_LIVING_BLOCK = MOCK_BLOCK_LIST_ITEMS[2];
+
+// 페이지네이션(20개 단위)을 확인하려면 기본 응답보다 많은 블록이 필요하다 — 전부 리빙솔루션
+const MANY_BLOCKS_TOTAL = 32;
+function mockManyBlocks() {
+  const items: BlockListItem[] = Array.from(
+    { length: MANY_BLOCKS_TOTAL },
+    (_, i) => ({
+      ...LIVING_BLOCK,
+      id: 101 + i,
+      title: `블록 ${i} 반복 검색 및 구매 전환`,
+    })
+  );
+  server.use(
+    http.get('*/blocks', () =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          items,
+          totalCount: items.length,
+          page: 0,
+          size: 100,
+          assessmentNotice: null,
+        },
+      })
+    )
+  );
+}
+
+// 트렌드맵의 작은 블록은 제목을 화면에 그리지 않아 접근성 이름(버튼)으로 찾는다
+function findKitchenBlockButton() {
+  return screen.findByRole('button', {
+    name: new RegExp(KITCHEN_BLOCK.title),
+  });
+}
 
 function getCheckboxByLabel(label: string) {
   return screen.getByRole('checkbox', { name: label });
@@ -55,7 +94,7 @@ function renderSeedPoolPage(initialUrl = '/seed-pool') {
 
 // 첫 블록을 선택해 상세 패널의 전체보기 모달을 열고, 모달 안 코멘트 입력창을 돌려준다
 async function openBlockCommentModal(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(await screen.findByText(SEED_POOL_MOCK_SEEDS[0].name));
+  await user.click(await findKitchenBlockButton());
   await user.click(await screen.findByRole('button', { name: '전체보기' }));
   return within(screen.getByRole('dialog', { name: '댓글' })).getByRole(
     'textbox'
@@ -86,7 +125,7 @@ describe('SeedPoolPage', () => {
 
     await waitFor(() => expect(textbox).toHaveValue(''));
     expect(posts).toEqual([
-      { blockId: Number(SEED_POOL_MOCK_SEEDS[0].id), content: '새 코멘트' },
+      { blockId: KITCHEN_BLOCK.id, content: '새 코멘트' },
     ]);
   });
 
@@ -174,7 +213,10 @@ describe('SeedPoolPage', () => {
     expect(
       await screen.findByRole('checkbox', { name: '리빙솔루션사업부' })
     ).toBeChecked();
-    expect(screen.getAllByText('리빙솔루션사업부')).toHaveLength(2);
+    // 프레임 칩은 블록 목록 응답이 온 뒤에 그려진다
+    await waitFor(() =>
+      expect(screen.getAllByText('리빙솔루션사업부')).toHaveLength(2)
+    );
   });
 
   it('cat이 유효하지 않은 값이면 전체 트렌드로 렌더된다', async () => {
@@ -242,8 +284,8 @@ describe('SeedPoolPage', () => {
   it('사업부 뷰 프레임의 N개 칩은 그 사업부의 블록 수를 보여준다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
-    const kitchenCount = SEED_POOL_MOCK_SEEDS.filter(
-      (seed) => seed.businessDivision === 'KITCHEN_SOLUTION'
+    const kitchenCount = MOCK_BLOCK_LIST_ITEMS.filter(
+      (item) => item.businessDivision === 'KITCHEN_SOLUTION'
     ).length;
 
     await user.click(
@@ -253,12 +295,36 @@ describe('SeedPoolPage', () => {
     expect(screen.getByText(`${kitchenCount}개`)).toBeInTheDocument();
   });
 
+  it('메가트렌드를 선택하면 그 메가트렌드에 속한 블록만 프레임 칩의 개수와 함께 보여준다', async () => {
+    renderSeedPoolPage('/seed-pool?mt=8');
+    const premiumCareCount = MOCK_BLOCK_LIST_ITEMS.filter((item) =>
+      item.megaTrends.some((megaTrend) => megaTrend.name === '프리미엄 케어')
+    ).length;
+
+    expect(
+      await screen.findByText(`${premiumCareCount}개`)
+    ).toBeInTheDocument();
+    // 스마트홈 블록(Roborock)은 프리미엄 케어가 아니라 사라진다
+    expect(
+      screen.queryByRole('button', { name: /Roborock/ })
+    ).not.toBeInTheDocument();
+  });
+
+  it('리스트 뷰에서 메가트렌드를 선택하면 그 메가트렌드의 블록만 남는다', async () => {
+    renderSeedPoolPage('/seed-pool?view=list&mt=8');
+
+    // Neakasa는 프리미엄 케어, Veilexor는 소형 주거·1인 가구
+    expect(
+      await screen.findByText(SECOND_LIVING_BLOCK.title)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(LIVING_BLOCK.title)).not.toBeInTheDocument();
+  });
+
   it('선택한 블록이 사업부 변경으로 숨겨지면 상세 패널이 닫힌다', async () => {
     const user = userEvent.setup();
-    const selectedSeed = SEED_POOL_MOCK_SEEDS[0];
     renderSeedPoolPage();
 
-    await user.click(await screen.findByText(selectedSeed.name));
+    await user.click(await findKitchenBlockButton());
     expect(
       screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).toBeInTheDocument();
@@ -297,9 +363,7 @@ describe('SeedPoolPage', () => {
   it('view=list URL로 진입하면 리스트 뷰로 렌더된다', async () => {
     renderSeedPoolPage('/seed-pool?view=list');
 
-    expect(
-      await screen.findByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(LIVING_BLOCK.title)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
   });
 
@@ -307,9 +371,8 @@ describe('SeedPoolPage', () => {
     renderSeedPoolPage('/seed-pool?view=INVALID');
 
     expect(await screen.findByText('포지셔닝 맵')).toBeInTheDocument();
-    expect(
-      screen.queryByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
-    ).not.toBeInTheDocument();
+    // 리스트 뷰에만 있는 페이지 버튼이 없으면 트렌드맵이다
+    expect(screen.queryByRole('button', { name: '1' })).not.toBeInTheDocument();
   });
 
   it("'포지셔닝 맵'을 누르면 URL의 view=positioning에 반영되고 사이드필터가 포지셔닝 사이드바로 바뀐다", async () => {
@@ -356,15 +419,14 @@ describe('SeedPoolPage', () => {
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
 
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(LIVING_BLOCK.title)).toBeInTheDocument();
   });
 
   it('리스트 뷰는 페이지당 20개씩 보여주고, 총 페이지 수만큼 페이지 버튼이 렌더된다', async () => {
     const user = userEvent.setup();
+    mockManyBlocks();
     renderSeedPoolPage();
-    const totalPages = Math.ceil(SEED_POOL_MOCK_BLOCK_LIST.length / 20);
+    const totalPages = Math.ceil(MANY_BLOCKS_TOTAL / 20);
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
 
@@ -375,6 +437,7 @@ describe('SeedPoolPage', () => {
 
   it('1페이지에는 20개, 2페이지에는 나머지 행이 렌더된다', async () => {
     const user = userEvent.setup();
+    mockManyBlocks();
     renderSeedPoolPage();
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
@@ -382,12 +445,13 @@ describe('SeedPoolPage', () => {
 
     await user.click(screen.getByRole('button', { name: '2' }));
     expect(screen.getAllByText(/반복 검색 및 구매 전환/)).toHaveLength(
-      SEED_POOL_MOCK_BLOCK_LIST.length - 20
+      MANY_BLOCKS_TOTAL - 20
     );
   });
 
   it('리스트 뷰에서 2페이지를 보다가 사업부를 선택하면(페이지 수가 그대로여도) 1페이지로 리셋된다', async () => {
     const user = userEvent.setup();
+    mockManyBlocks();
     renderSeedPoolPage();
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
@@ -414,29 +478,71 @@ describe('SeedPoolPage', () => {
     await user.click(await screen.findByRole('button', { name: '리스트' }));
 
     await user.click(getCheckboxByLabel('리빙솔루션사업부'));
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(LIVING_BLOCK.title)).toBeInTheDocument();
 
     await user.click(getCheckboxByLabel('리빙솔루션사업부'));
     await user.click(getCheckboxByLabel('키친솔루션사업부'));
-    expect(
-      screen.queryByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(LIVING_BLOCK.title)).not.toBeInTheDocument();
   });
 
   it('리스트 뷰에서 사업부 선택으로 모든 항목이 걸러지면 빈 화면이 되고 총 페이지는 1로 보정된다', async () => {
     const user = userEvent.setup();
+    mockManyBlocks();
     renderSeedPoolPage();
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
-    // mock 블록은 전부 LIVING_SOLUTION이라, 키친솔루션사업부를 고르면 리스트가 비어야 한다
+    // 블록이 전부 LIVING_SOLUTION이라, 키친솔루션사업부를 고르면 리스트가 비어야 한다
     await user.click(getCheckboxByLabel('키친솔루션사업부'));
 
     expect(
-      screen.queryByText(SEED_POOL_MOCK_BLOCK_LIST[0].title)
+      screen.queryByText(/반복 검색 및 구매 전환/)
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '2' })).not.toBeInTheDocument();
+  });
+
+  it('리스트 뷰에서 블록 목록 응답을 기다리는 동안 스켈레톤을 보여주고 빈 상태 문구는 숨긴다', async () => {
+    server.use(http.get('*/blocks', () => new Promise(() => {})));
+    const { container } = renderSeedPoolPage('/seed-pool?view=list');
+
+    await waitFor(() =>
+      expect(
+        container.querySelector(
+          '.overflow-y-auto.pt-6 .bg-background-secondary-darker'
+        )
+      ).toBeInTheDocument()
+    );
+    expect(
+      screen.queryByText('조회된 데이터가 없습니다.')
+    ).not.toBeInTheDocument();
+  });
+
+  it('블록 목록 조회가 실패하면 실패 문구를 보여주고 빈 상태 문구는 숨긴다', async () => {
+    server.use(http.get('*/blocks', () => HttpResponse.error()));
+    renderSeedPoolPage('/seed-pool?view=list');
+
+    expect(await screen.findByText('불러오지 못했습니다')).toBeInTheDocument();
+    expect(
+      screen.queryByText('조회된 데이터가 없습니다.')
+    ).not.toBeInTheDocument();
+  });
+
+  it('리스트 뷰에서 조회된 블록이 없으면 안내 문구를 보여준다', async () => {
+    // 기본 응답에는 빌트인/쿠킹사업부 블록이 없다
+    renderSeedPoolPage('/seed-pool?view=list&cat=BUILTIN_COOKING');
+
+    expect(
+      await screen.findByText('조회된 데이터가 없습니다.')
+    ).toBeInTheDocument();
+  });
+
+  it('리스트 뷰에서 블록이 있으면 안내 문구를 보여주지 않는다', async () => {
+    renderSeedPoolPage('/seed-pool?view=list');
+
+    await screen.findByText(LIVING_BLOCK.title);
+
+    expect(
+      screen.queryByText('조회된 데이터가 없습니다.')
+    ).not.toBeInTheDocument();
   });
 
   it('리스트 뷰에서 항목을 클릭하면 상세 패널이 열린다', async () => {
@@ -444,7 +550,7 @@ describe('SeedPoolPage', () => {
     renderSeedPoolPage();
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
-    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    await user.click(screen.getByText(LIVING_BLOCK.title));
 
     expect(
       screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
@@ -453,10 +559,11 @@ describe('SeedPoolPage', () => {
 
   it('리스트 뷰에서 1페이지 항목을 선택한 뒤 2페이지로 이동하면 상세 패널이 닫힌다', async () => {
     const user = userEvent.setup();
+    mockManyBlocks();
     renderSeedPoolPage();
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
-    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    await user.click(screen.getByText('블록 0 반복 검색 및 구매 전환'));
     expect(
       screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).toBeInTheDocument();
@@ -473,11 +580,11 @@ describe('SeedPoolPage', () => {
     renderSeedPoolPage();
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
-    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    await user.click(screen.getByText(LIVING_BLOCK.title));
     await user.click(screen.getByRole('button', { name: /고객 기회/ }));
     expect(screen.getByText('항목별 평가 근거')).toBeInTheDocument();
 
-    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[1].title));
+    await user.click(screen.getByText(SECOND_LIVING_BLOCK.title));
 
     expect(screen.queryByText('항목별 평가 근거')).not.toBeInTheDocument();
     expect(
@@ -490,13 +597,13 @@ describe('SeedPoolPage', () => {
     const { container } = renderSeedPoolPage();
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
-    expect(container.querySelector('.overflow-y-auto.pt-15\\.25')).toHaveClass(
+    expect(container.querySelector('.overflow-y-auto.pt-6')).toHaveClass(
       'px-40'
     );
 
-    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    await user.click(screen.getByText(LIVING_BLOCK.title));
 
-    expect(container.querySelector('.overflow-y-auto.pt-15\\.25')).toHaveClass(
+    expect(container.querySelector('.overflow-y-auto.pt-6')).toHaveClass(
       'px-16.5'
     );
   });
@@ -506,14 +613,14 @@ describe('SeedPoolPage', () => {
     const { container } = renderSeedPoolPage();
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
-    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    await user.click(screen.getByText(LIVING_BLOCK.title));
     expect(
       screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).toBeInTheDocument();
 
-    // .overflow-y-auto는 SideFilter에도 있어 리스트 컨텐츠 wrapper 전용 클래스(pt-15.25)로 좁혀 특정한다.
+    // .overflow-y-auto는 SideFilter에도 있어 리스트 컨텐츠 wrapper 전용 클래스(pt-6)로 좁혀 특정한다.
     // px-40/px-16.5는 상세 패널 열림 여부에 따라 바뀌므로 셀렉터로 쓰지 않는다.
-    await user.click(container.querySelector('.overflow-y-auto.pt-15\\.25')!);
+    await user.click(container.querySelector('.overflow-y-auto.pt-6')!);
 
     expect(
       screen.queryByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
@@ -528,7 +635,7 @@ describe('SeedPoolPage', () => {
     await user.click(screen.getByText('코멘트'));
     expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
 
-    await user.click(container.querySelector('.overflow-y-auto.pt-15\\.25')!);
+    await user.click(container.querySelector('.overflow-y-auto.pt-6')!);
 
     expect(
       screen.queryByText('빈 화면을 누르면 닫힙니다')
@@ -540,7 +647,7 @@ describe('SeedPoolPage', () => {
     renderSeedPoolPage();
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
-    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    await user.click(screen.getByText(LIVING_BLOCK.title));
     expect(
       screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
     ).toBeInTheDocument();
@@ -557,7 +664,7 @@ describe('SeedPoolPage', () => {
     renderSeedPoolPage();
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
-    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    await user.click(screen.getByText(LIVING_BLOCK.title));
     // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.name이
     // 우연히 SEED_POOL_MOCK_BOOKMARKS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
     expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
@@ -600,10 +707,9 @@ describe('SeedPoolPage', () => {
 
   it('상세 패널이 열려있을 때 북마크 버튼을 클릭하면 상세 패널이 닫히고 북마크 패널이 열린다', async () => {
     const user = userEvent.setup();
-    const selectedSeed = SEED_POOL_MOCK_SEEDS[0];
     renderSeedPoolPage();
 
-    await user.click(await screen.findByText(selectedSeed.name));
+    await user.click(await findKitchenBlockButton());
     // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.name이
     // 우연히 SEED_POOL_MOCK_BOOKMARKS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
     expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();

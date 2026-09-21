@@ -2,13 +2,13 @@ import type { BlockSize } from '@/types/seed-pool/seed';
 import { SIDE, seedPoolContentPx } from '@/utils/seedPoolLayout';
 
 export type PositioningMapLayoutItem = {
-  id: string;
+  id: number;
   marketabilityScore: number;
   lgOpportunityScore: number;
   size: BlockSize;
 };
 
-export type PlacedPositioningMapBlock = { id: string; x: number; y: number };
+export type PlacedPositioningMapBlock = { id: number; x: number; y: number };
 
 // 블록이 캔버스 가장자리에서 잘리지 않게 두는 여백(px)
 export const CANVAS_PADDING_PX = 80;

@@ -1,26 +1,25 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { PositioningMapCanvas } from '@/widgets/seed-pool/positioning/PositioningMapCanvas';
-import type { Seed } from '@/types/seed-pool/seed';
+import { MOCK_BLOCK_LIST_ITEMS } from '@/mocks/handlers';
+import type { BlockListItem } from '@/types/blocks/blocks';
 
-const seeds: Seed[] = [
+const seeds: BlockListItem[] = [
   {
-    id: 'seed-001',
-    name: '유아용품 살균건조기',
-    score: 96,
-    product: '건조기',
+    ...MOCK_BLOCK_LIST_ITEMS[0],
+    id: 1,
+    title: '유아용품 살균건조기',
+    overallScore: 96,
+    keywords: ['dryer', '건조기'],
     businessDivision: 'LIVING_SOLUTION',
-    marketabilityScore: 20,
-    lgOpportunityScore: 80,
   },
   {
-    id: 'seed-002',
-    name: '펫 전용 청소기',
-    score: 91,
-    product: '청소기',
+    ...MOCK_BLOCK_LIST_ITEMS[0],
+    id: 2,
+    title: '펫 전용 청소기',
+    overallScore: 91,
+    keywords: ['vacuum', '청소기'],
     businessDivision: 'KITCHEN_SOLUTION',
-    marketabilityScore: 90,
-    lgOpportunityScore: 10,
   },
 ];
 
@@ -43,21 +42,6 @@ describe('PositioningMapCanvas', () => {
     expect(() => render(<PositioningMapCanvas seeds={[]} />)).not.toThrow();
   });
 
-  it('marketabilityScore·lgOpportunityScore가 없는 시드도 에러 없이 렌더된다', () => {
-    const seedWithoutAxisScores: Seed = {
-      id: 'seed-003',
-      name: '축 점수 없는 시드',
-      score: 70,
-      product: '냉장고',
-      businessDivision: 'BUILTIN_COOKING',
-    };
-
-    expect(() =>
-      render(<PositioningMapCanvas seeds={[seedWithoutAxisScores]} />)
-    ).not.toThrow();
-    expect(screen.getByText('축 점수 없는 시드')).toBeInTheDocument();
-  });
-
   describe('블록 선택', () => {
     it('블록을 클릭하면 onSeedClick이 해당 id로 호출된다', async () => {
       const user = userEvent.setup();
@@ -68,7 +52,7 @@ describe('PositioningMapCanvas', () => {
 
       await user.click(screen.getByText('유아용품 살균건조기'));
 
-      expect(handleSeedClick).toHaveBeenCalledWith('seed-001');
+      expect(handleSeedClick).toHaveBeenCalledWith(1);
     });
 
     it('블록 클릭 시 패널 폭을 뺀 가시 영역 중앙으로 이동하는 pan이 걸린다', async () => {
@@ -107,7 +91,7 @@ describe('PositioningMapCanvas', () => {
     });
 
     it('selectedSeedId인 블록만 select 상태(aria-current)가 되고 사분면이 강조된다', () => {
-      render(<PositioningMapCanvas seeds={seeds} selectedSeedId="seed-001" />);
+      render(<PositioningMapCanvas seeds={seeds} selectedSeedId={1} />);
 
       const buttons = screen.getAllByRole('button');
       expect(

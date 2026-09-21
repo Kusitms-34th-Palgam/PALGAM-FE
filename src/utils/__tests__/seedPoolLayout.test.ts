@@ -12,7 +12,7 @@ type Placed = ReturnType<typeof packSeedPool>['blocks'][number];
 
 function makeItems(sizes: LayoutItem['size'][]): LayoutItem[] {
   return sizes.map((size, i) => ({
-    id: `b${i}`,
+    id: i,
     size,
     score: sizes.length - i,
   }));
@@ -71,7 +71,7 @@ describe('packSeedPool', () => {
       'xs',
     ];
     const base: LayoutItem[] = sizes.map((size, i) => ({
-      id: `t${i}`,
+      id: i,
       size,
       score: 50,
     }));

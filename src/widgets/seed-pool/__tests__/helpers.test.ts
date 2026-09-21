@@ -1,27 +1,47 @@
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
-import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import type { BlockMarket, CustomerEvidence } from '@/types/blocks/blockDetail';
-import type { BlockListItem } from '@/types/blocks/blockList';
+import type { BlockListItem } from '@/types/blocks/blocks';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
-import type { Seed } from '@/types/seed-pool/seed';
 import type { RecentView } from '@/types/users/recentViews';
 import {
   excludeDeletedComments,
-  filterBlockListItems,
+  filterBlocksByMegatrend,
   formatMarketSize,
+  getBlockProductLabel,
   resolveBusinessView as resolve,
+  resolveMegatrendView,
   toBookmarkListProps,
   toCommentItems,
-  toComponentListProps,
   toInformationRightSidebarProps,
   toRecentViewListProps,
   toSelectedBlockItem,
-  toSelectedBlockItemFromSeed,
+  toSelectedBlockItemFromBlock,
 } from '@/widgets/seed-pool/helpers';
 
-const resolveBusinessView = (ids: string[]) =>
-  resolve(ids, SEED_POOL_MOCK_SEEDS);
+const BLOCK_ITEM: BlockListItem = {
+  id: 101,
+  title: '1인 가구 맞춤 식기세척기 반복 검색 및 구매 전환',
+  summary: '요약',
+  businessDivision: 'LIVING_SOLUTION',
+  megaTrends: [{ code: 'SMART_HOME', name: '스마트홈·자동화' }],
+  relationType: null,
+  keywords: ['UV살균', '소형 송풍 모듈'],
+  overallScore: 82,
+  coverage: 1,
+  scoreStatus: 'READY',
+  bookmarked: false,
+  commentCount: 0,
+  analyzedAt: '2026-09-14T03:30:00Z',
+};
+
+const BLOCK_ITEMS: BlockListItem[] = [
+  { ...BLOCK_ITEM, id: 1, businessDivision: 'KITCHEN_SOLUTION' },
+  { ...BLOCK_ITEM, id: 2, businessDivision: 'LIVING_SOLUTION' },
+  { ...BLOCK_ITEM, id: 3, businessDivision: 'KITCHEN_SOLUTION' },
+];
+
+const resolveBusinessView = (ids: string[]) => resolve(ids, BLOCK_ITEMS);
 
 describe('resolveBusinessView', () => {
   it('선택이 없으면 null (전체 트렌드)', () => {
@@ -32,39 +52,11 @@ describe('resolveBusinessView', () => {
     const view = resolveBusinessView(['KITCHEN_SOLUTION']);
 
     expect(view?.unit.id).toBe('KITCHEN_SOLUTION');
-    expect(
-      view?.seeds.every((seed) => seed.businessDivision === 'KITCHEN_SOLUTION')
-    ).toBe(true);
+    expect(view?.seeds.map((seed) => seed.id)).toEqual([1, 3]);
   });
 
   it('사업부 id와 매칭되지 않으면 null (전체 트렌드)', () => {
     expect(resolveBusinessView(['megatrend-1'])).toBeNull();
-  });
-});
-
-const BLOCK_LIST_ITEM: BlockListItem = {
-  id: 101,
-  title: '1인 가구 맞춤 식기세척기 반복 검색 및 구매 전환',
-  summary: '요약',
-  businessDivision: 'LIVING_SOLUTION',
-  megaTrends: [{ code: 'SMART_HOME', name: '스마트홈·자동화' }],
-  keywords: ['UV살균', '소형 송풍 모듈'],
-  overallScore: 82,
-  scoreStatus: 'SCORED',
-  bookmarked: false,
-  commentCount: 0,
-  analyzedAt: '2026-09-14T03:30:00Z',
-};
-
-describe('toComponentListProps', () => {
-  it('businessDivision을 그대로, overallScore/keywords를 score/hashtags로, analyzedAt 날짜 부분을 date로 매핑한다', () => {
-    expect(toComponentListProps(BLOCK_LIST_ITEM)).toEqual({
-      businessDivision: 'LIVING_SOLUTION',
-      title: BLOCK_LIST_ITEM.title,
-      score: 82,
-      hashtags: ['UV살균', '소형 송풍 모듈'],
-      date: '2026-09-14',
-    });
   });
 });
 
@@ -202,30 +194,41 @@ describe('excludeDeletedComments', () => {
   });
 });
 
-describe('filterBlockListItems', () => {
-  it('categoryId가 null이면 사업부 필터를 걸지 않는다', () => {
-    expect(filterBlockListItems([BLOCK_LIST_ITEM], null)).toEqual([
-      BLOCK_LIST_ITEM,
-    ]);
+describe('filterBlocksByMegatrend', () => {
+  it('megaTrends에 같은 이름이 있는 블록만 남긴다', () => {
+    const other = { ...BLOCK_ITEM, id: 102, megaTrends: [] };
+
+    expect(
+      filterBlocksByMegatrend([BLOCK_ITEM, other], '스마트홈·자동화')
+    ).toEqual([BLOCK_ITEM]);
   });
 
-  it('businessDivision이 categoryId와 일치하면 남긴다', () => {
-    expect(filterBlockListItems([BLOCK_LIST_ITEM], 'LIVING_SOLUTION')).toEqual([
-      BLOCK_LIST_ITEM,
-    ]);
+  it('일치하는 이름이 없으면 빈 배열이다', () => {
+    expect(filterBlocksByMegatrend([BLOCK_ITEM], '펫')).toEqual([]);
+  });
+});
+
+describe('resolveMegatrendView', () => {
+  const megatrends = [{ id: 7, name: '스마트홈·자동화' }];
+
+  it('선택한 메가트렌드의 이름을 라벨로, 해당 블록만 seeds로 만든다', () => {
+    const view = resolveMegatrendView('7', megatrends, [BLOCK_ITEM]);
+
+    expect(view).toMatchObject({ id: 'mt-7', label: '스마트홈·자동화' });
+    expect(view?.seeds.map((seed) => seed.id)).toEqual([101]);
   });
 
-  it('categoryId가 일치하지 않으면 걸러진다', () => {
-    expect(filterBlockListItems([BLOCK_LIST_ITEM], 'KITCHEN_SOLUTION')).toEqual(
-      []
-    );
+  it('선택이 없거나 목록·블록이 아직 없으면 null이다', () => {
+    expect(resolveMegatrendView(undefined, megatrends, [])).toBeNull();
+    expect(resolveMegatrendView('7', undefined, [BLOCK_ITEM])).toBeNull();
+    expect(resolveMegatrendView('7', megatrends, undefined)).toBeNull();
   });
 });
 
 describe('toSelectedBlockItem', () => {
-  it('blockId를 id(문자열)로, title/keywords/overallScore/businessDivision을 title/hashtags/score/businessDivision으로 매핑한다', () => {
+  it('blockId를 id로, title/keywords/overallScore/businessDivision을 title/hashtags/score/businessDivision으로 매핑한다', () => {
     expect(toSelectedBlockItem(RECENT_VIEW)).toEqual({
-      id: '301',
+      id: 301,
       title: RECENT_VIEW.title,
       hashtags: ['펫가전', '소형 공기청정기'],
       score: 88,
@@ -234,21 +237,13 @@ describe('toSelectedBlockItem', () => {
   });
 });
 
-const SEED: Seed = {
-  id: 'seed-1',
-  name: '반려동물 전용 소형 공기청정기',
-  score: 88,
-  product: '공기청정기',
-  businessDivision: 'LIVING_SOLUTION',
-};
-
-describe('toSelectedBlockItemFromSeed', () => {
-  it('id/name/score/businessDivision을 id/title/score/businessDivision으로 매핑하고 hashtags는 빈 배열이다', () => {
-    expect(toSelectedBlockItemFromSeed(SEED)).toEqual({
-      id: 'seed-1',
-      title: SEED.name,
-      hashtags: [],
-      score: 88,
+describe('toSelectedBlockItemFromBlock', () => {
+  it('id/title/keywords/overallScore/businessDivision을 id/title/hashtags/score/businessDivision으로 매핑한다', () => {
+    expect(toSelectedBlockItemFromBlock(BLOCK_ITEM)).toEqual({
+      id: 101,
+      title: BLOCK_ITEM.title,
+      hashtags: ['UV살균', '소형 송풍 모듈'],
+      score: 82,
       businessDivision: 'LIVING_SOLUTION',
     });
   });
@@ -549,5 +544,17 @@ describe('toInformationRightSidebarProps', () => {
         market: 0,
       });
     });
+  });
+});
+
+describe('getBlockProductLabel', () => {
+  it('keywords[1]을 제품명 라벨로 반환한다', () => {
+    expect(getBlockProductLabel(BLOCK_ITEM)).toBe('소형 송풍 모듈');
+  });
+
+  it('keywords가 하나뿐이면 undefined를 반환한다', () => {
+    expect(
+      getBlockProductLabel({ ...BLOCK_ITEM, keywords: ['not_comparable'] })
+    ).toBeUndefined();
   });
 });

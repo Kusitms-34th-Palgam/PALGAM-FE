@@ -5,6 +5,7 @@ import type {
   CreateCommentResponse,
   DeleteCommentResponse,
 } from '@/types/comments/comments';
+import type { BlockListItem, BlockListResponse } from '@/types/blocks/blocks';
 import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { MegatrendListResponse } from '@/types/megatrend/megatrend';
@@ -16,6 +17,91 @@ const TEST_PASSWORD = 'palgam1234!';
 function delaySeconds(seconds: number) {
   return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 }
+
+export const MOCK_BLOCK_LIST_ITEMS: BlockListItem[] = [
+  {
+    id: 45,
+    title: 'Breville Oracle 커피 자동화',
+    summary:
+      '검증된 인용으로 Pain, Product, Technology 축을 판정한 발굴 후보다. 조사 우선순위 54.76 (측정 가중치 0.70). 완결된 사업성 점수가 아니다.',
+    businessDivision: 'KITCHEN_SOLUTION',
+    megaTrends: [{ code: 'PREMIUM_CARE', name: '프리미엄 케어' }],
+    relationType: null,
+    keywords: ['coffee', '전자동', '자동추출'],
+    overallScore: 54.76,
+    coverage: 0.7,
+    scoreStatus: 'PARTIAL',
+    bookmarked: true,
+    commentCount: 0,
+    analyzedAt: '2026-09-15T14:54:39.358296Z',
+  },
+  {
+    id: 41,
+    title: 'Veilexor 양동이 세탁 장치',
+    summary:
+      '검증된 인용으로 Pain, Product 축을 판정한 발굴 후보다. 조사 우선순위 50.00 (측정 가중치 0.55). 완결된 사업성 점수가 아니다.',
+    businessDivision: 'LIVING_SOLUTION',
+    megaTrends: [
+      { code: 'SMALL_SPACE', name: '소형 주거·공간 효율' },
+      { code: 'SINGLE_PERSON', name: '1인 가구' },
+    ],
+    relationType: null,
+    keywords: ['laundry', '휴대용세탁', '양동이세탁', '여행용세탁'],
+    overallScore: 50,
+    coverage: 0.55,
+    scoreStatus: 'PARTIAL',
+    bookmarked: false,
+    commentCount: 1,
+    analyzedAt: '2026-09-15T14:54:39.358296Z',
+  },
+  {
+    id: 42,
+    title: 'Neakasa 흡입 스티머',
+    summary:
+      '검증된 인용으로 Pain, Product, Technology 축을 판정한 발굴 후보다. 조사 우선순위 42.86 (측정 가중치 0.70). 완결된 사업성 점수가 아니다.',
+    businessDivision: 'LIVING_SOLUTION',
+    megaTrends: [{ code: 'PREMIUM_CARE', name: '프리미엄 케어' }],
+    relationType: null,
+    keywords: ['garment_care', '흡입스티머', '진공스티머', '석션스티머'],
+    overallScore: 42.86,
+    coverage: 0.7,
+    scoreStatus: 'PARTIAL',
+    bookmarked: false,
+    commentCount: 7,
+    analyzedAt: '2026-09-15T14:54:39.358296Z',
+  },
+  {
+    id: 35,
+    title: 'Roborock Saros Z70 기계팔 청소기',
+    summary:
+      '검증된 인용으로 Pain, Product, Technology 축을 판정한 발굴 후보다. 조사 우선순위 35.71 (측정 가중치 0.70). 완결된 사업성 점수가 아니다.',
+    businessDivision: 'LIVING_SOLUTION',
+    megaTrends: [{ code: 'SMART_HOME', name: '스마트홈·자동화' }],
+    relationType: null,
+    keywords: ['robot_vacuum', '로봇팔', '기계팔', '로봇암'],
+    overallScore: 35.71,
+    coverage: 0.7,
+    scoreStatus: 'PARTIAL',
+    bookmarked: false,
+    commentCount: 0,
+    analyzedAt: '2026-09-15T14:54:39.358296Z',
+  },
+  {
+    id: 49,
+    title: 'Inciardi 소액 아트 자판기',
+    summary: '검증된 축 점수는 아직 없으며, 발굴 후보로만 보존한다.',
+    businessDivision: 'LIVING_SOLUTION',
+    megaTrends: [],
+    relationType: null,
+    keywords: ['not_comparable'],
+    overallScore: null,
+    coverage: null,
+    scoreStatus: 'PENDING',
+    bookmarked: false,
+    commentCount: 0,
+    analyzedAt: '2026-09-15T14:54:39.358296Z',
+  },
+];
 
 export const MOCK_USER: User = {
   id: 1,
@@ -355,6 +441,20 @@ export const handlers: HttpHandler[] = [
       data: { businessDivision: body.businessDivision },
     });
   }),
+
+  http.get('*/blocks', () =>
+    HttpResponse.json<BlockListResponse>({
+      success: true,
+      data: {
+        items: MOCK_BLOCK_LIST_ITEMS,
+        totalCount: 5,
+        page: 0,
+        size: 20,
+        assessmentNotice:
+          '현재 점수는 일부 축만 측정한 조사 우선순위입니다. 완결된 사업성 점수가 아닙니다.',
+      },
+    })
+  ),
 
   http.get('*/megatrend', () =>
     HttpResponse.json<MegatrendListResponse>({
