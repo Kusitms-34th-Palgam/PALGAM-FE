@@ -333,6 +333,8 @@ export function SeedPoolPage() {
     (safePage - 1) * LIST_PAGE_SIZE,
     safePage * LIST_PAGE_SIZE
   );
+  // 응답이 오기 전(로딩)에는 빈 화면 문구를 띄우지 않는다
+  const isListEmpty = blockData != null && pagedListItems.length === 0;
   // 선택한 블록이 필터로 숨겨지거나 리스트에서 현재 페이지 밖이면
   // 안 보이는 블록의 상세 패널이 계속 떠 있지 않게 선택을 해제한다
   if (
@@ -437,6 +439,7 @@ export function SeedPoolPage() {
                   }}
                   className={cn(
                     'h-full overflow-y-auto pt-6 pb-20.75',
+                    isListEmpty && 'flex items-center justify-center',
                     selectedBlockId != null ||
                       isCommentPanelOpen ||
                       isBookmarkPanelOpen ||
@@ -445,6 +448,11 @@ export function SeedPoolPage() {
                       : 'px-40'
                   )}
                 >
+                  {isListEmpty && (
+                    <p className="text-body-4 text-foreground-tetiary">
+                      조회된 데이터가 없습니다.
+                    </p>
+                  )}
                   {pagedListItems.map((item) => (
                     <ComponentList
                       key={item.id}

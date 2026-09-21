@@ -497,6 +497,25 @@ describe('SeedPoolPage', () => {
     expect(screen.queryByRole('button', { name: '2' })).not.toBeInTheDocument();
   });
 
+  it('리스트 뷰에서 조회된 블록이 없으면 안내 문구를 보여준다', async () => {
+    // 기본 응답에는 빌트인/쿠킹사업부 블록이 없다
+    renderSeedPoolPage('/seed-pool?view=list&cat=BUILTIN_COOKING');
+
+    expect(
+      await screen.findByText('조회된 데이터가 없습니다.')
+    ).toBeInTheDocument();
+  });
+
+  it('리스트 뷰에서 블록이 있으면 안내 문구를 보여주지 않는다', async () => {
+    renderSeedPoolPage('/seed-pool?view=list');
+
+    await screen.findByText(LIVING_BLOCK.title);
+
+    expect(
+      screen.queryByText('조회된 데이터가 없습니다.')
+    ).not.toBeInTheDocument();
+  });
+
   it('리스트 뷰에서 항목을 클릭하면 상세 패널이 열린다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
