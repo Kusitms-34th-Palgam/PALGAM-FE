@@ -9,7 +9,7 @@ export type EvidenceCardItem = {
   /** 화면 표기 (예: "2026.09.19") */
   date: string | null;
   url: string | null;
-  /** 백엔드 필드 확정 전이라 없으면 출처 종류 라벨을 숨긴다 */
+  /** 없으면 출처 종류 라벨을 숨긴다 (출처 미상이거나 라벨이 없는 그룹) */
   sourceType?: EvidenceSourceType;
 };
 

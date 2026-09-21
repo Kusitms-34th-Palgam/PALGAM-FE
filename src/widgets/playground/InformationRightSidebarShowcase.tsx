@@ -70,7 +70,13 @@ const CUSTOMER_OPPORTUNITY_DETAIL = {
     url: `https://example.com/evidence/${n}`,
     sourceType: 'community' as const,
   })),
-  sourceCounts: { community: 8, review: 5, article: 1 },
+  sourceCounts: {
+    community: 8,
+    review: 5,
+    article: 1,
+    technical: 0,
+    market: 0,
+  },
 };
 const LG_OPPORTUNITY = {
   score: 58.88,

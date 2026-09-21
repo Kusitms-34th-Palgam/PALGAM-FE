@@ -35,8 +35,39 @@ export type BlockOverall = {
 export type CustomerEvidence = {
   score: number | null;
   axes: CustomerEvidenceAxis[];
+  // 수집 채널(naver_blog 등). sourceCounts와 다른 개념이라 서로 대체하지 않는다
   channels: string[];
+  // 항상 5개 그룹을 모두 포함하며 0건도 count: 0으로 내려온다
+  sourceCounts: CustomerEvidenceSourceCount[];
+  // sourceCounts[].count의 합계
+  totalEvidenceCount: number;
   evidence: CustomerEvidenceItem[];
+};
+
+export type CustomerEvidenceDisplayGroup =
+  'COMMUNITY' | 'USER_REVIEW' | 'PRODUCT_ARTICLE' | 'TECHNICAL' | 'MARKET';
+
+export type CustomerEvidenceSourceType =
+  | 'COMMUNITY_POST'
+  | 'QA_POST'
+  | 'BLOG_POST'
+  | 'BLOG_REVIEW'
+  | 'MARKETPLACE_REVIEW'
+  | 'VIDEO_REVIEW'
+  | 'NEWS_ARTICLE'
+  | 'OFFICIAL_PRODUCT'
+  | 'RESEARCH_PAPER'
+  | 'CODE_REPOSITORY'
+  | 'PATENT'
+  | 'MARKET_REPORT';
+
+export type CustomerEvidenceSourceCount = {
+  displayGroup: CustomerEvidenceDisplayGroup;
+  // 커뮤니티, 사용 후기, 제품 기사, 기술 근거, 시장 자료
+  label: string;
+  // 중복 제거 후 THIRD_PARTY 근거 수
+  count: number;
+  sourceTypes: { sourceType: CustomerEvidenceSourceType; count: number }[];
 };
 
 export type CustomerEvidenceAxis = {
@@ -53,6 +84,9 @@ export type CustomerEvidenceItem = {
   date: string | null;
   summary: string | null;
   url: string | null;
+  // legacy 스냅샷은 둘 다 null. displayGroup은 서버가 sourceType에서 매핑한다
+  sourceType: CustomerEvidenceSourceType | null;
+  displayGroup: CustomerEvidenceDisplayGroup | null;
 };
 
 export type BlockMarket = {

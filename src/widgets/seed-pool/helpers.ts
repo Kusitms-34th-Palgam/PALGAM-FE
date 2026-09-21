@@ -2,6 +2,7 @@ import {
   SEED_POOL_CATEGORIES,
   type SeedPoolCategory,
 } from '@/constants/seedPoolCategories';
+import type { EvidenceSourceType } from '@/constants/evidenceSourceType';
 import { LG_CONNECTION_TYPE_TO_LABEL } from '@/constants/seedLgConnectionType';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type { Seed } from '@/types/seed-pool/seed';
@@ -9,6 +10,7 @@ import type {
   BlockDetailWithComments,
   CustomerEvidence,
   CustomerEvidenceAxis,
+  CustomerEvidenceDisplayGroup,
   MarketSize,
 } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
@@ -77,11 +79,25 @@ const CUSTOMER_EVIDENCE_AXIS_LABELS: [CustomerEvidenceAxis['name'], string][] =
     ['COMMITMENT', '구매 · 사용 행동'],
   ];
 
-// 고객 기회 상세 화면 props. 출처 종류별 건수·근거의 출처 종류는 응답에 필드가 없어 채우지 않는다
-// (백엔드 확정 후 sourceCounts / evidence[].sourceType 매핑 추가).
+const DISPLAY_GROUP_TO_SOURCE_TYPE: Record<
+  CustomerEvidenceDisplayGroup,
+  EvidenceSourceType
+> = {
+  COMMUNITY: 'community',
+  USER_REVIEW: 'review',
+  PRODUCT_ARTICLE: 'article',
+  TECHNICAL: 'technical',
+  MARKET: 'market',
+};
+
+// 고객 기회 상세 화면 props
 function toCustomerOpportunityDetail(
   customerEvidence: CustomerEvidence
 ): CustomerOpportunityDetail {
+  const countOf = (group: CustomerEvidenceDisplayGroup) =>
+    customerEvidence.sourceCounts.find((item) => item.displayGroup === group)
+      ?.count ?? 0;
+
   return {
     axes: CUSTOMER_EVIDENCE_AXIS_LABELS.flatMap(([name, label]) => {
       const axis = customerEvidence.axes.find((item) => item.name === name);
@@ -90,12 +106,22 @@ function toCustomerOpportunityDetail(
         : [];
     }),
     evidence: customerEvidence.evidence.map(
-      ({ title, summary, date, url }) => ({
+      ({ title, summary, date, url, displayGroup }) => ({
         text: summary ?? title,
         date: date?.replaceAll('-', '.') ?? null,
         url,
+        sourceType: displayGroup
+          ? DISPLAY_GROUP_TO_SOURCE_TYPE[displayGroup]
+          : undefined,
       })
     ),
+    sourceCounts: {
+      community: countOf('COMMUNITY'),
+      review: countOf('USER_REVIEW'),
+      article: countOf('PRODUCT_ARTICLE'),
+      technical: countOf('TECHNICAL'),
+      market: countOf('MARKET'),
+    },
   };
 }
 

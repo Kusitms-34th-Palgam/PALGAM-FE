@@ -49,6 +49,54 @@ export const SEED_POOL_MOCK_BLOCK_DETAIL: BlockDetailWithComments = {
       },
     ],
     channels: ['naver_blog', 'youtube'],
+    sourceCounts: [
+      {
+        displayGroup: 'COMMUNITY',
+        label: '커뮤니티',
+        count: 8,
+        sourceTypes: [
+          { sourceType: 'COMMUNITY_POST', count: 5 },
+          { sourceType: 'QA_POST', count: 1 },
+          { sourceType: 'BLOG_POST', count: 2 },
+        ],
+      },
+      {
+        displayGroup: 'USER_REVIEW',
+        label: '사용 후기',
+        count: 5,
+        sourceTypes: [
+          { sourceType: 'BLOG_REVIEW', count: 3 },
+          { sourceType: 'MARKETPLACE_REVIEW', count: 1 },
+          { sourceType: 'VIDEO_REVIEW', count: 1 },
+        ],
+      },
+      {
+        displayGroup: 'PRODUCT_ARTICLE',
+        label: '제품 기사',
+        count: 1,
+        sourceTypes: [
+          { sourceType: 'NEWS_ARTICLE', count: 1 },
+          { sourceType: 'OFFICIAL_PRODUCT', count: 0 },
+        ],
+      },
+      {
+        displayGroup: 'TECHNICAL',
+        label: '기술 근거',
+        count: 0,
+        sourceTypes: [
+          { sourceType: 'RESEARCH_PAPER', count: 0 },
+          { sourceType: 'CODE_REPOSITORY', count: 0 },
+          { sourceType: 'PATENT', count: 0 },
+        ],
+      },
+      {
+        displayGroup: 'MARKET',
+        label: '시장 자료',
+        count: 0,
+        sourceTypes: [{ sourceType: 'MARKET_REPORT', count: 0 }],
+      },
+    ],
+    totalEvidenceCount: 3,
     evidence: [
       {
         title: 'Roborock 신제품 실사용 리뷰: 로봇팔이 실제로 해주는 일',
@@ -56,6 +104,26 @@ export const SEED_POOL_MOCK_BLOCK_DETAIL: BlockDetailWithComments = {
         summary:
           '바닥의 양말과 전선을 스스로 치우며 청소하는 기능에 대해 긍정적인 평가 확인',
         url: 'https://example.com/evidence/1',
+        sourceType: 'VIDEO_REVIEW',
+        displayGroup: 'USER_REVIEW',
+      },
+      {
+        title: '로봇청소기 로봇팔, 실제로 쓸만한가요?',
+        date: '2026-09-03',
+        summary:
+          '문턱 앞에서 멈추던 기존 로봇청소기와 달리 로봇팔로 장애물을 치우고 넘어간다는 사용 경험 공유',
+        url: 'https://example.com/evidence/2',
+        sourceType: 'COMMUNITY_POST',
+        displayGroup: 'COMMUNITY',
+      },
+      {
+        title: 'Roborock, 로봇팔 탑재 로봇청소기 Saros Z70 국내 출시',
+        date: '2026-09-05',
+        summary:
+          '5축 로봇팔로 최대 300g 물체를 집어 옮기는 기능을 앞세운 신제품이 국내 시장에 출시',
+        url: 'https://example.com/evidence/3',
+        sourceType: 'NEWS_ARTICLE',
+        displayGroup: 'PRODUCT_ARTICLE',
       },
     ],
   },

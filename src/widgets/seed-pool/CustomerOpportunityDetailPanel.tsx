@@ -20,7 +20,7 @@ import {
 export type CustomerOpportunityDetail = {
   axes: AxisEvaluation[];
   evidence: EvidenceCardItem[];
-  /** 출처 종류별 건수. 백엔드 필드 확정 전이라 없으면 칩 행을 숨긴다 */
+  /** 출처 종류별 건수. 없으면 칩 행을 숨긴다 */
   sourceCounts?: Record<EvidenceSourceType, number>;
 };
 
@@ -68,13 +68,13 @@ export function CustomerOpportunityDetailPanel({
           </div>
           {sourceCounts && (
             <div className="flex w-full flex-col gap-3">
-              <div className="flex w-full items-center gap-3">
+              <div className="flex w-full snap-x snap-mandatory scrollbar-none gap-3 overflow-x-auto">
                 {EVIDENCE_SOURCE_TYPES.map((type) => {
                   const { label, Icon } = EVIDENCE_SOURCE_TYPE_META[type];
                   return (
                     <div
                       key={type}
-                      className="bg-background-secondary flex min-w-0 flex-1 items-center justify-between rounded px-3 py-2 text-[13px]"
+                      className="bg-background-secondary flex w-36 shrink-0 snap-start items-center justify-between rounded px-3 py-2 text-[13px]"
                     >
                       <span className="text-foreground-secondary leading-xl flex items-center gap-1">
                         <Icon aria-hidden="true" className="size-4" />

@@ -17,7 +17,13 @@ const detail: CustomerOpportunityDetail = {
     { text: '젖은 운동화 근거', date: '2026.09.19', url: null },
     { text: '흡착 스티머 근거', date: '2026.09.18', url: null },
   ],
-  sourceCounts: { community: 8, review: 5, article: 1 },
+  sourceCounts: {
+    community: 8,
+    review: 5,
+    article: 1,
+    technical: 2,
+    market: 0,
+  },
 };
 
 const defaultProps = {
@@ -89,9 +95,25 @@ describe('CustomerOpportunityDetailPanel', () => {
     expect(screen.getByText('5건')).toBeInTheDocument();
     expect(screen.getByText('제품 기사')).toBeInTheDocument();
     expect(screen.getByText('1건')).toBeInTheDocument();
+    expect(screen.getByText('기술 근거')).toBeInTheDocument();
+    expect(screen.getByText('2건')).toBeInTheDocument();
+    expect(screen.getByText('시장 자료')).toBeInTheDocument();
+    expect(screen.getByText('0건')).toBeInTheDocument();
     expect(
       screen.getByText('같은 출처의 재게시물은 한 건으로 계산')
     ).toBeInTheDocument();
+  });
+
+  it('칩은 한 줄 가로 스크롤·snap 컨테이너이고 칩은 줄어들지 않는 고정 폭이다', () => {
+    render(<CustomerOpportunityDetailPanel {...defaultProps} />);
+
+    const chip = screen.getByText('커뮤니티').parentElement as HTMLElement;
+    expect(chip.parentElement).toHaveClass(
+      'overflow-x-auto',
+      'snap-x',
+      'snap-mandatory'
+    );
+    expect(chip).toHaveClass('w-36', 'shrink-0', 'snap-start');
   });
 
   it('sourceCounts가 없으면 칩과 안내 문구를 숨긴다', () => {

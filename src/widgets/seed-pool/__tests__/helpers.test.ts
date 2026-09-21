@@ -407,14 +407,58 @@ describe('toInformationRightSidebarProps', () => {
             summary: '요약 A',
             date: '2026-09-01',
             url: 'https://example.com/a',
+            sourceType: 'BLOG_REVIEW',
+            displayGroup: 'USER_REVIEW',
           },
-          { title: '제목 B', summary: null, date: null, url: null },
+          {
+            title: '제목 B',
+            summary: null,
+            date: null,
+            url: null,
+            sourceType: null,
+            displayGroup: null,
+          },
         ],
       });
 
       expect(detail?.evidence).toEqual([
-        { text: '요약 A', date: '2026.09.01', url: 'https://example.com/a' },
-        { text: '제목 B', date: null, url: null },
+        {
+          text: '요약 A',
+          date: '2026.09.01',
+          url: 'https://example.com/a',
+          sourceType: 'review',
+        },
+        { text: '제목 B', date: null, url: null, sourceType: undefined },
+      ]);
+    });
+
+    it('근거의 displayGroup을 칩 종류로 매핑하고, null(legacy)이면 비운다', () => {
+      const item = {
+        title: '제목',
+        summary: null,
+        date: null,
+        url: null,
+        sourceType: null,
+      } as const;
+      const detail = toDetail({
+        ...customerEvidence,
+        evidence: [
+          { ...item, displayGroup: 'COMMUNITY' },
+          { ...item, displayGroup: 'USER_REVIEW' },
+          { ...item, displayGroup: 'PRODUCT_ARTICLE' },
+          { ...item, displayGroup: 'TECHNICAL' },
+          { ...item, displayGroup: 'MARKET' },
+          { ...item, displayGroup: null },
+        ],
+      });
+
+      expect(detail?.evidence.map((e) => e.sourceType)).toEqual([
+        'community',
+        'review',
+        'article',
+        'technical',
+        'market',
+        undefined,
       ]);
     });
 
@@ -427,14 +471,36 @@ describe('toInformationRightSidebarProps', () => {
       expect(props.customerOpportunityDetail).toBeUndefined();
     });
 
-    it('출처 종류별 건수와 근거의 출처 종류는 응답 필드가 없어 채우지 않는다', () => {
+    it('출처 종류별 건수는 sourceCounts의 그룹별 count를 쓴다', () => {
       const detail = toInformationRightSidebarProps(
         SEED_POOL_MOCK_BLOCK_DETAIL,
         false
       ).customerOpportunityDetail;
 
-      expect(detail).not.toHaveProperty('sourceCounts');
-      expect(detail?.evidence[0]).not.toHaveProperty('sourceType');
+      expect(detail?.sourceCounts).toEqual({
+        community: 8,
+        review: 5,
+        article: 1,
+        technical: 0,
+        market: 0,
+      });
+    });
+
+    it('sourceCounts에 없는 그룹은 0건으로 둔다', () => {
+      const detail = toDetail({
+        ...customerEvidence,
+        sourceCounts: customerEvidence.sourceCounts.filter(
+          (group) => group.displayGroup !== 'USER_REVIEW'
+        ),
+      });
+
+      expect(detail?.sourceCounts).toEqual({
+        community: 8,
+        review: 0,
+        article: 1,
+        technical: 0,
+        market: 0,
+      });
     });
   });
 });
