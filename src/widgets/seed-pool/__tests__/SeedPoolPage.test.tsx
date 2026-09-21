@@ -491,6 +491,21 @@ describe('SeedPoolPage', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('리스트 뷰에서 코멘트 패널이 열려있을 때 빈 영역을 클릭하면 닫힌다', async () => {
+    const user = userEvent.setup();
+    const { container } = renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText('코멘트'));
+    expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
+
+    await user.click(container.querySelector('.overflow-y-auto.pt-15\\.25')!);
+
+    expect(
+      screen.queryByText('빈 화면을 누르면 닫힙니다')
+    ).not.toBeInTheDocument();
+  });
+
   it('리스트 상세 패널이 열려있을 때 트렌드 맵으로 전환하면 닫힌다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();

@@ -71,14 +71,12 @@ describe('CommentCardRightSidebar', () => {
     expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
   });
 
-  it('viewType="list"이면 하단 안내 문구가 렌더되지 않는다', () => {
+  it('viewType="list"여도 하단 안내 문구가 렌더된다', () => {
     render(
       <CommentCardRightSidebar viewType="list" comments={defaultComments} />
     );
 
-    expect(
-      screen.queryByText('빈 화면을 누르면 닫힙니다')
-    ).not.toBeInTheDocument();
+    expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
   });
 
   it('className prop 전달 시 커스텀 클래스가 기본 클래스와 함께 병합된다', () => {
