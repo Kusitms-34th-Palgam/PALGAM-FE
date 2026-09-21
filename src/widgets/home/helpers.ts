@@ -109,11 +109,11 @@ export function toCategoryHeatmapProps(
 }
 
 export function toScoreDistributionCounts(
-  scoreDistribution: { level: number; count: number }[]
+  scoreDistribution: { tier: number; count: number }[]
 ): [number, number, number, number, number] {
   const counts: [number, number, number, number, number] = [0, 0, 0, 0, 0];
-  scoreDistribution.forEach(({ level, count }) => {
-    counts[level - 1] = count;
+  scoreDistribution.forEach(({ tier, count }) => {
+    counts[tier - 1] = count;
   });
   return counts;
 }

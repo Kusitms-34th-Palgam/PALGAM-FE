@@ -63,16 +63,16 @@ export function HomePage() {
               description: data?.weeklyTrendSummary ?? '',
             }}
             newSignalProps={toMetricCardProps(
-              data?.newSignalCount ?? 0,
-              data?.newSignalWeekOverWeekChange ?? 0
+              data?.newSignalCount.count ?? 0,
+              data?.newSignalCount.weekOverWeekChange ?? 0
             )}
             risingSignalProps={toMetricCardProps(
-              data?.risingSignalCount ?? 0,
-              data?.risingSignalWeekOverWeekChange ?? 0
+              data?.risingSignalCount.count ?? 0,
+              data?.risingSignalCount.weekOverWeekChange ?? 0
             )}
             highScoreSignalProps={toMetricCardProps(
-              data?.highScoreSignalCount ?? 0,
-              data?.highScoreSignalWeekOverWeekChange ?? 0
+              data?.highScoreSignalCount.count ?? 0,
+              data?.highScoreSignalCount.weekOverWeekChange ?? 0
             )}
             trendScoreDistributionProps={{
               counts: toScoreDistributionCounts(data?.scoreDistribution ?? []),
