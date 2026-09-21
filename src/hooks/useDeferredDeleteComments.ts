@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDeleteComment } from '@/hooks/mutations/comment/useDeleteComment';
 
-// 삭제를 화면에서만 먼저 숨겨 두었다가, 코멘트 UI가 닫히거나 페이지를 떠날 때 병렬로 서버에 보낸다.
+// 삭제를 화면에서만 먼저 숨겨 두었다가, 코멘트 UI가 닫히거나 컴포넌트가 언마운트(SPA 내 페이지 이동)될 때 병렬로 서버에 보낸다.
+// 한계: 탭 닫기·새로고침에서는 언마운트 cleanup이 실행되지 않아 아직 보내지 않은 삭제는 유실되고 코멘트가 되살아난다.
 export const useDeferredDeleteComments = (isOpen: boolean) => {
   const queryClient = useQueryClient();
   const { mutateAsync } = useDeleteComment();

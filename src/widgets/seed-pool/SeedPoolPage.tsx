@@ -108,10 +108,17 @@ export function SeedPoolPage() {
     () => excludeDeletedComments(commentData, deletedCommentIds),
     [commentData, deletedCommentIds]
   );
-  const { mutate: createComment } = useCreateComment();
+  const { mutate: createComment, isPending: isCommentSubmitting } =
+    useCreateComment();
   const handleCommentSubmit = (content: string, onSuccess: () => void) => {
-    if (selectedBlockId == null || !content.trim()) return;
-    createComment({ blockId: selectedBlockId, content }, { onSuccess });
+    // 응답 전 Enter 연타·버튼 재클릭으로 같은 코멘트가 중복 등록되지 않게 한다
+    if (selectedBlockId == null || isCommentSubmitting) return;
+    const trimmed = content.trim();
+    if (!trimmed) return;
+    createComment(
+      { blockId: selectedBlockId, content: trimmed },
+      { onSuccess }
+    );
   };
   const blockComments = useMemo(
     () => excludeDeletedComments(blockCommentData, deletedCommentIds),
