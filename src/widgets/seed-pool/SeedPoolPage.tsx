@@ -485,7 +485,6 @@ export function SeedPoolPage() {
                     view
                       ? {
                           label: view.unit.label,
-                          products: [],
                           count: view.seeds.length,
                         }
                       : undefined

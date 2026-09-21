@@ -25,7 +25,7 @@ import {
 
 export type TrendMapHandle = { resetView: () => void };
 
-type TrendMapFrame = { label: string; products: string[]; count: number };
+type TrendMapFrame = { label: string; count: number };
 
 type TrendMapProps = {
   seeds: Seed[];
@@ -79,17 +79,24 @@ export function TrendMap({
     [seeds]
   );
 
-  const padX = frame ? BUSINESS_FRAME_PAD : 0;
-  const contentWidth = seedPoolContentPx(layout.cols) + padX * 2;
-
   // 칩이 여러 줄로 늘어나면 그만큼 상단 여백을 키워 블록 위로 겹치지 않게 한다
   const chipRef = useRef<HTMLDivElement>(null);
   const [chipHeight, setChipHeight] = useState(0);
-  const productsKey = frame?.products.join('|') ?? '';
+  const [chipWidth, setChipWidth] = useState(0);
+
+  const padX = frame ? BUSINESS_FRAME_PAD : 0;
+  // 블록이 적어 프레임이 칩보다 좁아지면 칩이 프레임 밖으로 넘치므로 칩 폭에 맞춰 늘린다
+  const contentWidth = Math.max(
+    seedPoolContentPx(layout.cols) + padX * 2,
+    frame ? chipWidth + BUSINESS_FRAME_PAD * 2 : 0
+  );
+
   useLayoutEffect(() => {
     const h = chipRef.current?.offsetHeight ?? 0;
+    const w = chipRef.current?.offsetWidth ?? 0;
     setChipHeight((prev) => (prev === h ? prev : h));
-  }, [frame?.label, frame?.count, productsKey, contentWidth]);
+    setChipWidth((prev) => (prev === w ? prev : w));
+  }, [frame?.label, frame?.count, contentWidth]);
 
   const padTop = frame
     ? Math.max(BUSINESS_FRAME_PAD_TOP, BUSINESS_FRAME_PAD * 2 + chipHeight)
@@ -133,7 +140,6 @@ export function TrendMap({
             <BusinessFrame
               chipRef={chipRef}
               label={frame.label}
-              products={frame.products}
               count={frame.count}
               width={contentWidth}
               height={contentHeight}

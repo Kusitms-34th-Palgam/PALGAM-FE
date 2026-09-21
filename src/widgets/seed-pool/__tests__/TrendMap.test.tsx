@@ -71,7 +71,7 @@ describe('TrendMap', () => {
       <TrendMap
         layoutMode="business"
         seeds={[makeSeed({ id: 'a' }), makeSeed({ id: 'b' })]}
-        frame={{ label: '키친솔루션사업부', products: [], count: 2 }}
+        frame={{ label: '키친솔루션사업부', count: 2 }}
       />
     );
 
