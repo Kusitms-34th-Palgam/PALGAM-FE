@@ -171,7 +171,7 @@ export function InformationRightSidebar({
                 onSubmit={() =>
                   onCommentSubmit?.(commentValue, () => setCommentValue(''))
                 }
-                className="absolute top-1/2 -left-96.5 z-10 max-h-[737px] -translate-y-11"
+                className="absolute top-1/2 -left-96.5 z-10 max-h-[min(737px,calc(100vh-365px))] -translate-y-11"
               />
             )}
           </div>
