@@ -16,11 +16,11 @@ describe('seedPoolSearchSchema', () => {
     expect(seedPoolSearchSchema.parse({ cat: 123 }).cat).toBeUndefined();
   });
 
-  it('mt는 문자열이면 그대로 파싱되고, 문자열이 아니면 undefined로 fallback된다', () => {
+  it('mt는 문자열이면 그대로 파싱되고, 숫자(BIGINT id)는 문자열로 변환되며, 없으면 undefined다', () => {
     expect(seedPoolSearchSchema.parse({ mt: 'megatrend-1' }).mt).toBe(
       'megatrend-1'
     );
-    expect(seedPoolSearchSchema.parse({ mt: 1 }).mt).toBeUndefined();
+    expect(seedPoolSearchSchema.parse({ mt: 1 }).mt).toBe('1');
     expect(seedPoolSearchSchema.parse({}).mt).toBeUndefined();
   });
 
@@ -66,6 +66,13 @@ describe('seedPoolSearchSchema', () => {
     });
     expect(outside.tab).toBeUndefined();
     expect(outside.map).toBeUndefined();
+  });
+
+  it('map이 숫자로 들어와도 문자열로 변환해 유지한다', () => {
+    expect(
+      seedPoolSearchSchema.parse({ view: 'positioning', tab: 'saved', map: 7 })
+        .map
+    ).toBe('7');
   });
 
   it('map은 tab=saved일 때만 유지되고, 유효하지 않은 tab은 undefined로 fallback된다', () => {

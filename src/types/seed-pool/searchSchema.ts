@@ -19,10 +19,10 @@ export const seedPoolSearchSchema = z
       )
       .optional()
       .catch(undefined),
-    mt: z.string().optional().catch(undefined),
+    mt: z.coerce.string().optional().catch(undefined),
     view: z.enum(SEED_POOL_VIEWS).optional().catch(undefined),
     tab: z.enum(['saved']).optional().catch(undefined),
-    map: z.string().optional().catch(undefined),
+    map: z.coerce.string().optional().catch(undefined),
   })
   .transform((search) => {
     const tab = search.view === 'positioning' ? search.tab : undefined;

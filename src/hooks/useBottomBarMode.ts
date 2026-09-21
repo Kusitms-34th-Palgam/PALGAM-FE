@@ -38,6 +38,8 @@ export function useBottomBarMode({
   mapText,
   onMapTextChange,
 }: UseBottomBarModeParams) {
+  // step은 의도적으로 URL에 넣지 않는 로컬 상태라, 브라우저 뒤로가기는 한 단계 전이 아니라 view 이탈로 동작한다.
+  // TODO: 맵 만드는 중 뒤로가기 시 이전 step으로 이동하도록 처리.
   const [step, setStep] = useState<PositioningStep>('selection');
   const mode: BottomBarMode = isPositioning ? step : 'view';
 
