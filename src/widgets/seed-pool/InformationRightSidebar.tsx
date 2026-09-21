@@ -45,7 +45,6 @@ type InformationRightSidebarProps = {
   variant?: InformationRightSidebarVariant;
   businessDivision: BusinessDivision;
   title: string;
-  /** 조사 우선 순위 점수. 소수로 와도 정수로 반올림해 보여준다 */
   priorityScore: number | null;
   /** 잠정평가 문구. 비교 불가일 때는 그 사유가 온다 */
   provisionalSummary: string | null;
@@ -235,7 +234,7 @@ export function InformationRightSidebar({
                 조사 우선 순위
               </p>
               <p className="text-foreground-primary leading-m font-b text-[28px]">
-                {formatScore(priorityScore, 0)}
+                {formatScore(priorityScore)}
               </p>
             </div>
             <div className="bg-border-tetiary h-11 w-px shrink-0" />

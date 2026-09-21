@@ -72,19 +72,19 @@ describe('InformationRightSidebar', () => {
     expect(screen.getByText('고객 기회')).toBeInTheDocument();
     expect(screen.getByText('LG 기회도')).toBeInTheDocument();
   });
-  it('조사 우선 순위 점수는 소수로 와도 정수로 반올림해 표시하고, null이면 "-"를 표시한다', () => {
+  it('조사 우선 순위 점수는 소수로 오면 소수 그대로 표시하고, null이면 "-"를 표시한다', () => {
     const { rerender } = render(<InformationRightSidebar {...defaultProps} />);
-    expect(screen.getByText('48점')).toBeInTheDocument();
+    expect(screen.getByText('48.29점')).toBeInTheDocument();
 
     rerender(
       <InformationRightSidebar {...defaultProps} priorityScore={70.67} />
     );
-    expect(screen.getByText('71점')).toBeInTheDocument();
+    expect(screen.getByText('70.67점')).toBeInTheDocument();
 
     rerender(
       <InformationRightSidebar {...defaultProps} priorityScore={null} />
     );
-    expect(screen.queryByText('71점')).not.toBeInTheDocument();
+    expect(screen.queryByText('70.67점')).not.toBeInTheDocument();
     expect(
       screen.getByText('조사 우선 순위').nextElementSibling
     ).toHaveTextContent('-');
