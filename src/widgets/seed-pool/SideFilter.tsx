@@ -15,8 +15,10 @@ type SideFilterProps = {
   megatrends?: Megatrend[];
   /** 메가트렌드 목록을 불러오는 중이면 목록 자리에 스켈레톤을 보여준다 */
   isLoading?: boolean;
-  /** 메가트렌드(Size=S) 항목의 뱃지 카운트. 실제 API 연동 전까지 상위 컴포넌트가 값을 채워 넣는다. */
-  counts?: Record<string, number>;
+  /** 메가트렌드 목록 조회가 실패했으면 목록 자리에 안내 문구를 보여준다 */
+  isError?: boolean;
+  /** 메가트렌드(Size=S) 항목의 뱃지 카운트. 키는 메가트렌드 id이며 상위 컴포넌트가 값을 채워 넣는다. */
+  counts?: Record<number, number>;
   /** 선택된 사업부 (URL `cat`이 source of truth). 없으면 전체 트렌드 */
   selectedCategoryId?: BusinessDivision;
   /** 사업부 선택이 바뀔 때 알림. 해제하면 undefined */
@@ -30,6 +32,7 @@ type SideFilterProps = {
 export function SideFilter({
   megatrends = [],
   isLoading = false,
+  isError = false,
   counts = {},
   selectedCategoryId,
   onCategoryChange,
@@ -112,6 +115,10 @@ export function SideFilter({
             ))
           ) : isLoading ? (
             <MegatrendListSkeleton />
+          ) : isError ? (
+            <p className="text-body-4 text-foreground-secondary m-auto text-center">
+              불러오지 못했습니다
+            </p>
           ) : (
             megatrends.map(({ id, name }) => (
               <FilterItem

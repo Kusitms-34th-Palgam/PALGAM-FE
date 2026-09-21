@@ -77,7 +77,11 @@ export function SeedPoolPage() {
     map: viewingMapId,
   } = seedPoolRoute.useSearch();
   const navigate = seedPoolRoute.useNavigate();
-  const { data: megatrends, isPending: isMegatrendsPending } = useMegatrends();
+  const {
+    data: megatrends,
+    isPending: isMegatrendsPending,
+    isError: isMegatrendsError,
+  } = useMegatrends();
   // 트렌드맵이 기본이라 view가 없으면 트렌드맵이다. 포지셔닝 맵은 트렌드맵 위에서 열린다
   const isPositioning = viewParam === 'positioning';
   const viewType: ViewType = viewParam === 'list' ? 'list' : 'trendMap';
@@ -392,6 +396,7 @@ export function SeedPoolPage() {
           <SideFilter
             megatrends={megatrends}
             isLoading={isMegatrendsPending}
+            isError={isMegatrendsError}
             selectedCategoryId={cat}
             onCategoryChange={handleCategoryChange}
             selectedMegatrendId={mt}

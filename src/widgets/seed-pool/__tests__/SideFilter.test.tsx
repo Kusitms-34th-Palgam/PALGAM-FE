@@ -210,4 +210,31 @@ describe('SideFilter', () => {
     expect(getCheckboxByLabel('메가트렌드1')).not.toBeChecked();
     expect(screen.queryByText('키친솔루션사업부')).not.toBeInTheDocument();
   });
+
+  it('isLoading이면 메가트렌드 항목 대신 스켈레톤이 보이고 실패 문구는 보이지 않는다', async () => {
+    const user = userEvent.setup();
+    render(<SideFilter megatrends={MEGATRENDS} isLoading />);
+
+    await user.click(screen.getByRole('button', { name: '메가트렌드' }));
+
+    expect(screen.queryByText('메가트렌드1')).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByText('불러오지 못했습니다')).not.toBeInTheDocument();
+  });
+
+  it('isError이면 메가트렌드 탭에 불러오지 못했다는 문구만 보인다', async () => {
+    const user = userEvent.setup();
+    render(<SideFilter isError />);
+
+    await user.click(screen.getByRole('button', { name: '메가트렌드' }));
+
+    expect(screen.getByText('불러오지 못했습니다')).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('isError여도 사업부 탭에는 실패 문구가 보이지 않는다', () => {
+    render(<SideFilter isError />);
+
+    expect(screen.queryByText('불러오지 못했습니다')).not.toBeInTheDocument();
+  });
 });

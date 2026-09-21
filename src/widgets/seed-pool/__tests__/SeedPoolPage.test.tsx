@@ -227,6 +227,18 @@ describe('SeedPoolPage', () => {
     ).toBeChecked();
   });
 
+  it('메가트렌드 목록 조회가 실패하면 메가트렌드 탭에 불러오지 못했다는 문구가 보인다', async () => {
+    server.use(
+      http.get('*/megatrend', () => new HttpResponse(null, { status: 500 }))
+    );
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '메가트렌드' }));
+
+    expect(await screen.findByText('불러오지 못했습니다')).toBeInTheDocument();
+  });
+
   it('사업부 뷰 프레임의 N개 칩은 그 사업부의 블록 수를 보여준다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
