@@ -1,3 +1,4 @@
+import CloseIcon from '@/assets/icons/CloseM.svg?react';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import { cn } from '@/utils/cn';
 import { CommentCard } from '@/widgets/seed-pool/CommentCard';
@@ -6,12 +7,14 @@ import type { CommentItem } from '@/widgets/seed-pool/ModalComment';
 type CommentCardRightSidebarProps = {
   viewType: ViewType;
   comments: CommentItem[];
+  onClose?: () => void;
   className?: string;
 };
 
 export function CommentCardRightSidebar({
   viewType,
   comments,
+  onClose,
   className,
 }: CommentCardRightSidebarProps) {
   const isTrendMap = viewType === 'trendMap';
@@ -26,10 +29,20 @@ export function CommentCardRightSidebar({
     >
       <div className="flex min-h-0 w-full flex-1 flex-col gap-3">
         <div className="flex w-full items-center justify-between px-3">
-          <p className="text-title-2 text-foreground-secondary">코멘트</p>
-          <p className="text-body-4 text-foreground-secondary-lighter">
-            {comments.length}개
-          </p>
+          <div className="flex items-center gap-1">
+            <p className="text-title-2 text-foreground-secondary">코멘트</p>
+            <p className="text-body-4 text-foreground-secondary-lighter">
+              {comments.length}개
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="닫기"
+            className="text-foreground-secondary-lighter hover:cursor-pointer"
+          >
+            <CloseIcon aria-hidden="true" className="size-5" />
+          </button>
         </div>
         <div className="flex min-h-0 w-full flex-1 flex-col gap-1 overflow-y-auto">
           {comments.map((comment) => (

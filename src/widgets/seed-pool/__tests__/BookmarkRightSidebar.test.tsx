@@ -114,4 +114,23 @@ describe('BookmarkRightSidebar', () => {
 
     expect(handleSearchChange).toHaveBeenCalledWith('a');
   });
+
+  it.each(['trendMap', 'list'] as const)(
+    '%s에서 닫기 버튼을 누르면 onClose가 호출된다',
+    async (viewType) => {
+      const user = userEvent.setup();
+      const handleClose = vi.fn();
+      render(
+        <BookmarkRightSidebar
+          viewType={viewType}
+          bookmarks={[]}
+          onClose={handleClose}
+        />
+      );
+
+      await user.click(screen.getByRole('button', { name: '닫기' }));
+
+      expect(handleClose).toHaveBeenCalledTimes(1);
+    }
+  );
 });

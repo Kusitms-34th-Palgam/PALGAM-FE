@@ -25,7 +25,7 @@ export function FilterItem({
       className={cn(
         'flex w-full items-center gap-2 rounded px-2 py-3',
         selected
-          ? 'bg-background-secondary'
+          ? 'bg-foreground-normal-reverse'
           : 'bg-background-normal hover:bg-background-secondary',
         className
       )}
@@ -58,7 +58,7 @@ export function FilterItem({
             className={cn(
               'text-caption-1 flex h-[17px] shrink-0 items-center justify-center rounded px-2',
               selected
-                ? 'bg-background-secondary-inverse text-foreground-normal-reverse'
+                ? 'bg-background-secondary text-foreground-primary'
                 : 'bg-background-tetiary text-foreground-secondary-lighter'
             )}
           >
