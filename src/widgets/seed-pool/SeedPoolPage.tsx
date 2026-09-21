@@ -521,6 +521,7 @@ export function SeedPoolPage() {
                 bookmarks={bookmarkItems}
                 searchValue={bookmarkSearchValue}
                 onSearchChange={setBookmarkSearchValue}
+                onClose={() => setIsBookmarkPanelOpen(false)}
                 className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
               />
             )}
@@ -562,6 +563,7 @@ export function SeedPoolPage() {
               bookmarks={bookmarkItems}
               searchValue={bookmarkSearchValue}
               onSearchChange={setBookmarkSearchValue}
+              onClose={() => setIsBookmarkPanelOpen(false)}
               className="shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
             />
           )}

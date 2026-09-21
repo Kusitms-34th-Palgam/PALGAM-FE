@@ -1,3 +1,4 @@
+import CloseIcon from '@/assets/icons/CloseM.svg?react';
 import { TextField } from '@/components/TextField';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import { cn } from '@/utils/cn';
@@ -13,6 +14,7 @@ type BookmarkRightSidebarProps = {
   bookmarks: BookmarkListItem[];
   searchValue?: string;
   onSearchChange?: (value: string) => void;
+  onClose?: () => void;
   className?: string;
 };
 
@@ -21,6 +23,7 @@ export function BookmarkRightSidebar({
   bookmarks,
   searchValue = '',
   onSearchChange,
+  onClose,
   className,
 }: BookmarkRightSidebarProps) {
   const isList = viewType === 'list';
@@ -40,10 +43,20 @@ export function BookmarkRightSidebar({
         )}
       >
         <div className="flex w-full items-center justify-between px-3">
-          <p className="text-title-2 text-foreground-secondary">북마크</p>
-          <p className="text-body-4 text-foreground-secondary-lighter">
-            {bookmarks.length}개
-          </p>
+          <div className="flex items-center gap-1">
+            <p className="text-title-2 text-foreground-secondary">북마크</p>
+            <p className="text-body-4 text-foreground-secondary-lighter">
+              {bookmarks.length}개
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="닫기"
+            className="text-foreground-secondary-lighter hover:cursor-pointer"
+          >
+            <CloseIcon aria-hidden="true" className="size-5" />
+          </button>
         </div>
 
         {isList && (
