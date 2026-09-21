@@ -213,7 +213,10 @@ describe('SeedPoolPage', () => {
     expect(
       await screen.findByRole('checkbox', { name: '리빙솔루션사업부' })
     ).toBeChecked();
-    expect(screen.getAllByText('리빙솔루션사업부')).toHaveLength(2);
+    // 프레임 칩은 블록 목록 응답이 온 뒤에 그려진다
+    await waitFor(() =>
+      expect(screen.getAllByText('리빙솔루션사업부')).toHaveLength(2)
+    );
   });
 
   it('cat이 유효하지 않은 값이면 전체 트렌드로 렌더된다', async () => {

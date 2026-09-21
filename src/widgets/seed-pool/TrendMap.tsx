@@ -6,6 +6,7 @@ import {
   useState,
   type Ref,
 } from 'react';
+import { Spinner } from '@/components/Spinner';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 import type { BlockListItem } from '@/types/blocks/blocks';
 import { cn } from '@/utils/cn';
@@ -29,6 +30,8 @@ type TrendMapFrame = { label: string; count: number };
 
 type TrendMapProps = {
   seeds: BlockListItem[];
+  /** true면 블록 대신 스피너를 그린다 */
+  isLoading?: boolean;
   layoutMode?: SeedPoolLayoutMode;
   /** 있으면 사업부 뷰 — 배경 프레임 + 라벨 칩을 그린다 */
   frame?: TrendMapFrame;
@@ -48,6 +51,7 @@ type TrendMapProps = {
 
 export function TrendMap({
   seeds,
+  isLoading = false,
   layoutMode = 'centered',
   frame,
   selectedSeedId,
@@ -109,6 +113,14 @@ export function TrendMap({
     wasDragging,
   } = useCanvasPanZoom(contentWidth, contentHeight);
   useImperativeHandle(ref, () => ({ resetView: reset }), [reset]);
+
+  if (isLoading) {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center">
+        <Spinner />
+      </div>
+    );
+  }
 
   return (
     <div

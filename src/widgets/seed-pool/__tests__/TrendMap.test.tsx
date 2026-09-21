@@ -28,6 +28,13 @@ describe('TrendMap', () => {
     expect(screen.getAllByRole('button')).toHaveLength(3);
   });
 
+  it('isLoading이면 블록 대신 스피너를 렌더한다', () => {
+    render(<TrendMap seeds={[makeSeed({ id: 1 })]} isLoading />);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('status', { name: '로딩 중' })).toBeInTheDocument();
+  });
+
   it('강도 높은 seed는 큰 블록으로 렌더되어 점수와 트렌드명이 함께 보인다', () => {
     render(
       <TrendMap

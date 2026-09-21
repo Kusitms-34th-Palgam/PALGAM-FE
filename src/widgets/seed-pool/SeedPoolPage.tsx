@@ -81,7 +81,9 @@ export function SeedPoolPage() {
     isPending: isMegatrendsPending,
     isError: isMegatrendsError,
   } = useMegatrends();
-  const { data: blockData } = useBlocks({ size: TREND_MAP_FETCH_SIZE });
+  const { data: blockData, isPending: isBlocksPending } = useBlocks({
+    size: TREND_MAP_FETCH_SIZE,
+  });
   const seeds = useMemo(() => blockData?.items ?? [], [blockData]);
   // 트렌드맵이 기본이라 view가 없으면 트렌드맵이다. 포지셔닝 맵은 트렌드맵 위에서 열린다
   const isPositioning = viewParam === 'positioning';
@@ -473,6 +475,7 @@ export function SeedPoolPage() {
                 <TrendMap
                   ref={mapRef}
                   seeds={activeSeeds}
+                  isLoading={isBlocksPending}
                   layoutMode={trendFrame ? 'business' : undefined}
                   frame={
                     trendFrame
