@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
 import type {
   CommentListResponse,
+  CreateCommentResponse,
   DeleteCommentResponse,
 } from '@/types/comments/comments';
 import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
@@ -381,6 +382,13 @@ export const handlers: HttpHandler[] = [
         totalCount: 2,
       },
     } satisfies CommentListResponse)
+  ),
+
+  http.post('*/comments', () =>
+    HttpResponse.json({
+      success: true,
+      data: { id: 13 },
+    } satisfies CreateCommentResponse)
   ),
 
   http.delete('*/comments/:commentId', () =>

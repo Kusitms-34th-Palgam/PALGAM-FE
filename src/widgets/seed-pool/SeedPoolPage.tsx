@@ -4,6 +4,7 @@ import { Toast } from '@/components/Toast';
 import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
+import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
@@ -107,6 +108,11 @@ export function SeedPoolPage() {
     () => excludeDeletedComments(commentData, deletedCommentIds),
     [commentData, deletedCommentIds]
   );
+  const { mutate: createComment } = useCreateComment();
+  const handleCommentSubmit = (content: string, onSuccess: () => void) => {
+    if (selectedBlockId == null || !content.trim()) return;
+    createComment({ blockId: selectedBlockId, content }, { onSuccess });
+  };
   const blockComments = useMemo(
     () => excludeDeletedComments(blockCommentData, deletedCommentIds),
     [blockCommentData, deletedCommentIds]
@@ -559,6 +565,7 @@ export function SeedPoolPage() {
                   markDeleted
                 )}
                 onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+                onCommentSubmit={handleCommentSubmit}
               />
             )}
             {viewType === 'trendMap' && isCommentPanelOpen && (
@@ -601,6 +608,7 @@ export function SeedPoolPage() {
                 markDeleted
               )}
               onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+              onCommentSubmit={handleCommentSubmit}
             />
           )}
           {viewType === 'list' && isCommentPanelOpen && (

@@ -26,3 +26,16 @@ export type CommentListResponse = {
 export type DeleteCommentResponse = {
   success: boolean;
 };
+
+// 코멘트 작성(POST /comments) 요청·응답.
+export type CreateCommentRequest = {
+  blockId: number;
+  content: string;
+};
+
+export type CreateCommentResponse = {
+  success: boolean;
+  data: {
+    id: number;
+  };
+};

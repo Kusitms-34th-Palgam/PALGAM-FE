@@ -33,6 +33,8 @@ type InformationRightSidebarProps = {
   comments: CommentItem[];
   latestComment?: LatestComment;
   onViewAllCommentsClick?: () => void;
+  /** 코멘트 전송 — 입력창은 호출 측이 성공했을 때 onSuccess를 불러야 비워진다 */
+  onCommentSubmit?: (content: string, onSuccess: () => void) => void;
   /** 셋 다 없으면 LG Connection 박스를 렌더하지 않는다 — 백엔드 필드 미확정 */
   connectionBadgeText?: string;
   technology?: string;
@@ -58,6 +60,7 @@ export function InformationRightSidebar({
   comments,
   latestComment,
   onViewAllCommentsClick,
+  onCommentSubmit,
   connectionBadgeText,
   technology,
   product,
@@ -167,7 +170,9 @@ export function InformationRightSidebar({
                 comments={comments}
                 value={commentValue}
                 onChange={setCommentValue}
-                onSubmit={() => setCommentValue('')}
+                onSubmit={() =>
+                  onCommentSubmit?.(commentValue, () => setCommentValue(''))
+                }
                 className="absolute top-1/2 -left-96.5 z-10 max-h-[737px] -translate-y-11"
               />
             )}
