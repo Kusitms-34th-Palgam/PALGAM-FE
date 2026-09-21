@@ -59,6 +59,7 @@ const lgOpportunityDetail = {
   business: 'LG Home Appliance 의류관리',
   relatedProducts: ['LG Styler'],
   relatedTechnologies: ['고압 핸디 스팀'],
+  internalChecks: { TARGET_CUSTOMER: '목표 고객' },
 };
 
 describe('InformationRightSidebar', () => {

@@ -1,4 +1,5 @@
 import LayersIcon from '@/assets/icons/LayersS.svg?react';
+import ListIcon from '@/assets/icons/ListS.svg?react';
 import SettingsIcon from '@/assets/icons/SettingsL.svg?react';
 import StarIcon from '@/assets/icons/StarS.svg?react';
 import UserIcon from '@/assets/icons/UserL.svg?react';
@@ -12,7 +13,11 @@ import type { LgOpportunitySummary } from './LgOpportunityCard';
 // LG 기회도 상세 화면에만 필요한 값. 카드와 겹치는 점수는 LgOpportunitySummary로 받는다
 export type LgOpportunityDetail = Pick<
   LgOpportunity,
-  'customerTask' | 'business' | 'relatedProducts' | 'relatedTechnologies'
+  | 'customerTask'
+  | 'business'
+  | 'relatedProducts'
+  | 'relatedTechnologies'
+  | 'internalChecks'
 >;
 
 type LgOpportunityDetailPanelProps = {
@@ -24,13 +29,19 @@ type LgOpportunityDetailPanelProps = {
   onClose?: () => void;
 };
 
-// ponytail: internalChecks 키 스펙이 확정되기 전이라 라벨만 정적으로 보여준다 — 확정되면 응답 값과 연결
-const INTERNAL_CHECK_ITEMS = [
-  { label: '목표 고객', Icon: UserIcon },
-  { label: '판매 채널', Icon: LayersIcon },
-  { label: '예상 원가', Icon: StarIcon },
-  { label: '개발 기간', Icon: SettingsIcon },
-];
+// 모르는 키는 아이콘 없이 텍스트만 보여준다. 전략 우선순위는 시안이 없어 기존 아이콘 중 골랐다
+const INTERNAL_CHECK_ICONS: Partial<Record<string, typeof UserIcon>> = {
+  TARGET_CUSTOMER: UserIcon,
+  SALES_CHANNEL: LayersIcon,
+  COST_STRUCTURE: StarIcon,
+  DEVELOPMENT_EFFORT: SettingsIcon,
+  STRATEGIC_PRIORITY: ListIcon,
+};
+
+// 시안은 "개발 기간"인데 백엔드는 "개발 기간·난이도"로 내려준다
+const INTERNAL_CHECK_LABEL_OVERRIDES: Record<string, string> = {
+  '개발 기간·난이도': '개발 기간',
+};
 
 export function LgOpportunityDetailPanel({
   title,
@@ -45,6 +56,13 @@ export function LgOpportunityDetailPanel({
     { label: '고객 · 채널 접점', score: lgOpportunity.customerChannelFit },
     { label: '포트폴리오 접점', score: lgOpportunity.portfolioFit },
   ];
+  const internalCheckItems = Object.entries(detail.internalChecks ?? {}).map(
+    ([key, value]) => ({
+      key,
+      Icon: INTERNAL_CHECK_ICONS[key],
+      label: INTERNAL_CHECK_LABEL_OVERRIDES[value] ?? value,
+    })
+  );
   const holdingItems = [
     { label: '관련 사업', value: detail.business, fixed: true },
     { label: '관련 LG 제품', value: detail.relatedProducts.join(', ') },
@@ -130,27 +148,31 @@ export function LgOpportunityDetailPanel({
               ))}
             </div>
           </div>
-          <div className="flex w-full flex-col gap-3">
-            <h4 className="text-title-4 text-foreground-secondary">
-              내부 확인 항목
-            </h4>
-            <div className="flex items-start gap-2">
-              {INTERNAL_CHECK_ITEMS.map(({ label, Icon }) => (
-                <div
-                  key={label}
-                  className="bg-background-secondary flex w-22 items-center gap-1 rounded py-3 pr-2.5 pl-2"
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className="text-foreground-secondary-lighter size-4 shrink-0"
-                  />
-                  <span className="text-foreground-secondary leading-xl text-[13px] whitespace-nowrap">
-                    {label}
-                  </span>
-                </div>
-              ))}
+          {internalCheckItems.length > 0 && (
+            <div className="flex w-full flex-col gap-3">
+              <h4 className="text-title-4 text-foreground-secondary">
+                내부 확인 항목
+              </h4>
+              <div className="flex w-full snap-x snap-mandatory scrollbar-none items-start gap-2 overflow-x-auto">
+                {internalCheckItems.map(({ key, label, Icon }) => (
+                  <div
+                    key={key}
+                    className="bg-background-secondary flex shrink-0 snap-start items-center gap-1 rounded py-3 pr-2.5 pl-2"
+                  >
+                    {Icon && (
+                      <Icon
+                        aria-hidden="true"
+                        className="text-foreground-secondary-lighter size-4 shrink-0"
+                      />
+                    )}
+                    <span className="text-foreground-secondary leading-xl text-[13px] whitespace-nowrap">
+                      {label}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

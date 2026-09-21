@@ -17,6 +17,13 @@ const detail: LgOpportunityDetail = {
   business: 'LG Home Appliance 의류관리',
   relatedProducts: ['LG Styler', 'LG Styler Pro'],
   relatedTechnologies: ['고압 핸디 스팀', '흡착 고정'],
+  internalChecks: {
+    TARGET_CUSTOMER: '목표 고객',
+    SALES_CHANNEL: '판매 채널',
+    COST_STRUCTURE: '예상 원가',
+    DEVELOPMENT_EFFORT: '개발 기간·난이도',
+    STRATEGIC_PRIORITY: '전략 우선순위',
+  },
 };
 
 const defaultProps = {
@@ -126,15 +133,47 @@ describe('LgOpportunityDetailPanel', () => {
     expect(screen.getByText('유사 기능 제품 0개 확인')).toBeInTheDocument();
   });
 
-  it('"내부 확인 항목" 4개 라벨이 아이콘과 함께 표시된다', () => {
+  it('"내부 확인 항목" 5개가 아이콘과 함께 표시되고 "개발 기간·난이도"는 "개발 기간"으로 보인다', () => {
     render(<LgOpportunityDetailPanel {...defaultProps} />);
 
     expect(screen.getByText('내부 확인 항목')).toBeInTheDocument();
-    ['목표 고객', '판매 채널', '예상 원가', '개발 기간'].forEach((label) => {
+    [
+      '목표 고객',
+      '판매 채널',
+      '예상 원가',
+      '개발 기간',
+      '전략 우선순위',
+    ].forEach((label) => {
       expect(
         screen.getByText(label).parentElement?.querySelector('svg')
       ).toBeInTheDocument();
     });
+    expect(screen.queryByText('개발 기간·난이도')).not.toBeInTheDocument();
+  });
+
+  it('internalChecks가 null이면 "내부 확인 항목" 섹션을 그리지 않는다', () => {
+    render(
+      <LgOpportunityDetailPanel
+        {...defaultProps}
+        detail={{ ...detail, internalChecks: null }}
+      />
+    );
+
+    expect(screen.queryByText('내부 확인 항목')).not.toBeInTheDocument();
+  });
+
+  it('모르는 키는 아이콘 없이 값 텍스트만 뱃지로 표시한다', () => {
+    render(
+      <LgOpportunityDetailPanel
+        {...defaultProps}
+        detail={{ ...detail, internalChecks: { UNKNOWN_KEY: '새 항목' } }}
+      />
+    );
+
+    expect(screen.getByText('새 항목')).toBeInTheDocument();
+    expect(
+      screen.getByText('새 항목').parentElement?.querySelector('svg')
+    ).not.toBeInTheDocument();
   });
 
   it('뒤로 버튼은 onBack을, 닫기 버튼은 onClose를 1회씩 호출한다', async () => {

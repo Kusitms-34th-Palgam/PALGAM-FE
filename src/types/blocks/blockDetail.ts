@@ -147,7 +147,8 @@ export type LgOpportunity = {
   competitorActivity: string | null;
   relatedProducts: string[];
   relatedTechnologies: string[];
-  internalChecks: Record<string, unknown> | null;
+  // 키는 항목 코드(TARGET_CUSTOMER 등), 값은 백엔드가 내려주는 한글 라벨
+  internalChecks: Record<string, string> | null;
 };
 
 export type MegaTrend = {

@@ -160,6 +160,7 @@ export function toInformationRightSidebarProps(
           business: lgOpportunity.business,
           relatedProducts: lgOpportunity.relatedProducts,
           relatedTechnologies: lgOpportunity.relatedTechnologies,
+          internalChecks: lgOpportunity.internalChecks,
         }
       : undefined,
     commentCount: detail.comments.totalCount,

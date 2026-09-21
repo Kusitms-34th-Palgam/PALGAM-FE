@@ -142,7 +142,13 @@ export const SEED_POOL_MOCK_BLOCK_DETAIL: BlockDetailWithComments = {
     competitorActivity: '글로벌 제조사 특허 출원 및 양산형 프로토타입 공개',
     relatedProducts: ['LG 코드제로 R9', 'LG 클로이 홈'],
     relatedTechnologies: ['스마트 페어링', '3D 듀얼아이 센서'],
-    internalChecks: { competitorComparison: 'COMPLETE' },
+    internalChecks: {
+      TARGET_CUSTOMER: '목표 고객',
+      SALES_CHANNEL: '판매 채널',
+      COST_STRUCTURE: '예상 원가',
+      DEVELOPMENT_EFFORT: '개발 기간·난이도',
+      STRATEGIC_PRIORITY: '전략 우선순위',
+    },
   },
   comments: {
     totalCount: 2,

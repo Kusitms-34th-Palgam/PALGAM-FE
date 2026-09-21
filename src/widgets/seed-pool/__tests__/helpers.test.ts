@@ -319,6 +319,7 @@ describe('toInformationRightSidebarProps', () => {
       business: '리빙솔루션',
       relatedProducts: ['LG 코드제로 R9', 'LG 클로이 홈'],
       relatedTechnologies: ['스마트 페어링', '3D 듀얼아이 센서'],
+      internalChecks: SEED_POOL_MOCK_BLOCK_DETAIL.lgOpportunity?.internalChecks,
     });
   });
 
