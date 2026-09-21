@@ -105,7 +105,7 @@
 
 - `enum`을 사용하지 않는다. 사업부는 union type과 `as const` 객체로 표현한다.
 - 도메인별 타입은 `src/types/{도메인}/`에 둔다.
-- **API 요청/응답을 그대로 표현하는 타입은 프론트 도메인 명칭이 아니라 백엔드가 쓰는 리소스 명칭을 따른다** (예: 블록 상세 응답 → `src/types/blocks/`의 `BlockDetail`). 프론트 자체 도메인 타입(예: `Seed`)은 대상이 아니다. 근거는 [decisions/api_type_naming_backend_domain.md](decisions/api_type_naming_backend_domain.md).
+- **API 요청/응답을 그대로 표현하는 타입은 프론트 도메인 명칭이 아니라 백엔드가 쓰는 리소스 명칭을 따른다** (예: 블록 상세 응답 → `src/types/blocks/`의 `BlockDetail`). 프론트 자체 도메인 타입은 대상이 아니다. 근거는 [decisions/api_type_naming_backend_domain.md](decisions/api_type_naming_backend_domain.md).
 
 ---
 
