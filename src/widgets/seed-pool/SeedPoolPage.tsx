@@ -6,6 +6,7 @@ import type { BottomBarMode } from '@/hooks/useBottomBarMode';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
 import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useComments } from '@/hooks/queries/comment/useComments';
+import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
@@ -76,6 +77,11 @@ export function SeedPoolPage() {
     map: viewingMapId,
   } = seedPoolRoute.useSearch();
   const navigate = seedPoolRoute.useNavigate();
+  const {
+    data: megatrends,
+    isPending: isMegatrendsPending,
+    isError: isMegatrendsError,
+  } = useMegatrends();
   // 트렌드맵이 기본이라 view가 없으면 트렌드맵이다. 포지셔닝 맵은 트렌드맵 위에서 열린다
   const isPositioning = viewParam === 'positioning';
   const viewType: ViewType = viewParam === 'list' ? 'list' : 'trendMap';
@@ -388,6 +394,9 @@ export function SeedPoolPage() {
           />
         ) : (
           <SideFilter
+            megatrends={megatrends}
+            isLoading={isMegatrendsPending}
+            isError={isMegatrendsError}
             selectedCategoryId={cat}
             onCategoryChange={handleCategoryChange}
             selectedMegatrendId={mt}

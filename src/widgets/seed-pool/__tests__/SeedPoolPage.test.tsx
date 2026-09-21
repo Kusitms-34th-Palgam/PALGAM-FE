@@ -189,17 +189,17 @@ describe('SeedPoolPage', () => {
     const { router } = renderSeedPoolPage('/seed-pool?cat=KITCHEN_SOLUTION');
 
     await user.click(await screen.findByRole('button', { name: '메가트렌드' }));
-    await user.click(getCheckboxByLabel('메가트렌드2'));
-    expect(router.state.location.search).toEqual({ mt: 'megatrend-2' });
+    await user.click(await screen.findByRole('checkbox', { name: '펫' }));
+    expect(router.state.location.search).toEqual({ mt: '2' });
 
-    await user.click(getCheckboxByLabel('메가트렌드3'));
-    expect(router.state.location.search.mt).toBe('megatrend-3');
-    expect(getCheckboxByLabel('메가트렌드2')).not.toBeChecked();
+    await user.click(getCheckboxByLabel('건강·웰니스'));
+    expect(router.state.location.search.mt).toBe('3');
+    expect(getCheckboxByLabel('펫')).not.toBeChecked();
   });
 
   it('메가트렌드 선택 중 사업부를 선택하면 mt가 URL에서 사라진다', async () => {
     const user = userEvent.setup();
-    const { router } = renderSeedPoolPage('/seed-pool?mt=megatrend-1');
+    const { router } = renderSeedPoolPage('/seed-pool?mt=1');
 
     // mt가 있으면 메가트렌드 탭이 열려 있으므로 사업부 탭으로 전환한다
     await user.click(await screen.findByRole('button', { name: '사업부' }));
@@ -210,7 +210,7 @@ describe('SeedPoolPage', () => {
 
   it('mt가 선택된 채 사업부 탭으로 전환하면 mt가 URL에서 해제된다', async () => {
     const user = userEvent.setup();
-    const { router } = renderSeedPoolPage('/seed-pool?mt=megatrend-1');
+    const { router } = renderSeedPoolPage('/seed-pool?mt=1');
 
     await user.click(await screen.findByRole('button', { name: '사업부' }));
 
@@ -219,12 +219,24 @@ describe('SeedPoolPage', () => {
   });
 
   it('mt가 담긴 URL로 진입하면 해당 메가트렌드가 체크된 상태로 렌더된다', async () => {
-    renderSeedPoolPage('/seed-pool?mt=megatrend-4');
+    renderSeedPoolPage('/seed-pool?mt=4');
 
     // 탭을 누르지 않아도 선택이 있는 탭이 열려 있다
     expect(
-      await screen.findByRole('checkbox', { name: '메가트렌드4' })
+      await screen.findByRole('checkbox', { name: '시니어·에이징' })
     ).toBeChecked();
+  });
+
+  it('메가트렌드 목록 조회가 실패하면 메가트렌드 탭에 불러오지 못했다는 문구가 보인다', async () => {
+    server.use(
+      http.get('*/megatrend', () => new HttpResponse(null, { status: 500 }))
+    );
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '메가트렌드' }));
+
+    expect(await screen.findByText('불러오지 못했습니다')).toBeInTheDocument();
   });
 
   it('사업부 뷰 프레임의 N개 칩은 그 사업부의 블록 수를 보여준다', async () => {

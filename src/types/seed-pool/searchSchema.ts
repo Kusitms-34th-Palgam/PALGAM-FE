@@ -19,7 +19,7 @@ export const seedPoolSearchSchema = z
       )
       .optional()
       .catch(undefined),
-    mt: z.coerce.string().optional().catch(undefined),
+    mt: z.coerce.string().regex(/^\d+$/).optional().catch(undefined),
     view: z.enum(SEED_POOL_VIEWS).optional().catch(undefined),
     tab: z.enum(['saved']).optional().catch(undefined),
     map: z.coerce.string().optional().catch(undefined),
