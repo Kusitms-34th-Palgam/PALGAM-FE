@@ -148,18 +148,16 @@ export function InformationRightSidebar({
                 <span>코멘트</span>
                 <span className="text-title-6">{commentCount}개</span>
               </div>
-              {commentCount > 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsCommentModalOpen((prev) => !prev);
-                    onViewAllCommentsClick?.();
-                  }}
-                  className="text-body-4 text-foreground-primary underline hover:cursor-pointer"
-                >
-                  전체보기
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCommentModalOpen((prev) => !prev);
+                  onViewAllCommentsClick?.();
+                }}
+                className="text-body-4 text-foreground-primary underline hover:cursor-pointer"
+              >
+                전체보기
+              </button>
             </div>
             {isCommentModalOpen && (
               // 꼬리 중심(top-1/2 -translate-y-11)은 위 row와 같은 높이를 공유하는 이 wrapper 기준이라 그대로 유지된다.
