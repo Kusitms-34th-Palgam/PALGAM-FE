@@ -3,7 +3,7 @@ import { formatScore } from '@/utils/formatNumber';
 
 export type AxisEvaluation = {
   label: string;
-  /** 0~100으로 환산한 점수. 0점이면 "미확인" 뱃지를 붙인다 */
+  /** 0~100으로 환산한 점수. 0점이거나 null이면 "미확인" 뱃지를 붙인다 */
   score: number | null;
   reason: string | null;
 };
@@ -29,7 +29,7 @@ export function AxisEvaluationSection({ axes }: AxisEvaluationSectionProps) {
                   {formatScore(score)}
                 </span>
               </p>
-              {score === 0 && (
+              {(score === null || score === 0) && (
                 <Badge size="S" tone="Light" color="Dark">
                   미확인
                 </Badge>

@@ -483,14 +483,15 @@ export function SeedPoolPage() {
             )}
             {viewType === 'trendMap' && selectedSeedId && (
               <InformationRightSidebar
+                // 시드가 바뀌면 열려 있던 상세 화면·코멘트 입력 상태가 남지 않도록 리마운트한다
+                key={selectedSeedId}
                 variant="trendMap"
                 // ponytail: 144px = 상단 32px + (BottomBar 기본 높이 64px + bottom-4 16px + 여유 32px).
                 // BottomBar 기본(뷰) 모드 높이 기준 — 선택 모드 등 더 높아지는 상태에서는 여백이 줄어든다.
-                // overflow-y-auto는 넣지 않는다 — overflow-y를 지정하면 CSS 스펙상 overflow-x도
-                // auto로 취급돼 ModalScore·ModalComment의 왼쪽으로 튀어나가는 팝오버가 잘린다.
-                // 대신 내용이 max-height를 넘으면 사이드바 내부 스크롤 영역이 스크롤되고, 코멘트 팝오버는 body로 포털한다.
+                // 내용이 max-height를 넘으면 사이드바 내부 스크롤 영역이 스크롤된다.
+                // 코멘트 팝오버는 body로 포털해 바깥 div의 overflow에 잘리지 않으므로 여기엔 overflow-y-auto를 걸지 않는다.
                 // 포지셔닝 맵에선 하단 바가 없어 위·아래 18px 간격을 둔다 — 내용이 바닥 18px 선을 넘으면 패널 전체가 스크롤된다
-                // (overflow-y가 왼쪽 팝오버를 자르지만 포지셔닝 맵에선 합의된 트레이드오프 — 트렌드맵 패널엔 걸지 않는다).
+                // (트렌드맵 패널엔 걸지 않는다).
                 // 캔버스 안내 문구(z-10)·축 라벨보다 항상 위에 오도록 z-30을 명시한다(토스트 z-40이 그 위)
                 className={
                   isPositioningPanelOpen
@@ -537,6 +538,8 @@ export function SeedPoolPage() {
           </div>
           {viewType === 'list' && selectedListItemId != null && (
             <InformationRightSidebar
+              // 항목이 바뀌면 열려 있던 상세 화면·코멘트 입력 상태가 남지 않도록 리마운트한다
+              key={selectedListItemId}
               variant="list"
               // 목록 쪽과 완전히 같은 애니메이션(속성·시간)을 써서 두 요소가 한 동작처럼 보이게 한다
               className="h-full w-[501px] shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"

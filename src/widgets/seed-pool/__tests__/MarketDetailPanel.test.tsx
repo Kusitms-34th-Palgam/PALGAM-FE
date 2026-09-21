@@ -10,6 +10,7 @@ const market = {
   recentGrowth: 12.5,
   forecastCagr: 18.2,
   historicalCagr: null,
+  historicalCagrPeriodYears: null,
 };
 
 const detail: MarketDetail = {

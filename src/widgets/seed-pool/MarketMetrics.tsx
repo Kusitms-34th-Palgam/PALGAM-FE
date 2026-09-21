@@ -12,16 +12,31 @@ export type MarketSummary = {
   forecastCagr: number | null;
   /** null이면 "미확인" 뱃지 */
   historicalCagr: number | null;
+  /** 과거 CAGR 산정 기간(년). 기간 문구("22-25년 기준")에 쓴다 */
+  historicalCagrPeriodYears: number | null;
 };
 
 type MarketMetricsProps = {
   market: MarketSummary;
 };
 
+const toShortYear = (year: number) => String(year).slice(-2);
+
 // 시장성 카드와 시장성 상세 화면이 함께 쓰는 "현재 시장 규모 / 전망 CAGR / 과거 CAGR" 블록
 export function MarketMetrics({ market }: MarketMetricsProps) {
-  const { currentSize, recentGrowth, forecastCagr, historicalCagr } = market;
+  const {
+    currentSize,
+    recentGrowth,
+    forecastCagr,
+    historicalCagr,
+    historicalCagrPeriodYears,
+  } = market;
   const size = currentSize && formatMarketSize(currentSize);
+  // 응답에 실적 기간의 종료 연도 필드가 없어 currentSize.year를 종료 연도로 본다
+  const historicalCagrPeriod =
+    historicalCagr != null && historicalCagrPeriodYears != null && currentSize
+      ? `${toShortYear(currentSize.year - historicalCagrPeriodYears)}-${toShortYear(currentSize.year)}년 기준`
+      : null;
 
   return (
     <div className="flex h-28 w-full items-start gap-1.5">
@@ -72,7 +87,6 @@ export function MarketMetrics({ market }: MarketMetricsProps) {
               {forecastCagr == null ? '-' : formatPercent(forecastCagr, true)}
             </span>
           </div>
-          <p className="text-body-5 text-foreground-tetiary">20-25년 기준</p>
         </div>
         <div className="bg-background-normal flex w-full flex-col justify-center rounded-lg px-2.5 py-1.5">
           <div className="text-body-4 text-foreground-secondary flex items-center justify-between">
@@ -87,7 +101,11 @@ export function MarketMetrics({ market }: MarketMetricsProps) {
               </span>
             )}
           </div>
-          <p className="text-body-5 text-foreground-tetiary">25-30년 기준</p>
+          {historicalCagrPeriod && (
+            <p className="text-body-5 text-foreground-tetiary">
+              {historicalCagrPeriod}
+            </p>
+          )}
         </div>
       </div>
     </div>

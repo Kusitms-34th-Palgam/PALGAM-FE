@@ -53,7 +53,7 @@ describe('AxisEvaluationSection', () => {
     expect(screen.getByText('미확인')).toBeInTheDocument();
   });
 
-  it('점수가 null이면 "-"를 표시하고 뱃지는 붙이지 않는다', () => {
+  it('점수가 null이면 "-"와 함께 "미확인" 뱃지를 표시한다', () => {
     render(
       <AxisEvaluationSection
         axes={[{ label: '관심 신호', score: null, reason: null }]}
@@ -63,7 +63,7 @@ describe('AxisEvaluationSection', () => {
     expect(screen.getByText('관심 신호').nextElementSibling).toHaveTextContent(
       '-'
     );
-    expect(screen.queryByText('미확인')).not.toBeInTheDocument();
+    expect(screen.getByText('미확인')).toBeInTheDocument();
   });
 
   it('reason이 null이면 사유 줄을 렌더하지 않는다', () => {

@@ -234,6 +234,23 @@ describe('SeedPoolPage', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('리스트 상세 패널에서 고객 기회 상세를 연 채 다른 항목을 선택하면 요약 화면으로 돌아간다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[0].title));
+    await user.click(screen.getByRole('button', { name: /고객 기회/ }));
+    expect(screen.getByText('항목별 평가 근거')).toBeInTheDocument();
+
+    await user.click(screen.getByText(SEED_POOL_MOCK_BLOCK_LIST[1].title));
+
+    expect(screen.queryByText('항목별 평가 근거')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /고객 기회/ })
+    ).toBeInTheDocument();
+  });
+
   it('리스트 상세 패널이 열리면 목록 영역의 좌우 인셋이 160px(px-40)에서 66px(px-16.5)로 줄어든다', async () => {
     const user = userEvent.setup();
     const { container } = renderSeedPoolPage();

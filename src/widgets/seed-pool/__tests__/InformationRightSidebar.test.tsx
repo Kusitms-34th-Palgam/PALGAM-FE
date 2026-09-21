@@ -16,6 +16,7 @@ const defaultProps = {
     recentGrowth: 35,
     forecastCagr: 4.8,
     historicalCagr: null,
+    historicalCagrPeriodYears: null,
   },
   customerOpportunity: {
     score: 38.88,
