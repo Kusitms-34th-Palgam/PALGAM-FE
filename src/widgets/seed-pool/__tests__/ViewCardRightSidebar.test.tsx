@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ViewCardRightSidebar } from '@/widgets/seed-pool/ViewCardRightSidebar';
 
 const items = [
@@ -81,6 +82,21 @@ describe('ViewCardRightSidebar', () => {
     expect(wrapper).toBeInTheDocument();
     expect(wrapper).not.toHaveClass('max-h-[952px]');
     expect(wrapper).not.toHaveClass('rounded-lg');
+  });
+
+  it('닫기 버튼을 클릭하면 onClose가 호출된다', async () => {
+    const onClose = vi.fn();
+    render(
+      <ViewCardRightSidebar
+        viewType="trendMap"
+        items={items}
+        onClose={onClose}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: '닫기' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('className prop 전달 시 wrapper에 커스텀 클래스가 기존 클래스와 함께 포함된다', () => {

@@ -530,6 +530,7 @@ export function SeedPoolPage() {
               <ViewCardRightSidebar
                 viewType={viewType}
                 items={recentViewItems}
+                onClose={() => setIsRecentViewPanelOpen(false)}
                 className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
               />
             )}
@@ -572,6 +573,7 @@ export function SeedPoolPage() {
             <ViewCardRightSidebar
               viewType={viewType}
               items={recentViewItems}
+              onClose={() => setIsRecentViewPanelOpen(false)}
               className="shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
             />
           )}
