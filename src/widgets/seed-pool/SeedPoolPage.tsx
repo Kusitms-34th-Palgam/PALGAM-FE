@@ -3,15 +3,16 @@ import { getRouteApi } from '@tanstack/react-router';
 import { Toast } from '@/components/Toast';
 import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
+import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
+import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
+import { useComments } from '@/hooks/queries/comment/useComments';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
-import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import type { BusinessDivision } from '@/types/businessDivision';
-import type { BlockComment } from '@/types/comments/comments';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import type { RecentView } from '@/types/users/recentViews';
 import { cn } from '@/utils/cn';
@@ -22,6 +23,7 @@ import { CommentCardRightSidebar } from './CommentCardRightSidebar';
 import { ComponentList } from './ComponentList';
 import { Header } from './Header';
 import {
+  excludeDeletedComments,
   filterBlockListItems,
   resolveBusinessView,
   toBookmarkListProps,
@@ -86,9 +88,41 @@ export function SeedPoolPage() {
   const [isBookmarkPanelOpen, setIsBookmarkPanelOpen] = useState(false);
   const [isRecentViewPanelOpen, setIsRecentViewPanelOpen] = useState(false);
   const [bookmarkSearchValue, setBookmarkSearchValue] = useState('');
-  // ponytail: 삭제 API 미구현 — 로컬 필터링으로만 처리. API 나오면 mutation 훅으로 교체
-  const [comments, setComments] = useState<BlockComment[]>(
-    SEED_POOL_MOCK_COMMENTS.items
+  const { data: commentData } = useComments();
+  // ponytail: 목 데이터 때문에 트렌드맵(string id)과 리스트(number id)의 선택 상태가 나뉘어 있다.
+  // 블록 목록 API 연결 시 하나로 합치면 이 삼항은 사라진다
+  // 선택 블록이 없으면 blockId가 빠져 전체 코멘트 쿼리와 같은 키가 된다 — 이때 결과는 상세 패널이 안 떠서 쓰이지 않는다
+  const selectedBlockId =
+    viewType === 'list'
+      ? selectedListItemId
+      : selectedSeedId != null
+        ? Number(selectedSeedId)
+        : null;
+  const { data: blockCommentData } = useComments({
+    blockId: selectedBlockId ?? undefined,
+  });
+  // 삭제는 화면에서 먼저 숨기고, 코멘트함·상세 패널이 모두 닫히면 서버로 한꺼번에 보낸다
+  const { pendingIds: deletedCommentIds, markDeleted } =
+    useDeferredDeleteComments(isCommentPanelOpen || selectedBlockId != null);
+  const visibleComments = useMemo(
+    () => excludeDeletedComments(commentData, deletedCommentIds),
+    [commentData, deletedCommentIds]
+  );
+  const { mutate: createComment, isPending: isCommentSubmitting } =
+    useCreateComment();
+  const handleCommentSubmit = (content: string, onSuccess: () => void) => {
+    // 응답 전 Enter 연타·버튼 재클릭으로 같은 코멘트가 중복 등록되지 않게 한다
+    if (selectedBlockId == null || isCommentSubmitting) return;
+    const trimmed = content.trim();
+    if (!trimmed) return;
+    createComment(
+      { blockId: selectedBlockId, content: trimmed },
+      { onSuccess }
+    );
+  };
+  const blockComments = useMemo(
+    () => excludeDeletedComments(blockCommentData, deletedCommentIds),
+    [blockCommentData, deletedCommentIds]
   );
   // 북마크 리스트는 해제 기능이 없다 — 아이콘은 항상 채워진 상태로만 보여준다
   const bookmarks = SEED_POOL_MOCK_BOOKMARKS.items;
@@ -175,17 +209,8 @@ export function SeedPoolPage() {
   };
 
   const commentItems = useMemo(
-    () =>
-      toCommentItems(comments, true).map((item) => ({
-        ...item,
-        onDeleteClick: item.isMine
-          ? () =>
-              setComments((prev) =>
-                prev.filter((c) => String(c.id) !== item.id)
-              )
-          : undefined,
-      })),
-    [comments]
+    () => toCommentItems(visibleComments, true, markDeleted),
+    [visibleComments, markDeleted]
   );
 
   // ponytail: 검색어(bookmarkSearchValue) 필터링 미구현 — 입력만 받고 목록은 그대로 보여준다. 추후 반영 예정.
@@ -412,10 +437,11 @@ export function SeedPoolPage() {
                 <PositioningMapEmptyView />
               ) : viewType === 'list' ? (
                 <div
-                  // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미
+                  // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세·코멘트 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미
                   onClick={(e) => {
                     if (e.target !== e.currentTarget) return;
                     setSelectedListItemId(null);
+                    setIsCommentPanelOpen(false);
                   }}
                   className={cn(
                     'h-full overflow-y-auto pt-15.25 pb-20.75',
@@ -542,9 +568,12 @@ export function SeedPoolPage() {
                 }
                 {...toInformationRightSidebarProps(
                   SEED_POOL_MOCK_BLOCK_DETAIL,
-                  detailBookmarked
+                  detailBookmarked,
+                  blockComments,
+                  markDeleted
                 )}
                 onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+                onCommentSubmit={handleCommentSubmit}
               />
             )}
             {viewType === 'trendMap' && isCommentPanelOpen && (
@@ -581,9 +610,12 @@ export function SeedPoolPage() {
               className="h-full w-[501px] shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
               {...toInformationRightSidebarProps(
                 SEED_POOL_MOCK_BLOCK_DETAIL,
-                detailBookmarked
+                detailBookmarked,
+                blockComments,
+                markDeleted
               )}
               onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+              onCommentSubmit={handleCommentSubmit}
             />
           )}
           {viewType === 'list' && isCommentPanelOpen && (

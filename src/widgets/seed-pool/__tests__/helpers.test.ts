@@ -5,6 +5,7 @@ import type { BlockComment } from '@/types/comments/comments';
 import type { Seed } from '@/types/seed-pool/seed';
 import type { RecentView } from '@/types/users/recentViews';
 import {
+  excludeDeletedComments,
   filterBlockListItems,
   resolveBusinessView as resolve,
   toBookmarkListProps,
@@ -160,6 +161,40 @@ describe('toCommentItems', () => {
 
     expect(item.linkText).toBe(BLOCK_COMMENT.blockTitle);
     expect(item.url).toBe('#');
+  });
+
+  it('onDelete를 주면 onDeleteClick 호출 시 해당 코멘트 id를 넘긴다', () => {
+    const onDelete = vi.fn();
+
+    const [item] = toCommentItems([BLOCK_COMMENT], false, onDelete);
+    item.onDeleteClick?.();
+
+    expect(onDelete).toHaveBeenCalledExactlyOnceWith(BLOCK_COMMENT.id);
+  });
+
+  it('onDelete를 안 주면 onDeleteClick이 undefined다', () => {
+    const [item] = toCommentItems([BLOCK_COMMENT]);
+
+    expect(item.onDeleteClick).toBeUndefined();
+  });
+});
+
+describe('excludeDeletedComments', () => {
+  const OTHER_COMMENT: BlockComment = { ...BLOCK_COMMENT, id: 402 };
+  const COMMENTS = [BLOCK_COMMENT, OTHER_COMMENT];
+
+  it('삭제한 id의 코멘트를 목록에서 뺀다', () => {
+    expect(
+      excludeDeletedComments(COMMENTS, new Set([BLOCK_COMMENT.id]))
+    ).toEqual([OTHER_COMMENT]);
+  });
+
+  it('삭제한 id가 없으면(빈 Set) 그대로 돌려준다', () => {
+    expect(excludeDeletedComments(COMMENTS, new Set())).toEqual(COMMENTS);
+  });
+
+  it('코멘트가 undefined면 빈 배열을 돌려준다', () => {
+    expect(excludeDeletedComments(undefined, new Set([1]))).toEqual([]);
   });
 });
 

@@ -1,5 +1,7 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   RouterProvider,
   createMemoryHistory,
@@ -9,12 +11,15 @@ import {
 } from '@tanstack/react-router';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
-import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
+import { server } from '@/mocks/server';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
 import { seedPoolSearchSchema } from '@/types/seed-pool/searchSchema';
+
+// MSW GET /comments 핸들러가 내려주는 첫 코멘트 내용
+const MOCK_COMMENT_CONTENT = '내용내용내용내용내용내용내용내용내용';
 
 function getCheckboxByLabel(label: string) {
   return screen.getByRole('checkbox', { name: label });
@@ -37,11 +42,69 @@ function renderSeedPoolPage(initialUrl = '/seed-pool') {
     history: createMemoryHistory({ initialEntries: [initialUrl] }),
   });
 
-  const result = render(<RouterProvider router={router} />);
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const result = render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  );
   return { ...result, router };
 }
 
+// 첫 블록을 선택해 상세 패널의 전체보기 모달을 열고, 모달 안 코멘트 입력창을 돌려준다
+async function openBlockCommentModal(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByText(SEED_POOL_MOCK_SEEDS[0].name));
+  await user.click(await screen.findByRole('button', { name: '전체보기' }));
+  return within(screen.getByRole('dialog', { name: '댓글' })).getByRole(
+    'textbox'
+  );
+}
+
+// 코멘트 작성 요청 바디를 기록하는 핸들러를 등록한다
+function recordCommentPosts() {
+  const posts: unknown[] = [];
+  server.use(
+    http.post('*/comments', async ({ request }) => {
+      posts.push(await request.json());
+      return HttpResponse.json({ success: true, data: { id: 13 } });
+    })
+  );
+  return posts;
+}
+
 describe('SeedPoolPage', () => {
+  it('블록을 선택하고 전체보기 모달에서 코멘트를 전송하면 선택한 블록 id와 내용으로 POST가 나가고 성공 후 입력창이 비워진다', async () => {
+    const user = userEvent.setup();
+    const posts = recordCommentPosts();
+    renderSeedPoolPage();
+    const textbox = await openBlockCommentModal(user);
+
+    await user.type(textbox, '새 코멘트');
+    await user.click(screen.getByRole('button', { name: '댓글 전송' }));
+
+    await waitFor(() => expect(textbox).toHaveValue(''));
+    expect(posts).toEqual([
+      { blockId: Number(SEED_POOL_MOCK_SEEDS[0].id), content: '새 코멘트' },
+    ]);
+  });
+
+  it('공백만 입력하고 전송하면 POST 요청이 나가지 않는다', async () => {
+    const user = userEvent.setup();
+    const posts = recordCommentPosts();
+    renderSeedPoolPage();
+    const textbox = await openBlockCommentModal(user);
+
+    await user.type(textbox, '   ');
+    await user.click(screen.getByRole('button', { name: '댓글 전송' }));
+    // 뒤늦게 나가는 요청이 없는지 잠깐 더 기다려 확인한다
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(posts).toEqual([]);
+    expect(textbox).toHaveValue('   ');
+  });
+
   it('기본 렌더 시 SideFilter의 사업부 항목(체크 없음)과 BottomBar의 BubbleView 아이템이 함께 렌더된다', async () => {
     renderSeedPoolPage();
 
@@ -428,6 +491,21 @@ describe('SeedPoolPage', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('리스트 뷰에서 코멘트 패널이 열려있을 때 빈 영역을 클릭하면 닫힌다', async () => {
+    const user = userEvent.setup();
+    const { container } = renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText('코멘트'));
+    expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
+
+    await user.click(container.querySelector('.overflow-y-auto.pt-15\\.25')!);
+
+    expect(
+      screen.queryByText('빈 화면을 누르면 닫힙니다')
+    ).not.toBeInTheDocument();
+  });
+
   it('리스트 상세 패널이 열려있을 때 트렌드 맵으로 전환하면 닫힌다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
@@ -480,14 +558,12 @@ describe('SeedPoolPage', () => {
 
     await user.click(await screen.findByText('코멘트'));
     expect(
-      screen.getAllByText(SEED_POOL_MOCK_COMMENTS.items[0].content).length
+      (await screen.findAllByText(MOCK_COMMENT_CONTENT)).length
     ).toBeGreaterThan(0);
 
     await user.click(screen.getByText('북마크'));
 
-    expect(
-      screen.queryByText(SEED_POOL_MOCK_COMMENTS.items[0].content)
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
     expect(
       screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
     ).toBeInTheDocument();

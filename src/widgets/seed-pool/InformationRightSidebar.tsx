@@ -33,6 +33,8 @@ type InformationRightSidebarProps = {
   comments: CommentItem[];
   latestComment?: LatestComment;
   onViewAllCommentsClick?: () => void;
+  /** 코멘트 전송 — 입력창은 호출 측이 성공했을 때 onSuccess를 불러야 비워진다 */
+  onCommentSubmit?: (content: string, onSuccess: () => void) => void;
   /** 셋 다 없으면 LG Connection 박스를 렌더하지 않는다 — 백엔드 필드 미확정 */
   connectionBadgeText?: string;
   technology?: string;
@@ -58,6 +60,7 @@ export function InformationRightSidebar({
   comments,
   latestComment,
   onViewAllCommentsClick,
+  onCommentSubmit,
   connectionBadgeText,
   technology,
   product,
@@ -145,18 +148,16 @@ export function InformationRightSidebar({
                 <span>코멘트</span>
                 <span className="text-title-6">{commentCount}개</span>
               </div>
-              {commentCount > 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsCommentModalOpen((prev) => !prev);
-                    onViewAllCommentsClick?.();
-                  }}
-                  className="text-body-4 text-foreground-primary underline hover:cursor-pointer"
-                >
-                  전체보기
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCommentModalOpen((prev) => !prev);
+                  onViewAllCommentsClick?.();
+                }}
+                className="text-body-4 text-foreground-primary underline hover:cursor-pointer"
+              >
+                전체보기
+              </button>
             </div>
             {isCommentModalOpen && (
               // 꼬리 중심(top-1/2 -translate-y-11)은 위 row와 같은 높이를 공유하는 이 wrapper 기준이라 그대로 유지된다.
@@ -167,8 +168,10 @@ export function InformationRightSidebar({
                 comments={comments}
                 value={commentValue}
                 onChange={setCommentValue}
-                onSubmit={() => setCommentValue('')}
-                className="absolute top-1/2 -left-96.5 z-10 max-h-[737px] -translate-y-11"
+                onSubmit={() =>
+                  onCommentSubmit?.(commentValue, () => setCommentValue(''))
+                }
+                className="absolute top-1/2 -left-96.5 z-10 max-h-[min(737px,calc(100vh-365px))] -translate-y-11"
               />
             )}
           </div>
