@@ -3,13 +3,15 @@ import ListSIcon from '@/assets/icons/ListS.svg?react';
 import WindowSidebarMIcon from '@/assets/icons/WindowSidebarM.svg?react';
 import { ChipButton } from '@/components/ChipButton';
 import { FilterItem } from '@/components/FilterItem';
-import { MEGATRENDS } from '@/constants/megatrends';
 import { SEED_POOL_CATEGORIES } from '@/constants/seedPoolCategories';
 import type { BusinessDivision } from '@/types/businessDivision';
+import type { Megatrend } from '@/types/megatrend/megatrend';
 
 type SideFilterTab = 'category' | 'megatrend';
 
 type SideFilterProps = {
+  /** 메가트렌드 탭에 보여줄 목록 (GET /megatrend, sortOrder 순). 로딩 중엔 비어 있다 */
+  megatrends?: Megatrend[];
   /** 메가트렌드(Size=S) 항목의 뱃지 카운트. 실제 API 연동 전까지 상위 컴포넌트가 값을 채워 넣는다. */
   counts?: Record<string, number>;
   /** 선택된 사업부 (URL `cat`이 source of truth). 없으면 전체 트렌드 */
@@ -23,6 +25,7 @@ type SideFilterProps = {
 };
 
 export function SideFilter({
+  megatrends = [],
   counts = {},
   selectedCategoryId,
   onCategoryChange,
@@ -103,16 +106,14 @@ export function SideFilter({
                   onSelectedChange={(next) => toggleCategory(category.id, next)}
                 />
               ))
-            : MEGATRENDS.map((megatrend) => (
+            : megatrends.map(({ id, name }) => (
                 <FilterItem
-                  key={megatrend.id}
+                  key={id}
                   size="S"
-                  text={megatrend.label}
-                  count={counts[megatrend.id]}
-                  selected={selectedMegatrendId === megatrend.id}
-                  onSelectedChange={(next) =>
-                    toggleMegatrend(megatrend.id, next)
-                  }
+                  text={name}
+                  count={counts[id]}
+                  selected={selectedMegatrendId === String(id)}
+                  onSelectedChange={(next) => toggleMegatrend(String(id), next)}
                 />
               ))}
         </div>

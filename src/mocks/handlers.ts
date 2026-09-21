@@ -7,6 +7,7 @@ import type {
 } from '@/types/comments/comments';
 import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
+import type { MegatrendListResponse } from '@/types/megatrend/megatrend';
 import type { User } from '@/types/user';
 
 // 시연용 테스트 계정 — 백엔드 미완성 구간을 API 문서 기준 요청/응답 형태로 목킹
@@ -354,6 +355,22 @@ export const handlers: HttpHandler[] = [
       data: { businessDivision: body.businessDivision },
     });
   }),
+
+  http.get('*/megatrend', () =>
+    HttpResponse.json<MegatrendListResponse>({
+      success: true,
+      data: [
+        { id: 1, name: '1인 가구' },
+        { id: 2, name: '펫' },
+        { id: 3, name: '건강·웰니스' },
+        { id: 4, name: '시니어·에이징' },
+        { id: 5, name: '소형 주거·공간 효율' },
+        { id: 6, name: '친환경·지속가능성' },
+        { id: 7, name: '스마트홈·자동화' },
+        { id: 8, name: '프리미엄 케어' },
+      ],
+    })
+  ),
 
   http.get('*/comments', () =>
     HttpResponse.json({
