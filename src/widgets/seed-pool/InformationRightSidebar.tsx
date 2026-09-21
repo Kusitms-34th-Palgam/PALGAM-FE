@@ -32,9 +32,7 @@ type InformationRightSidebarVariant = 'trendMap' | 'list';
 
 type DetailView = 'market' | 'customerOpportunity' | 'lgOpportunity';
 
-// 꼬리 clip-path 꼭짓점(ModalComment box 밖으로 약 25.4px 튀어나옴)이 sidebar 바깥 경계와
-// 8px 겹치도록 역산한 값(ModalComment 폭 369px 기준이 아니다)
-const COMMENT_POPOVER_OFFSET = 386;
+const COMMENT_POPOVER_GAP = 16;
 
 type LatestComment = {
   id: string;
@@ -98,22 +96,20 @@ export function InformationRightSidebar({
   const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
   const [commentValue, setCommentValue] = useState('');
   const [openDetail, setOpenDetail] = useState<DetailView | null>(null);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const commentRowRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [commentPopoverPosition, setCommentPopoverPosition] = useState({
     top: 0,
     left: 0,
   });
 
   // 스크롤 컨테이너 안에서는 왼쪽 밖으로 튀어나가는 ModalComment가 잘리므로 body로 포털해 fixed로 띄우고,
-  // sidebar 바깥 경계(left)와 코멘트 행 세로 중심(top)을 직접 계산한다
+  // sidebar의 위·왼쪽 바깥 경계를 직접 계산한다
   const updateCommentPopoverPosition = useCallback(() => {
-    const areaRect = scrollAreaRef.current?.getBoundingClientRect();
-    const rowRect = commentRowRef.current?.getBoundingClientRect();
-    if (!areaRect || !rowRect) return;
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
     setCommentPopoverPosition({
-      top: rowRect.top + rowRect.height / 2,
-      left: areaRect.left - COMMENT_POPOVER_OFFSET,
+      top: rect.top,
+      left: rect.left - COMMENT_POPOVER_GAP,
     });
   }, []);
 
@@ -198,11 +194,8 @@ export function InformationRightSidebar({
   }
 
   return (
-    <div className={containerClassName}>
-      <div
-        ref={scrollAreaRef}
-        className={cn(scrollAreaClassName, 'flex flex-col gap-5')}
-      >
+    <div ref={containerRef} className={containerClassName}>
+      <div className={cn(scrollAreaClassName, 'flex flex-col gap-5')}>
         <div className="flex w-full flex-col gap-4">
           <div className="flex w-full flex-col gap-2">
             <div className="flex w-full items-center justify-between">
@@ -282,7 +275,6 @@ export function InformationRightSidebar({
 
         <div className="border-background-secondary flex w-full flex-col gap-3 border-t pt-3">
           <div
-            ref={commentRowRef}
             className={cn(
               '-mx-2 flex items-center justify-between px-2 py-1.5',
               isCommentModalOpen && 'bg-background-secondary rounded-lg'
@@ -308,9 +300,9 @@ export function InformationRightSidebar({
           </div>
           {isCommentModalOpen &&
             createPortal(
-              // 꼬리 중심은 위 row 세로 중심(top)에서 -translate-y-11만큼 올려 맞춘다
+              // left는 sidebar 왼쪽 경계이므로 자기 폭만큼 -translate-x-full로 당겨 오른쪽 끝을 맞춘다
               <div
-                className="fixed z-50 -translate-y-11"
+                className="fixed z-50 -translate-x-full"
                 style={commentPopoverPosition}
               >
                 <ModalComment

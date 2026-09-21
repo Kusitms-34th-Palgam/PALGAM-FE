@@ -42,10 +42,6 @@ export function ModalComment({
         className
       )}
     >
-      <div
-        aria-hidden
-        className="bg-background-normal absolute top-[5px] left-[333px] h-[78px] w-[69px] [clip-path:polygon(11.03%_4.81%,88.97%_50%,11.03%_75%)]"
-      />
       <div className="flex items-center gap-1">
         <p className="text-body-4 text-foreground-normal-lighter">코멘트</p>
         <p className="text-title-6 text-foreground-normal-lighter">

@@ -367,8 +367,6 @@ describe('InformationRightSidebar', () => {
 
     const getScrollArea = () =>
       screen.getByText('조사 우선 순위').closest('.overflow-y-auto');
-    const getCommentRow = () =>
-      screen.getByText('코멘트').parentElement?.parentElement as HTMLElement;
 
     it('기본 화면: 코멘트 영역이 헤더·카드와 같은 스크롤 영역 안에 있다', () => {
       render(
@@ -430,19 +428,18 @@ describe('InformationRightSidebar', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('팝오버 위치는 코멘트 행 세로 중심(top)과 사이드바 바깥 경계 − 386px(left)로 계산되고, 스크롤·리사이즈 시 갱신된다', async () => {
+    it('팝오버 위치는 사이드바 위쪽 경계(top)와 왼쪽 경계 − 16px(left)로 계산되고, 스크롤·리사이즈 시 갱신된다', async () => {
       const user = userEvent.setup();
       render(<InformationRightSidebar {...defaultProps} />);
-      const scrollArea = getScrollArea();
-      const commentRow = getCommentRow();
-      let areaLeft = 700;
-      let rowTop = 300;
+      const sidebar = getScrollArea()?.parentElement;
+      let sidebarLeft = 700;
+      let sidebarTop = 300;
       vi.spyOn(
         HTMLElement.prototype,
         'getBoundingClientRect'
       ).mockImplementation(function (this: HTMLElement) {
-        if (this === scrollArea) return rect({ left: areaLeft });
-        if (this === commentRow) return rect({ top: rowTop, height: 40 });
+        if (this === sidebar)
+          return rect({ top: sidebarTop, left: sidebarLeft });
         return rect({});
       });
 
@@ -450,15 +447,15 @@ describe('InformationRightSidebar', () => {
       const popover = screen.getByRole('dialog', {
         name: '댓글',
       }).parentElement;
-      expect(popover).toHaveStyle({ top: '320px', left: '314px' });
+      expect(popover).toHaveStyle({ top: '300px', left: '684px' });
 
-      rowTop = 100;
+      sidebarTop = 100;
       fireEvent.scroll(window);
-      expect(popover).toHaveStyle({ top: '120px', left: '314px' });
+      expect(popover).toHaveStyle({ top: '100px', left: '684px' });
 
-      areaLeft = 500;
+      sidebarLeft = 500;
       fireEvent(window, new Event('resize'));
-      expect(popover).toHaveStyle({ top: '120px', left: '114px' });
+      expect(popover).toHaveStyle({ top: '100px', left: '484px' });
     });
 
     it.each([
