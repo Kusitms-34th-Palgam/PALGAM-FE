@@ -1,5 +1,4 @@
-// 블록 코멘트 하나의 모양 — 블록 상세 응답(comments.items)과 전체 코멘트 목록 조회 응답이 공유한다.
-// blockId·blockTitle은 전체 코멘트함(CommentCardRightSidebar)에서 원본 블록으로 이동할 때 쓰인다.
+// 블록 코멘트 하나의 모양
 export type BlockComment = {
   id: number;
   blockId: number;
@@ -10,11 +9,30 @@ export type BlockComment = {
   isDeletable: boolean;
 };
 
-// 블록 코멘트 목록 조회(GET /blocks/{blockId}/comments) 응답.
-export type BlockCommentListResponse = {
+// 코멘트 목록 조회(GET /comments) 쿼리 파라미터. blockId를 생략하면 전체 블록의 코멘트를 조회한다.
+export type CommentListParams = {
+  blockId?: number;
+};
+
+export type CommentListResponse = {
+  success: boolean;
+  data: BlockComment[];
+};
+
+// 코멘트 삭제(DELETE /comments/{commentId}) 응답.
+export type DeleteCommentResponse = {
+  success: boolean;
+};
+
+// 코멘트 작성(POST /comments) 요청·응답.
+export type CreateCommentRequest = {
+  blockId: number;
+  content: string;
+};
+
+export type CreateCommentResponse = {
   success: boolean;
   data: {
-    items: BlockComment[];
-    totalCount: number;
+    id: number;
   };
 };

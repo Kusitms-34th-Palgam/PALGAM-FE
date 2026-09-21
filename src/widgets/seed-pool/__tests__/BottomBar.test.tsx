@@ -1,16 +1,39 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState, type ComponentProps } from 'react';
+import type { ViewType } from '@/types/seed-pool/viewType';
 import { BottomBar } from '@/widgets/seed-pool/BottomBar';
 
-// mapText는 이제 상위(SeedPoolPage)가 소유하는 controlled prop이다 — 이 래퍼가 그 역할을
-// 대신해서 아래 테스트들이 실제 사용 맥락과 동일하게 타이핑이 누적되는 걸 검증할 수 있게 한다.
-function BottomBarHarness(
-  props: Omit<ComponentProps<typeof BottomBar>, 'mapText' | 'onMapTextChange'>
-) {
+type HarnessProps = Omit<
+  ComponentProps<typeof BottomBar>,
+  | 'mapText'
+  | 'onMapTextChange'
+  | 'viewType'
+  | 'onViewTypeChange'
+  | 'isPositioning'
+  | 'onPositioningChange'
+> &
+  Partial<Pick<ComponentProps<typeof BottomBar>, 'onViewTypeChange'>>;
+
+// mapText·viewType·포지셔닝 열림 여부는 상위(SeedPoolPage, URL)가 소유하는 controlled prop이다 —
+// 이 래퍼가 그 역할을 대신해서 아래 테스트들이 실제 사용 맥락과 동일하게 상태가 유지되는 걸 검증할 수 있게 한다.
+function BottomBarHarness({ onViewTypeChange, ...props }: HarnessProps) {
   const [mapText, setMapText] = useState('');
+  const [viewType, setViewType] = useState<ViewType>('trendMap');
+  const [isPositioning, setIsPositioning] = useState(false);
   return (
-    <BottomBar {...props} mapText={mapText} onMapTextChange={setMapText} />
+    <BottomBar
+      {...props}
+      mapText={mapText}
+      onMapTextChange={setMapText}
+      viewType={viewType}
+      onViewTypeChange={(next) => {
+        setViewType(next);
+        onViewTypeChange?.(next);
+      }}
+      isPositioning={isPositioning}
+      onPositioningChange={setIsPositioning}
+    />
   );
 }
 

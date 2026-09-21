@@ -7,6 +7,7 @@ import type { BlockComment } from '@/types/comments/comments';
 import type { Seed } from '@/types/seed-pool/seed';
 import type { RecentView } from '@/types/users/recentViews';
 import {
+  excludeDeletedComments,
   filterBlockListItems,
   formatMarketSize,
   resolveBusinessView as resolve,
@@ -165,6 +166,40 @@ describe('toCommentItems', () => {
     expect(item.linkText).toBe(BLOCK_COMMENT.blockTitle);
     expect(item.url).toBe('#');
   });
+
+  it('onDelete를 주면 onDeleteClick 호출 시 해당 코멘트 id를 넘긴다', () => {
+    const onDelete = vi.fn();
+
+    const [item] = toCommentItems([BLOCK_COMMENT], false, onDelete);
+    item.onDeleteClick?.();
+
+    expect(onDelete).toHaveBeenCalledExactlyOnceWith(BLOCK_COMMENT.id);
+  });
+
+  it('onDelete를 안 주면 onDeleteClick이 undefined다', () => {
+    const [item] = toCommentItems([BLOCK_COMMENT]);
+
+    expect(item.onDeleteClick).toBeUndefined();
+  });
+});
+
+describe('excludeDeletedComments', () => {
+  const OTHER_COMMENT: BlockComment = { ...BLOCK_COMMENT, id: 402 };
+  const COMMENTS = [BLOCK_COMMENT, OTHER_COMMENT];
+
+  it('삭제한 id의 코멘트를 목록에서 뺀다', () => {
+    expect(
+      excludeDeletedComments(COMMENTS, new Set([BLOCK_COMMENT.id]))
+    ).toEqual([OTHER_COMMENT]);
+  });
+
+  it('삭제한 id가 없으면(빈 Set) 그대로 돌려준다', () => {
+    expect(excludeDeletedComments(COMMENTS, new Set())).toEqual(COMMENTS);
+  });
+
+  it('코멘트가 undefined면 빈 배열을 돌려준다', () => {
+    expect(excludeDeletedComments(undefined, new Set([1]))).toEqual([]);
+  });
 });
 
 describe('filterBlockListItems', () => {
@@ -246,10 +281,13 @@ describe('formatMarketSize', () => {
 });
 
 describe('toInformationRightSidebarProps', () => {
+  const comments = SEED_POOL_MOCK_BLOCK_DETAIL.comments.items;
+
   it('상세 응답을 사이드바 props로 매핑하고 축 점수(1~5)를 0~100으로 환산한다', () => {
     const props = toInformationRightSidebarProps(
       SEED_POOL_MOCK_BLOCK_DETAIL,
-      true
+      true,
+      comments
     );
 
     expect(props.title).toBe(SEED_POOL_MOCK_BLOCK_DETAIL.name);
@@ -275,7 +313,8 @@ describe('toInformationRightSidebarProps', () => {
         market: null,
         lgOpportunity: null,
       },
-      false
+      false,
+      comments
     );
 
     expect(props.market).toEqual({
@@ -292,7 +331,8 @@ describe('toInformationRightSidebarProps', () => {
   it('market이 있으면 시장성 상세용 marketDetail로 매핑한다', () => {
     const props = toInformationRightSidebarProps(
       SEED_POOL_MOCK_BLOCK_DETAIL,
-      false
+      false,
+      comments
     );
 
     expect(props.marketDetail).toEqual({
@@ -311,7 +351,8 @@ describe('toInformationRightSidebarProps', () => {
   it('lgOpportunity가 있으면 LG 기회도 상세용 lgOpportunityDetail로 매핑한다', () => {
     const props = toInformationRightSidebarProps(
       SEED_POOL_MOCK_BLOCK_DETAIL,
-      false
+      false,
+      comments
     );
 
     expect(props.lgOpportunityDetail).toEqual({
@@ -326,7 +367,8 @@ describe('toInformationRightSidebarProps', () => {
   it('lgOpportunity가 null이면 lgOpportunityDetail은 undefined다', () => {
     const props = toInformationRightSidebarProps(
       { ...SEED_POOL_MOCK_BLOCK_DETAIL, lgOpportunity: null },
-      false
+      false,
+      comments
     );
 
     expect(props.lgOpportunityDetail).toBeUndefined();
@@ -335,7 +377,8 @@ describe('toInformationRightSidebarProps', () => {
   it('market이 null이면 marketDetail은 undefined다', () => {
     const props = toInformationRightSidebarProps(
       { ...SEED_POOL_MOCK_BLOCK_DETAIL, market: null },
-      false
+      false,
+      comments
     );
 
     expect(props.marketDetail).toBeUndefined();
@@ -352,7 +395,8 @@ describe('toInformationRightSidebarProps', () => {
           growthRateChangePp: null,
         },
       },
-      false
+      false,
+      comments
     );
 
     expect(props.marketDetail?.score).toBeNull();
@@ -366,7 +410,8 @@ describe('toInformationRightSidebarProps', () => {
     const toDetail = (evidence: CustomerEvidence) =>
       toInformationRightSidebarProps(
         { ...SEED_POOL_MOCK_BLOCK_DETAIL, customerEvidence: evidence },
-        false
+        false,
+        comments
       ).customerOpportunityDetail;
 
     it('항목별 평가는 응답 축 순서와 무관하게 고정 순서·라벨로 나오고 0~100으로 환산된다', () => {
@@ -465,7 +510,8 @@ describe('toInformationRightSidebarProps', () => {
     it('customerEvidence가 null이면 customerOpportunityDetail은 undefined다', () => {
       const props = toInformationRightSidebarProps(
         { ...SEED_POOL_MOCK_BLOCK_DETAIL, customerEvidence: null },
-        false
+        false,
+        comments
       );
 
       expect(props.customerOpportunityDetail).toBeUndefined();
@@ -474,7 +520,8 @@ describe('toInformationRightSidebarProps', () => {
     it('출처 종류별 건수는 sourceCounts의 그룹별 count를 쓴다', () => {
       const detail = toInformationRightSidebarProps(
         SEED_POOL_MOCK_BLOCK_DETAIL,
-        false
+        false,
+        comments
       ).customerOpportunityDetail;
 
       expect(detail?.sourceCounts).toEqual({

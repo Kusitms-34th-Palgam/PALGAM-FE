@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ViewType } from '@/types/seed-pool/viewType';
 
 // BottomBar가 화면 하단에 보여주는 바(bar)의 네 가지 모드.
@@ -9,10 +9,15 @@ import type { ViewType } from '@/types/seed-pool/viewType';
 export type BottomBarMode =
   'view' | 'selection' | 'mapEdit' | 'mapEditAddBlock';
 
+// view를 뺀 나머지 — 포지셔닝 맵이 열려 있을 때만 의미가 있는 하위 단계
+type PositioningStep = Exclude<BottomBarMode, 'view'>;
+
 type UseBottomBarModeParams = {
-  // 뷰 타입(트렌드 맵 ↔ 리스트) 변경을 상위(SeedPoolPage)에 알리는 콜백.
-  // 상위가 데이터 조회 방식 등을 바꾸는 데 쓰므로 내부 상태 변경과 별개로 항상 호출해줘야 한다.
-  onViewTypeChange?: (viewType: ViewType) => void;
+  // 뷰 타입(트렌드 맵 ↔ 리스트)과 포지셔닝 맵 열림 여부는 URL(`view`)이 source of truth라
+  // 상위(SeedPoolPage)가 소유한다. 이 훅은 값을 받아 쓰고, 바꾸고 싶을 때 콜백으로 요청만 한다.
+  onViewTypeChange: (viewType: ViewType) => void;
+  isPositioning: boolean;
+  onPositioningChange: (isPositioning: boolean) => void;
   // 맵 저장(handleSaveMap) 시 실제 생성 요청을 트리거하는 콜백.
   // 이름 유효성 검사(빈 문자열 방지)는 이 훅이 맡고, 실제 생성 로직은 상위에 위임한다.
   onCreateMap?: (mapName: string) => void;
@@ -27,30 +32,41 @@ type UseBottomBarModeParams = {
 // (컴포넌트 길이 60줄 제한, .claude/rules/code_style.md 참고).
 export function useBottomBarMode({
   onViewTypeChange,
+  isPositioning,
+  onPositioningChange,
   onCreateMap,
   mapText,
   onMapTextChange,
 }: UseBottomBarModeParams) {
-  const [mode, setMode] = useState<BottomBarMode>('view');
-  const [viewType, setViewType] = useState<ViewType>('trendMap');
+  // step은 의도적으로 URL에 넣지 않는 로컬 상태라, 브라우저 뒤로가기는 한 단계 전이 아니라 view 이탈로 동작한다.
+  // TODO: 맵 만드는 중 뒤로가기 시 이전 step으로 이동하도록 처리.
+  const [step, setStep] = useState<PositioningStep>('selection');
+  const mode: BottomBarMode = isPositioning ? step : 'view';
 
-  // selection/mapEdit 등 어느 모드에서든 기본 view 모드로 복귀.
-  // 입력 중이던 맵 이름도 함께 비워, 다음에 mapEdit에 다시 진입했을 때 이전 입력이 남지 않게 한다.
-  const backToView = () => {
-    setMode('view');
-    onMapTextChange('');
+  // 포지셔닝 맵이 닫히면(뒤로가기 버튼이든 브라우저 뒤로가기든) 하위 단계를 처음으로 돌려,
+  // 다음에 다시 진입했을 때 이전 단계가 남지 않게 한다.
+  // (렌더 중 상태 조정 패턴 — effect로 setState하면 리렌더가 한 번 더 발생한다)
+  const [prevIsPositioning, setPrevIsPositioning] = useState(isPositioning);
+  if (prevIsPositioning !== isPositioning) {
+    setPrevIsPositioning(isPositioning);
+    if (!isPositioning) setStep('selection');
+  }
+
+  // 입력 중이던 맵 이름도 함께 비운다. 상위가 소유한 상태라 렌더 중에는 바꿀 수 없어 effect에서 요청한다.
+  useEffect(() => {
+    if (!isPositioning) onMapTextChange('');
+  }, [isPositioning, onMapTextChange]);
+
+  const backToView = () => onPositioningChange(false);
+  const startSelection = () => {
+    setStep('selection');
+    onPositioningChange(true);
   };
+  const startMapEdit = () => setStep('mapEdit');
 
-  const startSelection = () => setMode('selection');
-  const startMapEdit = () => setMode('mapEdit');
-
-  // 세그먼트 컨트롤의 left/right 선택값을 실제 ViewType으로 변환해
-  // 내부 상태(viewType)와 상위 콜백(onViewTypeChange)을 함께 갱신한다.
-  const handleViewTypeChange = (selected: 'left' | 'right') => {
-    const next: ViewType = selected === 'left' ? 'trendMap' : 'list';
-    setViewType(next);
-    onViewTypeChange?.(next);
-  };
+  // 세그먼트 컨트롤의 left/right 선택값을 실제 ViewType으로 변환해 상위에 요청한다.
+  const handleViewTypeChange = (selected: 'left' | 'right') =>
+    onViewTypeChange(selected === 'left' ? 'trendMap' : 'list');
 
   // 맵 이름이 비어있으면(공백만 입력해도) 저장을 막는다.
   // 저장에 성공하면 바로 추가 블록 선택 화면(mapEditAddBlock)으로 넘어간다 —
@@ -58,12 +74,11 @@ export function useBottomBarMode({
   const handleSaveMap = () => {
     if (!mapText.trim()) return;
     onCreateMap?.(mapText.trim());
-    setMode('mapEditAddBlock');
+    setStep('mapEditAddBlock');
   };
 
   return {
     mode,
-    viewType,
     backToView,
     startSelection,
     startMapEdit,

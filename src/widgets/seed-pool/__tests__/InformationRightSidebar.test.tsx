@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { InformationRightSidebar } from '@/widgets/seed-pool/InformationRightSidebar';
 import type { BusinessDivision } from '@/types/businessDivision';
@@ -607,6 +607,57 @@ describe('InformationRightSidebar', () => {
     await user.click(screen.getByRole('button', { name: '전체보기' }));
 
     expect(handleViewAllCommentsClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('전체보기 모달에서 입력 후 전송하면 onCommentSubmit이 입력값과 onSuccess로 호출되고 입력창은 그대로다', async () => {
+    const user = userEvent.setup();
+    const handleCommentSubmit = vi.fn();
+    render(
+      <InformationRightSidebar
+        {...defaultProps}
+        onCommentSubmit={handleCommentSubmit}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: '전체보기' }));
+    await user.type(screen.getByRole('textbox'), '새 코멘트');
+    await user.click(screen.getByRole('button', { name: '댓글 전송' }));
+
+    expect(handleCommentSubmit).toHaveBeenCalledExactlyOnceWith(
+      '새 코멘트',
+      expect.any(Function)
+    );
+    expect(screen.getByRole('textbox')).toHaveValue('새 코멘트');
+  });
+
+  it('onCommentSubmit이 넘겨준 onSuccess를 호출하면 입력창이 비워진다', async () => {
+    const user = userEvent.setup();
+    const handleCommentSubmit = vi.fn();
+    render(
+      <InformationRightSidebar
+        {...defaultProps}
+        onCommentSubmit={handleCommentSubmit}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: '전체보기' }));
+    await user.type(screen.getByRole('textbox'), '새 코멘트');
+    await user.click(screen.getByRole('button', { name: '댓글 전송' }));
+
+    const [, onSuccess] = handleCommentSubmit.mock.calls[0];
+    act(() => onSuccess());
+
+    expect(screen.getByRole('textbox')).toHaveValue('');
+  });
+
+  it('onCommentSubmit이 없으면 전송을 눌러도 에러 없이 입력값이 유지된다', async () => {
+    const user = userEvent.setup();
+    render(<InformationRightSidebar {...defaultProps} />);
+
+    await user.click(screen.getByRole('button', { name: '전체보기' }));
+    await user.type(screen.getByRole('textbox'), '새 코멘트');
+    await user.click(screen.getByRole('button', { name: '댓글 전송' }));
+
+    expect(screen.getByRole('textbox')).toHaveValue('새 코멘트');
   });
 
   it('북마크 아이콘 버튼 클릭 시 onBookmarkClick이 1회 호출된다', async () => {

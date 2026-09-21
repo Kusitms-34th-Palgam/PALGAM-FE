@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { getRouteApi } from '@tanstack/react-router';
 import { Toast } from '@/components/Toast';
 import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
+import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
+import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
+import { useComments } from '@/hooks/queries/comment/useComments';
+import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_LIST } from '@/mocks/seedPoolBlockList';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
-import { SEED_POOL_MOCK_COMMENTS } from '@/mocks/seedPoolComments';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
-import type { BlockComment } from '@/types/comments/comments';
+import type { BusinessDivision } from '@/types/businessDivision';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import type { RecentView } from '@/types/users/recentViews';
 import { cn } from '@/utils/cn';
@@ -20,6 +24,7 @@ import { CommentCardRightSidebar } from './CommentCardRightSidebar';
 import { ComponentList } from './ComponentList';
 import { Header } from './Header';
 import {
+  excludeDeletedComments,
   filterBlockListItems,
   resolveBusinessView,
   toBookmarkListProps,
@@ -35,6 +40,7 @@ import { PositioningMapCanvas } from './positioning/PositioningMapCanvas';
 import { PositioningMapEmptyView } from './positioning/PositioningMapEmptyView';
 import {
   PositioningMapLeftSidebar,
+  type MapTab,
   type SavedMapItem,
 } from './positioning/PositioningMapLeftSidebar';
 import { SideFilter } from './SideFilter';
@@ -55,13 +61,30 @@ type SavedMap = SavedMapItem & { seedIds: string[] };
 // 저장 완료 토스트 자동 숨김 시간
 const SAVE_TOAST_DURATION_MS = 3000;
 
+// 라우트 파일이 이 위젯을 import하므로 Route를 직접 import하면 순환된다
+const seedPoolRoute = getRouteApi('/_app/seed-pool');
+
 // "최근 본" 칩용 — 목데이터 고정값이라 모듈 스코프에서 한 번만 변환한다
 const RECENT_BLOCK_ITEMS = SEED_POOL_MOCK_RECENT_VIEWS.map(toSelectedBlockItem);
 
 export function SeedPoolPage() {
   const [currentPage, setCurrentPage] = useState(1);
-  const [viewType, setViewType] = useState<ViewType>('trendMap');
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const {
+    cat,
+    mt,
+    view: viewParam,
+    tab: tabParam,
+    map: viewingMapId,
+  } = seedPoolRoute.useSearch();
+  const navigate = seedPoolRoute.useNavigate();
+  const {
+    data: megatrends,
+    isPending: isMegatrendsPending,
+    isError: isMegatrendsError,
+  } = useMegatrends();
+  // 트렌드맵이 기본이라 view가 없으면 트렌드맵이다. 포지셔닝 맵은 트렌드맵 위에서 열린다
+  const isPositioning = viewParam === 'positioning';
+  const viewType: ViewType = viewParam === 'list' ? 'list' : 'trendMap';
   const [selectedSeedId, setSelectedSeedId] = useState<string | null>(null);
   const [selectedListItemId, setSelectedListItemId] = useState<number | null>(
     null
@@ -71,9 +94,41 @@ export function SeedPoolPage() {
   const [isBookmarkPanelOpen, setIsBookmarkPanelOpen] = useState(false);
   const [isRecentViewPanelOpen, setIsRecentViewPanelOpen] = useState(false);
   const [bookmarkSearchValue, setBookmarkSearchValue] = useState('');
-  // ponytail: 삭제 API 미구현 — 로컬 필터링으로만 처리. API 나오면 mutation 훅으로 교체
-  const [comments, setComments] = useState<BlockComment[]>(
-    SEED_POOL_MOCK_COMMENTS.items
+  const { data: commentData } = useComments();
+  // ponytail: 목 데이터 때문에 트렌드맵(string id)과 리스트(number id)의 선택 상태가 나뉘어 있다.
+  // 블록 목록 API 연결 시 하나로 합치면 이 삼항은 사라진다
+  // 선택 블록이 없으면 blockId가 빠져 전체 코멘트 쿼리와 같은 키가 된다 — 이때 결과는 상세 패널이 안 떠서 쓰이지 않는다
+  const selectedBlockId =
+    viewType === 'list'
+      ? selectedListItemId
+      : selectedSeedId != null
+        ? Number(selectedSeedId)
+        : null;
+  const { data: blockCommentData } = useComments({
+    blockId: selectedBlockId ?? undefined,
+  });
+  // 삭제는 화면에서 먼저 숨기고, 코멘트함·상세 패널이 모두 닫히면 서버로 한꺼번에 보낸다
+  const { pendingIds: deletedCommentIds, markDeleted } =
+    useDeferredDeleteComments(isCommentPanelOpen || selectedBlockId != null);
+  const visibleComments = useMemo(
+    () => excludeDeletedComments(commentData, deletedCommentIds),
+    [commentData, deletedCommentIds]
+  );
+  const { mutate: createComment, isPending: isCommentSubmitting } =
+    useCreateComment();
+  const handleCommentSubmit = (content: string, onSuccess: () => void) => {
+    // 응답 전 Enter 연타·버튼 재클릭으로 같은 코멘트가 중복 등록되지 않게 한다
+    if (selectedBlockId == null || isCommentSubmitting) return;
+    const trimmed = content.trim();
+    if (!trimmed) return;
+    createComment(
+      { blockId: selectedBlockId, content: trimmed },
+      { onSuccess }
+    );
+  };
+  const blockComments = useMemo(
+    () => excludeDeletedComments(blockCommentData, deletedCommentIds),
+    [blockCommentData, deletedCommentIds]
   );
   // 북마크 리스트는 해제 기능이 없다 — 아이콘은 항상 채워진 상태로만 보여준다
   const bookmarks = SEED_POOL_MOCK_BOOKMARKS.items;
@@ -91,25 +146,22 @@ export function SeedPoolPage() {
   const [uncheckedIds, setUncheckedIds] = useState<Set<string>>(new Set());
   // ponytail: 맵 저장 API 미구현 — 로컬 상태로만 보관(새로고침 시 사라짐). API 나오면 mutation 훅으로 교체
   const [savedMaps, setSavedMaps] = useState<SavedMap[]>([]);
-  // '저장 맵' 탭에서 "자세히"로 열람 중인 맵 id
-  const [viewingMapId, setViewingMapId] = useState<string | null>(null);
   const [saveToastText, setSaveToastText] = useState<string | null>(null);
   const mapRef = useRef<TrendMapHandle>(null);
   const {
     bottomBarRef,
-    isOpen: isPositioningPanelOpen,
-    activeTab: positioningMapTab,
     selectedBlockIds,
-    onModeChange: handlePositioningModeChange,
-    onTabChange: handlePositioningTabChange,
     toggleBlock: togglePositioningBlock,
     clearSelection: clearPositioningSelection,
     startSelecting: startPositioningSelection,
     close: closePositioningPanel,
-  } = usePositioningMapPanel();
+  } = usePositioningMapPanel(isPositioning);
 
+  // 저장 맵 탭 여부와 그 탭에서 열람 중인 맵 id(viewingMapId)는 URL(`tab`, `map`)에서 온다
+  const positioningMapTab: MapTab =
+    tabParam === 'saved' ? 'savedMap' : 'positioningMap';
   const viewingMap =
-    isPositioningPanelOpen &&
+    isPositioning &&
     !isPositioningMapCreated &&
     positioningMapTab === 'savedMap'
       ? savedMaps.find((map) => map.id === viewingMapId)
@@ -122,7 +174,7 @@ export function SeedPoolPage() {
       ...item,
       selected: item.id === viewingMap?.id,
       onDetailClick: () => {
-        setViewingMapId(item.id);
+        navigate({ search: (prev) => ({ ...prev, map: item.id }) });
         setSelectedSeedId(null);
       },
     })
@@ -163,17 +215,8 @@ export function SeedPoolPage() {
   };
 
   const commentItems = useMemo(
-    () =>
-      toCommentItems(comments, true).map((item) => ({
-        ...item,
-        onDeleteClick: item.isMine
-          ? () =>
-              setComments((prev) =>
-                prev.filter((c) => String(c.id) !== item.id)
-              )
-          : undefined,
-      })),
-    [comments]
+    () => toCommentItems(visibleComments, true, markDeleted),
+    [visibleComments, markDeleted]
   );
 
   // ponytail: 검색어(bookmarkSearchValue) 필터링 미구현 — 입력만 받고 목록은 그대로 보여준다. 추후 반영 예정.
@@ -237,9 +280,44 @@ export function SeedPoolPage() {
 
   // packSeedPool은 초선형이라 페이지네이션·카운트 리렌더마다 다시 돌지 않게 memo한다
   const view = useMemo(
-    () => resolveBusinessView(selectedIds, SEED_POOL_MOCK_SEEDS),
-    [selectedIds]
+    () => resolveBusinessView(cat ? [cat] : [], SEED_POOL_MOCK_SEEDS),
+    [cat]
   );
+  const handleCategoryChange = (next?: BusinessDivision) =>
+    navigate({ search: (prev) => ({ ...prev, cat: next, mt: undefined }) });
+  const handleMegatrendChange = (next?: string) =>
+    navigate({ search: (prev) => ({ ...prev, mt: next, cat: undefined }) });
+  const handleViewTypeChange = (next: ViewType) => {
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        view: next === 'trendMap' ? undefined : next,
+      }),
+    });
+    // 상세보기(선택 상태)는 각 뷰 전용 — 다른 뷰로 전환하면 닫는다
+    setSelectedSeedId(null);
+    setSelectedListItemId(null);
+  };
+  // 열거나 닫을 땐 탭·열람 중인 맵도 함께 초기화한다 — 다시 열면 항상 '포지셔닝 맵' 탭에서 시작한다
+  const handlePositioningChange = (open: boolean) =>
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        view: open ? 'positioning' : undefined,
+        tab: undefined,
+        map: undefined,
+      }),
+    });
+  const handlePositioningTabChange = (tab: MapTab) => {
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        tab: tab === 'savedMap' ? 'saved' : undefined,
+        map: undefined,
+      }),
+    });
+    setSelectedSeedId(null);
+  };
 
   // 사업부가 바뀌면 이전 사업부 기준으로 보던 페이지가 아니라 1페이지부터 보여준다.
   // (렌더 중 상태 조정 패턴 — effect로 setState하면 리렌더가 한 번 더 발생한다)
@@ -290,7 +368,7 @@ export function SeedPoolPage() {
       {/* count API 미구현 — 목 데이터 개수로 대체, 연동되면 seed pool 쿼리 결과로 교체 */}
       <Header seedCount={SEED_POOL_MOCK_SEEDS.length} />
       <div className="flex min-h-0 flex-1 bg-gray-200">
-        {isPositioningPanelOpen ? (
+        {isPositioning ? (
           <PositioningMapLeftSidebar
             selectedBlocks={SEED_POOL_MOCK_SEEDS.filter((seed) =>
               selectedBlockIds.has(seed.id)
@@ -299,14 +377,10 @@ export function SeedPoolPage() {
             signalPath="/seed-pool"
             onClose={() => {
               setSelectedSeedId(null);
-              setViewingMapId(null);
               closePositioningPanel();
             }}
-            onTabChange={(tab) => {
-              handlePositioningTabChange(tab);
-              setSelectedSeedId(null);
-              setViewingMapId(null);
-            }}
+            activeTab={positioningMapTab}
+            onTabChange={handlePositioningTabChange}
             onStartSelecting={startPositioningSelection}
             savedMaps={savedMapItems}
             isMapEditing={isPositioningMapCreated}
@@ -319,7 +393,15 @@ export function SeedPoolPage() {
             onEditClick={() => {}}
           />
         ) : (
-          <SideFilter onSelectedIdsChange={setSelectedIds} />
+          <SideFilter
+            megatrends={megatrends}
+            isLoading={isMegatrendsPending}
+            isError={isMegatrendsError}
+            selectedCategoryId={cat}
+            onCategoryChange={handleCategoryChange}
+            selectedMegatrendId={mt}
+            onMegatrendChange={handleMegatrendChange}
+          />
         )}
         {/* 리스트 뷰의 상세 패널은 떠있는 카드가 아니라 실제 폭을 차지해 목록 영역을 밀어낸다 —
         트렌드맵 상세 패널(떠있는 카드, panelReservedWidth로 캔버스만 비켜줌)과는 다른 구조(Figma 두 variant 차이) */}
@@ -334,7 +416,7 @@ export function SeedPoolPage() {
                   ? 'positioningMapCanvas'
                   : viewingMap
                     ? `positioningMapView-${viewingMap.id}`
-                    : isPositioningPanelOpen && positioningMapTab === 'savedMap'
+                    : isPositioning && positioningMapTab === 'savedMap'
                       ? 'positioningMapEmpty'
                       : viewType === 'list'
                         ? 'list'
@@ -360,14 +442,15 @@ export function SeedPoolPage() {
                     panelReservedWidth: DETAIL_PANEL_RESERVED_WIDTH,
                   })}
                 />
-              ) : isPositioningPanelOpen && positioningMapTab === 'savedMap' ? (
+              ) : isPositioning && positioningMapTab === 'savedMap' ? (
                 <PositioningMapEmptyView />
               ) : viewType === 'list' ? (
                 <div
-                  // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미
+                  // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세·코멘트 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미
                   onClick={(e) => {
                     if (e.target !== e.currentTarget) return;
                     setSelectedListItemId(null);
+                    setIsCommentPanelOpen(false);
                   }}
                   className={cn(
                     'h-full overflow-y-auto pt-15.25 pb-20.75',
@@ -406,9 +489,9 @@ export function SeedPoolPage() {
                   }
                   selectedSeedId={selectedSeedId}
                   checkedIds={selectedBlockIds}
-                  centerOnClick={!isPositioningPanelOpen}
+                  centerOnClick={!isPositioning}
                   onSeedClick={(id) => {
-                    if (isPositioningPanelOpen) {
+                    if (isPositioning) {
                       togglePositioningBlock(id);
                       return;
                     }
@@ -444,7 +527,6 @@ export function SeedPoolPage() {
                   );
                 }
                 setBottomBarMode(mode);
-                handlePositioningModeChange(mode);
               }}
               mapText={mapName}
               onMapTextChange={setMapName}
@@ -452,21 +534,17 @@ export function SeedPoolPage() {
               className={cn(
                 'absolute bottom-4 left-1/2 -translate-x-1/2',
                 // 저장 맵 탭에서는 바텀바를 숨긴다. unmount 대신 display:none만
-                isPositioningPanelOpen &&
-                  positioningMapTab === 'savedMap' &&
-                  'hidden'
+                isPositioning && positioningMapTab === 'savedMap' && 'hidden'
               )}
               selectedCount={selectedBlockIds.size}
               onClearSelection={clearPositioningSelection}
               currentPage={safePage}
               totalPages={totalPages}
               onPageChange={setCurrentPage}
-              onViewTypeChange={(next) => {
-                setViewType(next);
-                // 상세보기(선택 상태)는 각 뷰 전용 — 다른 뷰로 전환하면 닫는다
-                setSelectedSeedId(null);
-                setSelectedListItemId(null);
-              }}
+              viewType={viewType}
+              onViewTypeChange={handleViewTypeChange}
+              isPositioning={isPositioning}
+              onPositioningChange={handlePositioningChange}
               onFitView={() => mapRef.current?.resetView()}
               isCommentPanelOpen={isCommentPanelOpen}
               onCommentClick={handleCommentClick}
@@ -494,16 +572,19 @@ export function SeedPoolPage() {
                 // (트렌드맵 패널엔 걸지 않는다).
                 // 캔버스 안내 문구(z-10)·축 라벨보다 항상 위에 오도록 z-30을 명시한다(토스트 z-40이 그 위)
                 className={
-                  isPositioningPanelOpen
+                  isPositioning
                     ? 'absolute top-4.5 right-5 z-30 max-h-[calc(100%-36px)] overflow-y-auto'
                     : 'absolute top-8 right-5 max-h-[calc(100%-144px)]'
                 }
                 {...toInformationRightSidebarProps(
                   SEED_POOL_MOCK_BLOCK_DETAIL,
-                  detailBookmarked
+                  detailBookmarked,
+                  blockComments,
+                  markDeleted
                 )}
                 onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
                 onClose={() => setSelectedSeedId(null)}
+                onCommentSubmit={handleCommentSubmit}
               />
             )}
             {viewType === 'trendMap' && isCommentPanelOpen && (
@@ -545,10 +626,13 @@ export function SeedPoolPage() {
               className="h-full w-[501px] shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
               {...toInformationRightSidebarProps(
                 SEED_POOL_MOCK_BLOCK_DETAIL,
-                detailBookmarked
+                detailBookmarked,
+                blockComments,
+                markDeleted
               )}
               onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
               onClose={() => setSelectedListItemId(null)}
+              onCommentSubmit={handleCommentSubmit}
             />
           )}
           {viewType === 'list' && isCommentPanelOpen && (

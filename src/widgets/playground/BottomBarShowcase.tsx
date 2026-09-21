@@ -10,6 +10,7 @@ export function BottomBarShowcase() {
   const [selectedCount, setSelectedCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [viewType, setViewType] = useState<ViewType>('trendMap');
+  const [isPositioning, setIsPositioning] = useState(false);
   const [createdMapName, setCreatedMapName] = useState<string | null>(null);
   const [mapText, setMapText] = useState('');
 
@@ -48,7 +49,10 @@ export function BottomBarShowcase() {
         currentPage={currentPage}
         totalPages={TOTAL_PAGES}
         onPageChange={setCurrentPage}
+        viewType={viewType}
         onViewTypeChange={setViewType}
+        isPositioning={isPositioning}
+        onPositioningChange={setIsPositioning}
         onCreateMap={setCreatedMapName}
         mapText={mapText}
         onMapTextChange={setMapText}

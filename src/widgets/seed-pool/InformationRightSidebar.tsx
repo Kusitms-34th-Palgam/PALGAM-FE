@@ -63,6 +63,8 @@ type InformationRightSidebarProps = {
   comments: CommentItem[];
   latestComment?: LatestComment;
   onViewAllCommentsClick?: () => void;
+  /** 코멘트 전송 — 입력창은 호출 측이 성공했을 때 onSuccess를 불러야 비워진다 */
+  onCommentSubmit?: (content: string, onSuccess: () => void) => void;
   bookmarked?: boolean;
   onBookmarkClick?: () => void;
   onClose?: () => void;
@@ -86,6 +88,7 @@ export function InformationRightSidebar({
   comments,
   latestComment,
   onViewAllCommentsClick,
+  onCommentSubmit,
   bookmarked = false,
   onBookmarkClick,
   onClose,
@@ -283,19 +286,17 @@ export function InformationRightSidebar({
               <span>코멘트</span>
               <span className="text-title-6">{commentCount}개</span>
             </div>
-            {commentCount > 1 && (
-              <button
-                type="button"
-                onClick={() => {
-                  updateCommentPopoverPosition();
-                  setIsCommentModalOpen((prev) => !prev);
-                  onViewAllCommentsClick?.();
-                }}
-                className="text-body-4 text-foreground-secondary underline hover:cursor-pointer"
-              >
-                전체보기
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                updateCommentPopoverPosition();
+                setIsCommentModalOpen((prev) => !prev);
+                onViewAllCommentsClick?.();
+              }}
+              className="text-body-4 text-foreground-secondary underline hover:cursor-pointer"
+            >
+              전체보기
+            </button>
           </div>
           {isCommentModalOpen &&
             createPortal(
@@ -309,7 +310,9 @@ export function InformationRightSidebar({
                   comments={comments}
                   value={commentValue}
                   onChange={setCommentValue}
-                  onSubmit={() => setCommentValue('')}
+                  onSubmit={() =>
+                    onCommentSubmit?.(commentValue, () => setCommentValue(''))
+                  }
                   className="max-h-[737px]"
                 />
               </div>,

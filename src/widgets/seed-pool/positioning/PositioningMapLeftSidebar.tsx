@@ -133,8 +133,10 @@ type PositioningMapLeftSidebarProps = {
   signalPath: ComponentProps<typeof Link>['to'];
   /** "저장 맵" 탭에 나열할, 사용자가 저장한 포지셔닝 맵 묶음 목록 */
   savedMaps?: SavedMapItem[];
-  /** 활성 탭이 바뀔 때마다 상위에 알린다 — 저장 맵 탭일 때 메인 캔버스를 빈 4분면 배경으로
-   * 바꾸는 데 쓰인다(탭 상태 자체는 이 컴포넌트가 그대로 소유한다) */
+  /** 활성 탭 — URL(`tab`)이 source of truth라 상위가 소유한다 */
+  activeTab?: MapTab;
+  /** 탭을 바꾸고 싶을 때 상위에 요청한다 — 저장 맵 탭일 때 메인 캔버스를 빈 4분면 배경으로
+   * 바꾸는 데도 상위가 이 값을 쓴다 */
   onTabChange?: (tab: MapTab) => void;
   /** 저장 맵이 없을 때 "블럭 선택하기" 클릭 — 포지셔닝 맵 선택 모드를 시작한다 */
   onStartSelecting?: () => void;
@@ -164,6 +166,7 @@ export function PositioningMapLeftSidebar({
   recentBlocks = [],
   signalPath,
   savedMaps = [],
+  activeTab = 'positioningMap',
   onTabChange,
   onStartSelecting,
   isMapEditing = false,
@@ -174,11 +177,7 @@ export function PositioningMapLeftSidebar({
   onUncheckedIdsChange,
   onBlockToggle,
 }: PositioningMapLeftSidebarProps) {
-  const [activeTab, setActiveTab] = useState<MapTab>('positioningMap');
-  const changeTab = (tab: MapTab) => {
-    setActiveTab(tab);
-    onTabChange?.(tab);
-  };
+  const changeTab = (tab: MapTab) => onTabChange?.(tab);
   const [activeChip, setActiveChip] = useState<BlockChip>('selected');
   const [uncheckedIds, setUncheckedIds] = useState<Set<string>>(new Set());
   const isSavedMapTab = !isMapEditing && activeTab === 'savedMap';
