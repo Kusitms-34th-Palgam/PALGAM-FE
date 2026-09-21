@@ -27,6 +27,7 @@ import {
   excludeDeletedComments,
   filterBlockListItems,
   resolveBusinessView,
+  resolveMegatrendView,
   toBookmarkListProps,
   toCommentItems,
   toComponentListProps,
@@ -287,6 +288,14 @@ export function SeedPoolPage() {
     () => resolveBusinessView(cat ? [cat] : [], seeds),
     [cat, seeds]
   );
+  const megatrendView = useMemo(
+    () => resolveMegatrendView(mt, megatrends, blockData?.items),
+    [mt, megatrends, blockData]
+  );
+  // 사업부 뷰·메가트렌드 뷰는 같은 프레임으로 그린다
+  const trendFrame = view
+    ? { id: view.unit.id, label: view.unit.label, seeds: view.seeds }
+    : megatrendView;
   const handleCategoryChange = (next?: BusinessDivision) =>
     navigate({ search: (prev) => ({ ...prev, cat: next, mt: undefined }) });
   const handleMegatrendChange = (next?: string) =>
@@ -325,14 +334,14 @@ export function SeedPoolPage() {
 
   // 사업부가 바뀌면 이전 사업부 기준으로 보던 페이지가 아니라 1페이지부터 보여준다.
   // (렌더 중 상태 조정 패턴 — effect로 setState하면 리렌더가 한 번 더 발생한다)
-  const filterKey = view?.unit.id ?? 'all';
+  const filterKey = trendFrame?.id ?? 'all';
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
   if (prevFilterKey !== filterKey) {
     setPrevFilterKey(filterKey);
     setCurrentPage(1);
   }
 
-  const activeSeeds = view ? view.seeds : seeds;
+  const activeSeeds = trendFrame ? trendFrame.seeds : seeds;
   // 선택한 블록이 사업부 변경으로 숨겨지면 안 보이는 블록의 상세 패널이
   // 계속 떠 있지 않게 선택을 해제한다
   if (
@@ -423,7 +432,7 @@ export function SeedPoolPage() {
                       ? 'positioningMapEmpty'
                       : viewType === 'list'
                         ? 'list'
-                        : `trendMap-${view?.unit.id ?? 'all'}`
+                        : `trendMap-${trendFrame?.id ?? 'all'}`
               }
               className={cn(
                 'absolute inset-0 animate-[seed-pool-fade-in_150ms_ease-out]',
@@ -480,12 +489,12 @@ export function SeedPoolPage() {
                 <TrendMap
                   ref={mapRef}
                   seeds={activeSeeds}
-                  layoutMode={view ? 'business' : undefined}
+                  layoutMode={trendFrame ? 'business' : undefined}
                   frame={
-                    view
+                    trendFrame
                       ? {
-                          label: view.unit.label,
-                          count: view.seeds.length,
+                          label: trendFrame.label,
+                          count: trendFrame.seeds.length,
                         }
                       : undefined
                   }

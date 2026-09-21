@@ -9,8 +9,10 @@ import type { RecentView } from '@/types/users/recentViews';
 import {
   excludeDeletedComments,
   filterBlockListItems,
+  filterBlocksByMegatrend,
   formatMarketSize,
   resolveBusinessView as resolve,
+  resolveMegatrendView,
   toBookmarkListProps,
   toCommentItems,
   toComponentListProps,
@@ -221,6 +223,37 @@ describe('filterBlockListItems', () => {
     expect(filterBlockListItems([BLOCK_LIST_ITEM], 'KITCHEN_SOLUTION')).toEqual(
       []
     );
+  });
+});
+
+describe('filterBlocksByMegatrend', () => {
+  it('megaTrends에 같은 이름이 있는 블록만 남긴다', () => {
+    const other = { ...BLOCK_LIST_ITEM, id: 102, megaTrends: [] };
+
+    expect(
+      filterBlocksByMegatrend([BLOCK_LIST_ITEM, other], '스마트홈·자동화')
+    ).toEqual([BLOCK_LIST_ITEM]);
+  });
+
+  it('일치하는 이름이 없으면 빈 배열이다', () => {
+    expect(filterBlocksByMegatrend([BLOCK_LIST_ITEM], '펫')).toEqual([]);
+  });
+});
+
+describe('resolveMegatrendView', () => {
+  const megatrends = [{ id: 7, name: '스마트홈·자동화' }];
+
+  it('선택한 메가트렌드의 이름을 라벨로, 해당 블록만 seeds로 만든다', () => {
+    const view = resolveMegatrendView('7', megatrends, [BLOCK_LIST_ITEM]);
+
+    expect(view).toMatchObject({ id: 'mt-7', label: '스마트홈·자동화' });
+    expect(view?.seeds.map((seed) => seed.id)).toEqual(['101']);
+  });
+
+  it('선택이 없거나 목록·블록이 아직 없으면 null이다', () => {
+    expect(resolveMegatrendView(undefined, megatrends, [])).toBeNull();
+    expect(resolveMegatrendView('7', undefined, [BLOCK_LIST_ITEM])).toBeNull();
+    expect(resolveMegatrendView('7', megatrends, undefined)).toBeNull();
   });
 });
 

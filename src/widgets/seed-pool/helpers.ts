@@ -15,6 +15,7 @@ import type {
 } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blocks';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
+import type { Megatrend } from '@/types/megatrend/megatrend';
 import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
@@ -257,6 +258,35 @@ export function toSelectedBlockItemFromSeed(seed: Seed): SelectedBlockItem {
     hashtags: [],
     score: seed.score,
     businessDivision: seed.businessDivision,
+  };
+}
+
+// 메가트렌드 뷰용 — 블록의 megaTrends에 선택한 메가트렌드가 들어 있는 것만 남긴다.
+// TODO: 백엔드가 /megatrend 응답에 code를 추가하면 name 대신 code로 매칭한다 (name은 표기가 바뀌면 깨진다)
+export function filterBlocksByMegatrend(
+  items: BlockListItem[],
+  megatrendName: string
+): BlockListItem[] {
+  return items.filter((item) =>
+    item.megaTrends.some((megaTrend) => megaTrend.name === megatrendName)
+  );
+}
+
+export type MegatrendView = { id: string; label: string; seeds: Seed[] };
+
+// 사이드바 메가트렌드 선택(mt) → 메가트렌드 뷰. 선택이 없거나 목록·블록이 아직 없으면 null(전체 트렌드).
+export function resolveMegatrendView(
+  selectedId: string | undefined,
+  megatrends: Megatrend[] | undefined,
+  items: BlockListItem[] | undefined
+): MegatrendView | null {
+  const megatrend = megatrends?.find(({ id }) => String(id) === selectedId);
+  if (!megatrend || !items) return null;
+
+  return {
+    id: `mt-${megatrend.id}`,
+    label: megatrend.name,
+    seeds: filterBlocksByMegatrend(items, megatrend.name).map(toSeed),
   };
 }
 
