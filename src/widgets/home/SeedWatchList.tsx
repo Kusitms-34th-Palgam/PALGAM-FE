@@ -71,9 +71,12 @@ export function SeedWatchList({
           selected={segment}
           onSelectedChange={handleSegmentChange}
         />
-        <NextButton onClick={() => navigate({ to: '/seed-pool' })} />
+        <NextButton
+          className="hover:cursor-pointer"
+          onClick={() => navigate({ to: '/seed-pool' })}
+        />
       </div>
-      <div className="flex w-full flex-1 flex-col">
+      <div className="flex w-full flex-1 flex-col justify-center">
         {items.map((item, index) => (
           <AnimatedContent
             key={`${item.rank}-${item.title}-${item.businessDivision}`}
