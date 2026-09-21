@@ -7,6 +7,8 @@ import type { BusinessDivision } from '@/types/businessDivision';
 import type { Seed } from '@/types/seed-pool/seed';
 import type {
   BlockDetailWithComments,
+  CustomerEvidence,
+  CustomerEvidenceAxis,
   MarketSize,
 } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
@@ -14,6 +16,7 @@ import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
+import type { CustomerOpportunityDetail } from './CustomerOpportunityDetailPanel';
 import type { CommentItem } from './ModalComment';
 import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
 
@@ -64,6 +67,38 @@ function toPercentScale(score: number | null | undefined): number | null {
   return score == null ? null : ((score - 1) / 4) * 100;
 }
 
+// 고객 기회 상세의 "항목별 평가 근거" 표시 순서와 이름 — 응답 축 순서에 기대지 않는다
+const CUSTOMER_EVIDENCE_AXIS_LABELS: [CustomerEvidenceAxis['name'], string][] =
+  [
+    ['PAIN', '문제 경험'],
+    ['ATTENTION', '관심 신호'],
+    ['PRODUCT', '제품 등장'],
+    ['TECHNOLOGY', '해결 가능성'],
+    ['COMMITMENT', '구매 · 사용 행동'],
+  ];
+
+// 고객 기회 상세 화면 props. 출처 종류별 건수·근거의 출처 종류는 응답에 필드가 없어 채우지 않는다
+// (백엔드 확정 후 sourceCounts / evidence[].sourceType 매핑 추가).
+function toCustomerOpportunityDetail(
+  customerEvidence: CustomerEvidence
+): CustomerOpportunityDetail {
+  return {
+    axes: CUSTOMER_EVIDENCE_AXIS_LABELS.flatMap(([name, label]) => {
+      const axis = customerEvidence.axes.find((item) => item.name === name);
+      return axis
+        ? [{ label, score: toPercentScale(axis.score), reason: axis.reason }]
+        : [];
+    }),
+    evidence: customerEvidence.evidence.map(
+      ({ title, summary, date, url }) => ({
+        text: summary ?? title,
+        date: date?.replaceAll('-', '.') ?? null,
+        url,
+      })
+    ),
+  };
+}
+
 // 상세 응답(§3) → InformationRightSidebar가 요구하는 props로 변환. 필요한 필드만 골라 쓴다.
 // TODO: 실제 상세 조회 훅(hooks/queries/seed-pool)을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
 export function toInformationRightSidebarProps(
@@ -102,14 +137,17 @@ export function toInformationRightSidebarProps(
           baseYear: market.baseYear,
         }
       : undefined,
-    // 4칸 중 해결 가능성은 PRODUCT 축에 대응시킨다 — TECHNOLOGY 축은 이 패널에서 쓰지 않는다
+    // 4칸 중 PRODUCT("제품 등장")는 카드에 없고 상세 화면에서만 보여준다
     customerOpportunity: {
       score: customerEvidence?.score ?? null,
       problemExperience: axisScore('PAIN'),
-      solvability: axisScore('PRODUCT'),
+      solvability: axisScore('TECHNOLOGY'),
       purchaseBehavior: axisScore('COMMITMENT'),
       interestSignal: axisScore('ATTENTION'),
     },
+    customerOpportunityDetail: customerEvidence
+      ? toCustomerOpportunityDetail(customerEvidence)
+      : undefined,
     lgOpportunity: {
       score: lgOpportunity?.score ?? null,
       technologyFit: lgOpportunity?.technologyFit ?? null,

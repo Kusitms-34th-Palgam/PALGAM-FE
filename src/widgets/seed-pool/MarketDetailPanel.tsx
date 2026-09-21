@@ -1,8 +1,8 @@
-import ChevronLeftIcon from '@/assets/icons/ChevronLeftL.svg?react';
-import CloseIcon from '@/assets/icons/CloseM.svg?react';
 import { Badge } from '@/components/Badge';
 import type { BlockMarket, MarketSize } from '@/types/blocks/blockDetail';
 import { formatPercentPoint, formatScore } from '@/utils/formatNumber';
+import { DetailPanelHeader } from './DetailPanelHeader';
+import { HashtagList } from './HashtagList';
 import { MarketMetrics, type MarketSummary } from './MarketMetrics';
 import { MarketScopeSection } from './MarketScopeSection';
 import { MarketSizeChart } from './MarketSizeChart';
@@ -70,40 +70,15 @@ export function MarketDetailPanel({
 
   return (
     <div className="flex w-full flex-col gap-8">
-      <div className="flex w-full items-center justify-between pb-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="text-title-3 text-foreground-secondary-lighter flex items-center gap-1 hover:cursor-pointer"
-        >
-          <ChevronLeftIcon aria-hidden="true" className="size-6" />
-          시장성 상세
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="닫기"
-          className="text-foreground-secondary-lighter hover:cursor-pointer"
-        >
-          <CloseIcon aria-hidden="true" className="size-5" />
-        </button>
-      </div>
+      <DetailPanelHeader
+        label="시장성 상세"
+        onBack={onBack}
+        onClose={onClose}
+      />
       <div className="flex w-full flex-col gap-3">
         <div className="flex w-full items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 flex-col justify-center">
-            <div className="leading-xl flex flex-wrap items-center gap-1 text-[13px]">
-              {hashtags.map((hashtag, index) => (
-                <span
-                  key={`${index}-${hashtag}`}
-                  className="inline-flex items-center"
-                >
-                  <span className="text-foreground-tetiary">#</span>
-                  <span className="text-foreground-secondary-lighter">
-                    {hashtag}
-                  </span>
-                </span>
-              ))}
-            </div>
+            <HashtagList hashtags={hashtags} />
             <p className="text-title-1 text-foreground-normal">{title}</p>
           </div>
           <div className="flex shrink-0 flex-col items-end justify-center gap-1">

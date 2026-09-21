@@ -1,6 +1,6 @@
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
-import type { BlockMarket } from '@/types/blocks/blockDetail';
+import type { BlockMarket, CustomerEvidence } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
@@ -257,9 +257,9 @@ describe('toInformationRightSidebarProps', () => {
     expect(props.priorityScore).toBe(70.67);
     expect(props.market.forecastCagr).toBe(18.2);
     expect(props.market.historicalCagr).toBeNull();
-    // PAIN 4.0 → 75, PRODUCT 3.8 → 70, COMMITMENT 3.0 → 50, ATTENTION 3.5 → 62.5
+    // PAIN 4.0 → 75, TECHNOLOGY 4.2 → 80, COMMITMENT 3.0 → 50, ATTENTION 3.5 → 62.5
     expect(props.customerOpportunity.problemExperience).toBeCloseTo(75);
-    expect(props.customerOpportunity.solvability).toBeCloseTo(70);
+    expect(props.customerOpportunity.solvability).toBeCloseTo(80);
     expect(props.customerOpportunity.purchaseBehavior).toBeCloseTo(50);
     expect(props.customerOpportunity.interestSignal).toBeCloseTo(62.5);
     expect(props.lgOpportunity.portfolioFit).toBe(70);
@@ -334,5 +334,83 @@ describe('toInformationRightSidebarProps', () => {
     expect(props.marketDetail?.score).toBeNull();
     expect(props.marketDetail?.growthTrendLabel).toBeNull();
     expect(props.marketDetail?.growthRateChangePp).toBeNull();
+  });
+
+  describe('customerOpportunityDetail', () => {
+    const customerEvidence =
+      SEED_POOL_MOCK_BLOCK_DETAIL.customerEvidence as CustomerEvidence;
+    const toDetail = (evidence: CustomerEvidence) =>
+      toInformationRightSidebarProps(
+        { ...SEED_POOL_MOCK_BLOCK_DETAIL, customerEvidence: evidence },
+        false
+      ).customerOpportunityDetail;
+
+    it('항목별 평가는 응답 축 순서와 무관하게 고정 순서·라벨로 나오고 0~100으로 환산된다', () => {
+      const detail = toDetail({
+        ...customerEvidence,
+        axes: [...customerEvidence.axes].reverse(),
+      });
+
+      expect(detail?.axes.map((axis) => axis.label)).toEqual([
+        '문제 경험',
+        '관심 신호',
+        '제품 등장',
+        '해결 가능성',
+        '구매 · 사용 행동',
+      ]);
+      // PAIN 4.0 → 75, TECHNOLOGY 4.2 → 80
+      expect(detail?.axes[0].score).toBeCloseTo(75);
+      expect(detail?.axes[3].score).toBeCloseTo(80);
+      expect(detail?.axes[0].reason).toBe(customerEvidence.axes[0].reason);
+    });
+
+    it('응답에 없는 축은 행에서 생략한다', () => {
+      const detail = toDetail({
+        ...customerEvidence,
+        axes: customerEvidence.axes.filter((axis) => axis.name !== 'PRODUCT'),
+      });
+
+      expect(detail?.axes.map((axis) => axis.label)).not.toContain('제품 등장');
+      expect(detail?.axes).toHaveLength(4);
+    });
+
+    it('근거 본문은 summary(없으면 title)를 쓰고 날짜는 "."으로 구분하며 null은 그대로 둔다', () => {
+      const detail = toDetail({
+        ...customerEvidence,
+        evidence: [
+          {
+            title: '제목 A',
+            summary: '요약 A',
+            date: '2026-09-01',
+            url: 'https://example.com/a',
+          },
+          { title: '제목 B', summary: null, date: null, url: null },
+        ],
+      });
+
+      expect(detail?.evidence).toEqual([
+        { text: '요약 A', date: '2026.09.01', url: 'https://example.com/a' },
+        { text: '제목 B', date: null, url: null },
+      ]);
+    });
+
+    it('customerEvidence가 null이면 customerOpportunityDetail은 undefined다', () => {
+      const props = toInformationRightSidebarProps(
+        { ...SEED_POOL_MOCK_BLOCK_DETAIL, customerEvidence: null },
+        false
+      );
+
+      expect(props.customerOpportunityDetail).toBeUndefined();
+    });
+
+    it('출처 종류별 건수와 근거의 출처 종류는 응답 필드가 없어 채우지 않는다', () => {
+      const detail = toInformationRightSidebarProps(
+        SEED_POOL_MOCK_BLOCK_DETAIL,
+        false
+      ).customerOpportunityDetail;
+
+      expect(detail).not.toHaveProperty('sourceCounts');
+      expect(detail?.evidence[0]).not.toHaveProperty('sourceType');
+    });
   });
 });

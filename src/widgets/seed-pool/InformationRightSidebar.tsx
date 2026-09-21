@@ -10,6 +10,10 @@ import {
   type CustomerOpportunitySummary,
 } from './CustomerOpportunityCard';
 import {
+  CustomerOpportunityDetailPanel,
+  type CustomerOpportunityDetail,
+} from './CustomerOpportunityDetailPanel';
+import {
   LgOpportunityCard,
   type LgOpportunitySummary,
 } from './LgOpportunityCard';
@@ -40,6 +44,8 @@ type InformationRightSidebarProps = {
   /** 주면 시장성 카드를 눌러 시장성 상세 화면으로 전환할 수 있다 */
   marketDetail?: MarketDetail;
   customerOpportunity: CustomerOpportunitySummary;
+  /** 주면 고객 기회 카드를 눌러 고객 기회 상세 화면으로 전환할 수 있다 */
+  customerOpportunityDetail?: CustomerOpportunityDetail;
   lgOpportunity: LgOpportunitySummary;
   commentCount: number;
   /** "전체보기"로 여는 ModalComment에 표시할, 이 블록 자신의 코멘트 목록 */
@@ -62,6 +68,7 @@ export function InformationRightSidebar({
   market,
   marketDetail,
   customerOpportunity,
+  customerOpportunityDetail,
   lgOpportunity,
   commentCount,
   comments,
@@ -75,7 +82,9 @@ export function InformationRightSidebar({
   const isList = variant === 'list';
   const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
   const [commentValue, setCommentValue] = useState('');
-  const [isMarketDetailOpen, setIsMarketDetailOpen] = useState(false);
+  const [openDetail, setOpenDetail] = useState<
+    'market' | 'customerOpportunity' | null
+  >(null);
 
   const containerClassName = cn(
     // 같은 우측 패널(BookmarkRightSidebar 등)과 동일한 Figma 그림자 값
@@ -84,7 +93,7 @@ export function InformationRightSidebar({
     className
   );
 
-  if (isMarketDetailOpen && marketDetail) {
+  if (openDetail === 'market' && marketDetail) {
     return (
       <div className={containerClassName}>
         <MarketDetailPanel
@@ -92,7 +101,22 @@ export function InformationRightSidebar({
           hashtags={hashtags}
           market={market}
           detail={marketDetail}
-          onBack={() => setIsMarketDetailOpen(false)}
+          onBack={() => setOpenDetail(null)}
+          onClose={onClose}
+        />
+      </div>
+    );
+  }
+
+  if (openDetail === 'customerOpportunity' && customerOpportunityDetail) {
+    return (
+      <div className={containerClassName}>
+        <CustomerOpportunityDetailPanel
+          title={title}
+          hashtags={hashtags}
+          score={customerOpportunity.score}
+          detail={customerOpportunityDetail}
+          onBack={() => setOpenDetail(null)}
           onClose={onClose}
         />
       </div>
@@ -171,11 +195,16 @@ export function InformationRightSidebar({
         <div className="flex w-full flex-col gap-3">
           <MarketCard
             market={market}
+            onClick={marketDetail ? () => setOpenDetail('market') : undefined}
+          />
+          <CustomerOpportunityCard
+            customerOpportunity={customerOpportunity}
             onClick={
-              marketDetail ? () => setIsMarketDetailOpen(true) : undefined
+              customerOpportunityDetail
+                ? () => setOpenDetail('customerOpportunity')
+                : undefined
             }
           />
-          <CustomerOpportunityCard customerOpportunity={customerOpportunity} />
           <LgOpportunityCard lgOpportunity={lgOpportunity} />
         </div>
 

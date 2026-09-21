@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { CustomerOpportunityCard } from '@/widgets/seed-pool/CustomerOpportunityCard';
 
 const defaultOpportunity = {
@@ -45,5 +46,28 @@ describe('CustomerOpportunityCard', () => {
 
     // 헤더 1 + 항목 4
     expect(screen.getAllByText('-')).toHaveLength(5);
+  });
+
+  it('onClick이 있으면 "고객 기회" 헤더가 버튼이 되어 클릭 시 1회 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+    render(
+      <CustomerOpportunityCard
+        customerOpportunity={defaultOpportunity}
+        onClick={handleClick}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /고객 기회/ }));
+
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('onClick이 없으면 헤더는 버튼이 아니다', () => {
+    render(
+      <CustomerOpportunityCard customerOpportunity={defaultOpportunity} />
+    );
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

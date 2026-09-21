@@ -35,6 +35,43 @@ const CUSTOMER_OPPORTUNITY = {
   purchaseBehavior: 33.33,
   interestSignal: null,
 };
+const EVIDENCE_TEXT = '“젖은 운동화가 하루 만에 마르지 않아 냄새가 난다.”';
+const CUSTOMER_OPPORTUNITY_DETAIL = {
+  axes: [
+    {
+      label: '문제 경험',
+      score: 58.33,
+      reason: '서로 다른 출처에서 건조 · 냄새 불편이 반복됐어요.',
+    },
+    {
+      label: '관심 신호',
+      score: 0,
+      reason: '반복 관심도 시계열이 부족합니다.',
+    },
+    {
+      label: '제품 등장',
+      score: 50,
+      reason: '유사 기능 제품 4개를 확인했습니다.',
+    },
+    {
+      label: '해결 가능성',
+      score: 50,
+      reason: '면 · 폴리에스터 · 실크에서 흡착 기능 작동이 관찰됐습니다.',
+    },
+    {
+      label: '구매 · 사용 행동',
+      score: 33.33,
+      reason: '구매 자기보고는 있지만 독립 거래 검증은 없습니다.',
+    },
+  ],
+  evidence: [1, 2, 3].map((n) => ({
+    text: EVIDENCE_TEXT,
+    date: '2026.09.19',
+    url: `https://example.com/evidence/${n}`,
+    sourceType: 'community' as const,
+  })),
+  sourceCounts: { community: 8, review: 5, article: 1 },
+};
 const LG_OPPORTUNITY = {
   score: 58.88,
   technologyFit: 50,
@@ -81,6 +118,7 @@ export function InformationRightSidebarShowcase() {
         market={MARKET}
         marketDetail={MARKET_DETAIL}
         customerOpportunity={CUSTOMER_OPPORTUNITY}
+        customerOpportunityDetail={CUSTOMER_OPPORTUNITY_DETAIL}
         lgOpportunity={LG_OPPORTUNITY}
         commentCount={COMMENTS.length}
         comments={COMMENTS}

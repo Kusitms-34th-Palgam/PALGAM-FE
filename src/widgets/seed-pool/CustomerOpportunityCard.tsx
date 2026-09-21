@@ -11,11 +11,14 @@ export type CustomerOpportunitySummary = {
 
 type CustomerOpportunityCardProps = {
   customerOpportunity: CustomerOpportunitySummary;
+  /** 주면 카드 헤더가 눌러서 고객 기회 상세로 이동하는 버튼이 된다 */
+  onClick?: () => void;
   className?: string;
 };
 
 export function CustomerOpportunityCard({
   customerOpportunity,
+  onClick,
   className,
 }: CustomerOpportunityCardProps) {
   const items = [
@@ -29,6 +32,7 @@ export function CustomerOpportunityCard({
     <InformationCard
       title="고객 기회"
       score={formatScore(customerOpportunity.score)}
+      onClick={onClick}
       className={className}
     >
       <div className="grid w-full grid-cols-2 gap-2">

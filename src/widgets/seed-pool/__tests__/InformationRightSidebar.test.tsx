@@ -49,6 +49,11 @@ const marketDetail = {
   baseYear: 2025,
 };
 
+const customerOpportunityDetail = {
+  axes: [{ label: '문제 경험', score: 58.33, reason: '불편이 반복됐어요.' }],
+  evidence: [{ text: '근거 본문', date: '2026.09.19', url: null }],
+};
+
 describe('InformationRightSidebar', () => {
   it('기본 props로 렌더 시 title, 고정 카드 제목, 조사 우선 순위가 화면에 표시된다', () => {
     render(<InformationRightSidebar {...defaultProps} />);
@@ -207,6 +212,75 @@ describe('InformationRightSidebar', () => {
     );
 
     await user.click(screen.getByRole('button', { name: '시장성' }));
+    await user.click(screen.getByRole('button', { name: '닫기' }));
+
+    expect(handleClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('고객 기회 상세: customerOpportunityDetail이 있으면 고객 기회 카드 헤더가 버튼이고, 없으면 버튼이 아니다', () => {
+    const { rerender } = render(
+      <InformationRightSidebar
+        {...defaultProps}
+        customerOpportunityDetail={customerOpportunityDetail}
+      />
+    );
+    expect(
+      screen.getByRole('button', { name: /고객 기회/ })
+    ).toBeInTheDocument();
+
+    rerender(<InformationRightSidebar {...defaultProps} />);
+    expect(
+      screen.queryByRole('button', { name: /고객 기회/ })
+    ).not.toBeInTheDocument();
+  });
+
+  it('고객 기회 상세: 카드를 누르면 상세 화면으로 바뀌고 기본 화면 요소는 사라진다', async () => {
+    const user = userEvent.setup();
+    render(
+      <InformationRightSidebar
+        {...defaultProps}
+        customerOpportunityDetail={customerOpportunityDetail}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /고객 기회/ }));
+
+    expect(
+      screen.getByRole('button', { name: '고객 기회 근거' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('고객 기회 근거 점수')).toBeInTheDocument();
+    expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
+    expect(screen.queryByText('시장성')).not.toBeInTheDocument();
+  });
+
+  it('고객 기회 상세: 뒤로 버튼을 누르면 기본 화면으로 돌아온다', async () => {
+    const user = userEvent.setup();
+    render(
+      <InformationRightSidebar
+        {...defaultProps}
+        customerOpportunityDetail={customerOpportunityDetail}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /고객 기회/ }));
+    await user.click(screen.getByRole('button', { name: '고객 기회 근거' }));
+
+    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+    expect(screen.queryByText('고객 기회 근거 점수')).not.toBeInTheDocument();
+  });
+
+  it('고객 기회 상세: 상세 화면의 닫기 버튼도 onClose를 1회 호출한다', async () => {
+    const user = userEvent.setup();
+    const handleClose = vi.fn();
+    render(
+      <InformationRightSidebar
+        {...defaultProps}
+        customerOpportunityDetail={customerOpportunityDetail}
+        onClose={handleClose}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /고객 기회/ }));
     await user.click(screen.getByRole('button', { name: '닫기' }));
 
     expect(handleClose).toHaveBeenCalledTimes(1);
