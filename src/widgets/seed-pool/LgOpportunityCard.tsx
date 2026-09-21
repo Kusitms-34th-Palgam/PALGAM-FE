@@ -10,11 +10,14 @@ export type LgOpportunitySummary = {
 
 type LgOpportunityCardProps = {
   lgOpportunity: LgOpportunitySummary;
+  /** 주면 카드 헤더가 버튼이 되어 LG 기회도 상세 화면으로 이동할 수 있다 */
+  onClick?: () => void;
   className?: string;
 };
 
 export function LgOpportunityCard({
   lgOpportunity,
+  onClick,
   className,
 }: LgOpportunityCardProps) {
   const items = [
@@ -27,6 +30,7 @@ export function LgOpportunityCard({
     <InformationCard
       title="LG 기회도"
       score={formatScore(lgOpportunity.score)}
+      onClick={onClick}
       className={className}
     >
       <div className="flex w-full items-start gap-2">

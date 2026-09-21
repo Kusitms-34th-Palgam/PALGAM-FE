@@ -308,6 +308,29 @@ describe('toInformationRightSidebarProps', () => {
     });
   });
 
+  it('lgOpportunity가 있으면 LG 기회도 상세용 lgOpportunityDetail로 매핑한다', () => {
+    const props = toInformationRightSidebarProps(
+      SEED_POOL_MOCK_BLOCK_DETAIL,
+      false
+    );
+
+    expect(props.lgOpportunityDetail).toEqual({
+      customerTask: '실내 바닥 정리 및 자율 위생 관리',
+      business: '리빙솔루션',
+      relatedProducts: ['LG 코드제로 R9', 'LG 클로이 홈'],
+      relatedTechnologies: ['스마트 페어링', '3D 듀얼아이 센서'],
+    });
+  });
+
+  it('lgOpportunity가 null이면 lgOpportunityDetail은 undefined다', () => {
+    const props = toInformationRightSidebarProps(
+      { ...SEED_POOL_MOCK_BLOCK_DETAIL, lgOpportunity: null },
+      false
+    );
+
+    expect(props.lgOpportunityDetail).toBeUndefined();
+  });
+
   it('market이 null이면 marketDetail은 undefined다', () => {
     const props = toInformationRightSidebarProps(
       { ...SEED_POOL_MOCK_BLOCK_DETAIL, market: null },

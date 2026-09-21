@@ -154,6 +154,14 @@ export function toInformationRightSidebarProps(
       customerChannelFit: lgOpportunity?.customerChannelFit ?? null,
       portfolioFit: lgOpportunity?.portfolioFit ?? null,
     },
+    lgOpportunityDetail: lgOpportunity
+      ? {
+          customerTask: lgOpportunity.customerTask,
+          business: lgOpportunity.business,
+          relatedProducts: lgOpportunity.relatedProducts,
+          relatedTechnologies: lgOpportunity.relatedTechnologies,
+        }
+      : undefined,
     commentCount: detail.comments.totalCount,
     // "전체보기"로 여는 ModalComment는 이 블록 자신의 코멘트만 보여줘야 한다 — 바텀바 코멘트
     // 패널(전체 트렌드맵 코멘트함)과는 다른 데이터 소스다.

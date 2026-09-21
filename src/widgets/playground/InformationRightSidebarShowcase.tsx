@@ -78,6 +78,12 @@ const LG_OPPORTUNITY = {
   customerChannelFit: 50,
   portfolioFit: 75,
 };
+const LG_OPPORTUNITY_DETAIL = {
+  customerTask: '스팀을 통한 의류관리와 주름 완화',
+  business: 'LG Home Appliance 의류관리',
+  relatedProducts: ['LG Styler'],
+  relatedTechnologies: ['고압 핸디 스팀'],
+};
 const LATEST_COMMENT = {
   id: '1',
   nickname: '이름이름',
@@ -120,6 +126,7 @@ export function InformationRightSidebarShowcase() {
         customerOpportunity={CUSTOMER_OPPORTUNITY}
         customerOpportunityDetail={CUSTOMER_OPPORTUNITY_DETAIL}
         lgOpportunity={LG_OPPORTUNITY}
+        lgOpportunityDetail={LG_OPPORTUNITY_DETAIL}
         commentCount={COMMENTS.length}
         comments={COMMENTS}
         latestComment={LATEST_COMMENT}

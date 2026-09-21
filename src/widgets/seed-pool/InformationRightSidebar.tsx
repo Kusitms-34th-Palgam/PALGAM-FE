@@ -19,12 +19,18 @@ import {
   LgOpportunityCard,
   type LgOpportunitySummary,
 } from './LgOpportunityCard';
+import {
+  LgOpportunityDetailPanel,
+  type LgOpportunityDetail,
+} from './LgOpportunityDetailPanel';
 import { MarketCard, type MarketSummary } from './MarketCard';
 import { MarketDetailPanel, type MarketDetail } from './MarketDetailPanel';
 import { ModalComment, type CommentItem } from './ModalComment';
 import { SingleBadge } from '@/components/SingleBadge';
 
 type InformationRightSidebarVariant = 'trendMap' | 'list';
+
+type DetailView = 'market' | 'customerOpportunity' | 'lgOpportunity';
 
 // 꼬리 clip-path 꼭짓점(ModalComment box 밖으로 약 25.4px 튀어나옴)이 sidebar 바깥 경계와
 // 8px 겹치도록 역산한 값(ModalComment 폭 369px 기준이 아니다)
@@ -53,6 +59,8 @@ type InformationRightSidebarProps = {
   /** 주면 고객 기회 카드를 눌러 고객 기회 상세 화면으로 전환할 수 있다 */
   customerOpportunityDetail?: CustomerOpportunityDetail;
   lgOpportunity: LgOpportunitySummary;
+  /** 주면 LG 기회도 카드를 눌러 LG 기회도 상세 화면으로 전환할 수 있다 */
+  lgOpportunityDetail?: LgOpportunityDetail;
   commentCount: number;
   /** "전체보기"로 여는 ModalComment에 표시할, 이 블록 자신의 코멘트 목록 */
   comments: CommentItem[];
@@ -76,6 +84,7 @@ export function InformationRightSidebar({
   customerOpportunity,
   customerOpportunityDetail,
   lgOpportunity,
+  lgOpportunityDetail,
   commentCount,
   comments,
   latestComment,
@@ -88,9 +97,7 @@ export function InformationRightSidebar({
   const isList = variant === 'list';
   const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
   const [commentValue, setCommentValue] = useState('');
-  const [openDetail, setOpenDetail] = useState<
-    'market' | 'customerOpportunity' | null
-  >(null);
+  const [openDetail, setOpenDetail] = useState<DetailView | null>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const commentRowRef = useRef<HTMLDivElement>(null);
   const [commentPopoverPosition, setCommentPopoverPosition] = useState({
@@ -122,7 +129,7 @@ export function InformationRightSidebar({
   }, [isCommentModalOpen, updateCommentPopoverPosition]);
 
   // 상세 화면으로 가면 코멘트 행이 사라지므로 팝오버도 닫는다
-  const openDetailView = (detailView: 'market' | 'customerOpportunity') => {
+  const openDetailView = (detailView: DetailView) => {
     setIsCommentModalOpen(false);
     setOpenDetail(detailView);
   };
@@ -165,6 +172,23 @@ export function InformationRightSidebar({
             hashtags={hashtags}
             score={customerOpportunity.score}
             detail={customerOpportunityDetail}
+            onBack={() => setOpenDetail(null)}
+            onClose={onClose}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (openDetail === 'lgOpportunity' && lgOpportunityDetail) {
+    return (
+      <div className={containerClassName}>
+        <div className={scrollAreaClassName}>
+          <LgOpportunityDetailPanel
+            title={title}
+            hashtags={hashtags}
+            lgOpportunity={lgOpportunity}
+            detail={lgOpportunityDetail}
             onBack={() => setOpenDetail(null)}
             onClose={onClose}
           />
@@ -246,7 +270,14 @@ export function InformationRightSidebar({
                 : undefined
             }
           />
-          <LgOpportunityCard lgOpportunity={lgOpportunity} />
+          <LgOpportunityCard
+            lgOpportunity={lgOpportunity}
+            onClick={
+              lgOpportunityDetail
+                ? () => openDetailView('lgOpportunity')
+                : undefined
+            }
+          />
         </div>
 
         <div className="border-background-secondary flex w-full flex-col gap-3 border-t pt-3">

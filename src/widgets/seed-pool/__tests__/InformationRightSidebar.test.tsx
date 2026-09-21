@@ -54,6 +54,13 @@ const customerOpportunityDetail = {
   evidence: [{ text: '근거 본문', date: '2026.09.19', url: null }],
 };
 
+const lgOpportunityDetail = {
+  customerTask: '스팀을 통한 의류관리와 주름 완화',
+  business: 'LG Home Appliance 의류관리',
+  relatedProducts: ['LG Styler'],
+  relatedTechnologies: ['고압 핸디 스팀'],
+};
+
 describe('InformationRightSidebar', () => {
   it('기본 props로 렌더 시 title, 고정 카드 제목, 조사 우선 순위가 화면에 표시된다', () => {
     render(<InformationRightSidebar {...defaultProps} />);
@@ -281,6 +288,61 @@ describe('InformationRightSidebar', () => {
     );
 
     await user.click(screen.getByRole('button', { name: /고객 기회/ }));
+    await user.click(screen.getByRole('button', { name: '닫기' }));
+
+    expect(handleClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('LG 기회도 상세: lgOpportunityDetail이 있으면 LG 기회도 카드 헤더가 버튼이고, 없으면 버튼이 아니다', () => {
+    const { rerender } = render(
+      <InformationRightSidebar
+        {...defaultProps}
+        lgOpportunityDetail={lgOpportunityDetail}
+      />
+    );
+    expect(
+      screen.getByRole('button', { name: /LG 기회도/ })
+    ).toBeInTheDocument();
+
+    rerender(<InformationRightSidebar {...defaultProps} />);
+    expect(
+      screen.queryByRole('button', { name: /LG 기회도/ })
+    ).not.toBeInTheDocument();
+  });
+
+  it('LG 기회도 상세: 카드를 누르면 상세 화면으로 바뀌고 뒤로 버튼으로 기본 화면에 돌아온다', async () => {
+    const user = userEvent.setup();
+    render(
+      <InformationRightSidebar
+        {...defaultProps}
+        lgOpportunityDetail={lgOpportunityDetail}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /LG 기회도/ }));
+
+    expect(screen.getByText('LG 기회도 점수')).toBeInTheDocument();
+    expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
+    expect(screen.queryByText('시장성')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'LG 기회도' }));
+
+    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+    expect(screen.queryByText('LG 기회도 점수')).not.toBeInTheDocument();
+  });
+
+  it('LG 기회도 상세: 상세 화면의 닫기 버튼도 onClose를 1회 호출한다', async () => {
+    const user = userEvent.setup();
+    const handleClose = vi.fn();
+    render(
+      <InformationRightSidebar
+        {...defaultProps}
+        lgOpportunityDetail={lgOpportunityDetail}
+        onClose={handleClose}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: /LG 기회도/ }));
     await user.click(screen.getByRole('button', { name: '닫기' }));
 
     expect(handleClose).toHaveBeenCalledTimes(1);
