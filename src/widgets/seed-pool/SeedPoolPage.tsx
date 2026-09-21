@@ -3,8 +3,10 @@ import { getRouteApi } from '@tanstack/react-router';
 import { Toast } from '@/components/Toast';
 import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
+import { useDeferredDeleteBookmarks } from '@/hooks/useDeferredDeleteBookmarks';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
 import { useCreateBlockBookmark } from '@/hooks/mutations/block/useCreateBlockBookmark';
+import { useDeleteBlockBookmark } from '@/hooks/mutations/block/useDeleteBlockBookmark';
 import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
@@ -125,13 +127,19 @@ export function SeedPoolPage() {
     () => excludeDeletedComments(blockCommentData, deletedCommentIds),
     [blockCommentData, deletedCommentIds]
   );
-  // 북마크 리스트는 해제 기능이 없다 — 아이콘은 항상 채워진 상태로만 보여준다
-  const bookmarks = SEED_POOL_MOCK_BOOKMARKS.items;
-  // ponytail: 북마크 해제 API 미구현 — 최근 본 목록은 등록만 서버에 반영하고, 이미 북마크된 항목은 클릭해도 동작하지 않는다
+  const { items: bookmarks, totalCount: bookmarkTotalCount } =
+    SEED_POOL_MOCK_BOOKMARKS;
+  // 북마크 패널의 해제는 화면에서만 먼저 표시하고(다시 누르면 취소), 패널이 닫히면 서버로 한꺼번에 보낸다
+  const {
+    pendingIds: unbookmarkedIds,
+    markDeleted: markUnbookmarked,
+    unmarkDeleted: unmarkUnbookmarked,
+  } = useDeferredDeleteBookmarks(isBookmarkPanelOpen);
   const [recentViews, setRecentViews] = useState<RecentView[]>(
     SEED_POOL_MOCK_RECENT_VIEWS
   );
   const { mutate: createBlockBookmark } = useCreateBlockBookmark();
+  const { mutate: deleteBlockBookmark } = useDeleteBlockBookmark();
   const [bottomBarMode, setBottomBarMode] = useState<BottomBarMode>('view');
   const isPositioningMapCreated =
     bottomBarMode === 'mapEdit' || bottomBarMode === 'mapEditAddBlock';
@@ -218,34 +226,47 @@ export function SeedPoolPage() {
   // ponytail: 검색어(bookmarkSearchValue) 필터링 미구현 — 입력만 받고 목록은 그대로 보여준다. 추후 반영 예정.
   const bookmarkItems = useMemo(
     () =>
-      bookmarks.map((bookmark) => ({
-        id: String(bookmark.id),
-        ...toBookmarkListProps(bookmark),
-        bookmarked: true,
-      })),
-    [bookmarks]
+      bookmarks.map((bookmark) => {
+        const isUnbookmarked = unbookmarkedIds.has(bookmark.id);
+        return {
+          id: String(bookmark.id),
+          ...toBookmarkListProps(bookmark),
+          bookmarked: !isUnbookmarked,
+          onBookmarkClick: () =>
+            isUnbookmarked
+              ? unmarkUnbookmarked(bookmark.id)
+              : markUnbookmarked(bookmark.id),
+        };
+      }),
+    [bookmarks, unbookmarkedIds, markUnbookmarked, unmarkUnbookmarked]
   );
+
+  // 해제 표시한 항목은 패널이 닫힐 때까지 서버에 반영되지 않으므로 화면에서 먼저 뺀다
+  const bookmarkCount = Math.max(bookmarkTotalCount - unbookmarkedIds.size, 0);
 
   const recentViewItems = useMemo(
     () =>
       recentViews.map((recentView) => ({
         id: String(recentView.blockId),
         ...toRecentViewListProps(recentView),
-        onIconClick: recentView.isBookmarked
-          ? undefined
-          : () =>
-              createBlockBookmark(recentView.blockId, {
-                onSuccess: () =>
-                  setRecentViews((prev) =>
-                    prev.map((rv) =>
-                      rv.blockId === recentView.blockId
-                        ? { ...rv, isBookmarked: true }
-                        : rv
-                    )
-                  ),
-              }),
+        // 해제해도 목록에서 사라지지 않아 단건으로 바로 서버에 보내고, 성공하면 아이콘 상태를 바꾼다
+        onIconClick: () => {
+          const toggleBookmark = recentView.isBookmarked
+            ? deleteBlockBookmark
+            : createBlockBookmark;
+          toggleBookmark(recentView.blockId, {
+            onSuccess: () =>
+              setRecentViews((prev) =>
+                prev.map((rv) =>
+                  rv.blockId === recentView.blockId
+                    ? { ...rv, isBookmarked: !recentView.isBookmarked }
+                    : rv
+                )
+              ),
+          });
+        },
       })),
-    [recentViews, createBlockBookmark]
+    [recentViews, createBlockBookmark, deleteBlockBookmark]
   );
 
   // 코멘트·북마크·최근 본 패널과 상세 패널은 같은 우측 위치를 나눠 쓰므로 상호 배타적으로 연다
@@ -596,6 +617,7 @@ export function SeedPoolPage() {
               <BookmarkRightSidebar
                 viewType={viewType}
                 bookmarks={bookmarkItems}
+                count={bookmarkCount}
                 searchValue={bookmarkSearchValue}
                 onSearchChange={setBookmarkSearchValue}
                 className="absolute top-8 right-5 max-h-[calc(100%-144px)]"
@@ -638,6 +660,7 @@ export function SeedPoolPage() {
             <BookmarkRightSidebar
               viewType={viewType}
               bookmarks={bookmarkItems}
+              count={bookmarkCount}
               searchValue={bookmarkSearchValue}
               onSearchChange={setBookmarkSearchValue}
               className="shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"

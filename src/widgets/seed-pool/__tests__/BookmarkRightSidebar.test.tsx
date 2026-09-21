@@ -29,6 +29,18 @@ describe('BookmarkRightSidebar', () => {
     expect(screen.getByText('1개')).toBeInTheDocument();
   });
 
+  it('count가 주어지면 bookmarks 길이 대신 count가 개수로 표시된다', () => {
+    render(
+      <BookmarkRightSidebar
+        bookmarks={[createBookmark('1', '스마트 냉장고 트렌드')]}
+        count={2938}
+      />
+    );
+
+    expect(screen.getByText('2938개')).toBeInTheDocument();
+    expect(screen.queryByText('1개')).not.toBeInTheDocument();
+  });
+
   it('bookmarks가 빈 배열이면 0개가 표시되고 목록 항목이 렌더되지 않는다', () => {
     render(<BookmarkRightSidebar bookmarks={[]} />);
 
