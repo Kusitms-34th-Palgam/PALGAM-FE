@@ -6,12 +6,15 @@ import { FilterItem } from '@/components/FilterItem';
 import { SEED_POOL_CATEGORIES } from '@/constants/seedPoolCategories';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type { Megatrend } from '@/types/megatrend/megatrend';
+import { MegatrendListSkeleton } from '@/widgets/seed-pool/skeleton/MegatrendListSkeleton';
 
 type SideFilterTab = 'category' | 'megatrend';
 
 type SideFilterProps = {
   /** 메가트렌드 탭에 보여줄 목록 (GET /megatrend, sortOrder 순). 로딩 중엔 비어 있다 */
   megatrends?: Megatrend[];
+  /** 메가트렌드 목록을 불러오는 중이면 목록 자리에 스켈레톤을 보여준다 */
+  isLoading?: boolean;
   /** 메가트렌드(Size=S) 항목의 뱃지 카운트. 실제 API 연동 전까지 상위 컴포넌트가 값을 채워 넣는다. */
   counts?: Record<string, number>;
   /** 선택된 사업부 (URL `cat`이 source of truth). 없으면 전체 트렌드 */
@@ -26,6 +29,7 @@ type SideFilterProps = {
 
 export function SideFilter({
   megatrends = [],
+  isLoading = false,
   counts = {},
   selectedCategoryId,
   onCategoryChange,
@@ -96,26 +100,30 @@ export function SideFilter({
           </ChipButton>
         </div>
         <div className="flex w-full flex-1 scrollbar-none flex-col gap-3 overflow-y-auto">
-          {activeTab === 'category'
-            ? SEED_POOL_CATEGORIES.map((category) => (
-                <FilterItem
-                  key={category.id}
-                  size="M"
-                  text={category.label}
-                  selected={selectedCategoryId === category.id}
-                  onSelectedChange={(next) => toggleCategory(category.id, next)}
-                />
-              ))
-            : megatrends.map(({ id, name }) => (
-                <FilterItem
-                  key={id}
-                  size="S"
-                  text={name}
-                  count={counts[id]}
-                  selected={selectedMegatrendId === String(id)}
-                  onSelectedChange={(next) => toggleMegatrend(String(id), next)}
-                />
-              ))}
+          {activeTab === 'category' ? (
+            SEED_POOL_CATEGORIES.map((category) => (
+              <FilterItem
+                key={category.id}
+                size="M"
+                text={category.label}
+                selected={selectedCategoryId === category.id}
+                onSelectedChange={(next) => toggleCategory(category.id, next)}
+              />
+            ))
+          ) : isLoading ? (
+            <MegatrendListSkeleton />
+          ) : (
+            megatrends.map(({ id, name }) => (
+              <FilterItem
+                key={id}
+                size="S"
+                text={name}
+                count={counts[id]}
+                selected={selectedMegatrendId === String(id)}
+                onSelectedChange={(next) => toggleMegatrend(String(id), next)}
+              />
+            ))
+          )}
         </div>
       </div>
     </div>
