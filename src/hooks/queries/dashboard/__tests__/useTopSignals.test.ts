@@ -58,7 +58,7 @@ describe('useTopSignals', () => {
       rank: 2,
       id: 102,
       title: '반려동물 털 전용 캡슐 청소기',
-      businessDivision: 'BUILTIN_COOKING',
+      businessDivision: 'KITCHEN_SOLUTION',
       overallScore: 93,
       scoreChange: 2,
     });

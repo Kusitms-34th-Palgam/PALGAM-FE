@@ -7,7 +7,10 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  useSearch,
 } from '@tanstack/react-router';
+import { useAuthStore } from '@/stores/authStore';
+import type { BusinessDivision } from '@/types/businessDivision';
 import { SeedWatchList } from '@/widgets/home/SeedWatchList';
 import type { SeedWatchListItem } from '@/widgets/home/SeedWatchList';
 
@@ -53,7 +56,15 @@ function renderSeedWatchListAt(
   const seedPoolRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/seed-pool',
-    component: () => <div>seed-pool page</div>,
+    component: function SeedPool() {
+      const search = useSearch({ strict: false });
+      return (
+        <>
+          <div>seed-pool page</div>
+          <div data-testid="search">{JSON.stringify(search)}</div>
+        </>
+      );
+    },
   });
   const routeTree = rootRoute.addChildren([seedPoolRoute]);
   const router = createRouter({
@@ -65,6 +76,10 @@ function renderSeedWatchListAt(
 }
 
 describe('SeedWatchList', () => {
+  afterEach(() => {
+    useAuthStore.setState({ user: null });
+  });
+
   it('타이틀과 세그먼트 컨트롤, 다음 버튼이 렌더된다', async () => {
     renderSeedWatchListAt('/', { myDivisionItems, allDivisionItems });
 
@@ -127,6 +142,49 @@ describe('SeedWatchList', () => {
     await user.click(screen.getByRole('button', { name: '' }));
 
     expect(await screen.findByText('seed-pool page')).toBeInTheDocument();
+  });
+
+  describe('다음 버튼 클릭 시 seed-pool의 cat 필터', () => {
+    const loginAs = (businessDivision: BusinessDivision | null) =>
+      useAuthStore.setState({
+        user: { id: 1, lgUserId: 'u1', name: '홍길동', businessDivision },
+      });
+
+    it('"내 사업부"가 선택돼 있으면 유저의 사업부가 cat으로 전달된다', async () => {
+      const user = userEvent.setup();
+      loginAs('KITCHEN_SOLUTION');
+      renderSeedWatchListAt('/', { myDivisionItems, allDivisionItems });
+
+      await screen.findByText('주목할 시드');
+      await user.click(screen.getByRole('button', { name: '' }));
+
+      expect(await screen.findByTestId('search')).toHaveTextContent(
+        '{"cat":"KITCHEN_SOLUTION"}'
+      );
+    });
+
+    it('"전체 사업부"가 선택돼 있으면 cat 없이 이동한다', async () => {
+      const user = userEvent.setup();
+      loginAs('KITCHEN_SOLUTION');
+      renderSeedWatchListAt('/', { myDivisionItems, allDivisionItems });
+
+      await screen.findByText('주목할 시드');
+      await user.click(screen.getByText('전체 사업부'));
+      await user.click(screen.getByRole('button', { name: '' }));
+
+      expect(await screen.findByTestId('search')).toHaveTextContent('{}');
+    });
+
+    it('유저의 사업부가 없으면 "내 사업부"여도 cat 없이 이동한다', async () => {
+      const user = userEvent.setup();
+      loginAs(null);
+      renderSeedWatchListAt('/', { myDivisionItems, allDivisionItems });
+
+      await screen.findByText('주목할 시드');
+      await user.click(screen.getByRole('button', { name: '' }));
+
+      expect(await screen.findByTestId('search')).toHaveTextContent('{}');
+    });
   });
 
   it('myDivisionItems와 allDivisionItems가 모두 빈 배열이면 목록이 렌더되지 않는다', async () => {

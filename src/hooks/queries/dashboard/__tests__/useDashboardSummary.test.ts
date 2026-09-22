@@ -49,11 +49,11 @@ describe('useDashboardSummary', () => {
     });
 
     expect(result.current.data?.scoreDistribution).toEqual([
-      { level: 1, count: 30 },
-      { level: 2, count: 30 },
-      { level: 3, count: 30 },
-      { level: 4, count: 30 },
-      { level: 5, count: 30 },
+      { tier: 1, count: 30 },
+      { tier: 2, count: 30 },
+      { tier: 3, count: 30 },
+      { tier: 4, count: 30 },
+      { tier: 5, count: 30 },
     ]);
   });
 

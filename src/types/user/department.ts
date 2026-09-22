@@ -1,3 +1,5 @@
+import type { BusinessDivision } from '@/types/businessDivision';
+
 export type UpdateDepartmentParams = {
   businessDivision: string;
 };
@@ -5,6 +7,6 @@ export type UpdateDepartmentParams = {
 export type UpdateDepartmentResponse = {
   success: boolean;
   data: {
-    businessDivision: string;
+    businessDivision: BusinessDivision;
   };
 };
