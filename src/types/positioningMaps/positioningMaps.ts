@@ -1,5 +1,6 @@
 import type { BusinessDivision } from '@/types/businessDivision';
 
+// POST /positioning-maps/preview
 export type PositioningMapPreviewRequest = {
   blockIds: number[];
 };
@@ -34,6 +35,7 @@ export type PositioningMapPreviewResponse = {
   };
 };
 
+// POST /positioning-maps
 export type PositioningMapCreateRequest = {
   name?: string;
   blockIds: number[];
