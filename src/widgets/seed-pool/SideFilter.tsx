@@ -89,7 +89,7 @@ export function SideFilter({
           type="button"
           aria-label="사이드바 펼치기"
           onClick={() => setIsExpanded(true)}
-          className="bg-background-normal flex w-13.5 flex-col items-center justify-center rounded-lg p-4 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]"
+          className="bg-background-normal flex w-13.5 flex-col items-center justify-center rounded-lg p-4 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)] hover:cursor-pointer"
         >
           <ListSIcon
             aria-hidden="true"
@@ -111,6 +111,7 @@ export function SideFilter({
           type="button"
           aria-label="사이드바 접기"
           onClick={() => setIsExpanded(false)}
+          className="hover:cursor-pointer"
         >
           <WindowSidebarMIcon
             aria-hidden="true"
