@@ -440,6 +440,7 @@ type BottomBarProps = {
 export type BottomBarHandle = {
   startSelection: () => void;
   backToView: () => void;
+  backToSelection: () => void;
 };
 
 export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
@@ -476,6 +477,7 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       mode,
       backToView,
       startSelection,
+      backToSelection,
       startMapEdit,
       cancelMapEdit,
       handleViewTypeChange,
@@ -496,10 +498,11 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       onModeChangeRef.current = onModeChange;
     });
     useEffect(() => onModeChangeRef.current?.(mode), [mode]);
-    useImperativeHandle(ref, () => ({ startSelection, backToView }), [
-      startSelection,
-      backToView,
-    ]);
+    useImperativeHandle(
+      ref,
+      () => ({ startSelection, backToView, backToSelection }),
+      [startSelection, backToView, backToSelection]
+    );
 
     if (mode === 'mapEdit') {
       return (

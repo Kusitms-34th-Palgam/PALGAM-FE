@@ -68,6 +68,9 @@ export function useBottomBarMode({
     setStep('selection');
     onPositioningChange(true);
   };
+  // 포지셔닝 맵은 유지한 채(URL view=positioning 그대로) 하위 단계만 기본값으로 되돌린다 —
+  // 맵 저장 완료 후 "뒤로가기"로 저장 맵 탭으로 돌아갈 때 쓰인다(startSelection과 달리 URL은 건드리지 않는다)
+  const backToSelection = () => setStep('selection');
   const startMapEdit = () => setStep('mapEdit');
   // 이름 입력 중 뒤로가기 확인(Dialog)에서 "해제"를 누르면 — 포지셔닝 맵은 유지한 채
   // 블록 선택 단계로 돌아간다(view=positioning 그대로, backToView와 달리 닫지 않는다)
@@ -92,6 +95,7 @@ export function useBottomBarMode({
     mode,
     backToView,
     startSelection,
+    backToSelection,
     startMapEdit,
     cancelMapEdit,
     handleViewTypeChange,

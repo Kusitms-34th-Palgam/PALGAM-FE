@@ -182,6 +182,7 @@ export function SeedPoolPage() {
     clearSelection: clearPositioningSelection,
     startSelecting: startPositioningSelection,
     close: closePositioningPanel,
+    backToSelection: backToPositioningSelection,
   } = usePositioningMapPanel(isPositioning);
 
   // 저장 맵 탭 여부와 그 탭에서 열람 중인 맵 id(viewingMapId)는 URL(`tab`, `map`)에서 온다
@@ -400,6 +401,22 @@ export function SeedPoolPage() {
         map: undefined,
       }),
     });
+  // 맵 저장 직후 상세 패널(SavedMapHeader)의 "뒤로가기" — 포지셔닝은 유지한 채(전체 닫기와
+  // 달리 view=positioning을 지우지 않는다) 저장 맵 탭으로 돌아간다. mapEditAddBlock 단계가
+  // 아니면(사이드바 X 버튼 등) 기존처럼 포지셔닝 전체를 닫는다.
+  const handleClosePositioningPanel = () => {
+    setSelectedBlockId(null);
+    if (bottomBarMode !== 'mapEditAddBlock') {
+      closePositioningPanel();
+      return;
+    }
+    clearPositioningSelection();
+    setUncheckedIds((prev) => (prev.size === 0 ? prev : new Set()));
+    setMapName('');
+    backToPositioningSelection();
+    navigate({ search: (prev) => ({ ...prev, tab: 'saved', map: undefined }) });
+  };
+
   const handlePositioningTabChange = (tab: MapTab) => {
     navigate({
       search: (prev) => ({
@@ -460,10 +477,7 @@ export function SeedPoolPage() {
             )}
             recentBlocks={recentBlockItems}
             signalPath="/seed-pool"
-            onClose={() => {
-              setSelectedBlockId(null);
-              closePositioningPanel();
-            }}
+            onClose={handleClosePositioningPanel}
             activeTab={positioningMapTab}
             onTabChange={handlePositioningTabChange}
             onStartSelecting={startPositioningSelection}

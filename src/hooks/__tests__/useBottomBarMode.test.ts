@@ -75,6 +75,26 @@ describe('useBottomBarMode', () => {
     expect(result.current.mapText).toBe('');
   });
 
+  it('mapEditAddBlock 상태에서 backToSelection() 호출 시 mode만 selection으로 바뀌고 isPositioning·mapText는 유지된다', () => {
+    const handleCreateMap = vi.fn((_name: string, onSuccess: () => void) =>
+      onSuccess()
+    );
+    const { result } = renderHook(() =>
+      useHarness({ onCreateMap: handleCreateMap })
+    );
+    act(() => result.current.startSelection());
+    act(() => result.current.startMapEdit());
+    act(() => result.current.setMapText('저장된 맵'));
+    act(() => result.current.handleSaveMap());
+    expect(result.current.mode).toBe('mapEditAddBlock');
+
+    act(() => result.current.backToSelection());
+
+    expect(result.current.mode).toBe('selection');
+    expect(result.current.isPositioning).toBe(true);
+    expect(result.current.mapText).toBe('저장된 맵');
+  });
+
   it("handleViewTypeChange('right') 호출 시 viewType이 list로 바뀌고 onViewTypeChange가 'list'로 호출된다", () => {
     const handleViewTypeChange = vi.fn();
     const { result } = renderHook(() =>
