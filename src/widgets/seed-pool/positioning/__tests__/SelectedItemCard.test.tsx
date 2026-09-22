@@ -141,6 +141,24 @@ describe('SelectedItemCard', () => {
     );
   });
 
+  it('selected=true이면 강조 배경이 적용되고 제목이 보조 색상으로 표시된다', () => {
+    render(
+      <SelectedItemCard
+        title="AI 냉장고"
+        hashtags={['가전']}
+        score={85}
+        selected
+      />
+    );
+
+    expect(screen.getByText('AI 냉장고').closest('div.rounded')).toHaveClass(
+      'bg-background-secondary'
+    );
+    expect(screen.getByText('AI 냉장고')).toHaveClass(
+      'text-foreground-secondary'
+    );
+  });
+
   it('property가 있고 checked=false이면 제목과 해시태그가 비활성 색상으로 표시된다', () => {
     render(
       <SelectedItemCard

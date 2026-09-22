@@ -456,6 +456,26 @@ describe('PositioningMapLeftSidebar', () => {
       expect(container.querySelector('svg.size-5')).toBeNull();
     });
 
+    it('selectedBlockId와 일치하는 카드만 강조 스타일이 적용된다', async () => {
+      renderSidebar({
+        selectedBlocks: blocks,
+        isMapEditing: true,
+        isMapSaved: true,
+        mapName: '맵',
+        selectedBlockId: 1,
+      });
+
+      const highlighted = (await screen.findByText('자동 커튼 시스템')).closest(
+        'div.rounded'
+      );
+      const notHighlighted = screen
+        .getByText('지능형 교통 시스템')
+        .closest('div.rounded');
+
+      expect(highlighted).toHaveClass('bg-background-secondary');
+      expect(notHighlighted).toHaveClass('bg-background-normal');
+    });
+
     it('"편집"·뒤로가기 클릭 시 각각 onEditClick·onClose가 호출된다', async () => {
       const user = userEvent.setup();
       const handleEdit = vi.fn();

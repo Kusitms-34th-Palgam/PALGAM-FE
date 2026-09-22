@@ -72,7 +72,12 @@ function SelectedBlockGroups({
   uncheckedIds,
   onToggle,
   readOnly = false,
-}: BlockListProps & { items: SelectedBlockItem[] }) {
+  selectedBlockId,
+}: BlockListProps & {
+  items: SelectedBlockItem[];
+  /** 캔버스에서 상세 패널이 열려 있는 블록 id - 해당 카드 강조(읽기 전용, 클릭으로는 안 연다) */
+  selectedBlockId?: number | null;
+}) {
   return (
     <>
       {BUSINESS_DIVISION_ORDER.map((businessDivision) => {
@@ -112,6 +117,7 @@ function SelectedBlockGroups({
                   scoreColorDivision={item.businessDivision}
                   showCheckbox={!readOnly}
                   checked={!uncheckedIds.has(item.id)}
+                  selected={readOnly && item.id === selectedBlockId}
                   onClick={readOnly ? undefined : () => onToggle(item.id)}
                 />
               ))}
@@ -157,6 +163,9 @@ type PositioningMapLeftSidebarProps = {
   /** 선택 모드(맵 생성 전)에서 체크 토글 — 체크 상태를 따로 두지 않고 블록 선택 자체를 토글한다.
    * "최근 본" 칩은 이 선택에 담긴 블록만 체크로 표시한다 */
   onBlockToggle?: (id: number) => void;
+  /** 캔버스에서 상세 패널이 열려 있는 블록 id — 저장 완료 상태에서 같은 블록의 카드를 강조한다
+   * (읽기 전용 — 카드 클릭으로 상세 패널을 열지는 않는다) */
+  selectedBlockId?: number | null;
 };
 
 export function PositioningMapLeftSidebar({
@@ -176,6 +185,7 @@ export function PositioningMapLeftSidebar({
   onEditClick,
   onUncheckedIdsChange,
   onBlockToggle,
+  selectedBlockId,
 }: PositioningMapLeftSidebarProps) {
   const changeTab = (tab: MapTab) => onTabChange?.(tab);
   const [activeChip, setActiveChip] = useState<BlockChip>('selected');
@@ -335,6 +345,7 @@ export function PositioningMapLeftSidebar({
                 isMapEditing ? toggleChecked : (id) => onBlockToggle?.(id)
               }
               readOnly={isMapSaved}
+              selectedBlockId={selectedBlockId}
             />
           )
         ) : isRecentChip ? (

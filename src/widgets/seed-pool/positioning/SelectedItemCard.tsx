@@ -15,6 +15,8 @@ type SelectedItemCardProps = {
   /** property가 없을 때만 체크박스 노출 여부를 결정한다 */
   showCheckbox?: boolean;
   checked?: boolean;
+  /** 이 블록의 상세 패널이 열려 있는 상태 */
+  selected?: boolean;
   onClick?: () => void;
   className?: string;
 };
@@ -27,6 +29,7 @@ export function SelectedItemCard({
   scoreColorDivision,
   showCheckbox = true,
   checked = true,
+  selected = false,
   onClick,
   className,
 }: SelectedItemCardProps) {
@@ -38,7 +41,10 @@ export function SelectedItemCard({
     <Wrapper
       {...(onClick ? { type: 'button' as const, onClick } : {})}
       className={cn(
-        'bg-background-normal hover:bg-background-tetiary flex w-full items-center gap-3 rounded p-3 text-left hover:cursor-pointer',
+        'flex w-full items-center gap-3 rounded p-3 text-left hover:cursor-pointer',
+        selected
+          ? 'bg-background-secondary drop-shadow-[0px_3.118px_11.03px_rgba(14,15,17,0.15)]'
+          : 'bg-background-normal hover:bg-background-tetiary',
         className
       )}
     >
@@ -64,7 +70,7 @@ export function SelectedItemCard({
             <p
               className={cn(
                 'text-title-5 w-full wrap-break-word',
-                isUnselected
+                selected || isUnselected
                   ? 'text-foreground-secondary'
                   : 'text-foreground-normal'
               )}

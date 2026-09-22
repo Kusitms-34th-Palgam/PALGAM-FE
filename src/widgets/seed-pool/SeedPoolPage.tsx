@@ -474,6 +474,7 @@ export function SeedPoolPage() {
             onMapNameChange={setMapName}
             onUncheckedIdsChange={setUncheckedIds}
             onBlockToggle={togglePositioningBlock}
+            selectedBlockId={selectedBlockId}
             // ponytail: "편집" 동작(편집 모드 재진입) 미정 — 추후 연결
             onEditClick={() => {}}
           />
