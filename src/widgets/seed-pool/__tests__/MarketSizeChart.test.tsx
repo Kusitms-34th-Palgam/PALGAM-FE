@@ -6,14 +6,14 @@ import { MarketSizeChart } from '@/widgets/seed-pool/MarketSizeChart';
 const usd = (year: number, value: number): MarketSize => ({
   year,
   value,
-  unit: 'USD_MILLION',
+  unit: 'USD_BILLION',
 });
 
 const SERIES = [
-  usd(2022, 1180),
-  usd(2024, 1330),
-  usd(2025, 1500),
-  usd(2028, 2477),
+  usd(2022, 1.18),
+  usd(2024, 1.33),
+  usd(2025, 1.5),
+  usd(2028, 2.477),
 ];
 
 const getPoint = (year: number) =>
@@ -33,19 +33,19 @@ describe('MarketSizeChart', () => {
     expect(container.querySelector('svg')).toBeNull();
   });
 
-  it('점 표기는 USD_MILLION 1500은 "$1.5B", 850은 "$850M", 억원 1500은 "1500억원"이다', () => {
+  it('점 표기는 USD_BILLION 0.62는 "$0.6B"(1 미만이어도 B 유지), 1.5는 "$1.5B", 억원 1500은 "1500억원"이다', () => {
     render(
       <MarketSizeChart
         series={[
-          usd(2024, 850),
-          usd(2025, 1500),
+          usd(2024, 0.62),
+          usd(2025, 1.5),
           { year: 2026, value: 1500, unit: '억원' },
         ]}
         currentYear={2025}
       />
     );
 
-    expect(getPoint(2024)).toHaveAccessibleName('2024년 $850M');
+    expect(getPoint(2024)).toHaveAccessibleName('2024년 $0.6B');
     expect(getPoint(2025)).toHaveAccessibleName('2025년 $1.5B');
     expect(getPoint(2026)).toHaveAccessibleName('2026년 1500억원');
   });

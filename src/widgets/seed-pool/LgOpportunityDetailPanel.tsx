@@ -29,7 +29,8 @@ type LgOpportunityDetailPanelProps = {
   onClose?: () => void;
 };
 
-// 모르는 키는 아이콘 없이 텍스트만 보여준다. 전략 우선순위는 시안이 없어 기존 아이콘 중 골랐다
+// 백엔드는 항목 코드(type)만 주고 라벨은 안 준다 — 라벨·아이콘 모두 프론트가 관리.
+// 모르는 코드는 아이콘 없이 코드 문자열 그대로 보여준다.
 const INTERNAL_CHECK_ICONS: Partial<Record<string, typeof UserIcon>> = {
   TARGET_CUSTOMER: UserIcon,
   SALES_CHANNEL: LayersIcon,
@@ -38,9 +39,12 @@ const INTERNAL_CHECK_ICONS: Partial<Record<string, typeof UserIcon>> = {
   STRATEGIC_PRIORITY: ListIcon,
 };
 
-// 시안은 "개발 기간"인데 백엔드는 "개발 기간·난이도"로 내려준다
-const INTERNAL_CHECK_LABEL_OVERRIDES: Record<string, string> = {
-  '개발 기간·난이도': '개발 기간',
+const INTERNAL_CHECK_LABELS: Partial<Record<string, string>> = {
+  TARGET_CUSTOMER: '목표 고객',
+  SALES_CHANNEL: '판매 채널',
+  COST_STRUCTURE: '예상 원가',
+  DEVELOPMENT_EFFORT: '개발 기간',
+  STRATEGIC_PRIORITY: '전략 우선순위',
 };
 
 export function LgOpportunityDetailPanel({
@@ -56,20 +60,23 @@ export function LgOpportunityDetailPanel({
     { label: '고객 · 채널 접점', score: lgOpportunity.customerChannelFit },
     { label: '포트폴리오 접점', score: lgOpportunity.portfolioFit },
   ];
-  const internalCheckItems = Object.entries(detail.internalChecks ?? {}).map(
-    ([key, value]) => ({
-      key,
-      Icon: INTERNAL_CHECK_ICONS[key],
-      label: INTERNAL_CHECK_LABEL_OVERRIDES[value] ?? value,
-    })
-  );
+  const internalCheckItems = (detail.internalChecks ?? []).map(({ type }) => ({
+    key: type,
+    Icon: INTERNAL_CHECK_ICONS[type],
+    label: INTERNAL_CHECK_LABELS[type] ?? type,
+  }));
   const holdingItems = [
     { label: '관련 사업', value: detail.business, fixed: true },
     {
       label: '관련 LG 제품',
       value: detail.relatedProducts.map((product) => product.name).join(', '),
     },
-    { label: '관련 기술', value: detail.relatedTechnologies.join(', ') },
+    {
+      label: '관련 기술',
+      value: detail.relatedTechnologies
+        .map((technology) => technology.name)
+        .join(', '),
+    },
   ];
 
   return (

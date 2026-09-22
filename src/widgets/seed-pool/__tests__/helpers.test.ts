@@ -273,20 +273,20 @@ describe('formatMarketSize', () => {
     });
   });
 
-  it('USD_MILLION 1000 이상이면 "$" + 소수 1자리 B로 변환한다', () => {
-    expect(formatMarketSize({ value: 2400, unit: 'USD_MILLION' })).toEqual({
+  it('billion·USD_BILLION은 표기만 다를 뿐 동일하게 "$" + 소수 1자리 B로 변환한다', () => {
+    expect(formatMarketSize({ value: 2.4, unit: 'billion' })).toEqual({
       prefix: '$',
       amount: '2.4B',
     });
-    expect(formatMarketSize({ value: 3000, unit: 'USD_MILLION' }).amount).toBe(
+    expect(formatMarketSize({ value: 3, unit: 'USD_BILLION' }).amount).toBe(
       '3B'
     );
   });
 
-  it('USD_MILLION 1000 미만이면 "$" + M으로 표기한다', () => {
-    expect(formatMarketSize({ value: 850, unit: 'USD_MILLION' })).toEqual({
+  it('1 미만이어도 M으로 환산하지 않고 B로 그대로 표기한다', () => {
+    expect(formatMarketSize({ value: 0.62, unit: 'USD_BILLION' })).toEqual({
       prefix: '$',
-      amount: '850M',
+      amount: '0.6B',
     });
   });
 });
@@ -370,7 +370,8 @@ describe('toInformationRightSidebarProps', () => {
       business: '리빙솔루션',
       relatedProducts:
         SEED_POOL_MOCK_BLOCK_DETAIL.lgOpportunity?.relatedProducts,
-      relatedTechnologies: ['스마트 페어링', '3D 듀얼아이 센서'],
+      relatedTechnologies:
+        SEED_POOL_MOCK_BLOCK_DETAIL.lgOpportunity?.relatedTechnologies,
       internalChecks: SEED_POOL_MOCK_BLOCK_DETAIL.lgOpportunity?.internalChecks,
     });
   });
@@ -446,7 +447,7 @@ describe('toInformationRightSidebarProps', () => {
     it('응답에 없는 축은 행에서 생략한다', () => {
       const detail = toDetail({
         ...customerEvidence,
-        axes: customerEvidence.axes.filter((axis) => axis.name !== 'PRODUCT'),
+        axes: customerEvidence.axes.filter((axis) => axis.name !== '제품 등장'),
       });
 
       expect(detail?.axes.map((axis) => axis.label)).not.toContain('제품 등장');

@@ -71,7 +71,8 @@ export type CustomerEvidenceSourceCount = {
 };
 
 export type CustomerEvidenceAxis = {
-  name: 'PAIN' | 'ATTENTION' | 'PRODUCT' | 'TECHNOLOGY' | 'COMMITMENT';
+  name:
+    '문제 경험' | '관심 신호' | '제품 등장' | '해결 가능성' | '구매·사용 행동';
   // 0.00~100.00 척도
   score: number | null;
   reason: string | null;
@@ -141,8 +142,8 @@ export type MarketGrowthTrend =
   | 'DECELERATING'
   | 'SHARPLY_DECELERATING';
 
-// 시장 규모 단위 — 백엔드가 내려주는 두 종류
-export type MarketSizeUnit = '억원' | 'USD_MILLION';
+// 시장 규모 단위 — 'billion'(previousSize/currentSize)과 'USD_BILLION'(series)은 표기만 다를 뿐 같은 십억 달러 단위다
+export type MarketSizeUnit = '억원' | 'billion' | 'USD_BILLION';
 
 export type MarketSize = {
   year: number;
@@ -179,13 +180,21 @@ export type LgOpportunity = {
   customerTask: string | null;
   productGap: string | null;
   competitorActivity: string | null;
-  relatedProducts: LgRelatedProduct[];
-  relatedTechnologies: string[];
-  // 키는 항목 코드(TARGET_CUSTOMER 등), 값은 백엔드가 내려주는 한글 라벨
-  internalChecks: Record<string, string> | null;
+  relatedProducts: LgRelatedItem[];
+  relatedTechnologies: LgRelatedItem[];
+  internalChecks: InternalCheck[] | null;
 };
 
-export type LgRelatedProduct = {
+export type InternalCheck = {
+  // TARGET_CUSTOMER, SALES_CHANNEL, COST_STRUCTURE, DEVELOPMENT_EFFORT, STRATEGIC_PRIORITY 등
+  type: string;
+  // 현재까지 확인된 값은 HOLD뿐이라 다른 값이 있는지는 미확인
+  status: string;
+  note: string | null;
+};
+
+// relatedProducts·relatedTechnologies가 공유하는 모양
+export type LgRelatedItem = {
   name: string;
   // 현재까지 확인된 값은 CONFIRMED뿐이라 다른 값이 있는지는 미확인
   status: string;

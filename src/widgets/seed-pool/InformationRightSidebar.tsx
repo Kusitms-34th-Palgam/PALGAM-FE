@@ -261,11 +261,9 @@ export function InformationRightSidebar(props: InformationRightSidebarProps) {
             <div className="bg-border-tetiary h-11 w-px shrink-0" />
             <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
               <p className="text-title-6 text-foreground-secondary">잠정평가</p>
-              {provisionalSummary && (
-                <p className="text-foreground-secondary-lighter leading-xl text-[13px]">
-                  {provisionalSummary}
-                </p>
-              )}
+              <p className="text-foreground-secondary-lighter leading-xl text-[13px]">
+                {provisionalSummary ?? '-'}
+              </p>
             </div>
           </div>
         </div>

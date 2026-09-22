@@ -58,8 +58,10 @@ const lgOpportunityDetail = {
   customerTask: '스팀을 통한 의류관리와 주름 완화',
   business: 'LG Home Appliance 의류관리',
   relatedProducts: [{ name: 'LG Styler', status: 'CONFIRMED', url: null }],
-  relatedTechnologies: ['고압 핸디 스팀'],
-  internalChecks: { TARGET_CUSTOMER: '목표 고객' },
+  relatedTechnologies: [
+    { name: '고압 핸디 스팀', status: 'CONFIRMED', url: null },
+  ],
+  internalChecks: [{ type: 'TARGET_CUSTOMER', status: 'HOLD', note: null }],
 };
 
 describe('InformationRightSidebar', () => {
@@ -89,7 +91,7 @@ describe('InformationRightSidebar', () => {
       screen.getByText('조사 우선 순위').nextElementSibling
     ).toHaveTextContent('-');
   });
-  it('provisionalSummary가 있으면 잠정평가 문구로 렌더되고, null이면 문구 없이 제목만 남는다', () => {
+  it('provisionalSummary가 있으면 잠정평가 문구로 렌더되고, null이면 "-"를 표시한다', () => {
     const { rerender } = render(<InformationRightSidebar {...defaultProps} />);
     expect(screen.getByText('잠정평가')).toBeInTheDocument();
     expect(
@@ -103,6 +105,9 @@ describe('InformationRightSidebar', () => {
     expect(
       screen.queryByText(defaultProps.provisionalSummary)
     ).not.toBeInTheDocument();
+    expect(screen.getByText('잠정평가').nextElementSibling).toHaveTextContent(
+      '-'
+    );
   });
   it('고객 기회·LG 기회도 점수는 소수 2자리까지 표시하고 값이 없으면 "-"를 표시한다', () => {
     render(<InformationRightSidebar {...defaultProps} />);
@@ -124,20 +129,20 @@ describe('InformationRightSidebar', () => {
     expect(screen.getByText('+4.8%')).toBeInTheDocument();
     expect(screen.getByText('미확인')).toBeInTheDocument();
   });
-  it('시장성: 단위가 USD_MILLION이면 "$"와 "2.4B"로 나눠 표시한다', () => {
+  it('시장성: 단위가 billion이면 "$"와 "2.4B"로 나눠 표시한다', () => {
     render(
       <InformationRightSidebar
         {...defaultProps}
         market={{
           ...defaultProps.market,
-          currentSize: { year: 2025, value: 2400, unit: 'USD_MILLION' },
+          currentSize: { year: 2025, value: 2.4, unit: 'billion' },
         }}
       />
     );
 
     expect(screen.getByText('$')).toBeInTheDocument();
     expect(screen.getByText('2.4B')).toBeInTheDocument();
-    expect(screen.queryByText('USD_MILLION')).not.toBeInTheDocument();
+    expect(screen.queryByText('billion')).not.toBeInTheDocument();
   });
 
   it('시장성: 과거 CAGR 값이 있으면 뱃지 대신 부호 있는 %로, 작년 대비 성장률이 null이면 해당 줄을 숨긴다', () => {

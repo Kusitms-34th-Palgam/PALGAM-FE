@@ -6,7 +6,7 @@ const HASHTAGS = ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조
 const PROVISIONAL_SUMMARY =
   '기존 스티머의 불편과 흡착 기능의 효용은 확인됐지만 구매 행동은 추가 검증이 필요합니다.';
 const MARKET = {
-  currentSize: { year: 2025, value: 2400, unit: 'USD_MILLION' as const },
+  currentSize: { year: 2025, value: 2.4, unit: 'billion' as const },
   recentGrowth: 35,
   forecastCagr: 4.8,
   historicalCagr: null,
@@ -16,11 +16,11 @@ const MARKET_DETAIL = {
   growthTrendLabel: null,
   growthRateChangePp: null,
   series: [
-    { year: 2020, value: 1400, unit: 'USD_MILLION' as const },
-    { year: 2022, value: 1800, unit: 'USD_MILLION' as const },
-    { year: 2025, value: 2400, unit: 'USD_MILLION' as const },
-    { year: 2027, value: 2600, unit: 'USD_MILLION' as const },
-    { year: 2030, value: 3200, unit: 'USD_MILLION' as const },
+    { year: 2020, value: 1.4, unit: 'USD_BILLION' as const },
+    { year: 2022, value: 1.8, unit: 'USD_BILLION' as const },
+    { year: 2025, value: 2.4, unit: 'USD_BILLION' as const },
+    { year: 2027, value: 2.6, unit: 'USD_BILLION' as const },
+    { year: 2030, value: 3.2, unit: 'USD_BILLION' as const },
   ],
   scopeType: 'adjacent' as const,
   scopeLabel: '인접 시장 참고',
@@ -88,8 +88,10 @@ const LG_OPPORTUNITY_DETAIL = {
   customerTask: '스팀을 통한 의류관리와 주름 완화',
   business: 'LG Home Appliance 의류관리',
   relatedProducts: [{ name: 'LG Styler', status: 'CONFIRMED', url: null }],
-  relatedTechnologies: ['고압 핸디 스팀'],
-  internalChecks: { TARGET_CUSTOMER: '목표 고객' },
+  relatedTechnologies: [
+    { name: '고압 핸디 스팀', status: 'CONFIRMED', url: null },
+  ],
+  internalChecks: [{ type: 'TARGET_CUSTOMER', status: 'HOLD', note: null }],
 };
 const LATEST_COMMENT = {
   id: '1',
