@@ -14,7 +14,7 @@ describe('TopRanking', () => {
     render(<TopRanking items={items} />);
 
     expect(screen.getByText('주요 키워드')).toBeInTheDocument();
-    expect(screen.getByText('클릭시 필터로 이동')).toBeInTheDocument();
+    expect(screen.getByText('여러 채널 반복 키워드')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
 
     expect(screen.getByText('1')).toBeInTheDocument();

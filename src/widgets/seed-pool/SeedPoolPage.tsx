@@ -13,6 +13,7 @@ import { useDeletePositioningMap } from '@/hooks/mutations/positioningMap/useDel
 import { usePositioningMapPreview } from '@/hooks/mutations/positioningMap/usePositioningMapPreview';
 import { useRenamePositioningMap } from '@/hooks/mutations/positioningMap/useRenamePositioningMap';
 import { useComments } from '@/hooks/queries/comment/useComments';
+import { useBlockDetail } from '@/hooks/queries/block/useBlockDetail';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
 import { useBookmarks } from '@/hooks/queries/bookmark/useBookmarks';
 import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
@@ -20,7 +21,6 @@ import { usePositioningMapDetail } from '@/hooks/queries/positioningMap/usePosit
 import { usePositioningMaps } from '@/hooks/queries/positioningMap/usePositioningMaps';
 import { useRecentViews } from '@/hooks/queries/user/useRecentViews';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
-import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type {
   PositioningMapPreviewBlock,
@@ -101,14 +101,14 @@ export function SeedPoolPage() {
   const isPositioning = viewParam === 'positioning';
   const viewType: ViewType = viewParam === 'list' ? 'list' : 'trendMap';
   const [selectedBlockId, setSelectedBlockId] = useState<number | null>(null);
+  const { data: blockDetail } = useBlockDetail(selectedBlockId);
   const [detailBookmarked, setDetailBookmarked] = useState(false);
-  // 상세 패널은 블록마다 실제 북마크 여부를 모른다(상세 데이터가 목업이라 소스가 없음) —
-  // 최소한 다른 블록으로 넘어갈 때 이전 블록의 값을 이어받지 않도록 리셋한다
-  const [prevSelectedBlockId, setPrevSelectedBlockId] =
-    useState(selectedBlockId);
-  if (prevSelectedBlockId !== selectedBlockId) {
-    setPrevSelectedBlockId(selectedBlockId);
-    setDetailBookmarked(false);
+  // 블록 상세 응답의 bookmarked를 초기값으로 쓰고, 클릭 시 토글은 로컬에서 낙관적으로 반영한다 —
+  // 응답이 바뀔 때(블록 전환·최초 로드)마다 다시 동기화한다
+  const [prevBlockDetail, setPrevBlockDetail] = useState(blockDetail);
+  if (prevBlockDetail !== blockDetail) {
+    setPrevBlockDetail(blockDetail);
+    setDetailBookmarked(blockDetail?.bookmarked ?? false);
   }
   const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
   const [isBookmarkPanelOpen, setIsBookmarkPanelOpen] = useState(false);
@@ -565,6 +565,17 @@ export function SeedPoolPage() {
     setSelectedBlockId(null);
   }
 
+  // ponytail: 144px = 상단 32px + (BottomBar 기본 높이 64px + bottom-4 16px + 여유 32px).
+  // BottomBar 기본(뷰) 모드 높이 기준 — 선택 모드 등 더 높아지는 상태에서는 여백이 줄어든다.
+  // 내용이 max-height를 넘으면 사이드바 내부 스크롤 영역이 스크롤된다.
+  // 코멘트 팝오버는 body로 포털해 바깥 div의 overflow에 잘리지 않으므로 여기엔 overflow-y-auto를 걸지 않는다.
+  // 포지셔닝 맵에선 하단 바가 없어 위·아래 18px 간격을 둔다 — 내용이 바닥 18px 선을 넘으면 패널 전체가 스크롤된다
+  // (트렌드맵 패널엔 걸지 않는다).
+  // 캔버스 안내 문구(z-10)·축 라벨보다 항상 위에 오도록 z-30을 명시한다(토스트 z-40이 그 위)
+  const trendMapPanelClassName = isPositioning
+    ? 'absolute top-4.5 right-5 z-30 max-h-[calc(100%-36px)] overflow-y-auto'
+    : 'absolute top-8 right-5 max-h-[calc(100%-144px)]';
+
   return (
     // h-full 대신 h-screen — AppLayout 루트가 min-h-screen(하한선만 있음)이라 h-full로는 실제 높이가 확정되지 않는다.
     <div className="flex h-screen flex-col">
@@ -607,6 +618,7 @@ export function SeedPoolPage() {
             onCategoryChange={handleCategoryChange}
             selectedMegatrendId={mt}
             onMegatrendChange={handleMegatrendChange}
+            viewType={viewType}
           />
         )}
         {/* 리스트 뷰의 상세 패널은 떠있는 카드가 아니라 실제 폭을 차지해 목록 영역을 밀어낸다 —
@@ -800,34 +812,32 @@ export function SeedPoolPage() {
                 className="absolute bottom-4 left-1/2 z-40 -translate-x-1/2"
               />
             )}
-            {viewType === 'trendMap' && selectedBlockId != null && (
-              <InformationRightSidebar
-                // 시드가 바뀌면 열려 있던 상세 화면·코멘트 입력 상태가 남지 않도록 리마운트한다
-                key={selectedBlockId}
-                variant="trendMap"
-                // ponytail: 144px = 상단 32px + (BottomBar 기본 높이 64px + bottom-4 16px + 여유 32px).
-                // BottomBar 기본(뷰) 모드 높이 기준 — 선택 모드 등 더 높아지는 상태에서는 여백이 줄어든다.
-                // 내용이 max-height를 넘으면 사이드바 내부 스크롤 영역이 스크롤된다.
-                // 코멘트 팝오버는 body로 포털해 바깥 div의 overflow에 잘리지 않으므로 여기엔 overflow-y-auto를 걸지 않는다.
-                // 포지셔닝 맵에선 하단 바가 없어 위·아래 18px 간격을 둔다 — 내용이 바닥 18px 선을 넘으면 패널 전체가 스크롤된다
-                // (트렌드맵 패널엔 걸지 않는다).
-                // 캔버스 안내 문구(z-10)·축 라벨보다 항상 위에 오도록 z-30을 명시한다(토스트 z-40이 그 위)
-                className={
-                  isPositioning
-                    ? 'absolute top-4.5 right-5 z-30 max-h-[calc(100%-36px)] overflow-y-auto'
-                    : 'absolute top-8 right-5 max-h-[calc(100%-144px)]'
-                }
-                {...toInformationRightSidebarProps(
-                  SEED_POOL_MOCK_BLOCK_DETAIL,
-                  detailBookmarked,
-                  blockComments,
-                  markDeleted
-                )}
-                onBookmarkClick={handleDetailBookmarkClick}
-                onClose={() => setSelectedBlockId(null)}
-                onCommentSubmit={handleCommentSubmit}
-              />
-            )}
+            {viewType === 'trendMap' &&
+              selectedBlockId != null &&
+              (blockDetail ? (
+                <InformationRightSidebar
+                  // 시드가 바뀌면 열려 있던 상세 화면·코멘트 입력 상태가 남지 않도록 리마운트한다
+                  key={selectedBlockId}
+                  variant="trendMap"
+                  className={trendMapPanelClassName}
+                  {...toInformationRightSidebarProps(
+                    blockDetail,
+                    detailBookmarked,
+                    blockComments,
+                    markDeleted
+                  )}
+                  onBookmarkClick={handleDetailBookmarkClick}
+                  onClose={() => setSelectedBlockId(null)}
+                  onCommentSubmit={handleCommentSubmit}
+                />
+              ) : (
+                <InformationRightSidebar
+                  key={selectedBlockId}
+                  variant="trendMap"
+                  isLoading
+                  className={trendMapPanelClassName}
+                />
+              ))}
             {viewType === 'trendMap' && isCommentPanelOpen && (
               // InformationRightSidebar와 같은 우측 상단 슬롯을 상호 배타적으로 공유한다
               <CommentCardRightSidebar
@@ -859,24 +869,33 @@ export function SeedPoolPage() {
               />
             )}
           </div>
-          {viewType === 'list' && selectedBlockId != null && (
-            <InformationRightSidebar
-              // 항목이 바뀌면 열려 있던 상세 화면·코멘트 입력 상태가 남지 않도록 리마운트한다
-              key={selectedBlockId}
-              variant="list"
-              // 목록 쪽과 완전히 같은 애니메이션(속성·시간)을 써서 두 요소가 한 동작처럼 보이게 한다
-              className="h-full w-[501px] shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
-              {...toInformationRightSidebarProps(
-                SEED_POOL_MOCK_BLOCK_DETAIL,
-                detailBookmarked,
-                blockComments,
-                markDeleted
-              )}
-              onBookmarkClick={handleDetailBookmarkClick}
-              onClose={() => setSelectedBlockId(null)}
-              onCommentSubmit={handleCommentSubmit}
-            />
-          )}
+          {viewType === 'list' &&
+            selectedBlockId != null &&
+            (blockDetail ? (
+              <InformationRightSidebar
+                // 항목이 바뀌면 열려 있던 상세 화면·코멘트 입력 상태가 남지 않도록 리마운트한다
+                key={selectedBlockId}
+                variant="list"
+                // 목록 쪽과 완전히 같은 애니메이션(속성·시간)을 써서 두 요소가 한 동작처럼 보이게 한다
+                className="h-full w-[501px] shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
+                {...toInformationRightSidebarProps(
+                  blockDetail,
+                  detailBookmarked,
+                  blockComments,
+                  markDeleted
+                )}
+                onBookmarkClick={handleDetailBookmarkClick}
+                onClose={() => setSelectedBlockId(null)}
+                onCommentSubmit={handleCommentSubmit}
+              />
+            ) : (
+              <InformationRightSidebar
+                key={selectedBlockId}
+                variant="list"
+                isLoading
+                className="h-full w-[501px] shrink-0 animate-[seed-pool-fade-in_100ms_ease-out]"
+              />
+            ))}
           {viewType === 'list' && isCommentPanelOpen && (
             // 상세 패널과 같은 슬롯을 상호 배타적으로 공유한다 — 떠있는 카드가 아니라 실제 폭을 차지한다
             <CommentCardRightSidebar

@@ -13,7 +13,7 @@ const getGrowthArrow = () =>
   screen.getByText(/작년 대비/).parentElement?.querySelector('svg');
 
 describe('MarketCard', () => {
-  it('억원 규모는 숫자 + 억원, USD_MILLION 규모는 $ + 2.4B로 표시된다', () => {
+  it('억원 규모는 숫자 + 억원, billion 규모는 $ + 2.4B로 표시된다', () => {
     const { rerender } = render(<MarketCard market={defaultMarket} />);
     expect(screen.getByText('1500')).toBeInTheDocument();
     expect(screen.getByText('억원')).toBeInTheDocument();
@@ -22,7 +22,7 @@ describe('MarketCard', () => {
       <MarketCard
         market={{
           ...defaultMarket,
-          currentSize: { year: 2025, value: 2400, unit: 'USD_MILLION' },
+          currentSize: { year: 2025, value: 2.4, unit: 'billion' },
         }}
       />
     );

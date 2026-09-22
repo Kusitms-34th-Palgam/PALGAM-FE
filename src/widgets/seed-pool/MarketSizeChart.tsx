@@ -4,7 +4,7 @@ import { formatMarketSize } from './helpers';
 
 type MarketSizeChartProps = {
   series: MarketSize[];
-  /** 그래프 가운데에 놓을 기준 연도(currentSize.year). null이면 series 전체 범위를 채운다 */
+  /** 과거(실선)·미래(점선)를 가르는 기준 연도. 보통 실제 오늘 날짜의 연도. null이면 series 전체 범위를 채운다 */
   currentYear: number | null;
 };
 
