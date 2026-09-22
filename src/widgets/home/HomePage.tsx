@@ -35,9 +35,21 @@ export function HomePage() {
     useCumulativeTrend({ period: 'WEEKLY' });
   const { data: dailyTrend, isPending: isDailyTrendPending } =
     useCumulativeTrend({ period: 'DAILY' });
-  const { data: channelCategoryHeatmap } = useChannelCategoryHeatmap();
+  const {
+    data: channelCategoryHeatmap,
+    isPending: isChannelCategoryHeatmapPending,
+  } = useChannelCategoryHeatmap();
   const lastVisitDate = useLastVisitDate();
   const { containerRef, contentRef, scale } = useFitScale();
+
+  const isLoading =
+    isSummaryPending ||
+    isMyDivisionPending ||
+    isAllDivisionPending ||
+    isKeywordRankingsPending ||
+    isWeeklyTrendPending ||
+    isDailyTrendPending ||
+    isChannelCategoryHeatmapPending;
 
   return (
     <div
@@ -53,11 +65,11 @@ export function HomePage() {
           userName={data?.userName ?? ''}
           newSeedCount={data?.newSeedCountSinceLastVisit ?? 0}
           lastVisitDate={lastVisitDate}
-          isLoading={isSummaryPending}
+          isLoading={isLoading}
         />
         <div className="flex w-full gap-3.5">
           <WeeklySummary
-            isLoading={isSummaryPending}
+            isLoading={isLoading}
             weeklyInsightProps={{
               title: '이번 주 동향',
               description: data?.weeklyTrendSummary ?? '',
@@ -85,20 +97,21 @@ export function HomePage() {
             allDivisionItems={toSeedWatchListItems(
               allDivisionTopSignals?.items ?? []
             )}
-            isLoading={isMyDivisionPending || isAllDivisionPending}
+            isLoading={isLoading}
           />
           <TopRanking
             items={toTopRankingItems(keywordRankings?.items ?? [])}
-            isLoading={isKeywordRankingsPending}
+            isLoading={isLoading}
           />
         </div>
         <div className="flex w-full items-center gap-3.5">
           <CumulativeTrend
             weeklyData={toCumulativeTrendDataPoints(weeklyTrend?.items ?? [])}
             dailyData={toCumulativeTrendDataPoints(dailyTrend?.items ?? [])}
-            isLoading={isWeeklyTrendPending || isDailyTrendPending}
+            isLoading={isLoading}
           />
-          {channelCategoryHeatmap &&
+          {!isLoading &&
+          channelCategoryHeatmap &&
           isValidChannelCategoryHeatmap(channelCategoryHeatmap) ? (
             <CategoryHeatmap
               {...toCategoryHeatmapProps(channelCategoryHeatmap)}
