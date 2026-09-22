@@ -225,7 +225,7 @@ export function InformationRightSidebar({
                   onClick={onBookmarkClick}
                   aria-label={bookmarked ? '북마크 해제' : '북마크 추가'}
                   aria-pressed={bookmarked}
-                  className="shrink-0"
+                  className="shrink-0 cursor-pointer"
                 />
               </div>
               <HashtagList hashtags={hashtags} />

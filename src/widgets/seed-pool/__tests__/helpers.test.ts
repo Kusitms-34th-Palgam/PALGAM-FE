@@ -1,7 +1,6 @@
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import type { BlockMarket, CustomerEvidence } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blocks';
-import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
 import {
@@ -13,7 +12,6 @@ import {
   resolveMegatrendView,
   resolvePositioningMapSeeds,
   resolveSelectedBlockItems,
-  toBookmarkListProps,
   toCommentItems,
   toInformationRightSidebarProps,
   toRecentViewCardProps,
@@ -58,51 +56,6 @@ describe('resolveBusinessView', () => {
 
   it('사업부 id와 매칭되지 않으면 null (전체 트렌드)', () => {
     expect(resolveBusinessView(['megatrend-1'])).toBeNull();
-  });
-});
-
-const BOOKMARK: Bookmark = {
-  id: 201,
-  title: '반려동물 전용 소형 공기청정기',
-  businessDivision: 'COMPONENT_SOLUTION',
-  keywords: ['펫가전', '소형 공기청정기'],
-  lgConnection: {
-    type: 'OPPORTUNITY',
-    ownedTechnologies: ['소형 모터 기술', '집진 필터 기술'],
-    ownedProducts: ['퓨리케어 미니'],
-  },
-};
-
-describe('toBookmarkListProps', () => {
-  it('businessDivision을 그대로, keywords를 hashtags로, lgConnection을 badgeText/technology/product로 매핑한다', () => {
-    expect(toBookmarkListProps(BOOKMARK)).toEqual({
-      businessDivision: 'COMPONENT_SOLUTION',
-      title: BOOKMARK.title,
-      hashtags: ['펫가전', '소형 공기청정기'],
-      badgeText: '기회',
-      technology: '소형 모터 기술, 집진 필터 기술',
-      product: '퓨리케어 미니',
-    });
-  });
-
-  it('keywords가 빈 배열이면 hashtags도 빈 배열이다', () => {
-    expect(toBookmarkListProps({ ...BOOKMARK, keywords: [] }).hashtags).toEqual(
-      []
-    );
-  });
-
-  it('ownedTechnologies·ownedProducts가 빈 배열이면 technology·product가 빈 문자열이다', () => {
-    const result = toBookmarkListProps({
-      ...BOOKMARK,
-      lgConnection: {
-        ...BOOKMARK.lgConnection,
-        ownedTechnologies: [],
-        ownedProducts: [],
-      },
-    });
-
-    expect(result.technology).toBe('');
-    expect(result.product).toBe('');
   });
 });
 

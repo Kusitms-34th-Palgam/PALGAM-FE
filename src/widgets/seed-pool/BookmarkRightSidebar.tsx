@@ -12,6 +12,8 @@ type BookmarkListItem = ComponentBookmarkListProps & { id: string };
 type BookmarkRightSidebarProps = {
   viewType?: ViewType;
   bookmarks: BookmarkListItem[];
+  // 서버가 내려주는 전체 개수 — 페이지네이션 등으로 bookmarks 길이와 다를 수 있다
+  count?: number;
   searchValue?: string;
   onSearchChange?: (value: string) => void;
   onClose?: () => void;
@@ -21,6 +23,7 @@ type BookmarkRightSidebarProps = {
 export function BookmarkRightSidebar({
   viewType = 'trendMap',
   bookmarks,
+  count = bookmarks.length,
   searchValue = '',
   onSearchChange,
   onClose,
@@ -46,7 +49,7 @@ export function BookmarkRightSidebar({
           <div className="flex items-center gap-1">
             <p className="text-title-2 text-foreground-secondary">북마크</p>
             <p className="text-body-4 text-foreground-secondary-lighter">
-              {bookmarks.length}개
+              {count}개
             </p>
           </div>
           <button

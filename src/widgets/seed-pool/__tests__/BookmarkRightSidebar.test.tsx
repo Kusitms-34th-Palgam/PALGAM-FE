@@ -11,9 +11,8 @@ function createBookmark(id: string, title: string) {
     businessDivision: defaultProperty,
     title,
     hashtags: ['가전'],
-    badgeText: '연결 가능',
-    technology: 'AI 비전 센서',
-    product: '냉장고',
+    overallScore: 48.29,
+    assessmentNotice: null,
   };
 }
 
@@ -29,11 +28,22 @@ describe('BookmarkRightSidebar', () => {
     expect(screen.getByText('1개')).toBeInTheDocument();
   });
 
+  it('count가 주어지면 bookmarks 길이 대신 count가 개수로 표시된다', () => {
+    render(
+      <BookmarkRightSidebar
+        bookmarks={[createBookmark('1', '스마트 냉장고 트렌드')]}
+        count={2938}
+      />
+    );
+
+    expect(screen.getByText('2938개')).toBeInTheDocument();
+    expect(screen.queryByText('1개')).not.toBeInTheDocument();
+  });
+
   it('bookmarks가 빈 배열이면 0개가 표시되고 목록 항목이 렌더되지 않는다', () => {
     render(<BookmarkRightSidebar bookmarks={[]} />);
 
     expect(screen.getByText('0개')).toBeInTheDocument();
-    expect(screen.queryByText('LG Connection')).not.toBeInTheDocument();
   });
 
   it('bookmarks가 여러 개면 개수만큼 각 항목의 title이 모두 렌더된다', () => {

@@ -1,6 +1,11 @@
 import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
 import type {
+  CreateBlockBookmarkResponse,
+  DeleteBlockBookmarkResponse,
+} from '@/types/blocks/blockBookmark';
+import type { BookmarkListResponse } from '@/types/bookmarks/bookmarks';
+import type {
   CommentListResponse,
   CreateCommentResponse,
   DeleteCommentResponse,
@@ -260,6 +265,45 @@ export const MOCK_RECENT_VIEW_ITEMS: RecentViewListResponse['data'] = [
   },
 ];
 
+// 백엔드가 준 북마크 목록 조회 응답 예시를 기반으로, 카드 UI 확인을 위해 businessDivision이
+// 다른 항목과 overallScore가 null(미산출)인 항목을 몇 개 더했다.
+export const MOCK_BOOKMARK_ITEMS: BookmarkListResponse['data']['items'] = [
+  {
+    id: 101,
+    title: '1인 가구 반려동물 냄새 관리 제품 반복 구매',
+    businessDivision: 'LIVING_SOLUTION',
+    keywords: ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조'],
+    overallScore: 35.71,
+    assessmentNotice:
+      '현재 점수는 일부 축만 측정한 조사 우선순위입니다. 완결된 사업성 점수가 아닙니다.',
+  },
+  {
+    id: 102,
+    title: '로봇팔을 탑재한 로봇청소기 — Roborock Saros Z70',
+    businessDivision: 'KITCHEN_SOLUTION',
+    keywords: ['로봇청소기', '로봇팔', 'Saros Z70'],
+    overallScore: 91,
+    assessmentNotice: null,
+  },
+  {
+    id: 103,
+    title: '와인셀러 온습도 원격 모니터링 구독 서비스',
+    businessDivision: 'BUILTIN_COOKING',
+    keywords: ['와인셀러', '원격 모니터링', '구독형 가전'],
+    overallScore: null,
+    assessmentNotice:
+      '현재 점수는 일부 축만 측정한 조사 우선순위입니다. 완결된 사업성 점수가 아닙니다.',
+  },
+  {
+    id: 104,
+    title: '반려동물 전용 소형 공기청정기',
+    businessDivision: 'COMPONENT_SOLUTION',
+    keywords: ['펫가전', '소형 공기청정기'],
+    overallScore: 68,
+    assessmentNotice: null,
+  },
+];
+
 // VITE_API_BASE_URL(origin)이 환경마다 달라도 항상 매칭되도록 경로만 와일드카드로 지정
 export const handlers: HttpHandler[] = [
   http.post('*/auth/login', async ({ request }) => {
@@ -504,6 +548,17 @@ export const handlers: HttpHandler[] = [
     })
   ),
 
+  // 검색어(keyword) 필터링은 이후 범위 — 목데이터는 항상 전체를 반환한다
+  http.get('*/bookmarks', () =>
+    HttpResponse.json<BookmarkListResponse>({
+      success: true,
+      data: {
+        items: MOCK_BOOKMARK_ITEMS,
+        totalCount: 2938,
+      },
+    })
+  ),
+
   http.get('*/megatrend', () =>
     HttpResponse.json<MegatrendListResponse>({
       success: true,
@@ -555,6 +610,14 @@ export const handlers: HttpHandler[] = [
 
   http.delete('*/comments/:commentId', () =>
     HttpResponse.json({ success: true } satisfies DeleteCommentResponse)
+  ),
+
+  http.post('*/blocks/:blockId/bookmark', () =>
+    HttpResponse.json({ success: true } satisfies CreateBlockBookmarkResponse)
+  ),
+
+  http.delete('*/blocks/:blockId/bookmark', () =>
+    HttpResponse.json({ success: true } satisfies DeleteBlockBookmarkResponse)
   ),
 
   http.get('*/dashboard/channel-category-heatmap', async () => {

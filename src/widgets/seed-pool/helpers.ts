@@ -3,7 +3,6 @@ import {
   type SeedPoolCategory,
 } from '@/constants/seedPoolCategories';
 import type { EvidenceSourceType } from '@/constants/evidenceSourceType';
-import { LG_CONNECTION_TYPE_TO_LABEL } from '@/constants/seedLgConnectionType';
 import type { BlockListItem } from '@/types/blocks/blocks';
 import type {
   BlockDetail,
@@ -12,7 +11,6 @@ import type {
   CustomerEvidenceDisplayGroup,
   MarketSize,
 } from '@/types/blocks/blockDetail';
-import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { Megatrend } from '@/types/megatrend/megatrend';
 import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
@@ -210,20 +208,6 @@ export function toInformationRightSidebarProps(
         }
       : undefined,
     bookmarked,
-  };
-}
-
-// 북마크 목록 응답(§3) 아이템 → ComponentBookmarkList가 요구하는 props로 변환.
-// bookmarked·onBookmarkClick은 호출부(SeedPoolPage)가 로컬 상태로 채운다.
-// TODO: 실제 북마크 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
-export function toBookmarkListProps(bookmark: Bookmark) {
-  return {
-    businessDivision: bookmark.businessDivision,
-    title: bookmark.title,
-    hashtags: bookmark.keywords,
-    badgeText: LG_CONNECTION_TYPE_TO_LABEL[bookmark.lgConnection.type],
-    technology: bookmark.lgConnection.ownedTechnologies.join(', '),
-    product: bookmark.lgConnection.ownedProducts.join(', '),
   };
 }
 

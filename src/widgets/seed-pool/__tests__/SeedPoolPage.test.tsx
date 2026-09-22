@@ -11,9 +11,9 @@ import {
 } from '@tanstack/react-router';
 import {
   MOCK_BLOCK_LIST_ITEMS,
+  MOCK_BOOKMARK_ITEMS,
   MOCK_RECENT_VIEW_ITEMS,
 } from '@/mocks/handlers';
-import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { server } from '@/mocks/server';
 import type { BlockListItem } from '@/types/blocks/blocks';
@@ -22,6 +22,9 @@ import { seedPoolSearchSchema } from '@/types/seed-pool/searchSchema';
 
 // MSW GET /comments 핸들러가 내려주는 첫 코멘트 내용
 const MOCK_COMMENT_CONTENT = '내용내용내용내용내용내용내용내용내용';
+
+// MSW GET /bookmarks 핸들러가 내려주는 totalCount
+const MOCK_BOOKMARK_TOTAL_COUNT = 2938;
 
 // MSW GET /blocks 기본 응답(5개) — 순서: 키친 1개(45), 리빙 4개(41, 42, 35, 49)
 const KITCHEN_BLOCK = MOCK_BLOCK_LIST_ITEMS[0];
@@ -647,6 +650,27 @@ describe('SeedPoolPage', () => {
     expect(screen.getAllByText(MOCK_COMMENT_CONTENT).length).toBeGreaterThan(0);
   });
 
+  it('리스트 뷰 코멘트 패널에서 삭제 표시 후 닫기 버튼을 누르면 DELETE가 나간다', async () => {
+    const user = userEvent.setup();
+    const deletedCommentIds: string[] = [];
+    server.use(
+      http.delete('*/comments/:commentId', ({ params }) => {
+        deletedCommentIds.push(String(params.commentId));
+        return HttpResponse.json({ success: true });
+      })
+    );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText('코멘트'));
+    await user.click(await screen.findByRole('button', { name: '댓글 삭제' }));
+    expect(deletedCommentIds).toEqual([]);
+
+    await user.click(screen.getByRole('button', { name: '닫기' }));
+
+    await waitFor(() => expect(deletedCommentIds).toEqual(['2']));
+  });
+
   it('리스트 상세 패널이 열려있을 때 트렌드 맵으로 전환하면 닫힌다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
@@ -671,15 +695,51 @@ describe('SeedPoolPage', () => {
     await user.click(await screen.findByRole('button', { name: '리스트' }));
     await user.click(screen.getByText(LIVING_BLOCK.title));
     // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.name이
-    // 우연히 SEED_POOL_MOCK_BOOKMARKS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
+    // 우연히 MOCK_BOOKMARK_ITEMS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
     expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
 
     await user.click(screen.getByText('북마크'));
 
     expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
+  });
+
+  it('상세 패널 북마크 아이콘을 클릭하면 선택한 블록 id로 등록·해제 API가 바로 나가고 성공 후 아이콘 상태가 바뀐다', async () => {
+    const user = userEvent.setup();
+    const postedBlockIds: string[] = [];
+    const deletedBlockIds: string[] = [];
+    server.use(
+      http.post('*/blocks/:blockId/bookmark', ({ params }) => {
+        postedBlockIds.push(String(params.blockId));
+        return HttpResponse.json({ success: true });
+      }),
+      http.delete('*/blocks/:blockId/bookmark', ({ params }) => {
+        deletedBlockIds.push(String(params.blockId));
+        return HttpResponse.json({ success: true });
+      })
+    );
+    renderSeedPoolPage();
+
+    await user.click(await findKitchenBlockButton());
+    await user.click(
+      await screen.findByRole('button', { name: '북마크 추가' })
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: '북마크 해제' })
+      ).toBeInTheDocument()
+    );
+    expect(postedBlockIds).toEqual([String(KITCHEN_BLOCK.id)]);
+
+    await user.click(screen.getByRole('button', { name: '북마크 해제' }));
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: '북마크 추가' })
+      ).toBeInTheDocument()
+    );
+    expect(deletedBlockIds).toEqual([String(KITCHEN_BLOCK.id)]);
   });
 
   it('북마크 버튼 클릭 시 북마크 패널이 열리고 목 데이터의 북마크 제목이 렌더된다', async () => {
@@ -688,9 +748,7 @@ describe('SeedPoolPage', () => {
 
     await user.click(await screen.findByText('북마크'));
 
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
   });
 
   it('코멘트 패널이 열려있을 때 북마크 버튼을 클릭하면 코멘트 패널이 닫히고 북마크 패널이 열린다', async () => {
@@ -705,9 +763,7 @@ describe('SeedPoolPage', () => {
     await user.click(screen.getByText('북마크'));
 
     expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
   });
 
   it('상세 패널이 열려있을 때 북마크 버튼을 클릭하면 상세 패널이 닫히고 북마크 패널이 열린다', async () => {
@@ -716,29 +772,117 @@ describe('SeedPoolPage', () => {
 
     await user.click(await findKitchenBlockButton());
     // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.name이
-    // 우연히 SEED_POOL_MOCK_BOOKMARKS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
+    // 우연히 MOCK_BOOKMARK_ITEMS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
     expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
 
     await user.click(screen.getByText('북마크'));
 
     expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
   });
 
-  it('북마크 패널의 북마크 아이콘은 비활성화되어 있고 클릭해도 목록에서 사라지지 않는다', async () => {
+  it('북마크 패널에서 아이콘을 클릭하면 패널이 열려 있는 동안은 요청 없이 해제 표시만 되고, 다시 클릭하면 취소된다', async () => {
     const user = userEvent.setup();
-    const firstBookmark = SEED_POOL_MOCK_BOOKMARKS.items[0];
+    let requestCount = 0;
+    server.use(
+      http.delete('*/blocks/:blockId/bookmark', () => {
+        requestCount += 1;
+        return HttpResponse.json({ success: true });
+      })
+    );
+    const firstBookmark = MOCK_BOOKMARK_ITEMS[0];
     renderSeedPoolPage();
 
     await user.click(await screen.findByText('북마크'));
-    const icon = screen.getAllByRole('button', { name: '북마크 해제' })[0];
-    expect(icon).toBeDisabled();
-
-    await user.click(icon);
+    const removeButtonsBefore = screen.getAllByRole('button', {
+      name: '북마크 해제',
+    });
+    await user.click(removeButtonsBefore[0]);
 
     expect(screen.getByText(firstBookmark.title)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: '북마크 해제' })).toHaveLength(
+      removeButtonsBefore.length - 1
+    );
+
+    await user.click(screen.getAllByRole('button', { name: '북마크 추가' })[0]);
+
+    expect(screen.getAllByRole('button', { name: '북마크 해제' })).toHaveLength(
+      removeButtonsBefore.length
+    );
+    expect(requestCount).toBe(0);
+  });
+
+  it('북마크 패널의 개수는 서버 전체 개수에서 시작하고, 해제 표시하면 줄어들며 다시 누르면 복구된다', async () => {
+    const user = userEvent.setup();
+    const total = MOCK_BOOKMARK_TOTAL_COUNT;
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('북마크'));
+    expect(screen.getByText(`${total}개`)).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('button', { name: '북마크 해제' })[0]);
+    expect(screen.getByText(`${total - 1}개`)).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('button', { name: '북마크 추가' })[0]);
+    expect(screen.getByText(`${total}개`)).toBeInTheDocument();
+  });
+
+  it('북마크 패널에서 해제 표시한 항목들은 패널을 닫으면 블록 id별로 DELETE가 한꺼번에 나간다', async () => {
+    const user = userEvent.setup();
+    const unbookmarkedBlockIds: string[] = [];
+    server.use(
+      http.delete('*/blocks/:blockId/bookmark', ({ params }) => {
+        unbookmarkedBlockIds.push(String(params.blockId));
+        return HttpResponse.json({ success: true });
+      })
+    );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('북마크'));
+    const icons = screen.getAllByRole('button', { name: '북마크 해제' });
+    await user.click(icons[0]);
+    await user.click(icons[1]);
+    expect(unbookmarkedBlockIds).toEqual([]);
+
+    // 다른 패널로 전환하면 북마크 패널이 닫힌다
+    await user.click(screen.getByText('최근 본'));
+
+    await waitFor(() =>
+      expect(unbookmarkedBlockIds.sort()).toEqual(
+        MOCK_BOOKMARK_ITEMS.slice(0, 2)
+          .map((bookmark) => String(bookmark.id))
+          .sort()
+      )
+    );
+  });
+
+  it('리스트 뷰 북마크 패널에서 해제 표시한 항목들은 닫기 버튼을 누르면 블록 id별로 DELETE가 한꺼번에 나간다', async () => {
+    const user = userEvent.setup();
+    const unbookmarkedBlockIds: string[] = [];
+    server.use(
+      http.delete('*/blocks/:blockId/bookmark', ({ params }) => {
+        unbookmarkedBlockIds.push(String(params.blockId));
+        return HttpResponse.json({ success: true });
+      })
+    );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText('북마크'));
+    const icons = screen.getAllByRole('button', { name: '북마크 해제' });
+    await user.click(icons[0]);
+    await user.click(icons[1]);
+    expect(unbookmarkedBlockIds).toEqual([]);
+
+    await user.click(screen.getByRole('button', { name: '닫기' }));
+
+    await waitFor(() =>
+      expect(unbookmarkedBlockIds.sort()).toEqual(
+        MOCK_BOOKMARK_ITEMS.slice(0, 2)
+          .map((bookmark) => String(bookmark.id))
+          .sort()
+      )
+    );
   });
 
   it('최근 본 버튼 클릭 시 최근 본 패널이 열리고 목 데이터의 제목이 렌더된다', async () => {
@@ -757,22 +901,27 @@ describe('SeedPoolPage', () => {
     renderSeedPoolPage();
 
     await user.click(await screen.findByText('북마크'));
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
 
     await user.click(screen.getByText('최근 본'));
 
     expect(
-      screen.queryByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+      screen.queryByText(MOCK_BOOKMARK_ITEMS[0].title)
     ).not.toBeInTheDocument();
     expect(
       await screen.findByText(MOCK_RECENT_VIEW_ITEMS[0].title)
     ).toBeInTheDocument();
   });
 
-  it('최근 본 패널에서 북마크 아이콘을 클릭하면 해당 항목의 북마크 상태가 토글된다', async () => {
+  it('최근 본 패널에서 북마크 안 된 항목의 아이콘을 클릭하면 해당 블록 id로 북마크 등록 POST가 나가고 성공 후 북마크 상태가 된다', async () => {
     const user = userEvent.setup();
+    const bookmarkedBlockIds: string[] = [];
+    server.use(
+      http.post('*/blocks/:blockId/bookmark', ({ params }) => {
+        bookmarkedBlockIds.push(String(params.blockId));
+        return HttpResponse.json({ success: true });
+      })
+    );
     renderSeedPoolPage();
 
     await user.click(await screen.findByText('최근 본'));
@@ -785,12 +934,50 @@ describe('SeedPoolPage', () => {
 
     await user.click(addButtonsBefore[0]);
 
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('button', { name: '북마크 해제' })
+      ).toHaveLength(removeButtonsBefore.length + 1)
+    );
     expect(screen.getAllByRole('button', { name: '북마크 추가' })).toHaveLength(
       addButtonsBefore.length - 1
     );
-    expect(screen.getAllByRole('button', { name: '북마크 해제' })).toHaveLength(
-      removeButtonsBefore.length + 1
+    expect(bookmarkedBlockIds).toEqual([
+      String(
+        MOCK_RECENT_VIEW_ITEMS.find((view) => !view.isBookmarked)?.blockId
+      ),
+    ]);
+  });
+
+  it('최근 본 패널에서 북마크된 항목의 아이콘을 클릭하면 해당 블록 id로 북마크 해제 DELETE가 나가고 성공 후 북마크 해제 상태가 된다', async () => {
+    const user = userEvent.setup();
+    const unbookmarkedBlockIds: string[] = [];
+    server.use(
+      http.delete('*/blocks/:blockId/bookmark', ({ params }) => {
+        unbookmarkedBlockIds.push(String(params.blockId));
+        return HttpResponse.json({ success: true });
+      })
     );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('최근 본'));
+    const removeButtonsBefore = screen.getAllByRole('button', {
+      name: '북마크 해제',
+    });
+    const addButtonsBefore = screen.getAllByRole('button', {
+      name: '북마크 추가',
+    });
+
+    await user.click(removeButtonsBefore[0]);
+
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('button', { name: '북마크 추가' })
+      ).toHaveLength(addButtonsBefore.length + 1)
+    );
+    expect(unbookmarkedBlockIds).toEqual([
+      String(MOCK_RECENT_VIEW_ITEMS.find((view) => view.isBookmarked)?.blockId),
+    ]);
   });
 
   describe('저장 맵 열람', () => {

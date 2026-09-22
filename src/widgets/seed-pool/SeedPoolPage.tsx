@@ -3,14 +3,16 @@ import { getRouteApi } from '@tanstack/react-router';
 import { Toast } from '@/components/Toast';
 import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
+import { useDeferredDeleteBookmarks } from '@/hooks/useDeferredDeleteBookmarks';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
+import { useToggleBlockBookmark } from '@/hooks/mutations/block/useToggleBlockBookmark';
 import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
+import { useBookmarks } from '@/hooks/queries/bookmark/useBookmarks';
 import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
 import { useRecentViews } from '@/hooks/queries/user/useRecentViews';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
-import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type { ViewType } from '@/types/seed-pool/viewType';
@@ -28,7 +30,6 @@ import {
   resolveMegatrendView,
   resolvePositioningMapSeeds,
   resolveSelectedBlockItems,
-  toBookmarkListProps,
   toCommentItems,
   toInformationRightSidebarProps,
   toRecentViewCardProps,
@@ -92,6 +93,14 @@ export function SeedPoolPage() {
   const viewType: ViewType = viewParam === 'list' ? 'list' : 'trendMap';
   const [selectedBlockId, setSelectedBlockId] = useState<number | null>(null);
   const [detailBookmarked, setDetailBookmarked] = useState(false);
+  // 상세 패널은 블록마다 실제 북마크 여부를 모른다(상세 데이터가 목업이라 소스가 없음) —
+  // 최소한 다른 블록으로 넘어갈 때 이전 블록의 값을 이어받지 않도록 리셋한다
+  const [prevSelectedBlockId, setPrevSelectedBlockId] =
+    useState(selectedBlockId);
+  if (prevSelectedBlockId !== selectedBlockId) {
+    setPrevSelectedBlockId(selectedBlockId);
+    setDetailBookmarked(false);
+  }
   const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
   const [isBookmarkPanelOpen, setIsBookmarkPanelOpen] = useState(false);
   const [isRecentViewPanelOpen, setIsRecentViewPanelOpen] = useState(false);
@@ -124,10 +133,16 @@ export function SeedPoolPage() {
     () => excludeDeletedComments(blockCommentData, deletedCommentIds),
     [blockCommentData, deletedCommentIds]
   );
-  // 북마크 리스트는 해제 기능이 없다 — 아이콘은 항상 채워진 상태로만 보여준다
-  const bookmarks = SEED_POOL_MOCK_BOOKMARKS.items;
+  const { data: bookmarksData } = useBookmarks();
+  const bookmarks = useMemo(() => bookmarksData?.items ?? [], [bookmarksData]);
+  const bookmarkTotalCount = bookmarksData?.totalCount ?? 0;
+  // 북마크 패널의 해제는 화면에서만 먼저 표시하고(다시 누르면 취소), 패널이 닫히면 서버로 한꺼번에 보낸다
+  const {
+    pendingIds: unbookmarkedIds,
+    markDeleted: markUnbookmarked,
+    unmarkDeleted: unmarkUnbookmarked,
+  } = useDeferredDeleteBookmarks(isBookmarkPanelOpen);
   const { data: recentViewsData } = useRecentViews();
-  // ponytail: 북마크 토글 API 미구현 — 목록 조회는 실API지만 토글은 로컬 상태로만 처리. API 나오면 mutation 훅으로 교체
   const [recentViews, setRecentViews] = useState<RecentView[]>([]);
   // 쿼리 데이터가 바뀔 때 로컬 편집 가능한 상태로 동기화한다 — effect로 하면 렌더가 한 번 더
   // 걸린다(react-hooks/set-state-in-effect). usePositioningMapPanel과 같은 렌더 중 조정 패턴.
@@ -137,6 +152,14 @@ export function SeedPoolPage() {
     setPrevRecentViewsData(recentViewsData);
     if (recentViewsData) setRecentViews(recentViewsData);
   }
+  const toggleBlockBookmark = useToggleBlockBookmark();
+  // 상세 패널은 최근 본 패널과 같은 방식 — 클릭 즉시 등록·해제 API를 호출한다
+  const handleDetailBookmarkClick = () => {
+    if (selectedBlockId == null) return;
+    toggleBlockBookmark(selectedBlockId, detailBookmarked, {
+      onSuccess: () => setDetailBookmarked((prev) => !prev),
+    });
+  };
   const [bottomBarMode, setBottomBarMode] = useState<BottomBarMode>('view');
   const isPositioningMapCreated =
     bottomBarMode === 'mapEdit' || bottomBarMode === 'mapEditAddBlock';
@@ -232,29 +255,48 @@ export function SeedPoolPage() {
   // ponytail: 검색어(bookmarkSearchValue) 필터링 미구현 — 입력만 받고 목록은 그대로 보여준다. 추후 반영 예정.
   const bookmarkItems = useMemo(
     () =>
-      bookmarks.map((bookmark) => ({
-        id: String(bookmark.id),
-        ...toBookmarkListProps(bookmark),
-        bookmarked: true,
-      })),
-    [bookmarks]
+      bookmarks.map((bookmark) => {
+        const isUnbookmarked = unbookmarkedIds.has(bookmark.id);
+        return {
+          id: String(bookmark.id),
+          businessDivision: bookmark.businessDivision,
+          title: bookmark.title,
+          hashtags: bookmark.keywords,
+          overallScore: bookmark.overallScore,
+          assessmentNotice: bookmark.assessmentNotice,
+          bookmarked: !isUnbookmarked,
+          onBookmarkClick: () =>
+            isUnbookmarked
+              ? unmarkUnbookmarked(bookmark.id)
+              : markUnbookmarked(bookmark.id),
+        };
+      }),
+    [bookmarks, unbookmarkedIds, markUnbookmarked, unmarkUnbookmarked]
   );
+
+  // 해제 표시한 항목은 패널이 닫힐 때까지 서버에 반영되지 않으므로 화면에서 먼저 뺀다
+  const bookmarkCount = Math.max(bookmarkTotalCount - unbookmarkedIds.size, 0);
 
   const recentViewItems = useMemo(
     () =>
       recentViews.map((recentView) => ({
         id: String(recentView.blockId),
         ...toRecentViewCardProps(recentView),
-        onIconClick: () =>
-          setRecentViews((prev) =>
-            prev.map((rv) =>
-              rv.blockId === recentView.blockId
-                ? { ...rv, isBookmarked: !rv.isBookmarked }
-                : rv
-            )
-          ),
+        // 해제해도 목록에서 사라지지 않아 단건으로 바로 서버에 보내고, 성공하면 아이콘 상태를 바꾼다
+        onIconClick: () => {
+          toggleBlockBookmark(recentView.blockId, recentView.isBookmarked, {
+            onSuccess: () =>
+              setRecentViews((prev) =>
+                prev.map((rv) =>
+                  rv.blockId === recentView.blockId
+                    ? { ...rv, isBookmarked: !recentView.isBookmarked }
+                    : rv
+                )
+              ),
+          });
+        },
       })),
-    [recentViews]
+    [recentViews, toggleBlockBookmark]
   );
   // "최근 본" 칩용 — 같은 목록을 PositioningMapLeftSidebar의 SelectedBlockItem 형태로 변환
   // (date·bookmarked가 여분으로 딸려가지만 SelectedBlockItem엔 없는 필드라 그냥 무시된다)
@@ -619,7 +661,7 @@ export function SeedPoolPage() {
                   blockComments,
                   markDeleted
                 )}
-                onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+                onBookmarkClick={handleDetailBookmarkClick}
                 onClose={() => setSelectedBlockId(null)}
                 onCommentSubmit={handleCommentSubmit}
               />
@@ -638,6 +680,7 @@ export function SeedPoolPage() {
               <BookmarkRightSidebar
                 viewType={viewType}
                 bookmarks={bookmarkItems}
+                count={bookmarkCount}
                 searchValue={bookmarkSearchValue}
                 onSearchChange={setBookmarkSearchValue}
                 onClose={() => setIsBookmarkPanelOpen(false)}
@@ -667,7 +710,7 @@ export function SeedPoolPage() {
                 blockComments,
                 markDeleted
               )}
-              onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+              onBookmarkClick={handleDetailBookmarkClick}
               onClose={() => setSelectedBlockId(null)}
               onCommentSubmit={handleCommentSubmit}
             />
@@ -686,6 +729,7 @@ export function SeedPoolPage() {
             <BookmarkRightSidebar
               viewType={viewType}
               bookmarks={bookmarkItems}
+              count={bookmarkCount}
               searchValue={bookmarkSearchValue}
               onSearchChange={setBookmarkSearchValue}
               onClose={() => setIsBookmarkPanelOpen(false)}

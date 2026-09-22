@@ -1,4 +1,8 @@
 import { baseApi } from '@/api/baseApi';
+import type {
+  CreateBlockBookmarkResponse,
+  DeleteBlockBookmarkResponse,
+} from '@/types/blocks/blockBookmark';
 import type { BlockListParams, BlockListResponse } from '@/types/blocks/blocks';
 
 export const blockService = {
@@ -6,4 +10,14 @@ export const blockService = {
     baseApi
       .get<BlockListResponse>('/blocks', { params })
       .then((res) => res.data.data),
+
+  createBookmark: (blockId: number) =>
+    baseApi
+      .post<CreateBlockBookmarkResponse>(`/blocks/${blockId}/bookmark`)
+      .then((res) => res.data.success),
+
+  deleteBookmark: (blockId: number) =>
+    baseApi
+      .delete<DeleteBlockBookmarkResponse>(`/blocks/${blockId}/bookmark`)
+      .then((res) => res.data.success),
 };
