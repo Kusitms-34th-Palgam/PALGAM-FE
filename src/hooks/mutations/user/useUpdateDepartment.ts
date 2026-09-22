@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { userService } from '@/api/userService';
 import { useAuthStore } from '@/stores/authStore';
+import { BUSINESS_DIVISION_LABELS } from '@/types/businessDivision';
 
 export const useUpdateDepartment = () => {
   const updateBusinessDivision = useAuthStore(
@@ -9,6 +10,10 @@ export const useUpdateDepartment = () => {
 
   return useMutation({
     mutationFn: userService.patchDepartment,
-    onSuccess: (data) => updateBusinessDivision(data.businessDivision),
+    onSuccess: (data) => {
+      if (data.businessDivision in BUSINESS_DIVISION_LABELS) {
+        updateBusinessDivision(data.businessDivision);
+      }
+    },
   });
 };

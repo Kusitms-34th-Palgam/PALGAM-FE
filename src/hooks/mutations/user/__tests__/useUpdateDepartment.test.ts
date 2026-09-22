@@ -48,6 +48,27 @@ describe('useUpdateDepartment', () => {
     );
   });
 
+  it('응답의 businessDivision이 유효하지 않은 코드면 authStore.user.businessDivision이 변경되지 않는다', async () => {
+    server.use(
+      http.patch('*/users/me/department', () =>
+        HttpResponse.json({
+          success: true,
+          data: { businessDivision: 'INVALID_DIVISION' },
+        })
+      )
+    );
+    const { result } = renderHook(() => useUpdateDepartment(), {
+      wrapper: createWrapper(),
+    });
+
+    result.current.mutate({ businessDivision: 'INVALID_DIVISION' });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(useAuthStore.getState().user?.businessDivision).toBe(
+      'LIVING_SOLUTION'
+    );
+  });
+
   it('로그인하지 않은 상태(user=null)에서 성공해도 에러 없이 처리되고 user는 null로 유지된다', async () => {
     useAuthStore.setState({ ...LOGGED_IN_STATE, user: null });
     const { result } = renderHook(() => useUpdateDepartment(), {

@@ -5,6 +5,7 @@ import { useRankings } from '@/hooks/queries/dashboard/useRankings';
 import { useTopSignals } from '@/hooks/queries/dashboard/useTopSignals';
 import { useFitScale } from '@/hooks/useFitScale';
 import { useLastVisitDate } from '@/hooks/useLastVisitDate';
+import { useStuckLoadingAlert } from '@/hooks/useStuckLoadingAlert';
 import { CategoryHeatmap } from '@/widgets/home/CategoryHeatmap';
 import { CumulativeTrend } from '@/widgets/home/CumulativeTrend';
 import {
@@ -51,6 +52,16 @@ export function HomePage() {
     isDailyTrendPending ||
     isChannelCategoryHeatmapPending;
 
+  useStuckLoadingAlert(isLoading, {
+    '대시보드 요약': isSummaryPending,
+    '내 사업부 주목할 시드': isMyDivisionPending,
+    '전체 사업부 주목할 시드': isAllDivisionPending,
+    '주요 키워드 랭킹': isKeywordRankingsPending,
+    '누적 추이(주간)': isWeeklyTrendPending,
+    '누적 추이(일간)': isDailyTrendPending,
+    '카테고리 히트맵': isChannelCategoryHeatmapPending,
+  });
+
   return (
     <div
       ref={containerRef}
@@ -75,16 +86,16 @@ export function HomePage() {
               description: data?.weeklyTrendSummary ?? '',
             }}
             newSignalProps={toMetricCardProps(
-              data?.newSignalCount.count ?? 0,
-              data?.newSignalCount.weekOverWeekChange ?? 0
+              data?.newSignalCount?.count ?? 0,
+              data?.newSignalCount?.weekOverWeekChange ?? 0
             )}
             risingSignalProps={toMetricCardProps(
-              data?.risingSignalCount.count ?? 0,
-              data?.risingSignalCount.weekOverWeekChange ?? 0
+              data?.risingSignalCount?.count ?? 0,
+              data?.risingSignalCount?.weekOverWeekChange ?? 0
             )}
             highScoreSignalProps={toMetricCardProps(
-              data?.highScoreSignalCount.count ?? 0,
-              data?.highScoreSignalCount.weekOverWeekChange ?? 0
+              data?.highScoreSignalCount?.count ?? 0,
+              data?.highScoreSignalCount?.weekOverWeekChange ?? 0
             )}
             trendScoreDistributionProps={{
               counts: toScoreDistributionCounts(data?.scoreDistribution ?? []),
