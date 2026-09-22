@@ -22,7 +22,10 @@ import { useRecentViews } from '@/hooks/queries/user/useRecentViews';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import type { BusinessDivision } from '@/types/businessDivision';
-import type { PositioningMapSummary } from '@/types/positioningMaps/positioningMaps';
+import type {
+  PositioningMapPreviewBlock,
+  PositioningMapSummary,
+} from '@/types/positioningMaps/positioningMaps';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import type { RecentView } from '@/types/users/recentViews';
 import { cn } from '@/utils/cn';
@@ -256,15 +259,29 @@ export function SeedPoolPage() {
     [selectedBlockIds, uncheckedIds]
   );
 
-  const { mutate: previewPositioningMap, data: positioningMapPreview } =
-    usePositioningMapPreview();
+  const { mutate: previewPositioningMap } = usePositioningMapPreview();
+  const [positioningMapPreviewBlocks, setPositioningMapPreviewBlocks] =
+    useState<PositioningMapPreviewBlock[]>([]);
+  // 선택이 짧은 간격으로 여러 번 바뀌면 겹친 요청 중 먼저 보낸 쪽이 나중에 응답할 수 있다 —
+  // 응답을 반영할 때 그사이 더 최신 요청이 나가지 않았는지 확인해 오래된 응답이 최신 선택을
+  // 덮어쓰지 않게 한다.
+  const previewRequestIdRef = useRef(0);
   // relativeX/Y는 선택 집합과 무관한 절대값이라(§ helpers.ts 주석 참고) 체크박스 토글(uncheckedIds)로는
   // 다시 조회할 필요가 없다 — selectedBlockIds(실제 선택 변화)에만 반응한다. 토글마다 재조회하면
   // 겹친 요청 중 오래된 응답이 최신 응답을 덮어써 캔버스가 깜빡이는 문제가 있었다. 체크 해제된
   // 블록은 아래 blocks prop에서 uncheckedIds로 걸러 렌더에서만 뺀다.
   useEffect(() => {
     if (!isPositioningMapCreated || selectedBlockIds.size === 0) return;
-    previewPositioningMap({ blockIds: [...selectedBlockIds] });
+    const requestId = ++previewRequestIdRef.current;
+    previewPositioningMap(
+      { blockIds: [...selectedBlockIds] },
+      {
+        onSuccess: (data) => {
+          if (requestId === previewRequestIdRef.current)
+            setPositioningMapPreviewBlocks(data.blocks);
+        },
+      }
+    );
   }, [isPositioningMapCreated, selectedBlockIds, previewPositioningMap]);
 
   const { mutate: createPositioningMap } = useCreatePositioningMap();
@@ -440,7 +457,14 @@ export function SeedPoolPage() {
         { name: nextName, blockIds: checkedSelectedBlockIds },
         {
           onSuccess: (data) => {
-            deletePositioningMap(savedMapSnapshot.id);
+            deletePositioningMap(savedMapSnapshot.id, {
+              // 재생성은 이미 끝나 화면은 새 맵을 가리키므로, 구맵 삭제 실패는 구맵이 목록에
+              // 중복으로 남는다는 뜻이다 — 저장 맵 목록에서 직접 지울 수 있게 안내한다
+              onError: () =>
+                alert(
+                  `[${savedMapSnapshot.name}] 이전 맵 삭제에 실패해 저장 맵 목록에 중복으로 남아 있습니다. 목록에서 직접 삭제해 주세요.`
+                ),
+            });
             onDone({
               id: data.id,
               name: data.name,
@@ -619,7 +643,7 @@ export function SeedPoolPage() {
                       ? toPositioningMapPreviewBlocks(
                           viewingMapDetail?.blocks ?? []
                         )
-                      : (positioningMapPreview?.blocks ?? []).filter(
+                      : positioningMapPreviewBlocks.filter(
                           (block) => !uncheckedIds.has(block.blockId)
                         )
                   }

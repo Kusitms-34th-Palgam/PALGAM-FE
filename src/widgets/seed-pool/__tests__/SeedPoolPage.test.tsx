@@ -1311,6 +1311,38 @@ describe('SeedPoolPage', () => {
         expect(screen.getByText(/2개 신호/)).toBeInTheDocument();
         expect(screen.getAllByText('테스트 맵')).toHaveLength(1);
       });
+
+      it('블록 구성을 바꾼 뒤 뒤로가기 시 구맵 삭제(DELETE)가 실패하면 안내 alert가 뜨고 목록에 구맵이 중복으로 남는다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        // 블록 구성 변경(재생성) 커밋 도중 구맵 DELETE만 실패하도록 오버라이드
+        server.use(
+          http.delete(
+            '*/positioning-maps/:mapId',
+            () => new HttpResponse(null, { status: 500 })
+          )
+        );
+        const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+
+        await user.click(screen.getByText('Breville Oracle 커피 자동화'));
+        await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+        // 전역 에러 핸들러도 별도 alert를 띄울 수 있어 호출 횟수 대신 문구 포함 여부만 확인한다
+        await waitFor(() =>
+          expect(
+            alertSpy.mock.calls.some((call) =>
+              String(call[0]).includes(
+                '[테스트 맵] 이전 맵 삭제에 실패해 저장 맵 목록에 중복으로 남아 있습니다. 목록에서 직접 삭제해 주세요.'
+              )
+            )
+          ).toBe(true)
+        );
+        // 재생성(POST)은 성공했지만 구맵 삭제(DELETE)가 실패해 목록에 중복으로 남는다
+        expect(await screen.findAllByText('테스트 맵')).toHaveLength(2);
+      });
     });
   });
 });
