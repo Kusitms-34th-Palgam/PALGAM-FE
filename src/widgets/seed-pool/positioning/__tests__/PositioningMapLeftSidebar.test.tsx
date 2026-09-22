@@ -456,6 +456,26 @@ describe('PositioningMapLeftSidebar', () => {
       expect(container.querySelector('svg.size-5')).toBeNull();
     });
 
+    it('selectedBlockId와 일치하는 카드만 강조 스타일이 적용된다', async () => {
+      renderSidebar({
+        selectedBlocks: blocks,
+        isMapEditing: true,
+        isMapSaved: true,
+        mapName: '맵',
+        selectedBlockId: 1,
+      });
+
+      const highlighted = (await screen.findByText('자동 커튼 시스템')).closest(
+        'div.rounded'
+      );
+      const notHighlighted = screen
+        .getByText('지능형 교통 시스템')
+        .closest('div.rounded');
+
+      expect(highlighted).toHaveClass('bg-background-secondary');
+      expect(notHighlighted).toHaveClass('bg-background-normal');
+    });
+
     it('"편집"·뒤로가기 클릭 시 각각 onEditClick·onClose가 호출된다', async () => {
       const user = userEvent.setup();
       const handleEdit = vi.fn();
@@ -472,6 +492,73 @@ describe('PositioningMapLeftSidebar', () => {
       await user.click(screen.getByRole('button', { name: '뒤로가기' }));
 
       expect(handleEdit).toHaveBeenCalledTimes(1);
+      expect(handleClose).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('저장 맵 편집 중(isEditingSavedMap)', () => {
+    const blocks: SelectedBlockItem[] = [
+      {
+        id: 1,
+        title: '자동 커튼 시스템',
+        hashtags: [],
+        score: 82,
+        businessDivision: 'COMPONENT_SOLUTION',
+      },
+    ];
+
+    it('제목이 입력 가능한 텍스트박스로 나오고 뒤로가기 버튼도 함께 렌더된다', async () => {
+      renderSidebar({
+        selectedBlocks: blocks,
+        isMapEditing: true,
+        isMapSaved: false,
+        isEditingSavedMap: true,
+        mapName: '09051230 포지셔닝 맵',
+      });
+
+      expect(await screen.findByRole('textbox')).toHaveValue(
+        '09051230 포지셔닝 맵'
+      );
+      expect(
+        screen.getByRole('button', { name: '뒤로가기' })
+      ).toBeInTheDocument();
+      // "편집" 버튼은 이 상태에선 없다(이미 편집 중)
+      expect(
+        screen.queryByRole('button', { name: '편집' })
+      ).not.toBeInTheDocument();
+    });
+
+    it('체크박스가 보이고 체크 해제 안내 문구도 함께 뜬다(isMapSaved와 달리 편집 가능)', async () => {
+      renderSidebar({
+        selectedBlocks: blocks,
+        isMapEditing: true,
+        isMapSaved: false,
+        isEditingSavedMap: true,
+        mapName: '맵',
+      });
+
+      expect(
+        await screen.findByText('체크 해제 시, 맵 저장 대상에서 제외됩니다')
+      ).toBeInTheDocument();
+    });
+
+    it('제목 입력 시 onMapNameChange가 호출되고, 뒤로가기 클릭 시 onClose가 호출된다', async () => {
+      const user = userEvent.setup();
+      const handleNameChange = vi.fn();
+      const handleClose = vi.fn();
+      renderSidebar({
+        isMapEditing: true,
+        isMapSaved: false,
+        isEditingSavedMap: true,
+        mapName: '맵',
+        onMapNameChange: handleNameChange,
+        onClose: handleClose,
+      });
+
+      await user.type(await screen.findByRole('textbox'), '수정');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+      expect(handleNameChange).toHaveBeenCalled();
       expect(handleClose).toHaveBeenCalledTimes(1);
     });
   });

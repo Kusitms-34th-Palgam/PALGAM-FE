@@ -13,11 +13,14 @@ import type {
 } from '@/types/blocks/blockDetail';
 import type { Megatrend } from '@/types/megatrend/megatrend';
 import type { BlockComment } from '@/types/comments/comments';
+import type {
+  PositioningMapPreviewBlock,
+  PositioningMapSavedBlock,
+} from '@/types/positioningMaps/positioningMaps';
 import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
 import type { CustomerOpportunityDetail } from './CustomerOpportunityDetailPanel';
 import type { CommentItem } from './ModalComment';
-import type { PositioningMapSeed } from './positioning/PositioningMapCanvas';
 import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
 
 // 응답에 제품명 필드가 없어 keywords[1]을 제품명 라벨로 쓴다 (keywords[0]은 카테고리 코드).
@@ -275,25 +278,26 @@ export const resolveSelectedBlockItems = (
     })
   );
 
-export const resolvePositioningMapSeeds = (
-  ids: Iterable<number>,
-  seeds: BlockListItem[],
-  recentViews: RecentView[]
-): PositioningMapSeed[] =>
-  // fromSeed가 block을 그대로 반환해 T를 BlockListItem으로 추론해버리므로, 타입 인자를 명시한다
-  resolveByBlockId<PositioningMapSeed>(
-    ids,
-    seeds,
-    recentViews,
-    (block) => block,
-    (recentView) => ({
-      id: recentView.blockId,
-      businessDivision: recentView.businessDivision,
-      overallScore: recentView.overallScore,
-      title: recentView.title,
-      keywords: recentView.keywords,
-    })
-  );
+// 저장 맵 상세(GET /positioning-maps/{mapId})는 저장 당시 좌표를 그대로 내려주고, 저장 시점에
+// 좌표 없는 블록은 이미 거부되므로(POST 문서) coordinateStatus 없이도 항상 배치 가능하다 —
+// PositioningMapCanvas가 쓰는 PositioningMapPreviewBlock 형태로 상수만 채워 맞춘다.
+export const toPositioningMapPreviewBlocks = (
+  blocks: PositioningMapSavedBlock[]
+): PositioningMapPreviewBlock[] =>
+  blocks.map((block) => ({ ...block, coordinateStatus: 'READY' }));
+
+// 저장 맵 편집(SeedPoolPage의 commitSavedMapEdit)이 이름·블록 구성 중 뭐가 바뀌었는지
+// 판단한다 — 백엔드가 블록 구성 변경은 PATCH로 못 받으므로(재생성 필요) 구분이 필요하다.
+export function resolveSavedMapEditKind(
+  current: { name: string; blockIds: number[] },
+  snapshot: { name: string; blockIds: Set<number> }
+): 'blocks' | 'name' | 'none' {
+  const blocksChanged =
+    current.blockIds.length !== snapshot.blockIds.size ||
+    current.blockIds.some((id) => !snapshot.blockIds.has(id));
+  if (blocksChanged) return 'blocks';
+  return current.name !== snapshot.name ? 'name' : 'none';
+}
 
 // 메가트렌드 뷰용 — 블록의 megaTrends에 선택한 메가트렌드가 들어 있는 것만 남긴다.
 // TODO: 백엔드가 /megatrend 응답에 code를 추가하면 name 대신 code로 매칭한다 (name은 표기가 바뀌면 깨진다)

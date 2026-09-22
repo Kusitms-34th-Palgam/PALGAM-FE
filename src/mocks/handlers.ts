@@ -15,6 +15,20 @@ import type { BlockListItem, BlockListResponse } from '@/types/blocks/blocks';
 import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { MegatrendListResponse } from '@/types/megatrend/megatrend';
+import type {
+  DeletePositioningMapResponse,
+  PositioningMapCreateRequest,
+  PositioningMapCreateResponse,
+  PositioningMapDetailResponse,
+  PositioningMapListResponse,
+  PositioningMapPreviewBlock,
+  PositioningMapPreviewRequest,
+  PositioningMapPreviewResponse,
+  PositioningMapRenameRequest,
+  PositioningMapRenameResponse,
+  PositioningMapSavedBlock,
+  PositioningMapSummary,
+} from '@/types/positioningMaps/positioningMaps';
 import type { RecentViewListResponse } from '@/types/users/recentViews';
 import type { User } from '@/types/user';
 
@@ -23,6 +37,15 @@ const TEST_PASSWORD = 'palgam1234!';
 
 function delaySeconds(seconds: number) {
   return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+}
+
+// GET /positioning-maps·GET /positioning-maps/{mapId}가 POST /positioning-maps로 저장한 맵을
+// 그대로 돌려주도록 누적한다.
+let mockPositioningMaps: PositioningMapSummary[] = [];
+let mockPositioningMapBlocks = new Map<number, PositioningMapSavedBlock[]>();
+export function resetMockPositioningMaps() {
+  mockPositioningMaps = [];
+  mockPositioningMapBlocks = new Map();
 }
 
 export const MOCK_BLOCK_LIST_ITEMS: BlockListItem[] = [
@@ -304,6 +327,56 @@ export const MOCK_BOOKMARK_ITEMS: BookmarkListResponse['data']['items'] = [
     assessmentNotice: null,
   },
 ];
+
+// 블록 목록 mock(id 45/41/42/49)과 같은 블록을 재사용한다. id 49는 relativeX/Y·overallScore가
+// 전부 null(NOT_COMPARABLE)이라 "미산출·배치 불가" 케이스를 mock에서도 확인할 수 있다.
+export const MOCK_POSITIONING_MAP_PREVIEW_BLOCKS: PositioningMapPreviewBlock[] =
+  [
+    {
+      blockId: 45,
+      title: 'Breville Oracle 커피 자동화',
+      keywords: ['coffee', '전자동', '자동추출'],
+      businessDivision: 'KITCHEN_SOLUTION',
+      overallScore: 54.76,
+      relativeX: 0.62,
+      relativeY: 0.81,
+      coordinateStatus: 'READY',
+      displayOrder: 1,
+    },
+    {
+      blockId: 41,
+      title: 'Veilexor 양동이 세탁 장치',
+      keywords: ['laundry', '휴대용세탁', '양동이세탁', '여행용세탁'],
+      businessDivision: 'LIVING_SOLUTION',
+      overallScore: 50,
+      relativeX: 0.45,
+      relativeY: 0.5,
+      coordinateStatus: 'READY_PARTIAL_BASIS',
+      displayOrder: 2,
+    },
+    {
+      blockId: 42,
+      title: 'Neakasa 흡입 스티머',
+      keywords: ['garment_care', '흡입스티머', '진공스티머', '석션스티머'],
+      businessDivision: 'LIVING_SOLUTION',
+      overallScore: 42.86,
+      relativeX: 0.3,
+      relativeY: 0.68,
+      coordinateStatus: 'PARTIAL',
+      displayOrder: 3,
+    },
+    {
+      blockId: 49,
+      title: 'Inciardi 소액 아트 자판기',
+      keywords: ['not_comparable'],
+      businessDivision: 'LIVING_SOLUTION',
+      overallScore: null,
+      relativeX: null,
+      relativeY: null,
+      coordinateStatus: 'NOT_COMPARABLE',
+      displayOrder: 4,
+    },
+  ];
 
 // VITE_API_BASE_URL(origin)이 환경마다 달라도 항상 매칭되도록 경로만 와일드카드로 지정
 export const handlers: HttpHandler[] = [
@@ -600,6 +673,144 @@ export const handlers: HttpHandler[] = [
   http.delete('*/blocks/:blockId/bookmark', () =>
     HttpResponse.json({ success: true } satisfies DeleteBlockBookmarkResponse)
   ),
+
+  http.post('*/positioning-maps/preview', async ({ request }) => {
+    const body = (await request.json()) as PositioningMapPreviewRequest;
+    const blocks = MOCK_POSITIONING_MAP_PREVIEW_BLOCKS.filter((block) =>
+      body.blockIds.includes(block.blockId)
+    );
+
+    return HttpResponse.json<PositioningMapPreviewResponse>({
+      success: true,
+      data: {
+        blocks,
+        formulaVersion: '3c-v1',
+        placeableCount: blocks.filter(
+          (block) => block.relativeX != null && block.relativeY != null
+        ).length,
+      },
+    });
+  }),
+
+  http.post('*/positioning-maps', async ({ request }) => {
+    const body = (await request.json()) as PositioningMapCreateRequest;
+    const now = new Date().toISOString();
+    const map: PositioningMapSummary = {
+      // 실제로는 서버가 채번한다 — 목에서는 저장할 때마다 다른 id를 주기 위해 시각을 쓴다
+      id: Date.now(),
+      name: body.name ?? '이름 없는 맵',
+      blockCount: body.blockIds.length,
+      createdAt: now,
+      updatedAt: now,
+    };
+    mockPositioningMaps = [map, ...mockPositioningMaps];
+    // 실제 POST는 좌표 없는 블록이 섞이면 거부하므로, 저장 스냅샷도 좌표가 있는 블록만 남긴다
+    mockPositioningMapBlocks.set(
+      map.id,
+      MOCK_POSITIONING_MAP_PREVIEW_BLOCKS.filter(
+        (
+          block
+        ): block is typeof block & {
+          overallScore: number;
+          relativeX: number;
+          relativeY: number;
+        } =>
+          body.blockIds.includes(block.blockId) &&
+          block.overallScore != null &&
+          block.relativeX != null &&
+          block.relativeY != null
+      ).map(
+        ({
+          coordinateStatus: _coordinateStatus,
+          ...block
+        }): PositioningMapSavedBlock => block
+      )
+    );
+
+    return HttpResponse.json<PositioningMapCreateResponse>({
+      success: true,
+      data: map,
+    });
+  }),
+
+  http.get('*/positioning-maps', () =>
+    HttpResponse.json<PositioningMapListResponse>({
+      success: true,
+      // 실제 API처럼 updatedAt 내림차순으로 돌려준다
+      data: {
+        maps: [...mockPositioningMaps].sort((a, b) =>
+          b.updatedAt.localeCompare(a.updatedAt)
+        ),
+      },
+    })
+  ),
+
+  http.get('*/positioning-maps/:mapId', ({ params }) => {
+    const mapId = Number(params.mapId);
+    const map = mockPositioningMaps.find((item) => item.id === mapId);
+    if (!map) {
+      return HttpResponse.json(
+        {
+          success: false,
+          error: { code: 'NOT_FOUND', message: '맵을 찾을 수 없습니다' },
+        },
+        { status: 404 }
+      );
+    }
+
+    return HttpResponse.json<PositioningMapDetailResponse>({
+      success: true,
+      data: {
+        id: map.id,
+        name: map.name,
+        blocks: mockPositioningMapBlocks.get(map.id) ?? [],
+        formulaVersion: '3c-v1',
+        createdAt: map.createdAt,
+        updatedAt: map.updatedAt,
+      },
+    });
+  }),
+
+  http.patch('*/positioning-maps/:mapId', async ({ params, request }) => {
+    const mapId = Number(params.mapId);
+    const map = mockPositioningMaps.find((item) => item.id === mapId);
+    if (!map) {
+      return HttpResponse.json(
+        {
+          success: false,
+          error: { code: 'NOT_FOUND', message: '맵을 찾을 수 없습니다' },
+        },
+        { status: 404 }
+      );
+    }
+    const body = (await request.json()) as PositioningMapRenameRequest;
+    map.name = body.name;
+    map.updatedAt = new Date().toISOString();
+
+    return HttpResponse.json<PositioningMapRenameResponse>({
+      success: true,
+      data: { id: map.id, name: map.name, updatedAt: map.updatedAt },
+    });
+  }),
+
+  http.delete('*/positioning-maps/:mapId', ({ params }) => {
+    const mapId = Number(params.mapId);
+    if (!mockPositioningMaps.some((item) => item.id === mapId)) {
+      return HttpResponse.json(
+        {
+          success: false,
+          error: { code: 'NOT_FOUND', message: '맵을 찾을 수 없습니다' },
+        },
+        { status: 404 }
+      );
+    }
+    mockPositioningMaps = mockPositioningMaps.filter(
+      (item) => item.id !== mapId
+    );
+    mockPositioningMapBlocks.delete(mapId);
+
+    return HttpResponse.json<DeletePositioningMapResponse>({ success: true });
+  }),
 
   http.get('*/dashboard/channel-category-heatmap', async () => {
     // CategoryHeatmap 스켈레톤 확인용 인위적 지연

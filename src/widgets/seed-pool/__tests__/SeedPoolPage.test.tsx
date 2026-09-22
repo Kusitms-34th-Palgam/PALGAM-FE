@@ -13,6 +13,7 @@ import {
   MOCK_BLOCK_LIST_ITEMS,
   MOCK_BOOKMARK_ITEMS,
   MOCK_RECENT_VIEW_ITEMS,
+  resetMockPositioningMaps,
 } from '@/mocks/handlers';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { server } from '@/mocks/server';
@@ -63,6 +64,16 @@ function findKitchenBlockButton() {
   return screen.findByRole('button', {
     name: new RegExp(KITCHEN_BLOCK.title),
   });
+}
+
+// label(툴팁)과 text(시각적 <p>)가 같은 문자열인 BottombatItem은 접근성 이름이
+// "추가 블록 선택 추가 블록 선택"처럼 겹쳐 role 쿼리로 못 찾는다 — 시각적 <p> 태그를 우선한다.
+function getBarButtonByLabel(label: string) {
+  const candidates = screen.getAllByText(label);
+  const target = candidates.find((el) => el.tagName === 'P') ?? candidates[0];
+  const button = target.closest('button');
+  if (!button) throw new Error(`"${label}" 버튼을 찾을 수 없습니다.`);
+  return button;
 }
 
 function getCheckboxByLabel(label: string) {
@@ -981,6 +992,11 @@ describe('SeedPoolPage', () => {
   });
 
   describe('저장 맵 열람', () => {
+    // POST /positioning-maps mock이 목록을 모듈 전역 상태로 누적한다(GET /positioning-maps가
+    // 저장한 맵을 그대로 돌려주도록) — 이 안에서 같은 이름으로 여러 번 저장하는 테스트가 있어
+    // 매 테스트 전에 비워야 "테스트 맵" 중복으로 getByText가 깨지지 않는다
+    beforeEach(() => resetMockPositioningMaps());
+
     async function saveMapWithFirstTwoBlocks(
       user: ReturnType<typeof userEvent.setup>,
       name: string
@@ -996,7 +1012,7 @@ describe('SeedPoolPage', () => {
       await user.click(screen.getByRole('button', { name: '맵 저장' }));
     }
 
-    it('저장하면 토스트가 뜨고, 저장 맵 탭에서 "자세히"를 누르면 열람중 표시와 함께 해당 맵이 캔버스에 나타난다', async () => {
+    it('저장하면 토스트가 뜨고, 저장 맵 탭에 목록으로 나타난다(GET /positioning-maps 재조회)', async () => {
       const user = userEvent.setup();
       renderSeedPoolPage();
 
@@ -1006,16 +1022,15 @@ describe('SeedPoolPage', () => {
       ).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: '뒤로가기' }));
-      await user.click(await screen.findByText('포지셔닝 맵'));
-      await user.click(screen.getByRole('button', { name: '저장 맵' }));
 
-      expect(screen.getByText('테스트 맵')).toBeInTheDocument();
+      // handleClosePositioningPanel이 포지셔닝을 유지한 채 저장 맵 탭으로 바로 이동시킨다
+      expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
       expect(screen.queryByText('열람중')).not.toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: '자세히' }));
 
       expect(screen.getByText('열람중')).toBeInTheDocument();
-      // 저장했던 2개 블록만 캔버스에 그려진다 (빈 화면이 아니다)
+      // GET /positioning-maps/{mapId} 상세조회로 저장했던 2개 블록만 캔버스에 그려진다
       expect(
         screen
           .getAllByRole('button')
@@ -1028,13 +1043,16 @@ describe('SeedPoolPage', () => {
       renderSeedPoolPage();
       await saveMapWithFirstTwoBlocks(user, '테스트 맵');
       await user.click(screen.getByRole('button', { name: '뒤로가기' }));
-      await user.click(await screen.findByText('포지셔닝 맵'));
-      await user.click(screen.getByRole('button', { name: '저장 맵' }));
+      await user.click(await screen.findByText('테스트 맵'));
       await user.click(screen.getByRole('button', { name: '자세히' }));
 
-      const [canvasBlock] = screen
-        .getAllByRole('button')
-        .filter((b) => b.closest('.origin-top-left'));
+      const [canvasBlock] = await waitFor(() => {
+        const blocks = screen
+          .getAllByRole('button')
+          .filter((b) => b.closest('.origin-top-left'));
+        expect(blocks.length).toBeGreaterThan(0);
+        return blocks;
+      });
       await user.click(canvasBlock);
 
       expect(canvasBlock).toHaveAttribute('aria-current', 'true');
@@ -1056,6 +1074,43 @@ describe('SeedPoolPage', () => {
       await user.click(screen.getByRole('button', { name: '저장 맵' }));
 
       expect(screen.queryByText('열람중')).not.toBeInTheDocument();
+    });
+
+    it('삭제 버튼 클릭 시 확인 다이얼로그가 뜨고, 취소하면 목록에 그대로 남는다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await screen.findByText('테스트 맵');
+
+      await user.click(screen.getByRole('button', { name: '삭제' }));
+
+      const dialog = screen.getByRole('dialog');
+      expect(
+        within(dialog).getByText('[테스트 맵]을 삭제할까요?')
+      ).toBeInTheDocument();
+
+      await user.click(within(dialog).getByRole('button', { name: '취소' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByText('테스트 맵')).toBeInTheDocument();
+    });
+
+    it('삭제 확인 시 DELETE 요청 후 목록에서 사라진다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await screen.findByText('테스트 맵');
+
+      await user.click(screen.getByRole('button', { name: '삭제' }));
+      const dialog = screen.getByRole('dialog');
+      await user.click(within(dialog).getByRole('button', { name: '삭제' }));
+
+      await waitFor(() =>
+        expect(screen.queryByText('테스트 맵')).not.toBeInTheDocument()
+      );
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
     it('저장 맵 탭으로 전환하면 URL에 tab=saved가 담기고, 포지셔닝 맵 탭으로 돌아오면 사라진다', async () => {
@@ -1140,6 +1195,154 @@ describe('SeedPoolPage', () => {
         await screen.findByRole('button', { name: '선택 블럭' })
       ).toBeInTheDocument();
       expect(router.state.location.search).toEqual({ view: 'positioning' });
+    });
+
+    describe('저장 맵 편집(isEditingSavedMap)', () => {
+      it('"편집" 클릭 시 제목 입력란과 체크 해제 안내 문구가 나타난다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        // 사이드바 입력란 + MapEditAddBlockBar의 입력란, 둘 다 같은 mapName 상태를 공유한다
+        const nameInputs =
+          screen.getAllByPlaceholderText('맵 이름을 입력해 주세요');
+        expect(nameInputs.length).toBeGreaterThan(0);
+        nameInputs.forEach((input) => expect(input).toHaveValue('테스트 맵'));
+        expect(
+          screen.getByText('체크 해제 시, 맵 저장 대상에서 제외됩니다')
+        ).toBeInTheDocument();
+      });
+
+      it('이름만 바꾸고 뒤로가기 하면 목록에 새 이름이 반영된다(PATCH)', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        // 사이드바 입력란 + MapEditAddBlockBar의 입력란, 둘 다 같은 mapName 상태를 공유한다
+        const [nameInput] =
+          screen.getAllByPlaceholderText('맵 이름을 입력해 주세요');
+        await user.clear(nameInput);
+        await user.type(nameInput, '수정된 이름');
+        await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+        expect(await screen.findByText('수정된 이름')).toBeInTheDocument();
+        expect(screen.queryByText('테스트 맵')).not.toBeInTheDocument();
+      });
+
+      it('블록 체크 해제 후 뒤로가기 하면 재생성되어(POST+DELETE) 신호 개수가 줄어든다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        await user.click(screen.getByText('Breville Oracle 커피 자동화'));
+        await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+        expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
+        expect(screen.getByText(/1개 신호/)).toBeInTheDocument();
+      });
+
+      it('"추가 블록 선택" 클릭 시 트렌드맵(버블 선택)으로 전환되고 기존 선택 블록은 체크 상태다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        await user.click(getBarButtonByLabel('추가 블록 선택'));
+
+        // 사이드바에도 같은 제목의 카드가 남아 있어(이미 선택된 블록), 트렌드맵 버블만
+        // origin-top-left 컨테이너로 걸러 찾는다(캔버스 블록 필터링과 같은 방식)
+        const [kitchenBubble] = await waitFor(() => {
+          const buttons = screen
+            .getAllByRole('button', { name: new RegExp(KITCHEN_BLOCK.title) })
+            .filter((b) => b.closest('.origin-top-left'));
+          expect(buttons.length).toBeGreaterThan(0);
+          return buttons;
+        });
+        expect(kitchenBubble).toHaveAttribute('aria-pressed', 'true');
+      });
+
+      it('추가 블록 선택 후 새 블록을 골라 맵 저장하면(POST+DELETE 재생성) 토스트가 뜨고 저장 맵 탭으로 나가지 않고 상세(읽기 전용) 화면으로 돌아간다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+        await user.click(getBarButtonByLabel('추가 블록 선택'));
+
+        await user.click(
+          await screen.findByRole('button', {
+            name: new RegExp(SECOND_LIVING_BLOCK.title),
+          })
+        );
+        await user.click(screen.getByRole('button', { name: '맵 저장' }));
+
+        expect(
+          await screen.findByText('[테스트 맵]을 저장했습니다.')
+        ).toBeInTheDocument();
+        // 편집 모드(입력란)에서 벗어나 읽기 전용 상세 화면으로 돌아온다 — 저장 맵 탭이 아니다
+        expect(
+          screen.queryByPlaceholderText('맵 이름을 입력해 주세요')
+        ).not.toBeInTheDocument();
+        expect(
+          screen
+            .getAllByRole('button')
+            .filter((b) => b.closest('.origin-top-left'))
+        ).toHaveLength(3);
+
+        // 그 상태에서 뒤로가기를 눌러야 비로소 저장 맵 탭으로 나가고, 늘어난 신호 개수가 반영된다
+        await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+        expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
+        expect(screen.getByText(/3개 신호/)).toBeInTheDocument();
+      });
+
+      it('아무것도 바꾸지 않고 뒤로가기 하면 목록에 중복 없이 그대로 남는다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+        expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
+        expect(screen.getByText(/2개 신호/)).toBeInTheDocument();
+        expect(screen.getAllByText('테스트 맵')).toHaveLength(1);
+      });
+
+      it('블록 구성을 바꾼 뒤 뒤로가기 시 구맵 삭제(DELETE)가 실패하면 안내 alert가 뜨고 목록에 구맵이 중복으로 남는다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        // 블록 구성 변경(재생성) 커밋 도중 구맵 DELETE만 실패하도록 오버라이드
+        server.use(
+          http.delete(
+            '*/positioning-maps/:mapId',
+            () => new HttpResponse(null, { status: 500 })
+          )
+        );
+        const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+
+        await user.click(screen.getByText('Breville Oracle 커피 자동화'));
+        await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+        // 전역 에러 핸들러도 별도 alert를 띄울 수 있어 호출 횟수 대신 문구 포함 여부만 확인한다
+        await waitFor(() =>
+          expect(
+            alertSpy.mock.calls.some((call) =>
+              String(call[0]).includes(
+                '[테스트 맵] 이전 맵 삭제에 실패해 저장 맵 목록에 중복으로 남아 있습니다. 목록에서 직접 삭제해 주세요.'
+              )
+            )
+          ).toBe(true)
+        );
+        // 재생성(POST)은 성공했지만 구맵 삭제(DELETE)가 실패해 목록에 중복으로 남는다
+        expect(await screen.findAllByText('테스트 맵')).toHaveLength(2);
+      });
     });
   });
 });

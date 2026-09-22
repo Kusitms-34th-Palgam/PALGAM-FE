@@ -66,3 +66,34 @@ export function packPositioningMap(
     };
   });
 }
+
+export type PositioningMapPreviewLayoutItem = {
+  id: number;
+  marketActivity: number; // 백엔드 relativeX
+  lgOpportunity: number; // 백엔드 relativeY
+  size: BlockSize;
+};
+
+// 백엔드 relativeX/Y(시장 활동도·LG 결손도)는 이미 0~1로 정규화되어 와서 packPositioningMap처럼
+// 선택 집합 내 min-max를 다시 계산할 필요가 없다. 다만 백엔드는 X=시장·Y=LG로 내려주는데
+// 캔버스 라벨(PositioningMapQuadrantBackground)은 세로=시장성·가로=LG 기회도라 축을 교차 매핑한다.
+export function placePositioningMapPreviewBlocks(
+  items: PositioningMapPreviewLayoutItem[],
+  canvasWidth: number,
+  canvasHeight: number
+): PlacedPositioningMapBlock[] {
+  return items.map((item) => {
+    const radius = seedPoolContentPx(SIDE[item.size]) / 2;
+    const margin = Math.max(CANVAS_PADDING_PX, radius);
+    const left = margin;
+    const right = canvasWidth - margin;
+    const top = margin;
+    const bottom = canvasHeight - margin;
+
+    return {
+      id: item.id,
+      x: left + item.lgOpportunity * (right - left),
+      y: bottom - item.marketActivity * (bottom - top),
+    };
+  });
+}

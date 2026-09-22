@@ -615,8 +615,12 @@ describe('BottomBar', () => {
       expect(handleCreateMap).not.toHaveBeenCalled();
     });
 
-    it('텍스트 입력 후 맵 저장 클릭 시 onCreateMap이 입력한 텍스트로 호출되고 바가 사라진다', async () => {
-      const handleCreateMap = vi.fn();
+    it('텍스트 입력 후 맵 저장 클릭 시 onCreateMap이 입력한 텍스트로 호출되고, 저장 성공 후 바가 사라진다', async () => {
+      // 저장 API가 비동기라 onCreateMap은 (name, onSuccess)로 호출된다 — mock에서 즉시
+      // onSuccess를 불러 성공 케이스를 흉내낸다.
+      const handleCreateMap = vi.fn((_name: string, onSuccess: () => void) =>
+        onSuccess()
+      );
       const user = userEvent.setup();
       render(
         <BottomBarHarness
@@ -638,20 +642,118 @@ describe('BottomBar', () => {
       await user.click(screen.getByRole('button', { name: '맵 저장' }));
 
       expect(handleCreateMap).toHaveBeenCalledTimes(1);
-      expect(handleCreateMap).toHaveBeenCalledWith('신규 맵');
+      expect(handleCreateMap).toHaveBeenCalledWith(
+        '신규 맵',
+        expect.any(Function)
+      );
       expect(
         screen.queryByRole('button', { name: '맵 저장' })
       ).not.toBeInTheDocument();
       expect(screen.queryByText('트렌드 맵')).not.toBeInTheDocument();
     });
 
-    it('MapEdit 화면에서 뒤로가기 클릭 시 BubbleView로 복귀한다', async () => {
+    it('MapEdit 화면에서 뒤로가기 클릭 시 확인 다이얼로그가 뜨고, 확인하면 블록 선택 단계로 돌아간다', async () => {
       const user = await enterMapEdit();
 
       await user.click(getBarButtonByLabel('뒤로가기'));
 
-      expect(screen.getByText('트렌드 맵')).toBeInTheDocument();
-      expect(screen.getByText('포지셔닝 맵')).toBeInTheDocument();
+      expect(screen.getByText('선택을 종료할까요?')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: '해제' }));
+
+      expect(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      ).toBeInTheDocument();
+      expect(screen.queryByText('트렌드 맵')).not.toBeInTheDocument();
+    });
+
+    it('뒤로가기 확인 다이얼로그에서 취소하면 MapEdit 화면이 그대로 유지된다', async () => {
+      const user = await enterMapEdit();
+
+      await user.click(getBarButtonByLabel('뒤로가기'));
+      await user.click(screen.getByRole('button', { name: '취소' }));
+
+      expect(screen.queryByText('선택을 종료할까요?')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: '맵 저장' })
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe('MapEditAddBlock 편집 화면(isEditingSavedMap)', () => {
+    async function enterEditingSavedMap(
+      extraProps: Partial<ComponentProps<typeof BottomBar>> = {}
+    ) {
+      const handleCreateMap = vi.fn((_name: string, onSuccess: () => void) =>
+        onSuccess()
+      );
+      const user = userEvent.setup();
+      render(
+        <BottomBarHarness
+          selectedCount={3}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onCreateMap={handleCreateMap}
+          isEditingSavedMap
+          {...extraProps}
+        />
+      );
+      await user.click(getBarButtonByLabel('포지셔닝 맵'));
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+      await user.type(
+        screen.getByPlaceholderText('내용을 입력하세요'),
+        '테스트 맵'
+      );
+      await user.click(screen.getByRole('button', { name: '맵 저장' }));
+      return user;
+    }
+
+    it('편집 중이면 저장 완료 후에도 바가 사라지지 않고 "추가 블록 선택"·이름 입력란·"맵 저장"이 렌더된다', async () => {
+      await enterEditingSavedMap();
+
+      expect(getBarButtonByLabel('추가 블록 선택')).toBeInTheDocument();
+      expect(
+        screen.getByPlaceholderText('맵 이름을 입력해 주세요')
+      ).toHaveValue('테스트 맵');
+      expect(
+        screen.getByRole('button', { name: '맵 저장' })
+      ).toBeInTheDocument();
+    });
+
+    it('"추가 블록 선택" 클릭 시 onAddBlocks가 호출된다', async () => {
+      const handleAddBlocks = vi.fn();
+      const user = await enterEditingSavedMap({
+        onAddBlocks: handleAddBlocks,
+      });
+
+      await user.click(getBarButtonByLabel('추가 블록 선택'));
+
+      expect(handleAddBlocks).toHaveBeenCalledTimes(1);
+    });
+
+    it('이름 입력란을 고치면 값이 그대로 반영된다(상위와 상태 공유)', async () => {
+      const user = await enterEditingSavedMap();
+      const nameField = screen.getByPlaceholderText('맵 이름을 입력해 주세요');
+
+      await user.type(nameField, '추가');
+
+      expect(nameField).toHaveValue('테스트 맵추가');
+    });
+
+    it('"맵 저장" 클릭 시 확인 다이얼로그 없이 바로 onFinishEditingSavedMap이 호출된다', async () => {
+      const handleFinish = vi.fn();
+      const user = await enterEditingSavedMap({
+        onFinishEditingSavedMap: handleFinish,
+      });
+
+      await user.click(screen.getByRole('button', { name: '맵 저장' }));
+
+      expect(handleFinish).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
 });

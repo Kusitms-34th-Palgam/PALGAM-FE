@@ -121,6 +121,16 @@ describe('PositioningMap', () => {
     expect(container.querySelectorAll('span')).toHaveLength(0);
   });
 
+  it('signalsByDivision을 아예 넘기지 않아도(optional) 점 없이 에러 없이 렌더된다', () => {
+    const { title, date, signal } = defaultProps;
+    const { container } = render(
+      <PositioningMap title={title} date={date} signal={signal} />
+    );
+
+    expect(container.querySelectorAll('span')).toHaveLength(0);
+    expect(screen.getByText('AI 냉장고')).toBeInTheDocument();
+  });
+
   it('signal이 0이면 "0개 신호" 텍스트로 렌더된다', () => {
     render(<PositioningMap {...defaultProps} signal={0} />);
 

@@ -2,9 +2,10 @@ import { motion } from 'motion/react';
 import { useState, useLayoutEffect, useMemo } from 'react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 import type { BlockListItem } from '@/types/blocks/blocks';
+import type { PositioningMapPreviewBlock } from '@/types/positioningMaps/positioningMaps';
 import {
   AXIS_OVERDRAW_PX,
-  packPositioningMap,
+  placePositioningMapPreviewBlocks,
 } from '@/utils/positioningMapLayout';
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import { cn } from '@/utils/cn';
@@ -24,7 +25,7 @@ export type PositioningMapSeed = Pick<
 >;
 
 type PositioningMapCanvasProps = {
-  seeds: PositioningMapSeed[];
+  blocks: PositioningMapPreviewBlock[];
   /** 상세 패널에 표시 중인 블록 — select 상태로 그리고, 놓인 사분면을 강조한다 */
   selectedSeedId?: number | null;
   onSeedClick?: (id: number) => void;
@@ -41,7 +42,7 @@ const CONTENT_SCALE_FACTOR = 1.2;
 // 같은 layoutId 규칙(`seed-map-block-${id}`)을 써서, 트렌드맵에서 이 캔버스로 전환될 때 motion이
 // 버블 위치 → 사분면 위치로 실제 이동하는 공유 레이아웃 애니메이션을 적용한다.
 export function PositioningMapCanvas({
-  seeds,
+  blocks,
   selectedSeedId,
   onSeedClick,
   onEmptyClick,
@@ -73,21 +74,29 @@ export function PositioningMapCanvas({
     });
   }, [canvasRef]);
 
-  // 드래그·휠마다 이 컴포넌트가 리렌더되므로 배치는 seeds/크기가 바뀔 때만 다시 계산한다
+  // 드래그·휠마다 이 컴포넌트가 리렌더되므로 배치는 blocks/크기가 바뀔 때만 다시 계산한다.
+  // relativeX/Y가 null(미산출·배치 불가)인 블록은 좌표를 지어내지 않고 캔버스에서 제외한다.
   const placedById = useMemo(() => {
-    const placedBlocks = packPositioningMap(
-      seeds.map((seed) => ({
-        id: seed.id,
-        // TODO: 블록 목록 응답에 시장성·LG 기회 점수가 없어 0으로 둔다 — 백엔드 필드 확정 후 반영
-        marketabilityScore: 0,
-        lgOpportunityScore: 0,
-        size: scoreToBlockSize(seed.overallScore),
+    const placeable = blocks.filter(
+      (
+        block
+      ): block is PositioningMapPreviewBlock & {
+        relativeX: number;
+        relativeY: number;
+      } => block.relativeX != null && block.relativeY != null
+    );
+    const placedBlocks = placePositioningMapPreviewBlocks(
+      placeable.map((block) => ({
+        id: block.blockId,
+        marketActivity: block.relativeX,
+        lgOpportunity: block.relativeY,
+        size: scoreToBlockSize(block.overallScore),
       })),
       contentSize.width,
       contentSize.height
     );
     return new Map(placedBlocks.map((block) => [block.id, block]));
-  }, [seeds, contentSize.width, contentSize.height]);
+  }, [blocks, contentSize.width, contentSize.height]);
 
   const selectedPlaced = selectedSeedId ? placedById.get(selectedSeedId) : null;
   const highlightedQuadrant: Quadrant | undefined = selectedPlaced
@@ -126,14 +135,14 @@ export function PositioningMapCanvas({
           <PositioningMapQuadrantBackground
             highlightedQuadrant={highlightedQuadrant}
           />
-          {seeds.map((seed) => {
-            const placed = placedById.get(seed.id);
+          {blocks.map((block) => {
+            const placed = placedById.get(block.blockId);
             if (!placed) return null;
 
             return (
               <motion.div
-                key={seed.id}
-                layoutId={`seed-map-block-${seed.id}`}
+                key={block.blockId}
+                layoutId={`seed-map-block-${block.blockId}`}
                 transition={{
                   layout: isInitialRender
                     ? { duration: 0.4, ease: 'easeInOut' }
@@ -143,15 +152,15 @@ export function PositioningMapCanvas({
                 style={{ left: placed.x, top: placed.y }}
               >
                 <Block
-                  businessDivision={seed.businessDivision}
-                  size={scoreToBlockSize(seed.overallScore)}
-                  score={seed.overallScore ?? undefined}
-                  item={seed.title}
-                  product={getBlockProductLabel(seed)}
-                  selected={seed.id === selectedSeedId}
+                  businessDivision={block.businessDivision}
+                  size={scoreToBlockSize(block.overallScore)}
+                  score={block.overallScore ?? undefined}
+                  item={block.title}
+                  product={getBlockProductLabel(block)}
+                  selected={block.blockId === selectedSeedId}
                   onClick={(e) => {
                     if (wasDragging.current) return;
-                    onSeedClick?.(seed.id);
+                    onSeedClick?.(block.blockId);
                     if (onSeedClick)
                       centerOn(e.currentTarget, panelReservedWidth);
                   }}

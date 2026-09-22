@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 type PositioningModeHandle = {
   startSelection: () => void;
   backToView: () => void;
+  backToSelection: () => void;
 };
 
 // SelectionBar가 이미 "n/10개 선택됨" UI를 갖고 있어 그 값에 맞춘다
@@ -50,5 +51,6 @@ export function usePositioningMapPanel(isOpen: boolean) {
     clearSelection: () => setSelectedBlockIds(new Set()),
     startSelecting: () => bottomBarRef.current?.startSelection(),
     close: () => bottomBarRef.current?.backToView(),
+    backToSelection: () => bottomBarRef.current?.backToSelection(),
   };
 }

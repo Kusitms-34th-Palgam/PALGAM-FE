@@ -75,6 +75,26 @@ describe('useBottomBarMode', () => {
     expect(result.current.mapText).toBe('');
   });
 
+  it('mapEditAddBlock 상태에서 backToSelection() 호출 시 mode만 selection으로 바뀌고 isPositioning·mapText는 유지된다', () => {
+    const handleCreateMap = vi.fn((_name: string, onSuccess: () => void) =>
+      onSuccess()
+    );
+    const { result } = renderHook(() =>
+      useHarness({ onCreateMap: handleCreateMap })
+    );
+    act(() => result.current.startSelection());
+    act(() => result.current.startMapEdit());
+    act(() => result.current.setMapText('저장된 맵'));
+    act(() => result.current.handleSaveMap());
+    expect(result.current.mode).toBe('mapEditAddBlock');
+
+    act(() => result.current.backToSelection());
+
+    expect(result.current.mode).toBe('selection');
+    expect(result.current.isPositioning).toBe(true);
+    expect(result.current.mapText).toBe('저장된 맵');
+  });
+
   it("handleViewTypeChange('right') 호출 시 viewType이 list로 바뀌고 onViewTypeChange가 'list'로 호출된다", () => {
     const handleViewTypeChange = vi.fn();
     const { result } = renderHook(() =>
@@ -120,8 +140,12 @@ describe('useBottomBarMode', () => {
     expect(result.current.mode).toBe('mapEdit');
   });
 
-  it('mapText에 값이 있을 때 handleSaveMap() 호출 시 onCreateMap이 해당 값으로 호출되고 mode가 mapEditAddBlock으로 바뀐다', () => {
-    const handleCreateMap = vi.fn();
+  it('mapText에 값이 있을 때 handleSaveMap() 호출 시 onCreateMap이 해당 값으로 호출되고, 저장 성공(onSuccess) 후 mode가 mapEditAddBlock으로 바뀐다', () => {
+    // 저장 API가 비동기라 onCreateMap은 (name, onSuccess)로 호출된다 — 실제 훅은 API 성공
+    // 시점에야 onSuccess를 부르므로, mock에서 즉시 호출해 성공 케이스를 흉내낸다.
+    const handleCreateMap = vi.fn((_name: string, onSuccess: () => void) =>
+      onSuccess()
+    );
     const { result } = renderHook(() =>
       useHarness({
         onCreateMap: handleCreateMap,
@@ -133,8 +157,25 @@ describe('useBottomBarMode', () => {
 
     act(() => result.current.handleSaveMap());
 
-    expect(handleCreateMap).toHaveBeenCalledWith('신규 맵');
+    expect(handleCreateMap).toHaveBeenCalledWith(
+      '신규 맵',
+      expect.any(Function)
+    );
     expect(result.current.mode).toBe('mapEditAddBlock');
+  });
+
+  it('저장 API가 아직 성공하지 않았으면(onSuccess 미호출) mode가 mapEdit에 머무른다', () => {
+    const handleCreateMap = vi.fn();
+    const { result } = renderHook(() =>
+      useHarness({ onCreateMap: handleCreateMap })
+    );
+    act(() => result.current.startSelection());
+    act(() => result.current.startMapEdit());
+    act(() => result.current.setMapText('신규 맵'));
+
+    act(() => result.current.handleSaveMap());
+
+    expect(result.current.mode).toBe('mapEdit');
   });
 
   it('맵 이름 앞뒤 공백은 제거하고 onCreateMap에 전달한다', () => {
@@ -146,7 +187,10 @@ describe('useBottomBarMode', () => {
 
     act(() => result.current.handleSaveMap());
 
-    expect(handleCreateMap).toHaveBeenCalledWith('신규 맵');
+    expect(handleCreateMap).toHaveBeenCalledWith(
+      '신규 맵',
+      expect.any(Function)
+    );
   });
 
   it('startSelection() 호출 시 포지셔닝 열림이 요청되어 isPositioning이 true가 된다', () => {

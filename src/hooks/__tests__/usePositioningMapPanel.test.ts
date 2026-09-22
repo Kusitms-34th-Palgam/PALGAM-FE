@@ -14,6 +14,7 @@ describe('usePositioningMapPanel', () => {
     result.current.bottomBarRef.current = {
       startSelection,
       backToView: vi.fn(),
+      backToSelection: vi.fn(),
     };
 
     act(() => result.current.startSelecting());
@@ -27,6 +28,7 @@ describe('usePositioningMapPanel', () => {
     result.current.bottomBarRef.current = {
       startSelection: vi.fn(),
       backToView,
+      backToSelection: vi.fn(),
     };
 
     act(() => result.current.close());
@@ -34,11 +36,26 @@ describe('usePositioningMapPanel', () => {
     expect(backToView).toHaveBeenCalledTimes(1);
   });
 
-  it('bottomBarRef.current가 null일 때 startSelecting/close 호출해도 에러가 발생하지 않는다', () => {
+  it('backToSelection() 호출 시 bottomBarRef.current.backToSelection이 호출된다', () => {
+    const { result } = renderHook(() => usePositioningMapPanel(true));
+    const backToSelection = vi.fn();
+    result.current.bottomBarRef.current = {
+      startSelection: vi.fn(),
+      backToView: vi.fn(),
+      backToSelection,
+    };
+
+    act(() => result.current.backToSelection());
+
+    expect(backToSelection).toHaveBeenCalledTimes(1);
+  });
+
+  it('bottomBarRef.current가 null일 때 startSelecting/close/backToSelection 호출해도 에러가 발생하지 않는다', () => {
     const { result } = renderHook(() => usePositioningMapPanel(true));
 
     expect(() => act(() => result.current.startSelecting())).not.toThrow();
     expect(() => act(() => result.current.close())).not.toThrow();
+    expect(() => act(() => result.current.backToSelection())).not.toThrow();
   });
 
   it('포지셔닝 맵이 닫히면(isOpen이 false가 되면) 선택한 블록이 해제된다', () => {

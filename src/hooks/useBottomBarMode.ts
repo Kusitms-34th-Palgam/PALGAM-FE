@@ -18,13 +18,18 @@ type UseBottomBarModeParams = {
   onViewTypeChange: (viewType: ViewType) => void;
   isPositioning: boolean;
   onPositioningChange: (isPositioning: boolean) => void;
-  // 맵 저장(handleSaveMap) 시 실제 생성 요청을 트리거하는 콜백.
-  // 이름 유효성 검사(빈 문자열 방지)는 이 훅이 맡고, 실제 생성 로직은 상위에 위임한다.
-  onCreateMap?: (mapName: string) => void;
+  // 맵 저장(handleSaveMap) 시 실제 생성 요청을 트리거하는 콜백. 이름 유효성 검사(빈 문자열
+  // 방지)는 이 훅이 맡고, 실제 생성 로직(API 호출)은 상위에 위임한다. API가 비동기라 저장
+  // 성공 후에야 mapEditAddBlock으로 넘어가야 하므로 onSuccess를 함께 넘긴다
+  // (handleCommentSubmit과 같은 패턴).
+  onCreateMap?: (mapName: string, onSuccess: () => void) => void;
   // mapText는 좌측 사이드바 제목 입력란과 동시에 편집돼야 해서(§한글 조합 이슈로 ref 왕복
   // 대신 단일 상태 공유가 필요) 이 훅이 아니라 상위(SeedPoolPage)가 소유한다.
   mapText: string;
   onMapTextChange: (text: string) => void;
+  // 맵 이름 입력 중 뒤로가기 확인(Dialog) 후 블록 선택을 비운다 — 선택 상태(selectedBlockIds)는
+  // usePositioningMapPanel이 상위에서 소유해 이 훅이 직접 지울 수 없다.
+  onCancelMapEdit?: () => void;
 };
 
 // BottomBar의 모드 전환 상태 머신을 담당하는 훅.
@@ -37,6 +42,7 @@ export function useBottomBarMode({
   onCreateMap,
   mapText,
   onMapTextChange,
+  onCancelMapEdit,
 }: UseBottomBarModeParams) {
   // step은 의도적으로 URL에 넣지 않는 로컬 상태라, 브라우저 뒤로가기는 한 단계 전이 아니라 view 이탈로 동작한다.
   // TODO: 맵 만드는 중 뒤로가기 시 이전 step으로 이동하도록 처리.
@@ -62,26 +68,36 @@ export function useBottomBarMode({
     setStep('selection');
     onPositioningChange(true);
   };
+  // 포지셔닝 맵은 유지한 채(URL view=positioning 그대로) 하위 단계만 기본값으로 되돌린다 —
+  // 맵 저장 완료 후 "뒤로가기"로 저장 맵 탭으로 돌아갈 때 쓰인다(startSelection과 달리 URL은 건드리지 않는다)
+  const backToSelection = () => setStep('selection');
   const startMapEdit = () => setStep('mapEdit');
+  // 이름 입력 중 뒤로가기 확인(Dialog)에서 "해제"를 누르면 — 포지셔닝 맵은 유지한 채
+  // 블록 선택 단계로 돌아간다(view=positioning 그대로, backToView와 달리 닫지 않는다)
+  const cancelMapEdit = () => {
+    onCancelMapEdit?.();
+    setStep('selection');
+  };
 
   // 세그먼트 컨트롤의 left/right 선택값을 실제 ViewType으로 변환해 상위에 요청한다.
   const handleViewTypeChange = (selected: 'left' | 'right') =>
     onViewTypeChange(selected === 'left' ? 'trendMap' : 'list');
 
   // 맵 이름이 비어있으면(공백만 입력해도) 저장을 막는다.
-  // 저장에 성공하면 바로 추가 블록 선택 화면(mapEditAddBlock)으로 넘어간다 —
+  // 저장 API가 성공한 뒤에야 추가 블록 선택 화면(mapEditAddBlock)으로 넘어간다 —
   // 맵을 만들고 나면 곧바로 블록을 채우는 플로우이기 때문.
   const handleSaveMap = () => {
     if (!mapText.trim()) return;
-    onCreateMap?.(mapText.trim());
-    setStep('mapEditAddBlock');
+    onCreateMap?.(mapText.trim(), () => setStep('mapEditAddBlock'));
   };
 
   return {
     mode,
     backToView,
     startSelection,
+    backToSelection,
     startMapEdit,
+    cancelMapEdit,
     handleViewTypeChange,
     handleSaveMap,
   };
