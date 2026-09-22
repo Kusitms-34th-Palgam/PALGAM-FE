@@ -93,6 +93,12 @@ describe('ComponentList', () => {
     expect(screen.getByText('0점')).toBeInTheDocument();
   });
 
+  it('score=null이면 미산출이 렌더된다', () => {
+    render(<ComponentList {...baseProps} score={null} />);
+
+    expect(screen.getByText('미산출')).toBeInTheDocument();
+  });
+
   it('className prop 전달 시 wrapper에 해당 클래스가 포함된다', () => {
     render(<ComponentList {...baseProps} className="custom-class" />);
 

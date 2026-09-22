@@ -16,28 +16,28 @@ const SAMPLE_SIGNALS_BY_DIVISION = {
 
 const SELECTED_BLOCKS: SelectedBlockItem[] = [
   {
-    id: '1',
+    id: 1,
     title: '자동 커튼 시스템',
     hashtags: HASHTAGS,
     score: 82,
     businessDivision: 'LIVING_SOLUTION',
   },
   {
-    id: '2',
+    id: 2,
     title: '지능형 교통 시스템',
     hashtags: HASHTAGS,
     score: 82,
     businessDivision: 'LIVING_SOLUTION',
   },
   {
-    id: '3',
+    id: 3,
     title: '자동 커튼 시스템',
     hashtags: HASHTAGS,
     score: 82,
     businessDivision: 'KITCHEN_SOLUTION',
   },
   {
-    id: '4',
+    id: 4,
     title: '자동 커튼 시스템',
     hashtags: HASHTAGS,
     score: 82,
@@ -47,35 +47,35 @@ const SELECTED_BLOCKS: SelectedBlockItem[] = [
 
 const RECENT_BLOCKS: SelectedBlockItem[] = [
   {
-    id: '5',
+    id: 5,
     title: '자동 커튼 시스템',
     hashtags: HASHTAGS,
     score: 82,
     businessDivision: 'LIVING_SOLUTION',
   },
   {
-    id: '6',
+    id: 6,
     title: '자동 커튼 시스템',
     hashtags: HASHTAGS,
     score: 82,
     businessDivision: 'KITCHEN_SOLUTION',
   },
   {
-    id: '7',
+    id: 7,
     title: '자동 커튼 시스템',
     hashtags: HASHTAGS,
     score: 82,
     businessDivision: 'COMPONENT_SOLUTION',
   },
   {
-    id: '8',
+    id: 8,
     title: '스마트 냉장고',
     hashtags: ['재료 관리 시스템', '자동 쇼핑 리스트 생성', '에너지 절약 모드'],
     score: 82,
     businessDivision: 'LIVING_SOLUTION',
   },
   {
-    id: '9',
+    id: 9,
     title: '지능형 교통 시스템',
     hashtags: ['실시간 교통 데이터', '주차 관리 솔루션', '환경 감지 센서'],
     score: 82,

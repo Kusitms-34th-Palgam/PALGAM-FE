@@ -3,8 +3,16 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 
 function Harness({ w = 1000, h = 1000 }: { w?: number; h?: number }) {
-  const { ref, transform, reset, panBy, centerOn, wasDragging } =
-    useCanvasPanZoom(w, h);
+  const {
+    ref,
+    transform,
+    reset,
+    panBy,
+    centerOn,
+    wasDragging,
+    zoomIn,
+    zoomOut,
+  } = useCanvasPanZoom(w, h);
   const [draggingText, setDraggingText] = useState('unknown');
   return (
     <div data-testid="viewport" ref={ref}>
@@ -32,6 +40,12 @@ function Harness({ w = 1000, h = 1000 }: { w?: number; h?: number }) {
         onClick={() => setDraggingText(String(wasDragging.current))}
       >
         check-dragging
+      </button>
+      <button type="button" onClick={zoomIn}>
+        zoomIn
+      </button>
+      <button type="button" onClick={zoomOut}>
+        zoomOut
       </button>
     </div>
   );
@@ -289,5 +303,47 @@ describe('useCanvasPanZoom', () => {
 
     fireEvent.click(screen.getByText('check-dragging'));
     expect(screen.getByTestId('dragging')).toHaveTextContent('false');
+  });
+
+  it('zoomIn 호출 시 scale이 정확히 1.2배가 된다', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByText('zoomIn'));
+    expect(readTransform().scale).toBeCloseTo(1.2);
+  });
+
+  it('zoomOut 호출 시 scale이 정확히 1/1.2배가 된다', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByText('zoomOut'));
+    expect(readTransform().scale).toBeCloseTo(1 / 1.2);
+  });
+
+  it('zoomIn을 반복 호출해도 scale이 2를 넘지 않는다', () => {
+    render(<Harness />);
+    const zoomInButton = screen.getByText('zoomIn');
+    for (let i = 0; i < 10; i++) {
+      fireEvent.click(zoomInButton);
+    }
+    expect(readTransform().scale).toBe(2);
+  });
+
+  it('zoomOut을 반복 호출해도 scale이 0.2 미만으로 내려가지 않는다', () => {
+    render(<Harness />);
+    const zoomOutButton = screen.getByText('zoomOut');
+    for (let i = 0; i < 10; i++) {
+      fireEvent.click(zoomOutButton);
+    }
+    expect(readTransform().scale).toBe(0.2);
+  });
+
+  it('zoomIn/zoomOut은 콘텐츠 중앙을 기준으로 확대/축소돼 panBy로 이동시킨 뒤에도 x/y(팬 오프셋)는 바뀌지 않는다', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByText('panBy'));
+    const { x, y } = readTransform();
+
+    fireEvent.click(screen.getByText('zoomIn'));
+    expect(readTransform()).toMatchObject({ x, y });
+
+    fireEvent.click(screen.getByText('zoomOut'));
+    expect(readTransform()).toMatchObject({ x, y });
   });
 });

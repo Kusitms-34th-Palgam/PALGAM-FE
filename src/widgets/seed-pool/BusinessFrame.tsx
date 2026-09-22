@@ -6,7 +6,6 @@ export const BUSINESS_FRAME_PAD_TOP = 100;
 
 type BusinessFrameProps = {
   label: string;
-  products: string[];
   count: number;
   width: number;
   height: number;
@@ -22,7 +21,6 @@ function Divider() {
 
 export function BusinessFrame({
   label,
-  products,
   count,
   width,
   height,
@@ -36,20 +34,12 @@ export function BusinessFrame({
       <div
         ref={chipRef}
         // top-7.5 left-7.5 = BUSINESS_FRAME_PAD(30px). 프레임 안쪽 여백과 같이 움직여야 한다
-        className="bg-background-normal absolute top-7.5 left-7.5 z-10 flex flex-wrap items-center gap-x-3 rounded-[10px] px-5 py-2.5 shadow-[2px_2px_5px_rgba(0,0,0,0.05)]"
-        style={{ maxWidth: Math.max(width - BUSINESS_FRAME_PAD * 2, 160) }}
+        // 한 줄 고정 — 프레임 폭은 TrendMap이 칩 폭에 맞춰 늘린다
+        className="bg-background-normal absolute top-7.5 left-7.5 z-10 flex items-center gap-x-3 rounded-[10px] px-5 py-2.5 shadow-[2px_2px_5px_rgba(0,0,0,0.05)]"
       >
         <span className="text-body-1 text-foreground-secondary whitespace-nowrap">
           {label}
         </span>
-        {products.length > 0 && (
-          <>
-            <Divider />
-            <span className="text-body-1 text-foreground-tetiary break-keep">
-              {products.join(' · ')}
-            </span>
-          </>
-        )}
         <Divider />
         <span className="text-body-1 text-foreground-tetiary whitespace-nowrap">
           {count}개

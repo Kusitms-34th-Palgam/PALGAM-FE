@@ -1,27 +1,48 @@
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
-import { SEED_POOL_MOCK_SEEDS } from '@/mocks/seedPoolSeeds';
 import type { BlockMarket, CustomerEvidence } from '@/types/blocks/blockDetail';
-import type { BlockListItem } from '@/types/blocks/blockList';
+import type { BlockListItem } from '@/types/blocks/blocks';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
 import type { BlockComment } from '@/types/comments/comments';
-import type { Seed } from '@/types/seed-pool/seed';
 import type { RecentView } from '@/types/users/recentViews';
 import {
   excludeDeletedComments,
-  filterBlockListItems,
+  filterBlocksByMegatrend,
   formatMarketSize,
+  getBlockProductLabel,
   resolveBusinessView as resolve,
+  resolveMegatrendView,
+  resolvePositioningMapSeeds,
+  resolveSelectedBlockItems,
   toBookmarkListProps,
   toCommentItems,
-  toComponentListProps,
   toInformationRightSidebarProps,
-  toRecentViewListProps,
-  toSelectedBlockItem,
-  toSelectedBlockItemFromSeed,
+  toRecentViewCardProps,
+  toSelectedBlockItemFromBlock,
 } from '@/widgets/seed-pool/helpers';
 
-const resolveBusinessView = (ids: string[]) =>
-  resolve(ids, SEED_POOL_MOCK_SEEDS);
+const BLOCK_ITEM: BlockListItem = {
+  id: 101,
+  title: '1인 가구 맞춤 식기세척기 반복 검색 및 구매 전환',
+  summary: '요약',
+  businessDivision: 'LIVING_SOLUTION',
+  megaTrends: [{ code: 'SMART_HOME', name: '스마트홈·자동화' }],
+  relationType: null,
+  keywords: ['UV살균', '소형 송풍 모듈'],
+  overallScore: 82,
+  coverage: 1,
+  scoreStatus: 'READY',
+  bookmarked: false,
+  commentCount: 0,
+  analyzedAt: '2026-09-14T03:30:00Z',
+};
+
+const BLOCK_ITEMS: BlockListItem[] = [
+  { ...BLOCK_ITEM, id: 1, businessDivision: 'KITCHEN_SOLUTION' },
+  { ...BLOCK_ITEM, id: 2, businessDivision: 'LIVING_SOLUTION' },
+  { ...BLOCK_ITEM, id: 3, businessDivision: 'KITCHEN_SOLUTION' },
+];
+
+const resolveBusinessView = (ids: string[]) => resolve(ids, BLOCK_ITEMS);
 
 describe('resolveBusinessView', () => {
   it('선택이 없으면 null (전체 트렌드)', () => {
@@ -32,39 +53,11 @@ describe('resolveBusinessView', () => {
     const view = resolveBusinessView(['KITCHEN_SOLUTION']);
 
     expect(view?.unit.id).toBe('KITCHEN_SOLUTION');
-    expect(
-      view?.seeds.every((seed) => seed.businessDivision === 'KITCHEN_SOLUTION')
-    ).toBe(true);
+    expect(view?.seeds.map((seed) => seed.id)).toEqual([1, 3]);
   });
 
   it('사업부 id와 매칭되지 않으면 null (전체 트렌드)', () => {
     expect(resolveBusinessView(['megatrend-1'])).toBeNull();
-  });
-});
-
-const BLOCK_LIST_ITEM: BlockListItem = {
-  id: 101,
-  title: '1인 가구 맞춤 식기세척기 반복 검색 및 구매 전환',
-  summary: '요약',
-  businessDivision: 'LIVING_SOLUTION',
-  megaTrends: [{ code: 'SMART_HOME', name: '스마트홈·자동화' }],
-  keywords: ['UV살균', '소형 송풍 모듈'],
-  overallScore: 82,
-  scoreStatus: 'SCORED',
-  bookmarked: false,
-  commentCount: 0,
-  analyzedAt: '2026-09-14T03:30:00Z',
-};
-
-describe('toComponentListProps', () => {
-  it('businessDivision을 그대로, overallScore/keywords를 score/hashtags로, analyzedAt 날짜 부분을 date로 매핑한다', () => {
-    expect(toComponentListProps(BLOCK_LIST_ITEM)).toEqual({
-      businessDivision: 'LIVING_SOLUTION',
-      title: BLOCK_LIST_ITEM.title,
-      score: 82,
-      hashtags: ['UV살균', '소형 송풍 모듈'],
-      date: '2026-09-14',
-    });
   });
 });
 
@@ -123,9 +116,9 @@ const RECENT_VIEW: RecentView = {
   viewedAt: '2026-08-24',
 };
 
-describe('toRecentViewListProps', () => {
-  it('businessDivision을 그대로, overallScore를 score로, keywords를 hashtags로, viewedAt을 date로, isBookmarked를 bookmarked로 매핑한다', () => {
-    expect(toRecentViewListProps(RECENT_VIEW)).toEqual({
+describe('toRecentViewCardProps', () => {
+  it('businessDivision을 그대로, overallScore를 score로, keywords를 hashtags로, viewedAt을 date로, isBookmarked를 bookmarked로 매핑한다 (id는 호출부마다 요구 타입이 달라 포함하지 않는다)', () => {
+    expect(toRecentViewCardProps(RECENT_VIEW)).toEqual({
       businessDivision: 'LIVING_SOLUTION',
       title: RECENT_VIEW.title,
       hashtags: ['펫가전', '소형 공기청정기'],
@@ -137,8 +130,82 @@ describe('toRecentViewListProps', () => {
 
   it('isBookmarked가 false면 bookmarked도 false다', () => {
     expect(
-      toRecentViewListProps({ ...RECENT_VIEW, isBookmarked: false }).bookmarked
+      toRecentViewCardProps({ ...RECENT_VIEW, isBookmarked: false }).bookmarked
     ).toBe(false);
+  });
+});
+
+// "최근 본"에서 고른 블록은 트렌드맵이 불러온 seeds 밖에 있을 수 있어, id가 어느 쪽에
+// 있는지 모른 채로 seeds → recentViews 순으로 찾는 분기(resolveByBlockId)를 검증한다.
+describe('resolveSelectedBlockItems', () => {
+  it('id가 seeds에 있으면 toSelectedBlockItemFromBlock으로 매핑한다', () => {
+    expect(resolveSelectedBlockItems([1], BLOCK_ITEMS, [])).toEqual([
+      toSelectedBlockItemFromBlock(BLOCK_ITEMS[0]),
+    ]);
+  });
+
+  it('id가 seeds엔 없고 recentViews에만 있으면 toRecentViewCardProps 기반으로 매핑한다', () => {
+    expect(
+      resolveSelectedBlockItems([RECENT_VIEW.blockId], BLOCK_ITEMS, [
+        RECENT_VIEW,
+      ])
+    ).toEqual([
+      {
+        id: RECENT_VIEW.blockId,
+        title: RECENT_VIEW.title,
+        hashtags: RECENT_VIEW.keywords,
+        score: RECENT_VIEW.overallScore,
+        businessDivision: RECENT_VIEW.businessDivision,
+        date: RECENT_VIEW.viewedAt,
+        bookmarked: RECENT_VIEW.isBookmarked,
+      },
+    ]);
+  });
+
+  it('id가 seeds·recentViews 어디에도 없으면 결과에서 조용히 빠진다', () => {
+    expect(
+      resolveSelectedBlockItems([999], BLOCK_ITEMS, [RECENT_VIEW])
+    ).toEqual([]);
+  });
+
+  it('seeds·recentViews·미존재 id가 섞여 있으면 주어진 순서대로 매칭된 것만 남긴다', () => {
+    const result = resolveSelectedBlockItems(
+      [1, 999, RECENT_VIEW.blockId],
+      BLOCK_ITEMS,
+      [RECENT_VIEW]
+    );
+
+    expect(result.map((item) => item.id)).toEqual([1, RECENT_VIEW.blockId]);
+  });
+});
+
+describe('resolvePositioningMapSeeds', () => {
+  it('id가 seeds에 있으면 block을 그대로 돌려준다', () => {
+    expect(resolvePositioningMapSeeds([1], BLOCK_ITEMS, [])).toEqual([
+      BLOCK_ITEMS[0],
+    ]);
+  });
+
+  it('id가 seeds엔 없고 recentViews에만 있으면 PositioningMapSeed 형태로 매핑한다', () => {
+    expect(
+      resolvePositioningMapSeeds([RECENT_VIEW.blockId], BLOCK_ITEMS, [
+        RECENT_VIEW,
+      ])
+    ).toEqual([
+      {
+        id: RECENT_VIEW.blockId,
+        businessDivision: RECENT_VIEW.businessDivision,
+        overallScore: RECENT_VIEW.overallScore,
+        title: RECENT_VIEW.title,
+        keywords: RECENT_VIEW.keywords,
+      },
+    ]);
+  });
+
+  it('id가 seeds·recentViews 어디에도 없으면 결과에서 조용히 빠진다', () => {
+    expect(
+      resolvePositioningMapSeeds([999], BLOCK_ITEMS, [RECENT_VIEW])
+    ).toEqual([]);
   });
 });
 
@@ -202,53 +269,44 @@ describe('excludeDeletedComments', () => {
   });
 });
 
-describe('filterBlockListItems', () => {
-  it('categoryId가 null이면 사업부 필터를 걸지 않는다', () => {
-    expect(filterBlockListItems([BLOCK_LIST_ITEM], null)).toEqual([
-      BLOCK_LIST_ITEM,
-    ]);
+describe('filterBlocksByMegatrend', () => {
+  it('megaTrends에 같은 이름이 있는 블록만 남긴다', () => {
+    const other = { ...BLOCK_ITEM, id: 102, megaTrends: [] };
+
+    expect(
+      filterBlocksByMegatrend([BLOCK_ITEM, other], '스마트홈·자동화')
+    ).toEqual([BLOCK_ITEM]);
   });
 
-  it('businessDivision이 categoryId와 일치하면 남긴다', () => {
-    expect(filterBlockListItems([BLOCK_LIST_ITEM], 'LIVING_SOLUTION')).toEqual([
-      BLOCK_LIST_ITEM,
-    ]);
-  });
-
-  it('categoryId가 일치하지 않으면 걸러진다', () => {
-    expect(filterBlockListItems([BLOCK_LIST_ITEM], 'KITCHEN_SOLUTION')).toEqual(
-      []
-    );
+  it('일치하는 이름이 없으면 빈 배열이다', () => {
+    expect(filterBlocksByMegatrend([BLOCK_ITEM], '펫')).toEqual([]);
   });
 });
 
-describe('toSelectedBlockItem', () => {
-  it('blockId를 id(문자열)로, title/keywords/overallScore/businessDivision을 title/hashtags/score/businessDivision으로 매핑한다', () => {
-    expect(toSelectedBlockItem(RECENT_VIEW)).toEqual({
-      id: '301',
-      title: RECENT_VIEW.title,
-      hashtags: ['펫가전', '소형 공기청정기'],
-      score: 88,
-      businessDivision: 'LIVING_SOLUTION',
-    });
+describe('resolveMegatrendView', () => {
+  const megatrends = [{ id: 7, name: '스마트홈·자동화' }];
+
+  it('선택한 메가트렌드의 이름을 라벨로, 해당 블록만 seeds로 만든다', () => {
+    const view = resolveMegatrendView('7', megatrends, [BLOCK_ITEM]);
+
+    expect(view).toMatchObject({ id: 'mt-7', label: '스마트홈·자동화' });
+    expect(view?.seeds.map((seed) => seed.id)).toEqual([101]);
+  });
+
+  it('선택이 없거나 목록·블록이 아직 없으면 null이다', () => {
+    expect(resolveMegatrendView(undefined, megatrends, [])).toBeNull();
+    expect(resolveMegatrendView('7', undefined, [BLOCK_ITEM])).toBeNull();
+    expect(resolveMegatrendView('7', megatrends, undefined)).toBeNull();
   });
 });
 
-const SEED: Seed = {
-  id: 'seed-1',
-  name: '반려동물 전용 소형 공기청정기',
-  score: 88,
-  product: '공기청정기',
-  businessDivision: 'LIVING_SOLUTION',
-};
-
-describe('toSelectedBlockItemFromSeed', () => {
-  it('id/name/score/businessDivision을 id/title/score/businessDivision으로 매핑하고 hashtags는 빈 배열이다', () => {
-    expect(toSelectedBlockItemFromSeed(SEED)).toEqual({
-      id: 'seed-1',
-      title: SEED.name,
-      hashtags: [],
-      score: 88,
+describe('toSelectedBlockItemFromBlock', () => {
+  it('id/title/keywords/overallScore/businessDivision을 id/title/hashtags/score/businessDivision으로 매핑한다', () => {
+    expect(toSelectedBlockItemFromBlock(BLOCK_ITEM)).toEqual({
+      id: 101,
+      title: BLOCK_ITEM.title,
+      hashtags: ['UV살균', '소형 송풍 모듈'],
+      score: 82,
       businessDivision: 'LIVING_SOLUTION',
     });
   });
@@ -549,5 +607,17 @@ describe('toInformationRightSidebarProps', () => {
         market: 0,
       });
     });
+  });
+});
+
+describe('getBlockProductLabel', () => {
+  it('keywords[1]을 제품명 라벨로 반환한다', () => {
+    expect(getBlockProductLabel(BLOCK_ITEM)).toBe('소형 송풍 모듈');
+  });
+
+  it('keywords가 하나뿐이면 undefined를 반환한다', () => {
+    expect(
+      getBlockProductLabel({ ...BLOCK_ITEM, keywords: ['not_comparable'] })
+    ).toBeUndefined();
   });
 });

@@ -1,4 +1,3 @@
-import { motion } from 'motion/react';
 import {
   useImperativeHandle,
   useLayoutEffect,
@@ -7,8 +6,10 @@ import {
   useState,
   type Ref,
 } from 'react';
+import { Spinner } from '@/components/Spinner';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
-import type { Seed } from '@/types/seed-pool/seed';
+import type { BlockListItem } from '@/types/blocks/blocks';
+import { cn } from '@/utils/cn';
 import { scoreToBlockSize } from '@/utils/seedPoolBlockSize';
 import {
   CELL_PX,
@@ -17,28 +18,35 @@ import {
   type SeedPoolLayoutMode,
 } from '@/utils/seedPoolLayout';
 import { Block } from '@/widgets/seed-pool/Block';
+import { getBlockProductLabel } from '@/widgets/seed-pool/helpers';
 import {
   BUSINESS_FRAME_PAD,
   BUSINESS_FRAME_PAD_TOP,
   BusinessFrame,
 } from '@/widgets/seed-pool/BusinessFrame';
 
-export type TrendMapHandle = { resetView: () => void };
+export type TrendMapHandle = {
+  resetView: () => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+};
 
-type TrendMapFrame = { label: string; products: string[]; count: number };
+type TrendMapFrame = { label: string; count: number };
 
 type TrendMapProps = {
-  seeds: Seed[];
+  seeds: BlockListItem[];
+  /** true면 캔버스 위에 스피너를 그린다 — 팬/줌 리스너가 마운트 시 ref에 붙으므로 캔버스 div는 로딩 중에도 유지한다 */
+  isLoading?: boolean;
+  /** true면 캔버스 위에 조회 실패 문구를 그린다 */
+  isError?: boolean;
   layoutMode?: SeedPoolLayoutMode;
   /** 있으면 사업부 뷰 — 배경 프레임 + 라벨 칩을 그린다 */
   frame?: TrendMapFrame;
-  /** null/미전달이면 전부 표시. 배열이면 product가 목록에 없는 블록을 그 자리에서 숨긴다 */
-  visibleProducts?: string[] | null;
   /** 상세 패널에 표시 중인 블록 id (§7.5) */
-  selectedSeedId?: string | null;
+  selectedSeedId?: number | null;
   /** 포지셔닝 맵 선택 중인 블록 id 집합 — 있으면 해당 블록에 checked 표시 */
-  checkedIds?: Set<string>;
-  onSeedClick?: (id: string) => void;
+  checkedIds?: Set<number>;
+  onSeedClick?: (id: number) => void;
   /** 블록이 아닌 빈 영역 클릭 시 (상세 패널 닫기) */
   onEmptyClick?: () => void;
   /** 우측에 겹치는 패널 너비(px) — 있으면 블록 클릭 시 그만큼 뺀 가시 영역 중앙으로 이동 */
@@ -50,9 +58,10 @@ type TrendMapProps = {
 
 export function TrendMap({
   seeds,
+  isLoading = false,
+  isError = false,
   layoutMode = 'centered',
   frame,
-  visibleProducts,
   selectedSeedId,
   checkedIds,
   onSeedClick,
@@ -66,8 +75,9 @@ export function TrendMap({
       packSeedPool(
         seeds.map((seed) => ({
           id: seed.id,
-          size: scoreToBlockSize(seed.score),
-          score: seed.score,
+          size: scoreToBlockSize(seed.overallScore),
+          // 정렬 tie-break용 — 미산출은 맨 뒤로 보낸다
+          score: seed.overallScore ?? 0,
         })),
         layoutMode
       ),
@@ -78,17 +88,24 @@ export function TrendMap({
     [seeds]
   );
 
-  const padX = frame ? BUSINESS_FRAME_PAD : 0;
-  const contentWidth = seedPoolContentPx(layout.cols) + padX * 2;
-
   // 칩이 여러 줄로 늘어나면 그만큼 상단 여백을 키워 블록 위로 겹치지 않게 한다
   const chipRef = useRef<HTMLDivElement>(null);
   const [chipHeight, setChipHeight] = useState(0);
-  const productsKey = frame?.products.join('|') ?? '';
+  const [chipWidth, setChipWidth] = useState(0);
+
+  const padX = frame ? BUSINESS_FRAME_PAD : 0;
+  // 블록이 적어 프레임이 칩보다 좁아지면 칩이 프레임 밖으로 넘치므로 칩 폭에 맞춰 늘린다
+  const contentWidth = Math.max(
+    seedPoolContentPx(layout.cols) + padX * 2,
+    frame ? chipWidth + BUSINESS_FRAME_PAD * 2 : 0
+  );
+
   useLayoutEffect(() => {
     const h = chipRef.current?.offsetHeight ?? 0;
+    const w = chipRef.current?.offsetWidth ?? 0;
     setChipHeight((prev) => (prev === h ? prev : h));
-  }, [frame?.label, frame?.count, productsKey, contentWidth]);
+    setChipWidth((prev) => (prev === w ? prev : w));
+  }, [frame?.label, frame?.count, contentWidth]);
 
   const padTop = frame
     ? Math.max(BUSINESS_FRAME_PAD_TOP, BUSINESS_FRAME_PAD * 2 + chipHeight)
@@ -102,8 +119,14 @@ export function TrendMap({
     reset,
     centerOn,
     wasDragging,
+    zoomIn,
+    zoomOut,
   } = useCanvasPanZoom(contentWidth, contentHeight);
-  useImperativeHandle(ref, () => ({ resetView: reset }), [reset]);
+  useImperativeHandle(ref, () => ({ resetView: reset, zoomIn, zoomOut }), [
+    reset,
+    zoomIn,
+    zoomOut,
+  ]);
 
   return (
     <div
@@ -118,8 +141,23 @@ export function TrendMap({
       }}
       className="absolute inset-0 cursor-grab touch-none overflow-hidden active:cursor-grabbing"
     >
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <Spinner />
+        </div>
+      )}
+      {isError && (
+        <p className="text-body-4 text-foreground-secondary absolute inset-0 flex items-center justify-center">
+          불러오지 못했습니다
+        </p>
+      )}
       <div
-        className="absolute top-1/2 left-1/2 origin-top-left"
+        // 중앙 정렬 이동은 블록별이 아니라 캔버스 전체에 트랜지션을 걸어 배경 프레임과 블록이 함께 움직이게 한다.
+        // 드래그·휠 줌은 animated === false라 트랜지션 없이 즉시 따라간다.
+        className={cn(
+          'absolute top-1/2 left-1/2 origin-top-left',
+          transform.animated && 'transition-transform duration-400 ease-in-out'
+        )}
         style={{
           transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
         }}
@@ -132,7 +170,6 @@ export function TrendMap({
             <BusinessFrame
               chipRef={chipRef}
               label={frame.label}
-              products={frame.products}
               count={frame.count}
               width={contentWidth}
               height={contentHeight}
@@ -142,22 +179,8 @@ export function TrendMap({
             // block.id는 seeds에서 그대로 온 값이라 항상 매칭된다
             const seed = seedById.get(block.id)!;
             return (
-              <motion.div
+              <div
                 key={block.id}
-                layoutId={`seed-map-block-${seed.id}`}
-                // 드래그·휠 줌 중엔 캔버스 transform이 계속 바뀌면서 블록의 화면상 위치도
-                // 매번 바뀐 것처럼 측정된다 — 이걸 매번 애니메이션하면 흐물거리는 느낌이 나서
-                // (transform.animated === false) duration 0으로 즉시 스냅시킨다. panBy로
-                // 발생하는 중앙 정렬(블록 클릭)만 animated === true라 부드럽게 전환된다.
-                transition={{
-                  layout: transform.animated
-                    ? { duration: 0.4, ease: 'easeInOut' }
-                    : { duration: 0 },
-                }}
-                hidden={
-                  visibleProducts != null &&
-                  !visibleProducts.includes(seed.product)
-                }
                 className="absolute"
                 style={{
                   left: block.col * CELL_PX + padX,
@@ -167,9 +190,9 @@ export function TrendMap({
                 <Block
                   businessDivision={seed.businessDivision}
                   size={block.size}
-                  score={seed.score}
-                  item={seed.name}
-                  product={seed.product}
+                  score={seed.overallScore ?? undefined}
+                  item={seed.title}
+                  product={getBlockProductLabel(seed)}
                   selected={seed.id === selectedSeedId}
                   checked={checkedIds?.has(seed.id)}
                   onClick={(e) => {
@@ -181,7 +204,7 @@ export function TrendMap({
                       centerOn(e.currentTarget, panelReservedWidth);
                   }}
                 />
-              </motion.div>
+              </div>
             );
           })}
         </div>

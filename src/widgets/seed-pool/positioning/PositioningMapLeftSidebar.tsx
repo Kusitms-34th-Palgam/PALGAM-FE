@@ -21,10 +21,10 @@ export type MapTab = 'positioningMap' | 'savedMap';
 type BlockChip = 'selected' | 'recent';
 
 export type SelectedBlockItem = {
-  id: string;
+  id: number;
   title: string;
   hashtags: string[];
-  score: number;
+  score: number | null;
   businessDivision: BusinessDivision;
 };
 
@@ -34,8 +34,8 @@ export type SavedMapItem = { id: string } & Omit<
 >;
 
 type BlockListProps = {
-  uncheckedIds: Set<string>;
-  onToggle: (id: string) => void;
+  uncheckedIds: Set<number>;
+  onToggle: (id: number) => void;
   /** 저장 완료 상태에선 체크박스를 숨기고 토글도 막는다 */
   readOnly?: boolean;
 };
@@ -46,8 +46,8 @@ function RecentBlockList({
   onToggle,
 }: {
   items: SelectedBlockItem[];
-  selectedIds: Set<string>;
-  onToggle: (id: string) => void;
+  selectedIds: Set<number>;
+  onToggle: (id: number) => void;
 }) {
   return (
     <div className="flex w-full flex-col items-start gap-1">
@@ -153,10 +153,10 @@ type PositioningMapLeftSidebarProps = {
   /** 저장 완료 헤더의 "편집" 클릭 */
   onEditClick?: () => void;
   /** 체크 해제된 블록 id 집합이 바뀔 때마다 상위에 알린다 — 저장 시 제외 대상 계산에 쓰인다 */
-  onUncheckedIdsChange?: (ids: Set<string>) => void;
+  onUncheckedIdsChange?: (ids: Set<number>) => void;
   /** 선택 모드(맵 생성 전)에서 체크 토글 — 체크 상태를 따로 두지 않고 블록 선택 자체를 토글한다.
    * "최근 본" 칩은 이 선택에 담긴 블록만 체크로 표시한다 */
-  onBlockToggle?: (id: string) => void;
+  onBlockToggle?: (id: number) => void;
 };
 
 export function PositioningMapLeftSidebar({
@@ -179,7 +179,7 @@ export function PositioningMapLeftSidebar({
 }: PositioningMapLeftSidebarProps) {
   const changeTab = (tab: MapTab) => onTabChange?.(tab);
   const [activeChip, setActiveChip] = useState<BlockChip>('selected');
-  const [uncheckedIds, setUncheckedIds] = useState<Set<string>>(new Set());
+  const [uncheckedIds, setUncheckedIds] = useState<Set<number>>(new Set());
   const isSavedMapTab = !isMapEditing && activeTab === 'savedMap';
   const isRecentChip = !isMapEditing && activeChip === 'recent';
   const hasBlocks = isSavedMapTab
@@ -188,7 +188,7 @@ export function PositioningMapLeftSidebar({
       ? recentBlocks.length > 0
       : selectedBlocks.length > 0;
 
-  const toggleChecked = (id: string) => {
+  const toggleChecked = (id: number) => {
     const next = new Set(uncheckedIds);
     if (next.has(id)) {
       next.delete(id);

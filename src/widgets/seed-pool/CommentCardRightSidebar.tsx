@@ -60,9 +60,11 @@ export function CommentCardRightSidebar({
           ))}
         </div>
       </div>
-      <p className="text-body-5 text-center text-gray-400">
-        빈 화면을 누르면 닫힙니다
-      </p>
+      {isTrendMap && (
+        <p className="text-body-5 text-center text-gray-400">
+          빈 화면을 누르면 닫힙니다
+        </p>
+      )}
     </div>
   );
 }

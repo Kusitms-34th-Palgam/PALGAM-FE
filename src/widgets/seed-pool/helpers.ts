@@ -4,8 +4,7 @@ import {
 } from '@/constants/seedPoolCategories';
 import type { EvidenceSourceType } from '@/constants/evidenceSourceType';
 import { LG_CONNECTION_TYPE_TO_LABEL } from '@/constants/seedLgConnectionType';
-import type { BusinessDivision } from '@/types/businessDivision';
-import type { Seed } from '@/types/seed-pool/seed';
+import type { BlockListItem } from '@/types/blocks/blocks';
 import type {
   BlockDetail,
   CustomerEvidence,
@@ -13,24 +12,31 @@ import type {
   CustomerEvidenceDisplayGroup,
   MarketSize,
 } from '@/types/blocks/blockDetail';
-import type { BlockListItem } from '@/types/blocks/blockList';
 import type { Bookmark } from '@/types/bookmarks/bookmarks';
+import type { Megatrend } from '@/types/megatrend/megatrend';
 import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
 import type { CustomerOpportunityDetail } from './CustomerOpportunityDetailPanel';
 import type { CommentItem } from './ModalComment';
+import type { PositioningMapSeed } from './positioning/PositioningMapCanvas';
 import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
+
+// 응답에 제품명 필드가 없어 keywords[1]을 제품명 라벨로 쓴다 (keywords[0]은 카테고리 코드).
+// 백엔드가 keywords 순서·구성을 바꾸면 라벨이 어긋나므로 제품명 필드가 생기면 여기서만 교체한다.
+export function getBlockProductLabel(block: Pick<BlockListItem, 'keywords'>) {
+  return block.keywords[1];
+}
 
 export type BusinessView = {
   unit: SeedPoolCategory;
-  seeds: Seed[];
+  seeds: BlockListItem[];
 };
 
 // 사이드바 선택 → 사업부 뷰. 선택이 없으면 null(전체 트렌드). 사업부는 단일 선택이 보장된다.
 export function resolveBusinessView(
   selectedIds: string[],
-  seeds: Seed[]
+  seeds: BlockListItem[]
 ): BusinessView | null {
   if (selectedIds.length === 0) return null;
   const selected = new Set(selectedIds);
@@ -221,9 +227,10 @@ export function toBookmarkListProps(bookmark: Bookmark) {
   };
 }
 
-// 최근 본 목록 응답(user 도메인) 아이템 → ViewCard가 요구하는 props로 변환.
-// TODO: 실제 최근 본 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
-export function toRecentViewListProps(recentView: RecentView) {
+// 최근 본 목록 응답(user 도메인) 아이템의 공통 매핑 — ViewCard(바텀바 패널)와
+// PositioningMapLeftSidebar의 "최근 본" 칩(SelectedBlockItem)이 이 중 필요한 필드만 골라 쓴다.
+// id는 호출부마다 요구 타입이 달라(number vs string) 여기 포함하지 않고 호출부가 직접 붙인다.
+export function toRecentViewCardProps(recentView: RecentView) {
   return {
     businessDivision: recentView.businessDivision,
     title: recentView.title,
@@ -234,59 +241,112 @@ export function toRecentViewListProps(recentView: RecentView) {
   };
 }
 
-// 최근 본 목록 응답(user 도메인) 아이템 → PositioningMapLeftSidebar의 "최근 본" 칩이
-// 요구하는 SelectedBlockItem으로 변환. TODO: 실제 조회 훅을 만들 때 select 매퍼로 옮긴다.
-export function toSelectedBlockItem(recentView: RecentView): SelectedBlockItem {
+// 캔버스에서 선택한 블록 → "선택 블럭" 칩이 요구하는 SelectedBlockItem으로 변환.
+export function toSelectedBlockItemFromBlock(
+  block: BlockListItem
+): SelectedBlockItem {
   return {
-    id: String(recentView.blockId),
-    title: recentView.title,
-    hashtags: recentView.keywords,
-    score: recentView.overallScore,
-    businessDivision: recentView.businessDivision,
+    id: block.id,
+    title: block.title,
+    hashtags: block.keywords,
+    score: block.overallScore,
+    businessDivision: block.businessDivision,
   };
 }
 
-// 캔버스에서 선택한 Seed(§3 목록 응답 최소 필드) → "선택 블럭" 칩이 요구하는
-// SelectedBlockItem으로 변환.
-// ponytail: Seed엔 해시태그가 없다(목록/상세 분리 설계상 상세 응답에만 있음) — 빈 배열로 둔다.
-// 실제 API 연동 시 목록 응답에 해시태그가 필요하면 그때 §3 스펙을 다시 확인한다.
-export function toSelectedBlockItemFromSeed(seed: Seed): SelectedBlockItem {
-  return {
-    id: seed.id,
-    title: seed.name,
-    hashtags: [],
-    score: seed.score,
-    businessDivision: seed.businessDivision,
-  };
+// 선택된 블록 id를 seeds(트렌드맵이 불러온 상위 블록 목록)에서 못 찾으면 recentViews에서 찾는다 —
+// "최근 본"에서 고른 블록은 seeds 밖에 있을 수 있어서, id만으로는 어느 쪽에 있는지 모른다.
+function resolveByBlockId<T>(
+  ids: Iterable<number>,
+  seeds: BlockListItem[],
+  recentViews: RecentView[],
+  fromSeed: (block: BlockListItem) => T,
+  fromRecentView: (recentView: RecentView) => T
+): T[] {
+  const seedById = new Map(seeds.map((seed) => [seed.id, seed]));
+  const recentViewById = new Map(
+    recentViews.map((recentView) => [recentView.blockId, recentView])
+  );
+  return [...ids].flatMap((id) => {
+    const seed = seedById.get(id);
+    if (seed) return [fromSeed(seed)];
+    const recentView = recentViewById.get(id);
+    return recentView ? [fromRecentView(recentView)] : [];
+  });
 }
 
-// 블록 목록 응답(§3) 아이템 → ComponentList가 요구하는 props로 변환.
-// TODO: 실제 블록 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
-export function toComponentListProps(item: BlockListItem) {
-  return {
-    businessDivision: item.businessDivision,
-    title: item.title,
-    score: item.overallScore,
-    hashtags: item.keywords,
-    // analyzedAt은 ISO datetime('2026-09-14T03:30:00Z') — 날짜 부분만 표시
-    date: item.analyzedAt.slice(0, 10),
-  };
-}
+export const resolveSelectedBlockItems = (
+  ids: Iterable<number>,
+  seeds: BlockListItem[],
+  recentViews: RecentView[]
+): SelectedBlockItem[] =>
+  resolveByBlockId(
+    ids,
+    seeds,
+    recentViews,
+    toSelectedBlockItemFromBlock,
+    (recentView) => ({
+      id: recentView.blockId,
+      ...toRecentViewCardProps(recentView),
+    })
+  );
 
-// 사이드바 사업부 선택으로 리스트 뷰 아이템을 걸러낸다.
-// categoryId가 null이면(사이드바 미선택) 필터를 걸지 않는다 — 트렌드맵의 "전체 트렌드"와 동일한 의미.
-export function filterBlockListItems(
+export const resolvePositioningMapSeeds = (
+  ids: Iterable<number>,
+  seeds: BlockListItem[],
+  recentViews: RecentView[]
+): PositioningMapSeed[] =>
+  // fromSeed가 block을 그대로 반환해 T를 BlockListItem으로 추론해버리므로, 타입 인자를 명시한다
+  resolveByBlockId<PositioningMapSeed>(
+    ids,
+    seeds,
+    recentViews,
+    (block) => block,
+    (recentView) => ({
+      id: recentView.blockId,
+      businessDivision: recentView.businessDivision,
+      overallScore: recentView.overallScore,
+      title: recentView.title,
+      keywords: recentView.keywords,
+    })
+  );
+
+// 메가트렌드 뷰용 — 블록의 megaTrends에 선택한 메가트렌드가 들어 있는 것만 남긴다.
+// TODO: 백엔드가 /megatrend 응답에 code를 추가하면 name 대신 code로 매칭한다 (name은 표기가 바뀌면 깨진다)
+export function filterBlocksByMegatrend(
   items: BlockListItem[],
-  categoryId: BusinessDivision | null
+  megatrendName: string
 ): BlockListItem[] {
-  return categoryId == null
-    ? items
-    : items.filter((item) => item.businessDivision === categoryId);
+  return items.filter((item) =>
+    item.megaTrends.some((megaTrend) => megaTrend.name === megatrendName)
+  );
+}
+
+export type MegatrendView = {
+  id: string;
+  label: string;
+  seeds: BlockListItem[];
+};
+
+// 사이드바 메가트렌드 선택(mt) → 메가트렌드 뷰. 선택이 없거나 목록·블록이 아직 없으면 null(전체 트렌드).
+export function resolveMegatrendView(
+  selectedId: string | undefined,
+  megatrends: Megatrend[] | undefined,
+  items: BlockListItem[] | undefined
+): MegatrendView | null {
+  const megatrend = megatrends?.find(({ id }) => String(id) === selectedId);
+  if (!megatrend || !items) return null;
+
+  return {
+    id: `mt-${megatrend.id}`,
+    label: megatrend.name,
+    seeds: filterBlocksByMegatrend(items, megatrend.name),
+  };
 }
 
 // 코멘트 목록 응답(§3) → ModalComment가 요구하는 CommentItem[]로 변환.
 // TODO: url은 실제 라우팅 전까지의 placeholder다 — 원본 블록 이동은 외부 링크가 아니라 클릭 시
-// SeedPoolPage의 setSelectedSeedId(String(item.blockId)) 호출로 구현해야 한다. 그때 CommentCard의
+// SeedPoolPage의 setSelectedBlockId(item.blockId) 호출로 구현해야 한다. 그때 CommentCard의
 // TextLink(앵커)도 버튼 onClick 방식으로 바꿔야 한다.
 export function toCommentItems(
   items: BlockComment[],
