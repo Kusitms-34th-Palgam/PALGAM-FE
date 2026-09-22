@@ -314,20 +314,20 @@ describe('formatMarketSize', () => {
     });
   });
 
-  it('USD_MILLION 1000 이상이면 "$" + 소수 1자리 B로 변환한다', () => {
-    expect(formatMarketSize({ value: 2400, unit: 'USD_MILLION' })).toEqual({
+  it('billion·USD_BILLION은 표기만 다를 뿐 동일하게 "$" + 소수 1자리 B로 변환한다', () => {
+    expect(formatMarketSize({ value: 2.4, unit: 'billion' })).toEqual({
       prefix: '$',
       amount: '2.4B',
     });
-    expect(formatMarketSize({ value: 3000, unit: 'USD_MILLION' }).amount).toBe(
+    expect(formatMarketSize({ value: 3, unit: 'USD_BILLION' }).amount).toBe(
       '3B'
     );
   });
 
-  it('USD_MILLION 1000 미만이면 "$" + M으로 표기한다', () => {
-    expect(formatMarketSize({ value: 850, unit: 'USD_MILLION' })).toEqual({
+  it('1 미만이어도 M으로 환산하지 않고 B로 그대로 표기한다', () => {
+    expect(formatMarketSize({ value: 0.62, unit: 'USD_BILLION' })).toEqual({
       prefix: '$',
-      amount: '850M',
+      amount: '0.6B',
     });
   });
 });
@@ -335,7 +335,7 @@ describe('formatMarketSize', () => {
 describe('toInformationRightSidebarProps', () => {
   const comments = SEED_POOL_MOCK_BLOCK_DETAIL.comments.items;
 
-  it('상세 응답을 사이드바 props로 매핑하고 축 점수(1~5)를 0~100으로 환산한다', () => {
+  it('상세 응답을 사이드바 props로 매핑한다 (축 점수는 이미 0~100 스케일로 온다)', () => {
     const props = toInformationRightSidebarProps(
       SEED_POOL_MOCK_BLOCK_DETAIL,
       true,
@@ -347,7 +347,6 @@ describe('toInformationRightSidebarProps', () => {
     expect(props.priorityScore).toBe(70.67);
     expect(props.market.forecastCagr).toBe(18.2);
     expect(props.market.historicalCagr).toBeNull();
-    // PAIN 4.0 → 75, TECHNOLOGY 4.2 → 80, COMMITMENT 3.0 → 50, ATTENTION 3.5 → 62.5
     expect(props.customerOpportunity.problemExperience).toBeCloseTo(75);
     expect(props.customerOpportunity.solvability).toBeCloseTo(80);
     expect(props.customerOpportunity.purchaseBehavior).toBeCloseTo(50);
@@ -410,8 +409,10 @@ describe('toInformationRightSidebarProps', () => {
     expect(props.lgOpportunityDetail).toEqual({
       customerTask: '실내 바닥 정리 및 자율 위생 관리',
       business: '리빙솔루션',
-      relatedProducts: ['LG 코드제로 R9', 'LG 클로이 홈'],
-      relatedTechnologies: ['스마트 페어링', '3D 듀얼아이 센서'],
+      relatedProducts:
+        SEED_POOL_MOCK_BLOCK_DETAIL.lgOpportunity?.relatedProducts,
+      relatedTechnologies:
+        SEED_POOL_MOCK_BLOCK_DETAIL.lgOpportunity?.relatedTechnologies,
       internalChecks: SEED_POOL_MOCK_BLOCK_DETAIL.lgOpportunity?.internalChecks,
     });
   });
@@ -466,7 +467,7 @@ describe('toInformationRightSidebarProps', () => {
         comments
       ).customerOpportunityDetail;
 
-    it('항목별 평가는 응답 축 순서와 무관하게 고정 순서·라벨로 나오고 0~100으로 환산된다', () => {
+    it('항목별 평가는 응답 축 순서와 무관하게 고정 순서·라벨로 나온다', () => {
       const detail = toDetail({
         ...customerEvidence,
         axes: [...customerEvidence.axes].reverse(),
@@ -479,7 +480,6 @@ describe('toInformationRightSidebarProps', () => {
         '해결 가능성',
         '구매 · 사용 행동',
       ]);
-      // PAIN 4.0 → 75, TECHNOLOGY 4.2 → 80
       expect(detail?.axes[0].score).toBeCloseTo(75);
       expect(detail?.axes[3].score).toBeCloseTo(80);
       expect(detail?.axes[0].reason).toBe(customerEvidence.axes[0].reason);
@@ -488,7 +488,7 @@ describe('toInformationRightSidebarProps', () => {
     it('응답에 없는 축은 행에서 생략한다', () => {
       const detail = toDetail({
         ...customerEvidence,
-        axes: customerEvidence.axes.filter((axis) => axis.name !== 'PRODUCT'),
+        axes: customerEvidence.axes.filter((axis) => axis.name !== '제품 등장'),
       });
 
       expect(detail?.axes.map((axis) => axis.label)).not.toContain('제품 등장');

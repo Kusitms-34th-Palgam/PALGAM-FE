@@ -111,7 +111,10 @@ function renderSeedPoolPage(initialUrl = '/seed-pool') {
 // 첫 블록을 선택해 상세 패널의 전체보기 모달을 열고, 모달 안 코멘트 입력창을 돌려준다
 async function openBlockCommentModal(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await findKitchenBlockButton());
-  await user.click(await screen.findByRole('button', { name: '전체보기' }));
+  await user.click(
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    await screen.findByRole('button', { name: '전체보기' }, { timeout: 3000 })
+  );
   return within(screen.getByRole('dialog', { name: '댓글' })).getByRole(
     'textbox'
   );
@@ -341,8 +344,13 @@ describe('SeedPoolPage', () => {
     renderSeedPoolPage();
 
     await user.click(await findKitchenBlockButton());
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
+      await screen.findByText(
+        SEED_POOL_MOCK_BLOCK_DETAIL.name,
+        {},
+        { timeout: 3000 }
+      )
     ).toBeInTheDocument();
 
     // 첫 시드는 키친솔루션 — 다른 사업부 뷰로 바꾸면 그 블록이 사라진다
@@ -568,8 +576,13 @@ describe('SeedPoolPage', () => {
     await user.click(await screen.findByRole('button', { name: '리스트' }));
     await user.click(screen.getByText(LIVING_BLOCK.title));
 
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
+      await screen.findByText(
+        SEED_POOL_MOCK_BLOCK_DETAIL.name,
+        {},
+        { timeout: 3000 }
+      )
     ).toBeInTheDocument();
   });
 
@@ -581,7 +594,11 @@ describe('SeedPoolPage', () => {
     await user.click(await screen.findByRole('button', { name: '리스트' }));
     await user.click(screen.getByText('블록 0 반복 검색 및 구매 전환'));
     expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
+      await screen.findByText(
+        SEED_POOL_MOCK_BLOCK_DETAIL.name,
+        {},
+        { timeout: 3000 }
+      )
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '2' }));
@@ -597,14 +614,25 @@ describe('SeedPoolPage', () => {
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
     await user.click(screen.getByText(LIVING_BLOCK.title));
-    await user.click(screen.getByRole('button', { name: /고객 기회/ }));
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    await user.click(
+      await screen.findByRole(
+        'button',
+        { name: /고객 기회/ },
+        { timeout: 3000 }
+      )
+    );
     expect(screen.getByText('항목별 평가 근거')).toBeInTheDocument();
 
     await user.click(screen.getByText(SECOND_LIVING_BLOCK.title));
 
     expect(screen.queryByText('항목별 평가 근거')).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /고객 기회/ })
+      await screen.findByRole(
+        'button',
+        { name: /고객 기회/ },
+        { timeout: 3000 }
+      )
     ).toBeInTheDocument();
   });
 
@@ -630,8 +658,13 @@ describe('SeedPoolPage', () => {
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
     await user.click(screen.getByText(LIVING_BLOCK.title));
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
+      await screen.findByText(
+        SEED_POOL_MOCK_BLOCK_DETAIL.name,
+        {},
+        { timeout: 3000 }
+      )
     ).toBeInTheDocument();
 
     // .overflow-y-auto는 SideFilter에도 있어 리스트 컨텐츠 wrapper 전용 클래스(pt-6)로 좁혀 특정한다.
@@ -688,8 +721,13 @@ describe('SeedPoolPage', () => {
 
     await user.click(await screen.findByRole('button', { name: '리스트' }));
     await user.click(screen.getByText(LIVING_BLOCK.title));
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     expect(
-      screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
+      await screen.findByText(
+        SEED_POOL_MOCK_BLOCK_DETAIL.name,
+        {},
+        { timeout: 3000 }
+      )
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '트렌드 맵' }));
@@ -707,7 +745,10 @@ describe('SeedPoolPage', () => {
     await user.click(screen.getByText(LIVING_BLOCK.title));
     // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.name이
     // 우연히 MOCK_BOOKMARK_ITEMS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
-    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(
+      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
 
     await user.click(screen.getByText('북마크'));
 
@@ -732,8 +773,13 @@ describe('SeedPoolPage', () => {
     renderSeedPoolPage();
 
     await user.click(await findKitchenBlockButton());
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     await user.click(
-      await screen.findByRole('button', { name: '북마크 추가' })
+      await screen.findByRole(
+        'button',
+        { name: '북마크 추가' },
+        { timeout: 3000 }
+      )
     );
 
     await waitFor(() =>
@@ -784,7 +830,10 @@ describe('SeedPoolPage', () => {
     await user.click(await findKitchenBlockButton());
     // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.name이
     // 우연히 MOCK_BOOKMARK_ITEMS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
-    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(
+      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
 
     await user.click(screen.getByText('북마크'));
 
@@ -1056,8 +1105,13 @@ describe('SeedPoolPage', () => {
       await user.click(canvasBlock);
 
       expect(canvasBlock).toHaveAttribute('aria-current', 'true');
+      // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
       expect(
-        screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
+        await screen.findByText(
+          SEED_POOL_MOCK_BLOCK_DETAIL.name,
+          {},
+          { timeout: 3000 }
+        )
       ).toBeInTheDocument();
     });
 

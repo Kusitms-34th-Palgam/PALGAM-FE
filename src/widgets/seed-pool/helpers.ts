@@ -53,8 +53,7 @@ export function resolveBusinessView(
   };
 }
 
-// 시장 규모를 화면 표기 조각으로 나눈다. 억원 → 1500 + 억원, USD_MILLION → $ + 2.4B(1000 미만은 850M)
-// ponytail: USD_MILLION 값이 1,000,000(=1T) 이상이어도 B로 표기한다 — 그 규모가 나오면 T 단위를 추가
+// 시장 규모를 화면 표기 조각으로 나눈다. 억원 → 1500 + 억원, billion·USD_BILLION(둘 다 십억 달러 단위) → $ + 소수 1자리 B
 export function formatMarketSize({
   value,
   unit,
@@ -64,26 +63,17 @@ export function formatMarketSize({
   suffix?: string;
 } {
   if (unit === '억원') return { amount: String(value), suffix: unit };
-  return {
-    prefix: '$',
-    amount:
-      value >= 1000 ? `${Number((value / 1000).toFixed(1))}B` : `${value}M`,
-  };
-}
-
-// 고객 근거 축 점수(1.0~5.0)를 화면 척도(0~100)로 환산한다
-function toPercentScale(score: number | null | undefined): number | null {
-  return score == null ? null : ((score - 1) / 4) * 100;
+  return { prefix: '$', amount: `${Number(value.toFixed(1))}B` };
 }
 
 // 고객 기회 상세의 "항목별 평가 근거" 표시 순서와 이름 — 응답 축 순서에 기대지 않는다
 const CUSTOMER_EVIDENCE_AXIS_LABELS: [CustomerEvidenceAxis['name'], string][] =
   [
-    ['PAIN', '문제 경험'],
-    ['ATTENTION', '관심 신호'],
-    ['PRODUCT', '제품 등장'],
-    ['TECHNOLOGY', '해결 가능성'],
-    ['COMMITMENT', '구매 · 사용 행동'],
+    ['문제 경험', '문제 경험'],
+    ['관심 신호', '관심 신호'],
+    ['제품 등장', '제품 등장'],
+    ['해결 가능성', '해결 가능성'],
+    ['구매·사용 행동', '구매 · 사용 행동'],
   ];
 
 const DISPLAY_GROUP_TO_SOURCE_TYPE: Record<
@@ -108,9 +98,7 @@ function toCustomerOpportunityDetail(
   return {
     axes: CUSTOMER_EVIDENCE_AXIS_LABELS.flatMap(([name, label]) => {
       const axis = customerEvidence.axes.find((item) => item.name === name);
-      return axis
-        ? [{ label, score: toPercentScale(axis.score), reason: axis.reason }]
-        : [];
+      return axis ? [{ label, score: axis.score, reason: axis.reason }] : [];
     }),
     evidence: customerEvidence.evidence.map(
       ({ title, summary, date, url, displayGroup }) => ({
@@ -133,7 +121,8 @@ function toCustomerOpportunityDetail(
 }
 
 // 상세 응답(§3) → InformationRightSidebar가 요구하는 props로 변환. 필요한 필드만 골라 쓴다.
-// TODO: 실제 상세 조회 훅(hooks/queries/seed-pool)을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
+// bookmarked·comments는 API 응답이 아니라 별도 상태·쿼리(useComments)에서 오므로 useBlockDetail의
+// select로 옮기지 않고 위젯에서 직접 합성한다.
 export function toInformationRightSidebarProps(
   detail: BlockDetail,
   bookmarked: boolean,
@@ -142,10 +131,8 @@ export function toInformationRightSidebarProps(
 ) {
   const latestComment = comments[0];
   const { overall, customerEvidence, market, lgOpportunity } = detail;
-  const axisScore = (name: string) =>
-    toPercentScale(
-      customerEvidence?.axes.find((axis) => axis.name === name)?.score
-    );
+  const axisScore = (name: CustomerEvidenceAxis['name']) =>
+    customerEvidence?.axes.find((axis) => axis.name === name)?.score ?? null;
 
   return {
     businessDivision: detail.businessType,
@@ -172,13 +159,13 @@ export function toInformationRightSidebarProps(
           baseYear: market.baseYear,
         }
       : undefined,
-    // 4칸 중 PRODUCT("제품 등장")는 카드에 없고 상세 화면에서만 보여준다
+    // 4칸 중 "제품 등장"은 카드에 없고 상세 화면에서만 보여준다
     customerOpportunity: {
       score: customerEvidence?.score ?? null,
-      problemExperience: axisScore('PAIN'),
-      solvability: axisScore('TECHNOLOGY'),
-      purchaseBehavior: axisScore('COMMITMENT'),
-      interestSignal: axisScore('ATTENTION'),
+      problemExperience: axisScore('문제 경험'),
+      solvability: axisScore('해결 가능성'),
+      purchaseBehavior: axisScore('구매·사용 행동'),
+      interestSignal: axisScore('관심 신호'),
     },
     customerOpportunityDetail: customerEvidence
       ? toCustomerOpportunityDetail(customerEvidence)

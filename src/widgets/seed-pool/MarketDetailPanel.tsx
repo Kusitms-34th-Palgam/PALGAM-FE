@@ -109,9 +109,10 @@ export function MarketDetailPanel({
           </div>
         </div>
       </div>
+      {/* currentSize.year는 예측 목표 연도일 수 있어 "오늘"이 아니다 — 실제 오늘 날짜를 기준으로 과거·미래를 나눈다 */}
       <MarketSizeChart
         series={detail.series}
-        currentYear={market.currentSize?.year ?? null}
+        currentYear={new Date().getFullYear()}
       />
       <MarketScopeSection
         scopeType={detail.scopeType}

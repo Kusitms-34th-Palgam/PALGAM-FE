@@ -166,19 +166,51 @@ describe('SideFilter', () => {
     expect(screen.getAllByText(/^\+/)).toHaveLength(1);
   });
 
-  it('사이드바 토글 버튼은 렌더되고 클릭해도 탭·체크 상태에 변화가 없다', async () => {
-    const user = userEvent.setup();
-    render(<SideFilter megatrends={MEGATRENDS} />);
+  describe('사이드바 접기/펼치기', () => {
+    it('초기 렌더 시 펼쳐진 상태로 목록이 보이고 사이드바 접기 버튼이 있다', () => {
+      render(<SideFilter megatrends={MEGATRENDS} />);
 
-    const toggleButton = screen.getByRole('button', {
-      name: '사이드바 토글',
+      expect(
+        screen.getByRole('button', { name: '사이드바 접기' })
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: '사이드바 펼치기' })
+      ).not.toBeInTheDocument();
+      expect(screen.getByText('키친솔루션사업부')).toBeInTheDocument();
     });
-    expect(toggleButton.querySelector('svg')).toBeInTheDocument();
 
-    await user.click(toggleButton);
+    it('사이드바 접기 버튼을 클릭하면 목록이 사라지고 사이드바 펼치기 버튼만 남는다', async () => {
+      const user = userEvent.setup();
+      render(<SideFilter megatrends={MEGATRENDS} />);
 
-    expect(screen.getByText('키친솔루션사업부')).toBeInTheDocument();
-    expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
+      await user.click(screen.getByRole('button', { name: '사이드바 접기' }));
+
+      expect(
+        screen.getByRole('button', { name: '사이드바 펼치기' })
+      ).toBeInTheDocument();
+      expect(screen.queryByText('키친솔루션사업부')).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: '사업부' })
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: '메가트렌드' })
+      ).not.toBeInTheDocument();
+    });
+
+    it('사이드바 펼치기 버튼을 클릭하면 이전에 보던 탭·체크 상태 그대로 다시 펼쳐진다', async () => {
+      const user = userEvent.setup();
+      render(
+        <SideFilter
+          megatrends={MEGATRENDS}
+          selectedCategoryId="KITCHEN_SOLUTION"
+        />
+      );
+
+      await user.click(screen.getByRole('button', { name: '사이드바 접기' }));
+      await user.click(screen.getByRole('button', { name: '사이드바 펼치기' }));
+
+      expect(getCheckboxByLabel('키친솔루션사업부')).toBeChecked();
+    });
   });
 
   it('선택된 사업부·메가트렌드가 있으면 탭을 누르지 않아도 그 탭의 목록이 열려 있다', () => {
