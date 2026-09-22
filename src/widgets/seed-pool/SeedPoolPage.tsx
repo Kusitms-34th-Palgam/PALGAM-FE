@@ -223,12 +223,14 @@ export function SeedPoolPage() {
 
   const { mutate: previewPositioningMap, data: positioningMapPreview } =
     usePositioningMapPreview();
-  // 체크된 선택이 바뀔 때마다 좌표를 다시 조회해야 체크박스 토글에 캔버스가 반응한다(기존
-  // 클라이언트 계산 방식과 동일한 UX). 저장 맵 열람(viewingMap)은 이 API 범위 밖이라 건드리지 않는다.
+  // relativeX/Y는 선택 집합과 무관한 절대값이라(§ helpers.ts 주석 참고) 체크박스 토글(uncheckedIds)로는
+  // 다시 조회할 필요가 없다 — selectedBlockIds(실제 선택 변화)에만 반응한다. 토글마다 재조회하면
+  // 겹친 요청 중 오래된 응답이 최신 응답을 덮어써 캔버스가 깜빡이는 문제가 있었다. 체크 해제된
+  // 블록은 아래 blocks prop에서 uncheckedIds로 걸러 렌더에서만 뺀다.
   useEffect(() => {
-    if (!isPositioningMapCreated) return;
-    previewPositioningMap({ blockIds: checkedSelectedBlockIds });
-  }, [isPositioningMapCreated, checkedSelectedBlockIds, previewPositioningMap]);
+    if (!isPositioningMapCreated || selectedBlockIds.size === 0) return;
+    previewPositioningMap({ blockIds: [...selectedBlockIds] });
+  }, [isPositioningMapCreated, selectedBlockIds, previewPositioningMap]);
 
   const handleCreateMap = (name: string) => {
     const savedSeeds = resolveSelectedBlockItems(
@@ -505,7 +507,9 @@ export function SeedPoolPage() {
                           seeds,
                           recentViews
                         )
-                      : (positioningMapPreview?.blocks ?? [])
+                      : (positioningMapPreview?.blocks ?? []).filter(
+                          (block) => !uncheckedIds.has(block.blockId)
+                        )
                   }
                   {...(isPositioningCanvasInteractive && {
                     selectedSeedId: selectedBlockId,
