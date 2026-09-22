@@ -574,6 +574,8 @@ export function SeedPoolPage() {
               isPositioning={isPositioning}
               onPositioningChange={handlePositioningChange}
               onFitView={() => mapRef.current?.resetView()}
+              onZoomIn={() => mapRef.current?.zoomIn()}
+              onZoomOut={() => mapRef.current?.zoomOut()}
               isCommentPanelOpen={isCommentPanelOpen}
               onCommentClick={handleCommentClick}
               isBookmarkPanelOpen={isBookmarkPanelOpen}

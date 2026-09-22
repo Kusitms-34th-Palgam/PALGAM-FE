@@ -25,7 +25,11 @@ import {
   BusinessFrame,
 } from '@/widgets/seed-pool/BusinessFrame';
 
-export type TrendMapHandle = { resetView: () => void };
+export type TrendMapHandle = {
+  resetView: () => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+};
 
 type TrendMapFrame = { label: string; count: number };
 
@@ -115,8 +119,14 @@ export function TrendMap({
     reset,
     centerOn,
     wasDragging,
+    zoomIn,
+    zoomOut,
   } = useCanvasPanZoom(contentWidth, contentHeight);
-  useImperativeHandle(ref, () => ({ resetView: reset }), [reset]);
+  useImperativeHandle(ref, () => ({ resetView: reset, zoomIn, zoomOut }), [
+    reset,
+    zoomIn,
+    zoomOut,
+  ]);
 
   return (
     <div

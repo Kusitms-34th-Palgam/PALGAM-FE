@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type MouseEvent, type ReactNode } from 'react';
 import { cn } from '@/utils/cn';
 
 type BottombatItemProps = {
@@ -7,7 +7,7 @@ type BottombatItemProps = {
   label: ReactNode;
   type?: 'General' | 'PositioningMap';
   selected?: boolean;
-  onClick?: () => void;
+  onClick?: (e: MouseEvent<HTMLButtonElement>) => void;
   className?: string;
 };
 
