@@ -5,8 +5,7 @@ import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
 import { useDeferredDeleteBookmarks } from '@/hooks/useDeferredDeleteBookmarks';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
-import { useCreateBlockBookmark } from '@/hooks/mutations/block/useCreateBlockBookmark';
-import { useDeleteBlockBookmark } from '@/hooks/mutations/block/useDeleteBlockBookmark';
+import { useToggleBlockBookmark } from '@/hooks/mutations/block/useToggleBlockBookmark';
 import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
@@ -94,6 +93,14 @@ export function SeedPoolPage() {
   const viewType: ViewType = viewParam === 'list' ? 'list' : 'trendMap';
   const [selectedBlockId, setSelectedBlockId] = useState<number | null>(null);
   const [detailBookmarked, setDetailBookmarked] = useState(false);
+  // 상세 패널은 블록마다 실제 북마크 여부를 모른다(상세 데이터가 목업이라 소스가 없음) —
+  // 최소한 다른 블록으로 넘어갈 때 이전 블록의 값을 이어받지 않도록 리셋한다
+  const [prevSelectedBlockId, setPrevSelectedBlockId] =
+    useState(selectedBlockId);
+  if (prevSelectedBlockId !== selectedBlockId) {
+    setPrevSelectedBlockId(selectedBlockId);
+    setDetailBookmarked(false);
+  }
   const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
   const [isBookmarkPanelOpen, setIsBookmarkPanelOpen] = useState(false);
   const [isRecentViewPanelOpen, setIsRecentViewPanelOpen] = useState(false);
@@ -145,15 +152,11 @@ export function SeedPoolPage() {
     setPrevRecentViewsData(recentViewsData);
     if (recentViewsData) setRecentViews(recentViewsData);
   }
-  const { mutate: createBlockBookmark } = useCreateBlockBookmark();
-  const { mutate: deleteBlockBookmark } = useDeleteBlockBookmark();
+  const toggleBlockBookmark = useToggleBlockBookmark();
   // 상세 패널은 최근 본 패널과 같은 방식 — 클릭 즉시 등록·해제 API를 호출한다
   const handleDetailBookmarkClick = () => {
     if (selectedBlockId == null) return;
-    const toggleBookmark = detailBookmarked
-      ? deleteBlockBookmark
-      : createBlockBookmark;
-    toggleBookmark(selectedBlockId, {
+    toggleBlockBookmark(selectedBlockId, detailBookmarked, {
       onSuccess: () => setDetailBookmarked((prev) => !prev),
     });
   };
@@ -281,10 +284,7 @@ export function SeedPoolPage() {
         ...toRecentViewCardProps(recentView),
         // 해제해도 목록에서 사라지지 않아 단건으로 바로 서버에 보내고, 성공하면 아이콘 상태를 바꾼다
         onIconClick: () => {
-          const toggleBookmark = recentView.isBookmarked
-            ? deleteBlockBookmark
-            : createBlockBookmark;
-          toggleBookmark(recentView.blockId, {
+          toggleBlockBookmark(recentView.blockId, recentView.isBookmarked, {
             onSuccess: () =>
               setRecentViews((prev) =>
                 prev.map((rv) =>
@@ -296,7 +296,7 @@ export function SeedPoolPage() {
           });
         },
       })),
-    [recentViews, createBlockBookmark, deleteBlockBookmark]
+    [recentViews, toggleBlockBookmark]
   );
   // "최근 본" 칩용 — 같은 목록을 PositioningMapLeftSidebar의 SelectedBlockItem 형태로 변환
   // (date·bookmarked가 여분으로 딸려가지만 SelectedBlockItem엔 없는 필드라 그냥 무시된다)
