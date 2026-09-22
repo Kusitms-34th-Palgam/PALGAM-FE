@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getRouteApi } from '@tanstack/react-router';
 import { Toast } from '@/components/Toast';
-import { BUSINESS_DIVISION_ORDER } from '@/constants/businessDivisionStyle';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
 import { useDeferredDeleteBookmarks } from '@/hooks/useDeferredDeleteBookmarks';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
@@ -13,6 +12,7 @@ import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
 import { useBookmarks } from '@/hooks/queries/bookmark/useBookmarks';
 import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
+import { usePositioningMaps } from '@/hooks/queries/positioningMap/usePositioningMaps';
 import { useRecentViews } from '@/hooks/queries/user/useRecentViews';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
@@ -57,9 +57,6 @@ const LIST_PAGE_SIZE = 20;
 
 // 트렌드맵은 전체 블록을 한 화면에 배치하므로 한 번에 가져온다
 const TREND_MAP_FETCH_SIZE = 100;
-
-// 저장된 맵 — 목록 표시용 정보 + 캔버스에 다시 그릴 블록 id(배치는 시드 점수로 재계산되는 순수 함수라 저장하지 않는다)
-type SavedMap = SavedMapItem & { seedIds: number[] };
 
 // 저장 완료 토스트 자동 숨김 시간
 const SAVE_TOAST_DURATION_MS = 3000;
@@ -170,9 +167,8 @@ export function SeedPoolPage() {
   const [mapName, setMapName] = useState('');
   // 사이드바에서 체크 해제한(저장 제외) 블록 id — 저장 시 대상에서 뺀다
   const [uncheckedIds, setUncheckedIds] = useState<Set<number>>(new Set());
-  // ponytail: 맵 목록 조회 API(GET /positioning-maps) 미구현 — 저장(POST)은 실제 API를 타지만
-  // 목록은 로컬 상태로만 보관해 새로고침하면 사라진다. 목록 API 나오면 쿼리 훅으로 교체
-  const [savedMaps, setSavedMaps] = useState<SavedMap[]>([]);
+  const { data: positioningMapsData } = usePositioningMaps();
+  const savedMaps = positioningMapsData?.maps ?? [];
   const [saveToastText, setSaveToastText] = useState<string | null>(null);
   const mapRef = useRef<TrendMapHandle>(null);
   const {
@@ -192,21 +188,24 @@ export function SeedPoolPage() {
     isPositioning &&
     !isPositioningMapCreated &&
     positioningMapTab === 'savedMap'
-      ? savedMaps.find((map) => map.id === viewingMapId)
+      ? savedMaps.find((map) => String(map.id) === viewingMapId)
       : undefined;
   // 저장 완료 직후이거나 저장 맵을 열람 중일 때 — 캔버스 블록 클릭(상세 패널)이 동작한다
   const isPositioningCanvasInteractive =
     bottomBarMode === 'mapEditAddBlock' || viewingMap !== undefined;
-  const savedMapItems: SavedMapItem[] = savedMaps.map(
-    ({ seedIds: _seedIds, ...item }) => ({
-      ...item,
-      selected: item.id === viewingMap?.id,
-      onDetailClick: () => {
-        navigate({ search: (prev) => ({ ...prev, map: item.id }) });
-        setSelectedBlockId(null);
-      },
-    })
-  );
+  // GET /positioning-maps는 사업부별 breakdown 없이 blockCount만 내려줘 signalsByDivision은
+  // 비워둔다(PositioningMap이 optional로 받아 점 표시만 생략한다)
+  const savedMapItems: SavedMapItem[] = savedMaps.map((map) => ({
+    id: String(map.id),
+    title: map.name,
+    date: formatDate(map.createdAt),
+    signal: map.blockCount,
+    selected: map.id === viewingMap?.id,
+    onDetailClick: () => {
+      navigate({ search: (prev) => ({ ...prev, map: String(map.id) }) });
+      setSelectedBlockId(null);
+    },
+  }));
 
   useEffect(() => {
     if (!saveToastText) return;
@@ -238,35 +237,10 @@ export function SeedPoolPage() {
   const { mutate: createPositioningMap } = useCreatePositioningMap();
 
   const handleCreateMap = (name: string, onSuccess: () => void) => {
-    const savedSeeds = resolveSelectedBlockItems(
-      checkedSelectedBlockIds,
-      seeds,
-      recentViews
-    );
     createPositioningMap(
       { name, blockIds: checkedSelectedBlockIds },
       {
         onSuccess: (data) => {
-          setSavedMaps((prev) => [
-            {
-              id: String(data.id),
-              title: data.name,
-              date: formatDate(data.createdAt),
-              signal: savedSeeds.length,
-              signalsByDivision: Object.fromEntries(
-                BUSINESS_DIVISION_ORDER.map((businessDivision) => [
-                  businessDivision,
-                  savedSeeds
-                    .filter(
-                      (seed) => seed.businessDivision === businessDivision
-                    )
-                    .map((seed) => seed.title),
-                ])
-              ) as SavedMapItem['signalsByDivision'],
-              seedIds: savedSeeds.map((seed) => seed.id),
-            },
-            ...prev,
-          ]);
           setSaveToastText(`[${data.name}]을 저장했습니다.`);
           onSuccess();
         },
@@ -531,8 +505,10 @@ export function SeedPoolPage() {
                 <PositioningMapCanvas
                   blocks={
                     viewingMap
-                      ? resolvePositioningMapPreviewBlocks(
-                          viewingMap.seedIds,
+                      ? // GET /positioning-maps 목록엔 blockId가 없다(상세조회 GET /positioning-maps/{mapId}
+                        // 연동 범위 밖) — 연동 전까지는 빈 캔버스로 둔다
+                        resolvePositioningMapPreviewBlocks(
+                          [],
                           seeds,
                           recentViews
                         )

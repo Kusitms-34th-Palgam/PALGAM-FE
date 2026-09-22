@@ -13,6 +13,7 @@ import {
   MOCK_BLOCK_LIST_ITEMS,
   MOCK_BOOKMARK_ITEMS,
   MOCK_RECENT_VIEW_ITEMS,
+  resetMockPositioningMaps,
 } from '@/mocks/handlers';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { server } from '@/mocks/server';
@@ -981,6 +982,11 @@ describe('SeedPoolPage', () => {
   });
 
   describe('저장 맵 열람', () => {
+    // POST /positioning-maps mock이 목록을 모듈 전역 상태로 누적한다(GET /positioning-maps가
+    // 저장한 맵을 그대로 돌려주도록) — 이 안에서 같은 이름으로 여러 번 저장하는 테스트가 있어
+    // 매 테스트 전에 비워야 "테스트 맵" 중복으로 getByText가 깨지지 않는다
+    beforeEach(() => resetMockPositioningMaps());
+
     async function saveMapWithFirstTwoBlocks(
       user: ReturnType<typeof userEvent.setup>,
       name: string
@@ -996,7 +1002,7 @@ describe('SeedPoolPage', () => {
       await user.click(screen.getByRole('button', { name: '맵 저장' }));
     }
 
-    it('저장하면 토스트가 뜨고, 저장 맵 탭에서 "자세히"를 누르면 열람중 표시와 함께 해당 맵이 캔버스에 나타난다', async () => {
+    it('저장하면 토스트가 뜨고, 저장 맵 탭에 목록으로 나타난다(GET /positioning-maps 재조회)', async () => {
       const user = userEvent.setup();
       renderSeedPoolPage();
 
@@ -1006,41 +1012,20 @@ describe('SeedPoolPage', () => {
       ).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: '뒤로가기' }));
-      await user.click(await screen.findByText('포지셔닝 맵'));
-      await user.click(screen.getByRole('button', { name: '저장 맵' }));
 
-      expect(screen.getByText('테스트 맵')).toBeInTheDocument();
+      // handleClosePositioningPanel이 포지셔닝을 유지한 채 저장 맵 탭으로 바로 이동시킨다
+      expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
       expect(screen.queryByText('열람중')).not.toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: '자세히' }));
 
       expect(screen.getByText('열람중')).toBeInTheDocument();
-      // 저장했던 2개 블록만 캔버스에 그려진다 (빈 화면이 아니다)
+      // GET /positioning-maps 목록엔 blockId가 없어(상세조회 API 연동 전) 캔버스는 아직 빈 상태다
       expect(
         screen
           .getAllByRole('button')
           .filter((b) => b.closest('.origin-top-left'))
-      ).toHaveLength(2);
-    });
-
-    it('열람 중인 맵의 블록을 클릭하면 select 상태가 되고 상세 패널이 열린다', async () => {
-      const user = userEvent.setup();
-      renderSeedPoolPage();
-      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
-      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
-      await user.click(await screen.findByText('포지셔닝 맵'));
-      await user.click(screen.getByRole('button', { name: '저장 맵' }));
-      await user.click(screen.getByRole('button', { name: '자세히' }));
-
-      const [canvasBlock] = screen
-        .getAllByRole('button')
-        .filter((b) => b.closest('.origin-top-left'));
-      await user.click(canvasBlock);
-
-      expect(canvasBlock).toHaveAttribute('aria-current', 'true');
-      expect(
-        screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
-      ).toBeInTheDocument();
+      ).toHaveLength(0);
     });
 
     it('탭을 옮기면 열람이 해제되어 열람중 표시가 사라진다', async () => {

@@ -6,10 +6,11 @@ import type { ReactNode } from 'react';
 import { useCreatePositioningMap } from '@/hooks/mutations/positioningMap/useCreatePositioningMap';
 import { server } from '@/mocks/server';
 
-function createWrapper() {
-  const queryClient = new QueryClient({
+function createWrapper(
+  queryClient = new QueryClient({
     defaultOptions: { mutations: { retry: false } },
-  });
+  })
+) {
   return ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client: queryClient }, children);
 }
@@ -42,6 +43,23 @@ describe('useCreatePositioningMap', () => {
     expect(result.current.data).toMatchObject({
       name: '이름 없는 맵',
       blockCount: 3,
+    });
+  });
+
+  it("성공 시 'positioningMaps' 쿼리를 무효화해 목록을 재조회한다", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { mutations: { retry: false } },
+    });
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
+    const { result } = renderHook(() => useCreatePositioningMap(), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    act(() => result.current.mutate({ blockIds: [1] }));
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['positioningMaps'],
     });
   });
 

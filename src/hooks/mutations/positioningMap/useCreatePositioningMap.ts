@@ -1,5 +1,12 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { positioningMapService } from '@/api/positioningMapService';
 
-export const useCreatePositioningMap = () =>
-  useMutation({ mutationFn: positioningMapService.createPositioningMap });
+export const useCreatePositioningMap = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: positioningMapService.createPositioningMap,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['positioningMaps'] }),
+  });
+};

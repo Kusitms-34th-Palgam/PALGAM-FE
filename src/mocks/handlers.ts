@@ -17,9 +17,11 @@ import type { MegatrendListResponse } from '@/types/megatrend/megatrend';
 import type {
   PositioningMapCreateRequest,
   PositioningMapCreateResponse,
+  PositioningMapListResponse,
   PositioningMapPreviewBlock,
   PositioningMapPreviewRequest,
   PositioningMapPreviewResponse,
+  PositioningMapSummary,
 } from '@/types/positioningMaps/positioningMaps';
 import type { RecentViewListResponse } from '@/types/users/recentViews';
 import type { User } from '@/types/user';
@@ -29,6 +31,13 @@ const TEST_PASSWORD = 'palgam1234!';
 
 function delaySeconds(seconds: number) {
   return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+}
+
+// GET /positioning-maps가 POST /positioning-maps로 저장한 맵을 그대로 돌려주도록 누적한다.
+// 테스트마다 격리되도록 vitest.setup.ts의 afterEach에서 resetMockPositioningMaps로 비운다.
+let mockPositioningMaps: PositioningMapSummary[] = [];
+export function resetMockPositioningMaps() {
+  mockPositioningMaps = [];
 }
 
 export const MOCK_BLOCK_LIST_ITEMS: BlockListItem[] = [
@@ -698,19 +707,28 @@ export const handlers: HttpHandler[] = [
   http.post('*/positioning-maps', async ({ request }) => {
     const body = (await request.json()) as PositioningMapCreateRequest;
     const now = new Date().toISOString();
+    const map: PositioningMapSummary = {
+      // 실제로는 서버가 채번한다 — 목에서는 저장할 때마다 다른 id를 주기 위해 시각을 쓴다
+      id: Date.now(),
+      name: body.name ?? '이름 없는 맵',
+      blockCount: body.blockIds.length,
+      createdAt: now,
+      updatedAt: now,
+    };
+    mockPositioningMaps = [map, ...mockPositioningMaps];
 
     return HttpResponse.json<PositioningMapCreateResponse>({
       success: true,
-      data: {
-        // 실제로는 서버가 채번한다 — 목에서는 저장할 때마다 다른 id를 주기 위해 시각을 쓴다
-        id: Date.now(),
-        name: body.name ?? '이름 없는 맵',
-        blockCount: body.blockIds.length,
-        createdAt: now,
-        updatedAt: now,
-      },
+      data: map,
     });
   }),
+
+  http.get('*/positioning-maps', () =>
+    HttpResponse.json<PositioningMapListResponse>({
+      success: true,
+      data: { maps: mockPositioningMaps },
+    })
+  ),
 
   http.get('*/dashboard/channel-category-heatmap', async () => {
     // CategoryHeatmap 스켈레톤 확인용 인위적 지연
