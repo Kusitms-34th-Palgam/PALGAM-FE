@@ -394,6 +394,48 @@ function MapEditBar({
   );
 }
 
+type MapEditAddBlockBarProps = {
+  mapText: string;
+  onMapTextChange: (value: string) => void;
+  onAddBlocks: () => void;
+  onSave: () => void;
+  className?: string;
+};
+
+// 저장 맵 "편집" 진입 후(isEditingSavedMap) 보여주는 바 — MapEditBar와 레이아웃이 같지만
+// "뒤로가기"가 아니라 "추가 블록 선택"(트렌드맵으로 돌아가 블록을 더 고른다)이라 확인
+// 다이얼로그가 없다(선택을 지우는 파괴적 동작이 아니다).
+function MapEditAddBlockBar({
+  mapText,
+  onMapTextChange,
+  onAddBlocks,
+  onSave,
+  className,
+}: MapEditAddBlockBarProps) {
+  return (
+    <div className={cn(barClassName, className)}>
+      <BottombatItem
+        icon={<ArrowUndoUpLeftIcon className="size-5" />}
+        label="추가 블록 선택"
+        text="추가 블록 선택"
+        onClick={onAddBlocks}
+      />
+      <Divider />
+      <TextField
+        className="flex-1"
+        icon={false}
+        value={mapText}
+        onChange={(e) => onMapTextChange(e.target.value)}
+        placeholder="맵 이름을 입력해 주세요"
+      />
+      <Divider />
+      <SolidButton size="M" leftIcon={false} rightIcon={false} onClick={onSave}>
+        맵 저장
+      </SolidButton>
+    </div>
+  );
+}
+
 type BottomBarProps = {
   /** 상위(SeedPoolPage)가 소유하는 버블 선택 개수. 최대 10개 강제는 버블 클릭 쪽 책임이다. */
   selectedCount: number;
@@ -423,6 +465,14 @@ type BottomBarProps = {
    * 훅 내부 상태로 두고 ref로 왕복시키면 두 입력란 사이 지연이 생겨 한글 조합이 깨진다. */
   mapText: string;
   onMapTextChange: (mapText: string) => void;
+  /** 저장 맵 "편집" 중인지 — mapEditAddBlock 모드에서 이 값이 true일 때만
+   * MapEditAddBlockBar를 보여준다(그 외엔 바 없이 토스트만) */
+  isEditingSavedMap?: boolean;
+  /** MapEditAddBlockBar의 "추가 블록 선택" 클릭 — 캔버스를 트렌드맵(버블 선택)으로 전환한다 */
+  onAddBlocks?: () => void;
+  /** MapEditAddBlockBar의 "맵 저장" 클릭 — 편집 내용을 실제로 커밋하고 토스트를 띄운 뒤
+   * 저장 맵 탭으로 나가지 않고 상세(읽기 전용) 화면으로 돌아간다 */
+  onFinishEditingSavedMap?: () => void;
   /** 우측 코멘트 패널이 열려있는지 — 코멘트 버튼 강조 표시에 쓰인다 */
   isCommentPanelOpen?: boolean;
   onCommentClick?: () => void;
@@ -463,6 +513,9 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       onModeChange,
       mapText,
       onMapTextChange,
+      isEditingSavedMap = false,
+      onAddBlocks,
+      onFinishEditingSavedMap,
       isCommentPanelOpen = false,
       onCommentClick,
       isBookmarkPanelOpen = false,
@@ -516,8 +569,19 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       );
     }
 
-    // 저장 완료 후엔 바 없이 토스트만 보여준다(사이드바 "편집"·뒤로가기로 이어간다)
-    if (mode === 'mapEditAddBlock') return null;
+    // 저장 완료 직후(편집 전)엔 바 없이 토스트만 보여준다(사이드바 "편집"·뒤로가기로 이어간다)
+    if (mode === 'mapEditAddBlock') {
+      if (!isEditingSavedMap) return null;
+      return (
+        <MapEditAddBlockBar
+          mapText={mapText}
+          onMapTextChange={onMapTextChange}
+          onAddBlocks={() => onAddBlocks?.()}
+          onSave={() => onFinishEditingSavedMap?.()}
+          className={className}
+        />
+      );
+    }
 
     if (mode === 'selection') {
       return (

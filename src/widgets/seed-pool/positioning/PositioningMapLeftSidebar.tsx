@@ -1,3 +1,4 @@
+import ChevronLeftIcon from '@/assets/icons/ChevronLeftM.svg?react';
 import CloseIcon from '@/assets/icons/CloseS.svg?react';
 import EditPencilLineIcon from '@/assets/icons/EditPencilLine.svg?react';
 import { ChipButton } from '@/components/ChipButton';
@@ -158,6 +159,10 @@ type PositioningMapLeftSidebarProps = {
   isMapSaved?: boolean;
   /** 저장 완료 헤더의 "편집" 클릭 */
   onEditClick?: () => void;
+  /** 저장 완료 헤더에서 "편집"을 눌러 기존 저장 맵을 다시 수정하는 중 — isMapSaved는 false로
+   * 내려와 체크박스·입력란이 열리지만, mapEdit(최초 저장 전)과 달리 뒤로가기 버튼이 필요해
+   * 별도 헤더로 렌더한다. 뒤로가기(onClose)를 누르면 상위가 변경분을 실제로 저장한다. */
+  isEditingSavedMap?: boolean;
   /** 체크 해제된 블록 id 집합이 바뀔 때마다 상위에 알린다 — 저장 시 제외 대상 계산에 쓰인다 */
   onUncheckedIdsChange?: (ids: Set<number>) => void;
   /** 선택 모드(맵 생성 전)에서 체크 토글 — 체크 상태를 따로 두지 않고 블록 선택 자체를 토글한다.
@@ -183,6 +188,7 @@ export function PositioningMapLeftSidebar({
   onMapNameChange,
   isMapSaved = false,
   onEditClick,
+  isEditingSavedMap = false,
   onUncheckedIdsChange,
   onBlockToggle,
   selectedBlockId,
@@ -222,6 +228,29 @@ export function PositioningMapLeftSidebar({
           onBack={onClose}
           onEditClick={onEditClick}
         />
+      ) : isEditingSavedMap ? (
+        <div className="flex w-full items-center gap-1.25 pt-3 pb-2.5">
+          <button
+            type="button"
+            aria-label="뒤로가기"
+            onClick={onClose}
+            className="text-foreground-normal size-6 shrink-0 hover:cursor-pointer"
+          >
+            <ChevronLeftIcon className="size-full" />
+          </button>
+          <label className="border-background-tetiary flex flex-1 items-center gap-0.75 border-b pb-0.5">
+            <input
+              value={mapName}
+              onChange={(e) => onMapNameChange?.(e.target.value)}
+              placeholder="맵 이름을 입력해 주세요"
+              className="text-title-1 text-foreground-normal placeholder:text-foreground-tetiary min-w-0 flex-1 bg-transparent outline-none"
+            />
+            <EditPencilLineIcon
+              aria-hidden="true"
+              className="text-foreground-tetiary size-6 shrink-0"
+            />
+          </label>
+        </div>
       ) : isMapEditing ? (
         <div className="flex w-full items-center justify-between pt-3 pb-2.5">
           <label className="border-background-tetiary flex flex-1 items-center gap-0.75 border-b pb-0.5">

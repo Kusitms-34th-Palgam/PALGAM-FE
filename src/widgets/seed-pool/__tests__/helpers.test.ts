@@ -11,6 +11,7 @@ import {
   getBlockProductLabel,
   resolveBusinessView as resolve,
   resolveMegatrendView,
+  resolveSavedMapEditKind,
   resolveSelectedBlockItems,
   toCommentItems,
   toInformationRightSidebarProps,
@@ -153,6 +154,52 @@ describe('toPositioningMapPreviewBlocks', () => {
 
   it('빈 배열을 넘기면 빈 배열을 돌려준다', () => {
     expect(toPositioningMapPreviewBlocks([])).toEqual([]);
+  });
+});
+
+describe('resolveSavedMapEditKind', () => {
+  const SNAPSHOT = { name: '테스트 맵', blockIds: new Set([1, 2]) };
+
+  it('블록 구성이 바뀌면(개수·id 중 하나라도) blocks를 반환한다', () => {
+    expect(
+      resolveSavedMapEditKind(
+        { name: '테스트 맵', blockIds: [1, 2, 3] },
+        SNAPSHOT
+      )
+    ).toBe('blocks');
+    expect(
+      resolveSavedMapEditKind({ name: '테스트 맵', blockIds: [1, 3] }, SNAPSHOT)
+    ).toBe('blocks');
+  });
+
+  it('블록은 그대로고 이름만 바뀌면 name을 반환한다', () => {
+    expect(
+      resolveSavedMapEditKind(
+        { name: '수정된 이름', blockIds: [1, 2] },
+        SNAPSHOT
+      )
+    ).toBe('name');
+  });
+
+  it('둘 다 그대로면 none을 반환한다', () => {
+    expect(
+      resolveSavedMapEditKind({ name: '테스트 맵', blockIds: [1, 2] }, SNAPSHOT)
+    ).toBe('none');
+  });
+
+  it('블록 순서만 다르면(내용은 동일) none을 반환한다', () => {
+    expect(
+      resolveSavedMapEditKind({ name: '테스트 맵', blockIds: [2, 1] }, SNAPSHOT)
+    ).toBe('none');
+  });
+
+  it('블록·이름이 둘 다 바뀌면 blocks를 우선 반환한다(POST 한 번으로 둘 다 반영)', () => {
+    expect(
+      resolveSavedMapEditKind(
+        { name: '수정된 이름', blockIds: [1, 2, 3] },
+        SNAPSHOT
+      )
+    ).toBe('blocks');
   });
 });
 

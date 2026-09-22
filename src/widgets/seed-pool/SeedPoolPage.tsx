@@ -11,6 +11,7 @@ import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useCreatePositioningMap } from '@/hooks/mutations/positioningMap/useCreatePositioningMap';
 import { useDeletePositioningMap } from '@/hooks/mutations/positioningMap/useDeletePositioningMap';
 import { usePositioningMapPreview } from '@/hooks/mutations/positioningMap/usePositioningMapPreview';
+import { useRenamePositioningMap } from '@/hooks/mutations/positioningMap/useRenamePositioningMap';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
 import { useBookmarks } from '@/hooks/queries/bookmark/useBookmarks';
@@ -35,6 +36,7 @@ import {
   excludeDeletedComments,
   resolveBusinessView,
   resolveMegatrendView,
+  resolveSavedMapEditKind,
   resolveSelectedBlockItems,
   toCommentItems,
   toInformationRightSidebarProps,
@@ -184,6 +186,21 @@ export function SeedPoolPage() {
       onSuccess: () => setDeleteTarget(null),
     });
   };
+  // 저장 직후 상세 화면(SavedMapHeader)의 "편집" — 'addingBlocks'는 편집 중에만 의미가
+  // 있는 하위 상태라 한 값으로 묶는다(편집 중이 아닌데 블록 추가 중인 조합은 애초에 표현 불가).
+  const [editSavedMapView, setEditSavedMapView] = useState<
+    'none' | 'editing' | 'addingBlocks'
+  >('none');
+  const isEditingSavedMap = editSavedMapView !== 'none';
+  const isAddingBlocks = editSavedMapView === 'addingBlocks';
+  // 서버에 저장된 맵을 GET으로 다시 불러오지 않고, 방금 저장에 쓴 이름·블록 id를 스냅샷으로
+  // 들고 있다가 편집 후 커밋 시점에 스냅샷과 비교해서만 실제 API를 호출한다(commitSavedMapEdit 참고)
+  const [savedMapSnapshot, setSavedMapSnapshot] = useState<{
+    id: number;
+    name: string;
+    blockIds: Set<number>;
+  } | null>(null);
+  const { mutate: renamePositioningMap } = useRenamePositioningMap();
   const mapRef = useRef<TrendMapHandle>(null);
   const {
     bottomBarRef,
@@ -258,6 +275,11 @@ export function SeedPoolPage() {
       {
         onSuccess: (data) => {
           setSaveToastText(`[${data.name}]을 저장했습니다.`);
+          setSavedMapSnapshot({
+            id: data.id,
+            name: data.name,
+            blockIds: new Set(checkedSelectedBlockIds),
+          });
           onSuccess();
         },
       }
@@ -391,15 +413,83 @@ export function SeedPoolPage() {
         map: undefined,
       }),
     });
+  const handleEditSavedMap = () => setEditSavedMapView('editing');
+  // MapEditAddBlockBar의 "추가 블록 선택" — 캔버스를 트렌드맵으로 돌려 블록을 더 고르게 한다.
+  // 상세 패널이 열려 있었다면(캔버스 블록 클릭) 뒤에 트렌드맵이 보이므로 함께 닫는다.
+  const handleAddBlocks = () => {
+    setSelectedBlockId(null);
+    setEditSavedMapView('addingBlocks');
+  };
+
+  // 스냅샷과 현재 상태를 resolveSavedMapEditKind로 비교해 실제 변경이 있을 때만 API를
+  // 호출한다 — 블록 구성이 바뀌면(PATCH가 지원 안 함) POST로 재생성 후 성공했을 때만 기존
+  // 맵을 DELETE(순서 중요 — 재생성 실패 시 기존 맵을 잃지 않는다). 커밋 결과(또는 변경이
+  // 없으면 기존 스냅샷 그대로)를 onDone으로 넘긴다.
+  const commitSavedMapEdit = (
+    onDone: (snapshot: NonNullable<typeof savedMapSnapshot>) => void
+  ) => {
+    if (!savedMapSnapshot) return;
+    const nextName = mapName.trim() || savedMapSnapshot.name;
+    const kind = resolveSavedMapEditKind(
+      { name: nextName, blockIds: checkedSelectedBlockIds },
+      savedMapSnapshot
+    );
+
+    if (kind === 'blocks') {
+      createPositioningMap(
+        { name: nextName, blockIds: checkedSelectedBlockIds },
+        {
+          onSuccess: (data) => {
+            deletePositioningMap(savedMapSnapshot.id);
+            onDone({
+              id: data.id,
+              name: data.name,
+              blockIds: new Set(checkedSelectedBlockIds),
+            });
+          },
+        }
+      );
+      return;
+    }
+    if (kind === 'name') {
+      renamePositioningMap(
+        { mapId: savedMapSnapshot.id, name: nextName },
+        {
+          onSuccess: (data) => onDone({ ...savedMapSnapshot, name: data.name }),
+        }
+      );
+      return;
+    }
+    onDone(savedMapSnapshot);
+  };
+
+  // MapEditAddBlockBar의 "맵 저장" — 편집 내용을 커밋하고 토스트를 띄운 뒤, 저장 맵 탭으로
+  // 나가지 않고 상세(읽기 전용, 블록 클릭 가능) 화면으로 돌아간다.
+  const handleSaveEditedMap = () => {
+    commitSavedMapEdit((snapshot) => {
+      setSavedMapSnapshot(snapshot);
+      setMapName(snapshot.name);
+      setEditSavedMapView('none');
+      setSelectedBlockId(null);
+      setSaveToastText(`[${snapshot.name}]을 저장했습니다.`);
+    });
+  };
+
   // 맵 저장 직후 상세 패널(SavedMapHeader)의 "뒤로가기" — 포지셔닝은 유지한 채(전체 닫기와
   // 달리 view=positioning을 지우지 않는다) 저장 맵 탭으로 돌아간다. mapEditAddBlock 단계가
-  // 아니면(사이드바 X 버튼 등) 기존처럼 포지셔닝 전체를 닫는다.
+  // 아니면(사이드바 X 버튼 등) 기존처럼 포지셔닝 전체를 닫는다. 편집 중이었다면 나가기 전에
+  // 커밋도 함께 한다(핸들러 자체의 종료 동작은 기다리지 않는다 — onDone은 신경 쓰지 않는다).
   const handleClosePositioningPanel = () => {
     setSelectedBlockId(null);
     if (bottomBarMode !== 'mapEditAddBlock') {
       closePositioningPanel();
       return;
     }
+    if (isEditingSavedMap) {
+      commitSavedMapEdit(() => {});
+    }
+    setEditSavedMapView('none');
+    setSavedMapSnapshot(null);
     clearPositioningSelection();
     setUncheckedIds((prev) => (prev.size === 0 ? prev : new Set()));
     setMapName('');
@@ -473,14 +563,16 @@ export function SeedPoolPage() {
             onStartSelecting={startPositioningSelection}
             savedMaps={savedMapItems}
             isMapEditing={isPositioningMapCreated}
-            isMapSaved={bottomBarMode === 'mapEditAddBlock'}
+            isMapSaved={
+              bottomBarMode === 'mapEditAddBlock' && !isEditingSavedMap
+            }
+            isEditingSavedMap={isEditingSavedMap}
             mapName={mapName}
             onMapNameChange={setMapName}
             onUncheckedIdsChange={setUncheckedIds}
             onBlockToggle={togglePositioningBlock}
             selectedBlockId={selectedBlockId}
-            // ponytail: "편집" 동작(편집 모드 재진입) 미정 — 추후 연결
-            onEditClick={() => {}}
+            onEditClick={handleEditSavedMap}
           />
         ) : (
           <SideFilter
@@ -502,7 +594,8 @@ export function SeedPoolPage() {
               // 때마다 내용이 그대로인데도 매번 리마운트되어 페이드인이 깜빡인다 — 리스트일 땐
               // 고정 key로 둬 필터 결과만 자연스럽게 갱신되게 한다.
               key={
-                isPositioningMapCreated
+                isPositioningMapCreated &&
+                !(isEditingSavedMap && isAddingBlocks)
                   ? 'positioningMapCanvas'
                   : viewingMap
                     ? `positioningMapView-${viewingMap.id}`
@@ -517,7 +610,9 @@ export function SeedPoolPage() {
                 viewType === 'list' && 'bg-background-normal'
               )}
             >
-              {isPositioningMapCreated || viewingMap ? (
+              {(isPositioningMapCreated &&
+                !(isEditingSavedMap && isAddingBlocks)) ||
+              viewingMap ? (
                 <PositioningMapCanvas
                   blocks={
                     viewingMap
@@ -643,6 +738,9 @@ export function SeedPoolPage() {
               mapText={mapName}
               onMapTextChange={setMapName}
               onCreateMap={handleCreateMap}
+              isEditingSavedMap={isEditingSavedMap}
+              onAddBlocks={handleAddBlocks}
+              onFinishEditingSavedMap={handleSaveEditedMap}
               onCancelMapEdit={() => {
                 clearPositioningSelection();
                 // 체크 해제 상태도 같이 비운다

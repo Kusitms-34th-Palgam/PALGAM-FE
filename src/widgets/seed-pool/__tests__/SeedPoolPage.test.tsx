@@ -66,6 +66,16 @@ function findKitchenBlockButton() {
   });
 }
 
+// label(툴팁)과 text(시각적 <p>)가 같은 문자열인 BottombatItem은 접근성 이름이
+// "추가 블록 선택 추가 블록 선택"처럼 겹쳐 role 쿼리로 못 찾는다 — 시각적 <p> 태그를 우선한다.
+function getBarButtonByLabel(label: string) {
+  const candidates = screen.getAllByText(label);
+  const target = candidates.find((el) => el.tagName === 'P') ?? candidates[0];
+  const button = target.closest('button');
+  if (!button) throw new Error(`"${label}" 버튼을 찾을 수 없습니다.`);
+  return button;
+}
+
 function getCheckboxByLabel(label: string) {
   return screen.getByRole('checkbox', { name: label });
 }
@@ -1185,6 +1195,122 @@ describe('SeedPoolPage', () => {
         await screen.findByRole('button', { name: '선택 블럭' })
       ).toBeInTheDocument();
       expect(router.state.location.search).toEqual({ view: 'positioning' });
+    });
+
+    describe('저장 맵 편집(isEditingSavedMap)', () => {
+      it('"편집" 클릭 시 제목 입력란과 체크 해제 안내 문구가 나타난다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        // 사이드바 입력란 + MapEditAddBlockBar의 입력란, 둘 다 같은 mapName 상태를 공유한다
+        const nameInputs =
+          screen.getAllByPlaceholderText('맵 이름을 입력해 주세요');
+        expect(nameInputs.length).toBeGreaterThan(0);
+        nameInputs.forEach((input) => expect(input).toHaveValue('테스트 맵'));
+        expect(
+          screen.getByText('체크 해제 시, 맵 저장 대상에서 제외됩니다')
+        ).toBeInTheDocument();
+      });
+
+      it('이름만 바꾸고 뒤로가기 하면 목록에 새 이름이 반영된다(PATCH)', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        // 사이드바 입력란 + MapEditAddBlockBar의 입력란, 둘 다 같은 mapName 상태를 공유한다
+        const [nameInput] =
+          screen.getAllByPlaceholderText('맵 이름을 입력해 주세요');
+        await user.clear(nameInput);
+        await user.type(nameInput, '수정된 이름');
+        await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+        expect(await screen.findByText('수정된 이름')).toBeInTheDocument();
+        expect(screen.queryByText('테스트 맵')).not.toBeInTheDocument();
+      });
+
+      it('블록 체크 해제 후 뒤로가기 하면 재생성되어(POST+DELETE) 신호 개수가 줄어든다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        await user.click(screen.getByText('Breville Oracle 커피 자동화'));
+        await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+        expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
+        expect(screen.getByText(/1개 신호/)).toBeInTheDocument();
+      });
+
+      it('"추가 블록 선택" 클릭 시 트렌드맵(버블 선택)으로 전환되고 기존 선택 블록은 체크 상태다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        await user.click(getBarButtonByLabel('추가 블록 선택'));
+
+        // 사이드바에도 같은 제목의 카드가 남아 있어(이미 선택된 블록), 트렌드맵 버블만
+        // origin-top-left 컨테이너로 걸러 찾는다(캔버스 블록 필터링과 같은 방식)
+        const [kitchenBubble] = await waitFor(() => {
+          const buttons = screen
+            .getAllByRole('button', { name: new RegExp(KITCHEN_BLOCK.title) })
+            .filter((b) => b.closest('.origin-top-left'));
+          expect(buttons.length).toBeGreaterThan(0);
+          return buttons;
+        });
+        expect(kitchenBubble).toHaveAttribute('aria-pressed', 'true');
+      });
+
+      it('추가 블록 선택 후 새 블록을 골라 맵 저장하면(POST+DELETE 재생성) 토스트가 뜨고 저장 맵 탭으로 나가지 않고 상세(읽기 전용) 화면으로 돌아간다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+        await user.click(getBarButtonByLabel('추가 블록 선택'));
+
+        await user.click(
+          await screen.findByRole('button', {
+            name: new RegExp(SECOND_LIVING_BLOCK.title),
+          })
+        );
+        await user.click(screen.getByRole('button', { name: '맵 저장' }));
+
+        expect(
+          await screen.findByText('[테스트 맵]을 저장했습니다.')
+        ).toBeInTheDocument();
+        // 편집 모드(입력란)에서 벗어나 읽기 전용 상세 화면으로 돌아온다 — 저장 맵 탭이 아니다
+        expect(
+          screen.queryByPlaceholderText('맵 이름을 입력해 주세요')
+        ).not.toBeInTheDocument();
+        expect(
+          screen
+            .getAllByRole('button')
+            .filter((b) => b.closest('.origin-top-left'))
+        ).toHaveLength(3);
+
+        // 그 상태에서 뒤로가기를 눌러야 비로소 저장 맵 탭으로 나가고, 늘어난 신호 개수가 반영된다
+        await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+        expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
+        expect(screen.getByText(/3개 신호/)).toBeInTheDocument();
+      });
+
+      it('아무것도 바꾸지 않고 뒤로가기 하면 목록에 중복 없이 그대로 남는다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+
+        expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
+        expect(screen.getByText(/2개 신호/)).toBeInTheDocument();
+        expect(screen.getAllByText('테스트 맵')).toHaveLength(1);
+      });
     });
   });
 });
