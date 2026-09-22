@@ -122,7 +122,7 @@ export function MyProfilePopoverMain({
                   text={category.label}
                   selected={user.department === category.label}
                   onClick={() => {
-                    onDepartmentSelect?.(category.label);
+                    onDepartmentSelect?.(category.id);
                     closeDepartmentMenu();
                   }}
                 />

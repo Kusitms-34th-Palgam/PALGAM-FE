@@ -43,8 +43,8 @@ export function MenuTrigger({
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
         className={cn(
-          'flex h-9 w-[120px] items-center justify-center gap-1 rounded-md px-2.5 py-1.5',
-          'bg-background-normal hover:bg-background-secondary'
+          'flex h-9 w-full items-center justify-center gap-1 rounded-md px-2.5 py-1.5',
+          'bg-background-normal hover:bg-background-secondary hover:cursor-pointer'
         )}
       >
         <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5">
@@ -70,7 +70,7 @@ export function MenuTrigger({
       <div
         inert={!isOpen}
         className={cn(
-          'absolute top-full left-0 z-10 grid w-full pt-1 transition-[grid-template-rows,opacity] duration-200 ease-out',
+          'absolute top-full left-0 z-10 grid w-max min-w-full pt-1 transition-[grid-template-rows,opacity] duration-200 ease-out',
           isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
         )}
       >
@@ -84,7 +84,7 @@ export function MenuTrigger({
                 type="button"
                 role="menuitem"
                 onClick={() => handleSelect(item.label)}
-                className="text-body-2 text-foreground-normal hover:bg-background-secondary flex min-h-9 w-full items-center justify-center gap-1.5 px-2.5 py-1.5 text-center"
+                className="text-body-2 text-foreground-normal hover:bg-background-secondary flex min-h-9 w-full items-center justify-center gap-1.5 px-2.5 py-1.5 text-center whitespace-nowrap hover:cursor-pointer"
               >
                 {item.indicatorClassName && (
                   <span

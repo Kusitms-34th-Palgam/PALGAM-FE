@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { HttpHandler } from 'msw';
+import type { BusinessDivision } from '@/types/businessDivision';
 import type {
   CreateBlockBookmarkResponse,
   DeleteBlockBookmarkResponse,
@@ -431,18 +432,15 @@ export const handlers: HttpHandler[] = [
         newSeedCountSinceLastVisit: 6,
         weeklyTrendSummary:
           '이번 주에는 소형·개인화 가전 관련 신호가 크게 증가했습니다. 특히 신발관리, 소형 식기세척, 반려동물 위생 영역에서 신규 Signal이 다수 포착되었습니다. 리빙솔루션사업부와 연결되는 고득점 Signal 8개가 새롭게 등장했습니다.',
-        newSignalCount: 32,
-        newSignalWeekOverWeekChange: 2,
-        risingSignalCount: 32,
-        risingSignalWeekOverWeekChange: 2,
-        highScoreSignalCount: 32,
-        highScoreSignalWeekOverWeekChange: -1,
+        newSignalCount: { count: 32, weekOverWeekChange: 2 },
+        risingSignalCount: { count: 32, weekOverWeekChange: 2 },
+        highScoreSignalCount: { count: 32, weekOverWeekChange: -1 },
         scoreDistribution: [
-          { level: 1, count: 30 },
-          { level: 2, count: 30 },
-          { level: 3, count: 30 },
-          { level: 4, count: 30 },
-          { level: 5, count: 30 },
+          { tier: 1, count: 30 },
+          { tier: 2, count: 30 },
+          { tier: 3, count: 30 },
+          { tier: 4, count: 30 },
+          { tier: 5, count: 30 },
         ],
       },
     });
@@ -514,7 +512,7 @@ export const handlers: HttpHandler[] = [
             rank: 2,
             id: 102,
             title: '반려동물 털 전용 캡슐 청소기',
-            businessDivision: 'BUILTIN_COOKING',
+            businessDivision: 'KITCHEN_SOLUTION',
             overallScore: 93,
             scoreChange: 2,
           },
@@ -530,7 +528,7 @@ export const handlers: HttpHandler[] = [
             rank: 4,
             id: 104,
             title: '반려동물 털 전용 캡슐 청소기',
-            businessDivision: 'BUILTIN_COOKING',
+            businessDivision: 'KITCHEN_SOLUTION',
             overallScore: 61,
             scoreChange: 2,
           },
@@ -539,40 +537,21 @@ export const handlers: HttpHandler[] = [
     });
   }),
 
-  http.get('*/dashboard/rankings', async ({ request }) => {
-    const type = new URL(request.url).searchParams.get('type');
+  http.get('*/dashboard/rankings', async () => {
     await delaySeconds(2);
-
-    if (type === 'KEYWORD') {
-      return HttpResponse.json({
-        success: true,
-        data: {
-          items: [
-            { rank: 1, name: '반려동물', count: 88 },
-            { rank: 2, name: '신발관리', count: 79 },
-            { rank: 3, name: '소형가전', count: 70 },
-            { rank: 4, name: '위생', count: 61 },
-            { rank: 5, name: '제습', count: 52 },
-            { rank: 6, name: '1인가구', count: 43 },
-            { rank: 7, name: '친환경', count: 34 },
-            { rank: 8, name: '홈오피스', count: 25 },
-          ],
-        },
-      });
-    }
 
     return HttpResponse.json({
       success: true,
       data: {
         items: [
-          { rank: 1, name: '건조기', count: 92 },
-          { rank: 2, name: '스타일러', count: 84 },
-          { rank: 3, name: '식기세척기', count: 76 },
-          { rank: 4, name: '냉장고', count: 65 },
-          { rank: 5, name: '로봇청소기', count: 54 },
-          { rank: 6, name: '식물재배기', count: 43 },
-          { rank: 7, name: '음식물처리기', count: 31 },
-          { rank: 8, name: '공기청정기', count: 20 },
+          { rank: 1, name: '반려동물', count: 88 },
+          { rank: 2, name: '신발관리', count: 79 },
+          { rank: 3, name: '소형가전', count: 70 },
+          { rank: 4, name: '위생', count: 61 },
+          { rank: 5, name: '제습', count: 52 },
+          { rank: 6, name: '1인가구', count: 43 },
+          { rank: 7, name: '친환경', count: 34 },
+          { rank: 8, name: '홈오피스', count: 25 },
         ],
       },
     });
@@ -592,7 +571,9 @@ export const handlers: HttpHandler[] = [
   }),
 
   http.patch('*/users/me/department', async ({ request }) => {
-    const body = (await request.json()) as { businessDivision: string };
+    const body = (await request.json()) as {
+      businessDivision: BusinessDivision;
+    };
 
     return HttpResponse.json({
       success: true,

@@ -35,12 +35,12 @@ describe('useUpdateDepartment', () => {
     useAuthStore.setState(LOGGED_IN_STATE);
   });
 
-  it('유효한 사업부 라벨로 성공하면 authStore.user.businessDivision이 매핑된 코드로 갱신된다', async () => {
+  it('사업부 코드로 성공하면 authStore.user.businessDivision이 응답의 코드로 갱신된다', async () => {
     const { result } = renderHook(() => useUpdateDepartment(), {
       wrapper: createWrapper(),
     });
 
-    result.current.mutate({ businessDivision: '키친솔루션사업부' });
+    result.current.mutate({ businessDivision: 'KITCHEN_SOLUTION' });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(useAuthStore.getState().user?.businessDivision).toBe(
@@ -48,12 +48,20 @@ describe('useUpdateDepartment', () => {
     );
   });
 
-  it('응답의 라벨이 매핑표에 없으면 authStore.user.businessDivision이 변경되지 않는다', async () => {
+  it('응답의 businessDivision이 유효하지 않은 코드면 authStore.user.businessDivision이 변경되지 않는다', async () => {
+    server.use(
+      http.patch('*/users/me/department', () =>
+        HttpResponse.json({
+          success: true,
+          data: { businessDivision: 'INVALID_DIVISION' },
+        })
+      )
+    );
     const { result } = renderHook(() => useUpdateDepartment(), {
       wrapper: createWrapper(),
     });
 
-    result.current.mutate({ businessDivision: '존재하지않는사업부' });
+    result.current.mutate({ businessDivision: 'INVALID_DIVISION' });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(useAuthStore.getState().user?.businessDivision).toBe(
@@ -67,7 +75,7 @@ describe('useUpdateDepartment', () => {
       wrapper: createWrapper(),
     });
 
-    result.current.mutate({ businessDivision: '키친솔루션사업부' });
+    result.current.mutate({ businessDivision: 'KITCHEN_SOLUTION' });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(useAuthStore.getState().user).toBeNull();
@@ -84,7 +92,7 @@ describe('useUpdateDepartment', () => {
     });
 
     await expect(
-      result.current.mutateAsync({ businessDivision: '키친솔루션사업부' })
+      result.current.mutateAsync({ businessDivision: 'KITCHEN_SOLUTION' })
     ).rejects.toThrow();
 
     expect(useAuthStore.getState().user?.businessDivision).toBe(

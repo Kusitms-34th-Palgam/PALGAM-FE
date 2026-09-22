@@ -133,7 +133,7 @@ describe('MyProfilePopoverMain', () => {
     expect(screen.getByText(user.name)).toBeInTheDocument();
   });
 
-  it('서브메뉴에서 옵션을 클릭하면 onDepartmentSelect가 해당 사업부 label과 함께 정확히 1번 호출된다', async () => {
+  it('서브메뉴에서 옵션을 클릭하면 onDepartmentSelect가 해당 사업부 코드(id)와 함께 정확히 1번 호출된다', async () => {
     const userEventInstance = userEvent.setup();
     const handleDepartmentSelect = vi.fn();
     render(
@@ -149,7 +149,7 @@ describe('MyProfilePopoverMain', () => {
     await userEventInstance.click(screen.getByText('리빙솔루션사업부'));
 
     expect(handleDepartmentSelect).toHaveBeenCalledTimes(1);
-    expect(handleDepartmentSelect).toHaveBeenCalledWith('리빙솔루션사업부');
+    expect(handleDepartmentSelect).toHaveBeenCalledWith('LIVING_SOLUTION');
   });
 
   it('user.department와 일치하는 사업부 옵션만 선택된 상태(aria-pressed)로 표시된다', async () => {

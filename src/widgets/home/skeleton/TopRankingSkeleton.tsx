@@ -20,7 +20,6 @@ export function TopRankingSkeleton({ className }: TopRankingSkeletonProps) {
           <ShimmerBar className="h-7 w-16" />
           <ShimmerBar className="h-6 w-full" />
         </div>
-        <ShimmerBar className="h-12 w-40 rounded-md" />
       </div>
       <div className="flex w-full flex-1 flex-col items-start justify-end">
         {Array.from({ length: SKELETON_ROW_COUNT }).map((_, index) => (

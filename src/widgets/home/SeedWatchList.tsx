@@ -4,6 +4,7 @@ import { NextButton } from '@/components/NextButton';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { AnimatedContent } from '@/components/effects/AnimatedContent';
 import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
+import { useAuthStore } from '@/stores/authStore';
 import type { BusinessDivision } from '@/types/businessDivision';
 import { RankingListItem } from '@/widgets/home/RankingListItem';
 import { SeedWatchListSkeleton } from '@/widgets/home/skeleton/SeedWatchListSkeleton';
@@ -36,6 +37,9 @@ export function SeedWatchList({
   const [segment, setSegment] = useState<'left' | 'right'>('left');
   const [hasSwitched, setHasSwitched] = useState(false);
   const navigate = useNavigate();
+  const myBusinessDivision = useAuthStore(
+    (state) => state.user?.businessDivision
+  );
   const items = segment === 'left' ? myDivisionItems : allDivisionItems;
   // 마지막 항목이 다 나타나는 시점이 HOME_REVEAL_DURATION이 되도록 항목 간 간격을 역산한다
   const itemStagger =
@@ -47,6 +51,14 @@ export function SeedWatchList({
     setSegment(next);
     setHasSwitched(true);
   };
+
+  const handleNextClick = () =>
+    navigate({
+      to: '/seed-pool',
+      search: {
+        cat: segment === 'left' ? (myBusinessDivision ?? undefined) : undefined,
+      },
+    });
 
   if (isLoading) {
     return <SeedWatchListSkeleton className={className} />;
@@ -71,9 +83,12 @@ export function SeedWatchList({
           selected={segment}
           onSelectedChange={handleSegmentChange}
         />
-        <NextButton onClick={() => navigate({ to: '/seed-pool' })} />
+        <NextButton
+          className="hover:cursor-pointer"
+          onClick={handleNextClick}
+        />
       </div>
-      <div className="flex w-full flex-1 flex-col">
+      <div className="flex w-full flex-1 flex-col justify-center">
         {items.map((item, index) => (
           <AnimatedContent
             key={`${item.rank}-${item.title}-${item.businessDivision}`}

@@ -32,11 +32,11 @@ describe('toMetricCardProps', () => {
 });
 
 describe('toScoreDistributionCounts', () => {
-  it('level-count 쌍을 (level-1) 인덱스에 매핑하고 누락된 level은 0으로 유지한다', () => {
+  it('tier-count 쌍을 (tier-1) 인덱스에 매핑하고 누락된 tier는 0으로 유지한다', () => {
     expect(
       toScoreDistributionCounts([
-        { level: 2, count: 5 },
-        { level: 5, count: 9 },
+        { tier: 2, count: 5 },
+        { tier: 5, count: 9 },
       ])
     ).toEqual([0, 5, 0, 0, 9]);
   });
