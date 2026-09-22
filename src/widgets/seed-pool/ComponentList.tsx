@@ -1,6 +1,7 @@
 import { Checkbox } from '@/components/Checkbox';
 import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
+import { formatScore } from '@/utils/formatNumber';
 import { SingleBadge } from '@/components/SingleBadge';
 
 type ComponentListProps = {
@@ -55,7 +56,7 @@ export function ComponentList({
               {title}
             </p>
             <span className="text-title-5 text-foreground-primary shrink-0">
-              {score != null ? `${score}점` : '미산출'}
+              {score != null ? formatScore(score, 0) : '미산출'}
             </span>
           </div>
           <div className="text-body-5 flex min-w-0 items-center gap-2 truncate">

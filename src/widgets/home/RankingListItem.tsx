@@ -3,6 +3,7 @@ import { RankChange } from '@/components/RankChange';
 import { SingleBadge } from '@/components/SingleBadge';
 import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
+import { formatScore } from '@/utils/formatNumber';
 
 type RankingListItemProps = {
   rank: number;
@@ -53,7 +54,7 @@ export function RankingListItem({
               size="S"
             />
             <Badge tone="Light" color="Dark" size="S">
-              {score}점
+              {formatScore(score, 0)}
             </Badge>
           </div>
         </div>
