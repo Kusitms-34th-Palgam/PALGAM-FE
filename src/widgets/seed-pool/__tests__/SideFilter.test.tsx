@@ -1,6 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import type { Megatrend } from '@/types/megatrend/megatrend';
 import { SideFilter } from '@/widgets/seed-pool/SideFilter';
+
+const MEGATRENDS: Megatrend[] = [
+  { id: 1, name: '메가트렌드1' },
+  { id: 2, name: '메가트렌드2' },
+  { id: 3, name: '메가트렌드3' },
+];
 
 function getCheckboxByLabel(label: string) {
   return screen.getByRole('checkbox', { name: label });
@@ -8,7 +15,7 @@ function getCheckboxByLabel(label: string) {
 
 describe('SideFilter', () => {
   it('초기 렌더 시 사업부 탭이 열려 있고 아무것도 체크되지 않아 사업부 목록만 보인다', () => {
-    render(<SideFilter />);
+    render(<SideFilter megatrends={MEGATRENDS} />);
 
     expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(
       0
@@ -22,17 +29,22 @@ describe('SideFilter', () => {
 
   it('메가트렌드 탭을 클릭하면 사업부 목록은 사라지고 메가트렌드 목록이 보인다', async () => {
     const user = userEvent.setup();
-    render(<SideFilter />);
+    render(<SideFilter megatrends={MEGATRENDS} />);
 
     await user.click(screen.getByRole('button', { name: '메가트렌드' }));
 
     expect(screen.getByText('메가트렌드1')).toBeInTheDocument();
-    expect(screen.getByText('메가트렌드9')).toBeInTheDocument();
+    expect(screen.getByText('메가트렌드3')).toBeInTheDocument();
     expect(screen.queryByText('키친솔루션사업부')).not.toBeInTheDocument();
   });
 
   it('selectedCategoryId에 해당하는 사업부만 체크되어 보인다', () => {
-    render(<SideFilter selectedCategoryId="LIVING_SOLUTION" />);
+    render(
+      <SideFilter
+        megatrends={MEGATRENDS}
+        selectedCategoryId="LIVING_SOLUTION"
+      />
+    );
 
     expect(getCheckboxByLabel('리빙솔루션사업부')).toBeChecked();
     expect(getCheckboxByLabel('키친솔루션사업부')).not.toBeChecked();
@@ -42,7 +54,10 @@ describe('SideFilter', () => {
     const user = userEvent.setup();
     const handleCategoryChange = vi.fn();
     const { rerender } = render(
-      <SideFilter onCategoryChange={handleCategoryChange} />
+      <SideFilter
+        megatrends={MEGATRENDS}
+        onCategoryChange={handleCategoryChange}
+      />
     );
 
     await user.click(getCheckboxByLabel('키친솔루션사업부'));
@@ -50,6 +65,7 @@ describe('SideFilter', () => {
 
     rerender(
       <SideFilter
+        megatrends={MEGATRENDS}
         selectedCategoryId="KITCHEN_SOLUTION"
         onCategoryChange={handleCategoryChange}
       />
@@ -60,7 +76,7 @@ describe('SideFilter', () => {
 
   it('selectedMegatrendId에 해당하는 메가트렌드만 체크되어 보인다', async () => {
     const user = userEvent.setup();
-    render(<SideFilter selectedMegatrendId="megatrend-2" />);
+    render(<SideFilter megatrends={MEGATRENDS} selectedMegatrendId="2" />);
     await user.click(screen.getByRole('button', { name: '메가트렌드' }));
 
     expect(getCheckboxByLabel('메가트렌드2')).toBeChecked();
@@ -71,16 +87,20 @@ describe('SideFilter', () => {
     const user = userEvent.setup();
     const handleMegatrendChange = vi.fn();
     const { rerender } = render(
-      <SideFilter onMegatrendChange={handleMegatrendChange} />
+      <SideFilter
+        megatrends={MEGATRENDS}
+        onMegatrendChange={handleMegatrendChange}
+      />
     );
     await user.click(screen.getByRole('button', { name: '메가트렌드' }));
 
     await user.click(getCheckboxByLabel('메가트렌드1'));
-    expect(handleMegatrendChange).toHaveBeenLastCalledWith('megatrend-1');
+    expect(handleMegatrendChange).toHaveBeenLastCalledWith('1');
 
     rerender(
       <SideFilter
-        selectedMegatrendId="megatrend-1"
+        megatrends={MEGATRENDS}
+        selectedMegatrendId="1"
         onMegatrendChange={handleMegatrendChange}
       />
     );
@@ -94,6 +114,7 @@ describe('SideFilter', () => {
     const handleMegatrendChange = vi.fn();
     const { rerender } = render(
       <SideFilter
+        megatrends={MEGATRENDS}
         selectedCategoryId="KITCHEN_SOLUTION"
         onCategoryChange={handleCategoryChange}
         onMegatrendChange={handleMegatrendChange}
@@ -106,7 +127,8 @@ describe('SideFilter', () => {
 
     rerender(
       <SideFilter
-        selectedMegatrendId="megatrend-1"
+        megatrends={MEGATRENDS}
+        selectedMegatrendId="1"
         onCategoryChange={handleCategoryChange}
         onMegatrendChange={handleMegatrendChange}
       />
@@ -121,6 +143,7 @@ describe('SideFilter', () => {
     const handleMegatrendChange = vi.fn();
     render(
       <SideFilter
+        megatrends={MEGATRENDS}
         onCategoryChange={handleCategoryChange}
         onMegatrendChange={handleMegatrendChange}
       />
@@ -135,7 +158,7 @@ describe('SideFilter', () => {
 
   it('counts로 메가트렌드 id에 값을 주면 해당 항목에만 뱃지가 표시된다', async () => {
     const user = userEvent.setup();
-    render(<SideFilter counts={{ 'megatrend-2': 3 }} />);
+    render(<SideFilter megatrends={MEGATRENDS} counts={{ '2': 3 }} />);
 
     await user.click(screen.getByRole('button', { name: '메가트렌드' }));
 
@@ -145,7 +168,7 @@ describe('SideFilter', () => {
 
   it('사이드바 토글 버튼은 렌더되고 클릭해도 탭·체크 상태에 변화가 없다', async () => {
     const user = userEvent.setup();
-    render(<SideFilter />);
+    render(<SideFilter megatrends={MEGATRENDS} />);
 
     const toggleButton = screen.getByRole('button', {
       name: '사이드바 토글',
@@ -160,25 +183,58 @@ describe('SideFilter', () => {
 
   it('선택된 사업부·메가트렌드가 있으면 탭을 누르지 않아도 그 탭의 목록이 열려 있다', () => {
     const { unmount } = render(
-      <SideFilter selectedCategoryId="KITCHEN_SOLUTION" />
+      <SideFilter
+        megatrends={MEGATRENDS}
+        selectedCategoryId="KITCHEN_SOLUTION"
+      />
     );
     expect(getCheckboxByLabel('키친솔루션사업부')).toBeChecked();
     unmount();
 
-    render(<SideFilter selectedMegatrendId="megatrend-3" />);
+    render(<SideFilter megatrends={MEGATRENDS} selectedMegatrendId="3" />);
     expect(getCheckboxByLabel('메가트렌드3')).toBeChecked();
   });
 
   it('선택이 다른 탭의 항목으로 바뀌면(뒤로가기 등) 그 탭으로 따라가고, 선택이 해제되면 보던 탭을 유지한다', () => {
     const { rerender } = render(
-      <SideFilter selectedCategoryId="KITCHEN_SOLUTION" />
+      <SideFilter
+        megatrends={MEGATRENDS}
+        selectedCategoryId="KITCHEN_SOLUTION"
+      />
     );
 
-    rerender(<SideFilter selectedMegatrendId="megatrend-1" />);
+    rerender(<SideFilter megatrends={MEGATRENDS} selectedMegatrendId="1" />);
     expect(getCheckboxByLabel('메가트렌드1')).toBeChecked();
 
-    rerender(<SideFilter />);
+    rerender(<SideFilter megatrends={MEGATRENDS} />);
     expect(getCheckboxByLabel('메가트렌드1')).not.toBeChecked();
     expect(screen.queryByText('키친솔루션사업부')).not.toBeInTheDocument();
+  });
+
+  it('isLoading이면 메가트렌드 항목 대신 스켈레톤이 보이고 실패 문구는 보이지 않는다', async () => {
+    const user = userEvent.setup();
+    render(<SideFilter megatrends={MEGATRENDS} isLoading />);
+
+    await user.click(screen.getByRole('button', { name: '메가트렌드' }));
+
+    expect(screen.queryByText('메가트렌드1')).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByText('불러오지 못했습니다')).not.toBeInTheDocument();
+  });
+
+  it('isError이면 메가트렌드 탭에 불러오지 못했다는 문구만 보인다', async () => {
+    const user = userEvent.setup();
+    render(<SideFilter isError />);
+
+    await user.click(screen.getByRole('button', { name: '메가트렌드' }));
+
+    expect(screen.getByText('불러오지 못했습니다')).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('isError여도 사업부 탭에는 실패 문구가 보이지 않는다', () => {
+    render(<SideFilter isError />);
+
+    expect(screen.queryByText('불러오지 못했습니다')).not.toBeInTheDocument();
   });
 });

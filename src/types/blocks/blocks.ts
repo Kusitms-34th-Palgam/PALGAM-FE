@@ -7,6 +7,12 @@ export type BlockListResponse = {
   data: BlockList;
 };
 
+export type BlockListParams = {
+  page?: number;
+  size?: number;
+  keyword?: string;
+};
+
 export type BlockList = {
   items: BlockListItem[];
   totalCount: number;
@@ -19,12 +25,15 @@ export type BlockListItem = {
   id: number;
   title: string;
   summary: string;
-  // ponytail: 백엔드 확인값은 'LIVING'뿐 — 나머지 코드는 BusinessDivision enum 값으로 가정. 협의 후 어긋나면 매핑 추가
   businessDivision: BusinessDivision;
   megaTrends: MegaTrend[];
+  relationType: string | null;
   keywords: string[];
-  overallScore: number;
-  scoreStatus: string;
+  // null이면 미산출, 0은 측정된 값
+  overallScore: number | null;
+  // 1.00 미만이면 일부 축만 반영된 부분 점수
+  coverage: number | null;
+  scoreStatus: 'PENDING' | 'PARTIAL' | 'READY' | 'NOT_COMPARABLE';
   bookmarked: boolean;
   commentCount: number;
   analyzedAt: string;

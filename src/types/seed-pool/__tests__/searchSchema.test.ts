@@ -16,17 +16,22 @@ describe('seedPoolSearchSchema', () => {
     expect(seedPoolSearchSchema.parse({ cat: 123 }).cat).toBeUndefined();
   });
 
-  it('mt는 문자열이면 그대로 파싱되고, 숫자(BIGINT id)는 문자열로 변환되며, 없으면 undefined다', () => {
-    expect(seedPoolSearchSchema.parse({ mt: 'megatrend-1' }).mt).toBe(
-      'megatrend-1'
-    );
+  it('mt는 숫자 문자열이면 그대로 파싱되고, 숫자(BIGINT id)는 문자열로 변환되며, 없으면 undefined다', () => {
+    expect(seedPoolSearchSchema.parse({ mt: '1' }).mt).toBe('1');
     expect(seedPoolSearchSchema.parse({ mt: 1 }).mt).toBe('1');
     expect(seedPoolSearchSchema.parse({}).mt).toBeUndefined();
   });
 
+  it('숫자 id 형식이 아닌 mt(옛 링크 포함)는 throw 없이 undefined로 fallback된다', () => {
+    expect(seedPoolSearchSchema.parse({ mt: 'abc' }).mt).toBeUndefined();
+    expect(
+      seedPoolSearchSchema.parse({ mt: 'megatrend-1' }).mt
+    ).toBeUndefined();
+  });
+
   it('cat과 mt가 함께 오면 cat만 남기고 mt는 버린다', () => {
     expect(
-      seedPoolSearchSchema.parse({ cat: 'LIVING_SOLUTION', mt: 'megatrend-1' })
+      seedPoolSearchSchema.parse({ cat: 'LIVING_SOLUTION', mt: '1' })
     ).toEqual({ cat: 'LIVING_SOLUTION' });
   });
 
@@ -44,7 +49,7 @@ describe('seedPoolSearchSchema', () => {
     expect(
       seedPoolSearchSchema.parse({
         cat: 'LIVING_SOLUTION',
-        mt: 'megatrend-1',
+        mt: '1',
         view: 'list',
       })
     ).toEqual({ cat: 'LIVING_SOLUTION', view: 'list' });

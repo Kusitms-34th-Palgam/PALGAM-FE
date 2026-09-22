@@ -6,7 +6,7 @@ import { SingleBadge } from '@/components/SingleBadge';
 type ComponentListProps = {
   businessDivision: BusinessDivision;
   title: string;
-  score: number;
+  score: number | null;
   hashtags: string[];
   date: string;
   select?: boolean;
@@ -47,7 +47,7 @@ export function ComponentList({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex w-full items-center justify-between">
           <SingleBadge businessDivision={businessDivision} size="S" />
-          <span className="text-body-6 text-foreground-tetiary">{date}</span>
+          <span className="text-body-5 text-foreground-tetiary">{date}</span>
         </div>
         <div className="flex w-full flex-col gap-1">
           <div className="flex items-center gap-2">
@@ -55,7 +55,7 @@ export function ComponentList({
               {title}
             </p>
             <span className="text-title-5 text-foreground-primary shrink-0">
-              {score}점
+              {score != null ? `${score}점` : '미산출'}
             </span>
           </div>
           <div className="text-body-5 flex min-w-0 items-center gap-2 truncate">

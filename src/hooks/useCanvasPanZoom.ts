@@ -7,6 +7,8 @@ type Transform = { x: number; y: number; scale: number; animated: boolean };
 const IDENTITY: Transform = { x: 0, y: 0, scale: 1, animated: false };
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 2;
+// 바텀바 돋보기 버튼 1회 클릭당 배율 변화폭 — 휠 줌(연속 스텝)과 별개의 고정 스텝
+const ZOOM_STEP_FACTOR = 1.2;
 // 이 거리를 넘겨야 팬으로 인정 — 블록 클릭(§7.5)이 미세한 흔들림에 팬으로 삼켜지는 것을 막는다
 const DRAG_THRESHOLD_PX = 4;
 
@@ -116,6 +118,24 @@ export function useCanvasPanZoom(
     [panBy]
   );
 
+  // 버튼 클릭 줌 — x/y(팬 오프셋)는 그대로 두고 scale만 바꾼다. transform-origin(위 panBy
+  // 주석의 앵커 지점)이 콘텐츠 정중앙에 고정돼 있어, 커서 위치를 반영하는 휠 줌과 달리 팬
+  // 여부와 무관하게 항상 콘텐츠 중앙 기준으로 확대/축소된다 — 의도한 동작.
+  const zoomBy = useCallback(
+    (factor: number) => {
+      setTransform((t) =>
+        clampToAxis({
+          ...t,
+          scale: clamp(t.scale * factor, MIN_SCALE, MAX_SCALE),
+          animated: true,
+        })
+      );
+    },
+    [clampToAxis]
+  );
+  const zoomIn = useCallback(() => zoomBy(ZOOM_STEP_FACTOR), [zoomBy]);
+  const zoomOut = useCallback(() => zoomBy(1 / ZOOM_STEP_FACTOR), [zoomBy]);
+
   // 직전 포인터 상호작용이 드래그(임계값 초과)였는지 — 빈 영역 click 핸들러가 드래그 후
   // 발생하는 click까지 "빈 화면 클릭"으로 오인해 상세 패널을 닫아버리는 것을 막는 데 쓴다
   const wasDragging = useRef(false);
@@ -196,5 +216,14 @@ export function useCanvasPanZoom(
     };
   }, [clampToAxis]);
 
-  return { ref, transform, reset: fit, panBy, centerOn, wasDragging };
+  return {
+    ref,
+    transform,
+    reset: fit,
+    panBy,
+    centerOn,
+    wasDragging,
+    zoomIn,
+    zoomOut,
+  };
 }

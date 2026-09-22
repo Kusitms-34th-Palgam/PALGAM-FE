@@ -39,7 +39,17 @@ export function CommentField({
         className
       )}
     >
-      <div ref={fieldWrapperRef} className="min-w-0 flex-1">
+      <div
+        ref={fieldWrapperRef}
+        className="min-w-0 flex-1"
+        onKeyDown={(event) => {
+          // 한글 등 조합 중의 Enter는 글자 확정용이라 전송으로 처리하지 않는다
+          if (event.key !== 'Enter' || event.shiftKey) return;
+          if (event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          onClick?.();
+        }}
+      >
         <TextField
           multiline
           icon={false}

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { CommentField } from '@/widgets/seed-pool/CommentField';
 
@@ -35,6 +35,40 @@ describe('CommentField', () => {
     await user.click(screen.getByRole('button', { name: '댓글 전송' }));
 
     expect(handleClick).toHaveBeenCalled();
+  });
+
+  it('입력창에서 Enter를 누르면 줄바꿈 없이 onClick이 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+    render(<CommentField value="" onChange={() => {}} onClick={handleClick} />);
+
+    await user.type(screen.getByRole('textbox'), '{Enter}');
+
+    expect(handleClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('textbox')).toHaveValue('');
+  });
+
+  it('Shift+Enter는 전송하지 않고 줄바꿈으로 남긴다', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+    render(<CommentField onClick={handleClick} />);
+
+    await user.type(screen.getByRole('textbox'), '{Shift>}{Enter}{/Shift}');
+
+    expect(handleClick).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox')).toHaveValue('\n');
+  });
+
+  it('글자 조합 중(isComposing)의 Enter는 전송하지 않는다', () => {
+    const handleClick = vi.fn();
+    render(<CommentField onClick={handleClick} />);
+
+    fireEvent.keyDown(screen.getByRole('textbox'), {
+      key: 'Enter',
+      isComposing: true,
+    });
+
+    expect(handleClick).not.toHaveBeenCalled();
   });
 
   it('className을 전달하면 최상위 컨테이너에 반영된다', () => {

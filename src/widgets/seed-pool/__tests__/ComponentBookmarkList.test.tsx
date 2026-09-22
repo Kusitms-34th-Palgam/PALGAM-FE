@@ -9,19 +9,18 @@ const defaultProps = {
   businessDivision: defaultProperty,
   title: '스마트 냉장고 트렌드',
   hashtags: ['가전', 'AI'],
-  badgeText: '연결 가능',
-  technology: 'AI 비전 센서',
-  product: '냉장고',
+  overallScore: 48.29,
+  assessmentNotice:
+    '기존 스티머의 불편과 흡착 기능의 효용은 확인됐지만 구매 행동은 추가 검증이 필요합니다.',
 };
 
 describe('ComponentBookmarkList', () => {
-  it('기본 props로 렌더 시 title, technology, product, badgeText가 화면에 표시된다', () => {
+  it('기본 props로 렌더 시 title, 점수, 잠정평가 안내 문구가 화면에 표시된다', () => {
     render(<ComponentBookmarkList {...defaultProps} />);
 
     expect(screen.getByText(defaultProps.title)).toBeInTheDocument();
-    expect(screen.getByText(defaultProps.technology)).toBeInTheDocument();
-    expect(screen.getByText(defaultProps.product)).toBeInTheDocument();
-    expect(screen.getByText(defaultProps.badgeText)).toBeInTheDocument();
+    expect(screen.getByText('48.29점')).toBeInTheDocument();
+    expect(screen.getByText(defaultProps.assessmentNotice)).toBeInTheDocument();
   });
 
   it('businessDivision 값에 해당하는 텍스트가 SingleBadge 영역에 렌더된다', () => {
@@ -48,12 +47,17 @@ describe('ComponentBookmarkList', () => {
     expect(screen.getByText('트렌드')).toBeInTheDocument();
   });
 
-  it('고정 텍스트(LG Connection, 보유 기술, 보유 제품)가 항상 렌더된다', () => {
-    render(<ComponentBookmarkList {...defaultProps} />);
+  it('overallScore가 null이면 미산출이 표시된다', () => {
+    render(<ComponentBookmarkList {...defaultProps} overallScore={null} />);
 
-    expect(screen.getByText('LG Connection')).toBeInTheDocument();
-    expect(screen.getByText('보유 기술')).toBeInTheDocument();
-    expect(screen.getByText('보유 제품')).toBeInTheDocument();
+    expect(screen.getByText('미산출')).toBeInTheDocument();
+    expect(screen.queryByText('48.29점')).not.toBeInTheDocument();
+  });
+
+  it('assessmentNotice가 null이면 잠정평가 박스가 렌더되지 않는다', () => {
+    render(<ComponentBookmarkList {...defaultProps} assessmentNotice={null} />);
+
+    expect(screen.queryByText('잠정평가')).not.toBeInTheDocument();
   });
 
   it('북마크 아이콘 버튼 클릭 시 onBookmarkClick 콜백이 1회 호출된다', async () => {
@@ -104,18 +108,10 @@ describe('ComponentBookmarkList', () => {
     expect(screen.getByRole('button')).not.toBeDisabled();
   });
 
-  it('title / technology / product가 빈 문자열이어도 에러 없이 렌더된다', () => {
-    render(
-      <ComponentBookmarkList
-        {...defaultProps}
-        title=""
-        technology=""
-        product=""
-      />
-    );
+  it('title이 빈 문자열이어도 에러 없이 렌더된다', () => {
+    render(<ComponentBookmarkList {...defaultProps} title="" />);
 
-    expect(screen.getByText('보유 기술')).toBeInTheDocument();
-    expect(screen.getByText('보유 제품')).toBeInTheDocument();
+    expect(screen.getByText('48.29점')).toBeInTheDocument();
   });
 
   it('className prop 전달 시 커스텀 클래스가 기본 클래스와 함께 병합된다', () => {

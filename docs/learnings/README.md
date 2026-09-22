@@ -6,10 +6,11 @@
 
 ## 증상 — 다시 마주칠 수 있는 문제
 
-| 증상                                                              | 기록                                                                                                  |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 폴더 하나를 지우려다 그 안의 형제 파일까지 전부 사라짐            | [github_folder_recursive_delete.md](github_folder_recursive_delete.md)                                |
-| 파일을 되돌렸는데 HEAD가 아니라 예전에 스테이징한 내용으로 복원됨 | [powershell_utf8_file_edit.md](powershell_utf8_file_edit.md) — 「git checkout 복원 범위」 항목만 해당 |
+| 증상                                                                               | 기록                                                                                                  |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 폴더 하나를 지우려다 그 안의 형제 파일까지 전부 사라짐                             | [github_folder_recursive_delete.md](github_folder_recursive_delete.md)                                |
+| 파일을 되돌렸는데 HEAD가 아니라 예전에 스테이징한 내용으로 복원됨                  | [powershell_utf8_file_edit.md](powershell_utf8_file_edit.md) — 「git checkout 복원 범위」 항목만 해당 |
+| `tsc --noEmit -p .`가 항상 exit 0로 통과처럼 보이지만 실제로는 검사가 하나도 안 됨 | [tsc_root_tsconfig_solution_file_noop.md](tsc_root_tsconfig_solution_file_noop.md)                    |
 
 ## 패턴 — 구현·설계 시 참고
 

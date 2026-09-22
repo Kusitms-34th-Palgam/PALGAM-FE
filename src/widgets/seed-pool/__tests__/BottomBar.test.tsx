@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState, type ComponentProps } from 'react';
 import type { ViewType } from '@/types/seed-pool/viewType';
@@ -239,6 +239,49 @@ describe('BottomBar', () => {
 
       expect(handleRecentViewClick).toHaveBeenCalledTimes(1);
     });
+
+    it('확대 버튼을 Alt 없이 클릭하면 onZoomIn이 호출되고 onZoomOut은 호출되지 않는다', async () => {
+      const user = userEvent.setup();
+      const handleZoomIn = vi.fn();
+      const handleZoomOut = vi.fn();
+      render(
+        <BottomBarHarness
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onZoomIn={handleZoomIn}
+          onZoomOut={handleZoomOut}
+        />
+      );
+
+      await user.click(getBarButtonByLabel('확대'));
+
+      expect(handleZoomIn).toHaveBeenCalledTimes(1);
+      expect(handleZoomOut).not.toHaveBeenCalled();
+    });
+
+    it('확대 버튼을 Alt+클릭하면 onZoomOut이 호출되고 onZoomIn은 호출되지 않는다', () => {
+      const handleZoomIn = vi.fn();
+      const handleZoomOut = vi.fn();
+      render(
+        <BottomBarHarness
+          selectedCount={0}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onZoomIn={handleZoomIn}
+          onZoomOut={handleZoomOut}
+        />
+      );
+
+      fireEvent.click(getBarButtonByLabel('확대'), { altKey: true });
+
+      expect(handleZoomOut).toHaveBeenCalledTimes(1);
+      expect(handleZoomIn).not.toHaveBeenCalled();
+    });
   });
 
   describe('ListView', () => {
@@ -461,6 +504,46 @@ describe('BottomBar', () => {
       expect(
         screen.getByPlaceholderText('내용을 입력하세요')
       ).toBeInTheDocument();
+    });
+
+    it('확대 버튼을 Alt 없이 클릭하면 onZoomIn이 호출된다', async () => {
+      const user = userEvent.setup();
+      const handleZoomIn = vi.fn();
+      render(
+        <BottomBarHarness
+          selectedCount={3}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onZoomIn={handleZoomIn}
+        />
+      );
+      await user.click(getBarButtonByLabel('포지셔닝 맵'));
+
+      await user.click(getBarButtonByLabel('확대'));
+
+      expect(handleZoomIn).toHaveBeenCalledTimes(1);
+    });
+
+    it('확대 버튼을 Alt+클릭하면 onZoomOut이 호출된다', async () => {
+      const user = userEvent.setup();
+      const handleZoomOut = vi.fn();
+      render(
+        <BottomBarHarness
+          selectedCount={3}
+          onClearSelection={() => {}}
+          currentPage={1}
+          totalPages={10}
+          onPageChange={() => {}}
+          onZoomOut={handleZoomOut}
+        />
+      );
+      await user.click(getBarButtonByLabel('포지셔닝 맵'));
+
+      fireEvent.click(getBarButtonByLabel('확대'), { altKey: true });
+
+      expect(handleZoomOut).toHaveBeenCalledTimes(1);
     });
   });
 

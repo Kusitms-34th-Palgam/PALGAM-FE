@@ -2,27 +2,39 @@ import {
   SEED_POOL_CATEGORIES,
   type SeedPoolCategory,
 } from '@/constants/seedPoolCategories';
-import { LG_CONNECTION_TYPE_TO_LABEL } from '@/constants/seedLgConnectionType';
-import type { BusinessDivision } from '@/types/businessDivision';
-import type { Seed } from '@/types/seed-pool/seed';
-import type { BlockDetail } from '@/types/blocks/blockDetail';
-import type { BlockListItem } from '@/types/blocks/blockList';
-import type { Bookmark } from '@/types/bookmarks/bookmarks';
+import type { EvidenceSourceType } from '@/constants/evidenceSourceType';
+import type { BlockListItem } from '@/types/blocks/blocks';
+import type {
+  BlockDetail,
+  CustomerEvidence,
+  CustomerEvidenceAxis,
+  CustomerEvidenceDisplayGroup,
+  MarketSize,
+} from '@/types/blocks/blockDetail';
+import type { Megatrend } from '@/types/megatrend/megatrend';
 import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
+import type { CustomerOpportunityDetail } from './CustomerOpportunityDetailPanel';
 import type { CommentItem } from './ModalComment';
+import type { PositioningMapSeed } from './positioning/PositioningMapCanvas';
 import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
+
+// 응답에 제품명 필드가 없어 keywords[1]을 제품명 라벨로 쓴다 (keywords[0]은 카테고리 코드).
+// 백엔드가 keywords 순서·구성을 바꾸면 라벨이 어긋나므로 제품명 필드가 생기면 여기서만 교체한다.
+export function getBlockProductLabel(block: Pick<BlockListItem, 'keywords'>) {
+  return block.keywords[1];
+}
 
 export type BusinessView = {
   unit: SeedPoolCategory;
-  seeds: Seed[];
+  seeds: BlockListItem[];
 };
 
 // 사이드바 선택 → 사업부 뷰. 선택이 없으면 null(전체 트렌드). 사업부는 단일 선택이 보장된다.
 export function resolveBusinessView(
   selectedIds: string[],
-  seeds: Seed[]
+  seeds: BlockListItem[]
 ): BusinessView | null {
   if (selectedIds.length === 0) return null;
   const selected = new Set(selectedIds);
@@ -38,28 +50,155 @@ export function resolveBusinessView(
   };
 }
 
+// 시장 규모를 화면 표기 조각으로 나눈다. 억원 → 1500 + 억원, USD_MILLION → $ + 2.4B(1000 미만은 850M)
+// ponytail: USD_MILLION 값이 1,000,000(=1T) 이상이어도 B로 표기한다 — 그 규모가 나오면 T 단위를 추가
+export function formatMarketSize({
+  value,
+  unit,
+}: Pick<MarketSize, 'value' | 'unit'>): {
+  prefix?: string;
+  amount: string;
+  suffix?: string;
+} {
+  if (unit === '억원') return { amount: String(value), suffix: unit };
+  return {
+    prefix: '$',
+    amount:
+      value >= 1000 ? `${Number((value / 1000).toFixed(1))}B` : `${value}M`,
+  };
+}
+
+// 고객 근거 축 점수(1.0~5.0)를 화면 척도(0~100)로 환산한다
+function toPercentScale(score: number | null | undefined): number | null {
+  return score == null ? null : ((score - 1) / 4) * 100;
+}
+
+// 고객 기회 상세의 "항목별 평가 근거" 표시 순서와 이름 — 응답 축 순서에 기대지 않는다
+const CUSTOMER_EVIDENCE_AXIS_LABELS: [CustomerEvidenceAxis['name'], string][] =
+  [
+    ['PAIN', '문제 경험'],
+    ['ATTENTION', '관심 신호'],
+    ['PRODUCT', '제품 등장'],
+    ['TECHNOLOGY', '해결 가능성'],
+    ['COMMITMENT', '구매 · 사용 행동'],
+  ];
+
+const DISPLAY_GROUP_TO_SOURCE_TYPE: Record<
+  CustomerEvidenceDisplayGroup,
+  EvidenceSourceType
+> = {
+  COMMUNITY: 'community',
+  USER_REVIEW: 'review',
+  PRODUCT_ARTICLE: 'article',
+  TECHNICAL: 'technical',
+  MARKET: 'market',
+};
+
+// 고객 기회 상세 화면 props
+function toCustomerOpportunityDetail(
+  customerEvidence: CustomerEvidence
+): CustomerOpportunityDetail {
+  const countOf = (group: CustomerEvidenceDisplayGroup) =>
+    customerEvidence.sourceCounts.find((item) => item.displayGroup === group)
+      ?.count ?? 0;
+
+  return {
+    axes: CUSTOMER_EVIDENCE_AXIS_LABELS.flatMap(([name, label]) => {
+      const axis = customerEvidence.axes.find((item) => item.name === name);
+      return axis
+        ? [{ label, score: toPercentScale(axis.score), reason: axis.reason }]
+        : [];
+    }),
+    evidence: customerEvidence.evidence.map(
+      ({ title, summary, date, url, displayGroup }) => ({
+        text: summary ?? title,
+        date: date?.replaceAll('-', '.') ?? null,
+        url,
+        sourceType: displayGroup
+          ? DISPLAY_GROUP_TO_SOURCE_TYPE[displayGroup]
+          : undefined,
+      })
+    ),
+    sourceCounts: {
+      community: countOf('COMMUNITY'),
+      review: countOf('USER_REVIEW'),
+      article: countOf('PRODUCT_ARTICLE'),
+      technical: countOf('TECHNICAL'),
+      market: countOf('MARKET'),
+    },
+  };
+}
+
 // 상세 응답(§3) → InformationRightSidebar가 요구하는 props로 변환. 필요한 필드만 골라 쓴다.
 // TODO: 실제 상세 조회 훅(hooks/queries/seed-pool)을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
 export function toInformationRightSidebarProps(
   detail: BlockDetail,
-  bookmarked: boolean
+  bookmarked: boolean,
+  comments: BlockComment[],
+  onCommentDelete?: (commentId: number) => void
 ) {
-  const latestComment = detail.comments.items[0];
+  const latestComment = comments[0];
+  const { overall, customerEvidence, market, lgOpportunity } = detail;
+  const axisScore = (name: string) =>
+    toPercentScale(
+      customerEvidence?.axes.find((axis) => axis.name === name)?.score
+    );
 
   return {
-    businessDivision: detail.businessDivision,
-    title: detail.title,
-    score: detail.overallScore,
-    // ponytail: 반복성·증가성·출처 다양성 점수는 아직 API 계약에 없음 — 임시 고정값.
-    // 백엔드 필드가 정해지면 detail.analysis에서 매핑하도록 교체한다.
-    repeatabilityScore: 90,
-    growthScore: 85,
-    sourceDiversityScore: 70,
+    businessDivision: detail.businessType,
+    title: detail.name,
+    priorityScore: overall.score,
+    provisionalSummary: overall.summary,
     hashtags: detail.keywords,
-    commentCount: detail.commentCount,
+    market: {
+      currentSize: market?.currentSize ?? null,
+      recentGrowth: market?.recentGrowth ?? null,
+      forecastCagr: market?.forecastCagr ?? null,
+      historicalCagr: market?.historicalCagr ?? null,
+    },
+    marketDetail: market
+      ? {
+          score: market.score,
+          growthTrendLabel: market.growthTrendLabel,
+          growthRateChangePp: market.growthRateChangePp,
+          series: market.series,
+          scopeType: market.scopeType,
+          scopeLabel: market.scopeLabel,
+          geography: market.geography,
+          currency: market.currency,
+          baseYear: market.baseYear,
+        }
+      : undefined,
+    // 4칸 중 PRODUCT("제품 등장")는 카드에 없고 상세 화면에서만 보여준다
+    customerOpportunity: {
+      score: customerEvidence?.score ?? null,
+      problemExperience: axisScore('PAIN'),
+      solvability: axisScore('TECHNOLOGY'),
+      purchaseBehavior: axisScore('COMMITMENT'),
+      interestSignal: axisScore('ATTENTION'),
+    },
+    customerOpportunityDetail: customerEvidence
+      ? toCustomerOpportunityDetail(customerEvidence)
+      : undefined,
+    lgOpportunity: {
+      score: lgOpportunity?.score ?? null,
+      technologyFit: lgOpportunity?.technologyFit ?? null,
+      customerChannelFit: lgOpportunity?.customerChannelFit ?? null,
+      portfolioFit: lgOpportunity?.portfolioFit ?? null,
+    },
+    lgOpportunityDetail: lgOpportunity
+      ? {
+          customerTask: lgOpportunity.customerTask,
+          business: lgOpportunity.business,
+          relatedProducts: lgOpportunity.relatedProducts,
+          relatedTechnologies: lgOpportunity.relatedTechnologies,
+          internalChecks: lgOpportunity.internalChecks,
+        }
+      : undefined,
+    commentCount: comments.length,
     // "전체보기"로 여는 ModalComment는 이 블록 자신의 코멘트만 보여줘야 한다 — 바텀바 코멘트
-    // 패널(전체 트렌드맵 코멘트함)과는 다른 데이터 소스다.
-    comments: toCommentItems(detail.comments.items),
+    // 패널(전체 트렌드맵 코멘트함)과는 blockId 쿼리 유무만 다른 같은 API(GET /comments)다.
+    comments: toCommentItems(comments, false, onCommentDelete),
     latestComment: latestComment
       ? {
           id: String(latestComment.id),
@@ -68,40 +207,14 @@ export function toInformationRightSidebarProps(
           content: latestComment.content,
         }
       : undefined,
-    connectionBadgeText:
-      LG_CONNECTION_TYPE_TO_LABEL[detail.analysis.lgConnection.type],
-    // 보유 기술·제품이 여러 건일 수 있어 하나의 줄로 합친다 (Figma는 한 줄 표기)
-    technology: detail.analysis.lgConnection.ownedTechnologies.join(', '),
-    product: detail.analysis.lgConnection.ownedProducts.join(', '),
-    whyTrending: detail.analysis.whyTrending.map((item) => ({
-      text: item.text,
-      href: item.sourceUrl,
-    })),
-    competitorStartup: detail.analysis.competitorStartup.map((item) => ({
-      text: item.text,
-      href: item.sourceUrl,
-    })),
     bookmarked,
   };
 }
 
-// 북마크 목록 응답(§3) 아이템 → ComponentBookmarkList가 요구하는 props로 변환.
-// bookmarked·onBookmarkClick은 호출부(SeedPoolPage)가 로컬 상태로 채운다.
-// TODO: 실제 북마크 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
-export function toBookmarkListProps(bookmark: Bookmark) {
-  return {
-    businessDivision: bookmark.businessDivision,
-    title: bookmark.title,
-    hashtags: bookmark.keywords,
-    badgeText: LG_CONNECTION_TYPE_TO_LABEL[bookmark.lgConnection.type],
-    technology: bookmark.lgConnection.ownedTechnologies.join(', '),
-    product: bookmark.lgConnection.ownedProducts.join(', '),
-  };
-}
-
-// 최근 본 목록 응답(user 도메인) 아이템 → ViewCard가 요구하는 props로 변환.
-// TODO: 실제 최근 본 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
-export function toRecentViewListProps(recentView: RecentView) {
+// 최근 본 목록 응답(user 도메인) 아이템의 공통 매핑 — ViewCard(바텀바 패널)와
+// PositioningMapLeftSidebar의 "최근 본" 칩(SelectedBlockItem)이 이 중 필요한 필드만 골라 쓴다.
+// id는 호출부마다 요구 타입이 달라(number vs string) 여기 포함하지 않고 호출부가 직접 붙인다.
+export function toRecentViewCardProps(recentView: RecentView) {
   return {
     businessDivision: recentView.businessDivision,
     title: recentView.title,
@@ -112,64 +225,117 @@ export function toRecentViewListProps(recentView: RecentView) {
   };
 }
 
-// 최근 본 목록 응답(user 도메인) 아이템 → PositioningMapLeftSidebar의 "최근 본" 칩이
-// 요구하는 SelectedBlockItem으로 변환. TODO: 실제 조회 훅을 만들 때 select 매퍼로 옮긴다.
-export function toSelectedBlockItem(recentView: RecentView): SelectedBlockItem {
+// 캔버스에서 선택한 블록 → "선택 블럭" 칩이 요구하는 SelectedBlockItem으로 변환.
+export function toSelectedBlockItemFromBlock(
+  block: BlockListItem
+): SelectedBlockItem {
   return {
-    id: String(recentView.blockId),
-    title: recentView.title,
-    hashtags: recentView.keywords,
-    score: recentView.overallScore,
-    businessDivision: recentView.businessDivision,
+    id: block.id,
+    title: block.title,
+    hashtags: block.keywords,
+    score: block.overallScore,
+    businessDivision: block.businessDivision,
   };
 }
 
-// 캔버스에서 선택한 Seed(§3 목록 응답 최소 필드) → "선택 블럭" 칩이 요구하는
-// SelectedBlockItem으로 변환.
-// ponytail: Seed엔 해시태그가 없다(목록/상세 분리 설계상 상세 응답에만 있음) — 빈 배열로 둔다.
-// 실제 API 연동 시 목록 응답에 해시태그가 필요하면 그때 §3 스펙을 다시 확인한다.
-export function toSelectedBlockItemFromSeed(seed: Seed): SelectedBlockItem {
-  return {
-    id: seed.id,
-    title: seed.name,
-    hashtags: [],
-    score: seed.score,
-    businessDivision: seed.businessDivision,
-  };
+// 선택된 블록 id를 seeds(트렌드맵이 불러온 상위 블록 목록)에서 못 찾으면 recentViews에서 찾는다 —
+// "최근 본"에서 고른 블록은 seeds 밖에 있을 수 있어서, id만으로는 어느 쪽에 있는지 모른다.
+function resolveByBlockId<T>(
+  ids: Iterable<number>,
+  seeds: BlockListItem[],
+  recentViews: RecentView[],
+  fromSeed: (block: BlockListItem) => T,
+  fromRecentView: (recentView: RecentView) => T
+): T[] {
+  const seedById = new Map(seeds.map((seed) => [seed.id, seed]));
+  const recentViewById = new Map(
+    recentViews.map((recentView) => [recentView.blockId, recentView])
+  );
+  return [...ids].flatMap((id) => {
+    const seed = seedById.get(id);
+    if (seed) return [fromSeed(seed)];
+    const recentView = recentViewById.get(id);
+    return recentView ? [fromRecentView(recentView)] : [];
+  });
 }
 
-// 블록 목록 응답(§3) 아이템 → ComponentList가 요구하는 props로 변환.
-// TODO: 실제 블록 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
-export function toComponentListProps(item: BlockListItem) {
-  return {
-    businessDivision: item.businessDivision,
-    title: item.title,
-    score: item.overallScore,
-    hashtags: item.keywords,
-    // analyzedAt은 ISO datetime('2026-09-14T03:30:00Z') — 날짜 부분만 표시
-    date: item.analyzedAt.slice(0, 10),
-  };
-}
+export const resolveSelectedBlockItems = (
+  ids: Iterable<number>,
+  seeds: BlockListItem[],
+  recentViews: RecentView[]
+): SelectedBlockItem[] =>
+  resolveByBlockId(
+    ids,
+    seeds,
+    recentViews,
+    toSelectedBlockItemFromBlock,
+    (recentView) => ({
+      id: recentView.blockId,
+      ...toRecentViewCardProps(recentView),
+    })
+  );
 
-// 사이드바 사업부 선택으로 리스트 뷰 아이템을 걸러낸다.
-// categoryId가 null이면(사이드바 미선택) 필터를 걸지 않는다 — 트렌드맵의 "전체 트렌드"와 동일한 의미.
-export function filterBlockListItems(
+export const resolvePositioningMapSeeds = (
+  ids: Iterable<number>,
+  seeds: BlockListItem[],
+  recentViews: RecentView[]
+): PositioningMapSeed[] =>
+  // fromSeed가 block을 그대로 반환해 T를 BlockListItem으로 추론해버리므로, 타입 인자를 명시한다
+  resolveByBlockId<PositioningMapSeed>(
+    ids,
+    seeds,
+    recentViews,
+    (block) => block,
+    (recentView) => ({
+      id: recentView.blockId,
+      businessDivision: recentView.businessDivision,
+      overallScore: recentView.overallScore,
+      title: recentView.title,
+      keywords: recentView.keywords,
+    })
+  );
+
+// 메가트렌드 뷰용 — 블록의 megaTrends에 선택한 메가트렌드가 들어 있는 것만 남긴다.
+// TODO: 백엔드가 /megatrend 응답에 code를 추가하면 name 대신 code로 매칭한다 (name은 표기가 바뀌면 깨진다)
+export function filterBlocksByMegatrend(
   items: BlockListItem[],
-  categoryId: BusinessDivision | null
+  megatrendName: string
 ): BlockListItem[] {
-  return categoryId == null
-    ? items
-    : items.filter((item) => item.businessDivision === categoryId);
+  return items.filter((item) =>
+    item.megaTrends.some((megaTrend) => megaTrend.name === megatrendName)
+  );
+}
+
+export type MegatrendView = {
+  id: string;
+  label: string;
+  seeds: BlockListItem[];
+};
+
+// 사이드바 메가트렌드 선택(mt) → 메가트렌드 뷰. 선택이 없거나 목록·블록이 아직 없으면 null(전체 트렌드).
+export function resolveMegatrendView(
+  selectedId: string | undefined,
+  megatrends: Megatrend[] | undefined,
+  items: BlockListItem[] | undefined
+): MegatrendView | null {
+  const megatrend = megatrends?.find(({ id }) => String(id) === selectedId);
+  if (!megatrend || !items) return null;
+
+  return {
+    id: `mt-${megatrend.id}`,
+    label: megatrend.name,
+    seeds: filterBlocksByMegatrend(items, megatrend.name),
+  };
 }
 
 // 코멘트 목록 응답(§3) → ModalComment가 요구하는 CommentItem[]로 변환.
-// TODO: 실제 코멘트 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
 // TODO: url은 실제 라우팅 전까지의 placeholder다 — 원본 블록 이동은 외부 링크가 아니라 클릭 시
-// SeedPoolPage의 setSelectedSeedId(String(item.blockId)) 호출로 구현해야 한다. 그때 CommentCard의
+// SeedPoolPage의 setSelectedBlockId(item.blockId) 호출로 구현해야 한다. 그때 CommentCard의
 // TextLink(앵커)도 버튼 onClick 방식으로 바꿔야 한다.
 export function toCommentItems(
   items: BlockComment[],
-  showBlockLink = false
+  showBlockLink = false,
+  onDelete?: (commentId: number) => void
 ): CommentItem[] {
   return items.map((item) => ({
     id: String(item.id),
@@ -177,7 +343,16 @@ export function toCommentItems(
     date: formatDate(item.createdAt),
     content: item.content,
     isMine: item.isDeletable,
+    onDeleteClick: onDelete ? () => onDelete(item.id) : undefined,
     linkText: showBlockLink ? item.blockTitle : undefined,
     url: showBlockLink ? '#' : undefined,
   }));
+}
+
+// 화면에서 먼저 지운(서버 전송 전) 코멘트를 목록에서 뺀다.
+export function excludeDeletedComments(
+  comments: BlockComment[] | undefined,
+  deletedIds: Set<number>
+): BlockComment[] {
+  return (comments ?? []).filter((comment) => !deletedIds.has(comment.id));
 }

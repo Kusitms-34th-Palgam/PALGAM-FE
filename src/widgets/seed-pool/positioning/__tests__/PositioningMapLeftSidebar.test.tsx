@@ -184,7 +184,7 @@ describe('PositioningMapLeftSidebar', () => {
   it('selectedBlocks에 데이터가 있으면 안내 문구 "블록을 선택해 주세요."가 사라진다', async () => {
     const blocks: SelectedBlockItem[] = [
       {
-        id: '1',
+        id: 1,
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
@@ -200,14 +200,14 @@ describe('PositioningMapLeftSidebar', () => {
   it('사업부 그룹은 키친솔루션사업부->리빙솔루션사업부->빌트인/쿠킹사업부->부품솔루션사업부 순서로 렌더된다', async () => {
     const blocks: SelectedBlockItem[] = [
       {
-        id: '1',
+        id: 1,
         title: '혁신아이템',
         hashtags: ['태그1'],
         score: 10,
         businessDivision: 'LIVING_SOLUTION',
       },
       {
-        id: '2',
+        id: 2,
         title: '미래아이템',
         hashtags: ['태그2'],
         score: 20,
@@ -228,7 +228,7 @@ describe('PositioningMapLeftSidebar', () => {
   it('데이터가 없는 카테고리는 그룹 자체가 렌더되지 않는다', async () => {
     const blocks: SelectedBlockItem[] = [
       {
-        id: '1',
+        id: 1,
         title: '미래아이템',
         hashtags: ['태그1'],
         score: 10,
@@ -246,14 +246,14 @@ describe('PositioningMapLeftSidebar', () => {
   it('카테고리 그룹 헤더 옆에 "N개" 형식으로 아이템 개수가 표시된다', async () => {
     const blocks: SelectedBlockItem[] = [
       {
-        id: '1',
+        id: 1,
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
         businessDivision: 'KITCHEN_SOLUTION',
       },
       {
-        id: '2',
+        id: 2,
         title: '아이템2',
         hashtags: ['태그2'],
         score: 20,
@@ -268,7 +268,7 @@ describe('PositioningMapLeftSidebar', () => {
   it('각 아이템은 SelectedItemCard로 렌더되어 title/hashtags/score가 그대로 보인다', async () => {
     const blocks: SelectedBlockItem[] = [
       {
-        id: '1',
+        id: 1,
         title: '냉장고 아이템',
         hashtags: ['가전', '신제품'],
         score: 99,
@@ -287,7 +287,7 @@ describe('PositioningMapLeftSidebar', () => {
     const user = userEvent.setup();
     const blocks: SelectedBlockItem[] = [
       {
-        id: '1',
+        id: 1,
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
@@ -305,14 +305,14 @@ describe('PositioningMapLeftSidebar', () => {
     const user = userEvent.setup();
     const blocks: SelectedBlockItem[] = [
       {
-        id: '1',
+        id: 1,
         title: '안정아이템',
         hashtags: ['태그1'],
         score: 10,
         businessDivision: 'BUILTIN_COOKING',
       },
       {
-        id: '2',
+        id: 2,
         title: '미래아이템',
         hashtags: ['태그2'],
         score: 20,
@@ -335,14 +335,14 @@ describe('PositioningMapLeftSidebar', () => {
     const user = userEvent.setup();
     const blocks: SelectedBlockItem[] = [
       {
-        id: '1',
+        id: 1,
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
         businessDivision: 'LIVING_SOLUTION',
       },
       {
-        id: '2',
+        id: 2,
         title: '아이템2',
         hashtags: ['태그2'],
         score: 20,
@@ -360,7 +360,7 @@ describe('PositioningMapLeftSidebar', () => {
     const user = userEvent.setup();
     const blocks: SelectedBlockItem[] = [
       {
-        id: '1',
+        id: 1,
         title: '아이템1',
         hashtags: ['태그1'],
         score: 10,
@@ -403,7 +403,7 @@ describe('PositioningMapLeftSidebar', () => {
     const user = userEvent.setup();
     const blocks: SelectedBlockItem[] = [
       {
-        id: '1',
+        id: 1,
         title: '공통아이템',
         hashtags: ['태그1'],
         score: 42,
@@ -422,14 +422,14 @@ describe('PositioningMapLeftSidebar', () => {
   describe('맵 저장 완료 상태(isMapSaved)', () => {
     const blocks: SelectedBlockItem[] = [
       {
-        id: '1',
+        id: 1,
         title: '자동 커튼 시스템',
         hashtags: [],
         score: 82,
         businessDivision: 'COMPONENT_SOLUTION',
       },
       {
-        id: '2',
+        id: 2,
         title: '지능형 교통 시스템',
         hashtags: [],
         score: 82,
@@ -482,7 +482,7 @@ describe('PositioningMapLeftSidebar', () => {
     renderSidebar({
       selectedBlocks: [
         {
-          id: '1',
+          id: 1,
           title: '자동 커튼 시스템',
           hashtags: [],
           score: 82,
@@ -495,12 +495,12 @@ describe('PositioningMapLeftSidebar', () => {
 
     await user.click(await screen.findByText('자동 커튼 시스템'));
 
-    expect(handleChange).toHaveBeenLastCalledWith(new Set(['1']));
+    expect(handleChange).toHaveBeenLastCalledWith(new Set([1]));
   });
 
   describe('선택 모드 체크 연동', () => {
     const BLOCK: SelectedBlockItem = {
-      id: '101',
+      id: 101,
       title: '자동 커튼 시스템',
       hashtags: [],
       score: 82,
@@ -538,7 +538,7 @@ describe('PositioningMapLeftSidebar', () => {
       await user.click(await screen.findByRole('button', { name: '최근 본' }));
       await user.click(screen.getByText('자동 커튼 시스템'));
 
-      expect(handleToggle).toHaveBeenCalledWith('101');
+      expect(handleToggle).toHaveBeenCalledWith(101);
     });
 
     it('"선택 블럭" 항목을 누르면 onBlockToggle이 해당 id로 호출된다', async () => {
@@ -548,7 +548,7 @@ describe('PositioningMapLeftSidebar', () => {
 
       await user.click(await screen.findByText('자동 커튼 시스템'));
 
-      expect(handleToggle).toHaveBeenCalledWith('101');
+      expect(handleToggle).toHaveBeenCalledWith(101);
     });
   });
 });

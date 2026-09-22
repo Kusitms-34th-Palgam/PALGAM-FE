@@ -46,7 +46,7 @@ describe('usePositioningMapPanel', () => {
       ({ isOpen }) => usePositioningMapPanel(isOpen),
       { initialProps: { isOpen: true } }
     );
-    act(() => result.current.toggleBlock('a'));
+    act(() => result.current.toggleBlock(1));
     expect(result.current.selectedBlockIds.size).toBe(1);
 
     rerender({ isOpen: false });
@@ -58,7 +58,7 @@ describe('usePositioningMapPanel', () => {
     const { result } = renderHook(() => usePositioningMapPanel(true));
 
     for (let i = 0; i < 12; i++) {
-      act(() => result.current.toggleBlock(`block-${i}`));
+      act(() => result.current.toggleBlock(i));
     }
 
     expect(result.current.selectedBlockIds.size).toBe(10);
