@@ -16,8 +16,15 @@ import {
   type Quadrant,
 } from './PositioningMapQuadrantBackground';
 
+// 캔버스가 실제로 쓰는 필드만 — "최근 본"에서 고른 블록은 BlockListItem 전체를 못 채우므로
+// (summary·megaTrends 등 없음) 이 최소 형태로 받아 seeds와 함께 렌더할 수 있게 한다.
+export type PositioningMapSeed = Pick<
+  BlockListItem,
+  'id' | 'businessDivision' | 'overallScore' | 'title' | 'keywords'
+>;
+
 type PositioningMapCanvasProps = {
-  seeds: BlockListItem[];
+  seeds: PositioningMapSeed[];
   /** 상세 패널에 표시 중인 블록 — select 상태로 그리고, 놓인 사분면을 강조한다 */
   selectedSeedId?: number | null;
   onSeedClick?: (id: number) => void;

@@ -104,6 +104,8 @@ type BubbleViewBarProps = {
   onViewTypeChange: (selected: 'left' | 'right') => void;
   onStartSelection: () => void;
   onFitView?: () => void;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
   isCommentPanelOpen: boolean;
   onCommentClick?: () => void;
   isBookmarkPanelOpen: boolean;
@@ -117,6 +119,8 @@ function BubbleViewBar({
   onViewTypeChange,
   onStartSelection,
   onFitView,
+  onZoomIn,
+  onZoomOut,
   isCommentPanelOpen,
   onCommentClick,
   isBookmarkPanelOpen,
@@ -130,6 +134,7 @@ function BubbleViewBar({
       <BottombatItem
         icon={<SearchMagnifyingIcon className="size-5" />}
         label={ZOOM_LABEL}
+        onClick={(e) => (e.altKey ? onZoomOut?.() : onZoomIn?.())}
       />
       <BottombatItem
         icon={<ShrinkIcon className="size-5" />}
@@ -241,6 +246,8 @@ type SelectionBarProps = {
   onBack: () => void;
   onCreateMap: () => void;
   onFitView?: () => void;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
   className?: string;
 };
 
@@ -250,6 +257,8 @@ function SelectionBar({
   onBack,
   onCreateMap,
   onFitView,
+  onZoomIn,
+  onZoomOut,
   className,
 }: SelectionBarProps) {
   const isActive = selectedCount > 0;
@@ -285,6 +294,7 @@ function SelectionBar({
         <BottombatItem
           icon={<SearchMagnifyingIcon className="size-5" />}
           label={ZOOM_LABEL}
+          onClick={(e) => (e.altKey ? onZoomOut?.() : onZoomIn?.())}
         />
         <BottombatItem
           icon={<ShrinkIcon className="size-5" />}
@@ -367,6 +377,9 @@ type BottomBarProps = {
   onCreateMap?: (mapName: string) => void;
   /** 「전체 보기」 클릭 — 트렌드 맵을 화면에 맞춰 재정렬 */
   onFitView?: () => void;
+  /** 돋보기 버튼 클릭 — 일정 배율 확대. Alt+클릭이면 축소(onZoomOut) */
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
   /** 모드(view/selection/mapEdit/mapEditAddBlock)가 바뀔 때마다 상위에 알린다 —
    * 하위 단계(맵 생성 중·저장 완료)에 따라 사이드바·캔버스를 전환하는 데 쓰인다.
    * 포지셔닝 맵 열림 여부는 URL에서 오므로 이 콜백으로 판단하지 않는다. */
@@ -408,6 +421,8 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       onPositioningChange,
       onCreateMap,
       onFitView,
+      onZoomIn,
+      onZoomOut,
       onModeChange,
       mapText,
       onMapTextChange,
@@ -471,6 +486,8 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
           onBack={backToView}
           onCreateMap={startMapEdit}
           onFitView={onFitView}
+          onZoomIn={onZoomIn}
+          onZoomOut={onZoomOut}
           className={className}
         />
       );
@@ -481,6 +498,8 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
         onViewTypeChange={handleViewTypeChange}
         onStartSelection={startSelection}
         onFitView={onFitView}
+        onZoomIn={onZoomIn}
+        onZoomOut={onZoomOut}
         isCommentPanelOpen={isCommentPanelOpen}
         onCommentClick={onCommentClick}
         isBookmarkPanelOpen={isBookmarkPanelOpen}

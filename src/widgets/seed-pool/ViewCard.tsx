@@ -42,9 +42,13 @@ export function ViewCard({
         />
       </div>
       <div className="flex w-full flex-col items-start gap-1">
-        <div className="flex items-center gap-2">
-          <p className="text-title-3 text-foreground-normal">{title}</p>
-          <p className="text-title-5 text-foreground-primary">{score}점</p>
+        <div className="flex w-full items-start gap-2">
+          <p className="text-title-3 text-foreground-normal min-w-0 flex-1 wrap-break-word">
+            {title}
+          </p>
+          <p className="text-title-5 text-foreground-primary shrink-0 whitespace-nowrap">
+            {score}점
+          </p>
         </div>
         <div className="flex w-full items-center justify-between">
           <div className="text-body-4 flex items-center gap-2">

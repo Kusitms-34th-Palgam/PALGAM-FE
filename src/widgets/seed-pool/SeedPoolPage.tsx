@@ -8,10 +8,10 @@ import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
 import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
+import { useRecentViews } from '@/hooks/queries/user/useRecentViews';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
-import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import type { RecentView } from '@/types/users/recentViews';
@@ -26,12 +26,12 @@ import {
   excludeDeletedComments,
   resolveBusinessView,
   resolveMegatrendView,
+  resolvePositioningMapSeeds,
+  resolveSelectedBlockItems,
   toBookmarkListProps,
   toCommentItems,
   toInformationRightSidebarProps,
-  toRecentViewListProps,
-  toSelectedBlockItem,
-  toSelectedBlockItemFromBlock,
+  toRecentViewCardProps,
 } from './helpers';
 import { InformationRightSidebar } from './InformationRightSidebar';
 import { PositioningMapCanvas } from './positioning/PositioningMapCanvas';
@@ -63,9 +63,6 @@ const SAVE_TOAST_DURATION_MS = 3000;
 
 // 라우트 파일이 이 위젯을 import하므로 Route를 직접 import하면 순환된다
 const seedPoolRoute = getRouteApi('/_app/seed-pool');
-
-// "최근 본" 칩용 — 목데이터 고정값이라 모듈 스코프에서 한 번만 변환한다
-const RECENT_BLOCK_ITEMS = SEED_POOL_MOCK_RECENT_VIEWS.map(toSelectedBlockItem);
 
 export function SeedPoolPage() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -129,10 +126,17 @@ export function SeedPoolPage() {
   );
   // 북마크 리스트는 해제 기능이 없다 — 아이콘은 항상 채워진 상태로만 보여준다
   const bookmarks = SEED_POOL_MOCK_BOOKMARKS.items;
-  // ponytail: 북마크 토글 API 미구현 — 로컬 상태로만 처리. API 나오면 mutation 훅으로 교체
-  const [recentViews, setRecentViews] = useState<RecentView[]>(
-    SEED_POOL_MOCK_RECENT_VIEWS
-  );
+  const { data: recentViewsData } = useRecentViews();
+  // ponytail: 북마크 토글 API 미구현 — 목록 조회는 실API지만 토글은 로컬 상태로만 처리. API 나오면 mutation 훅으로 교체
+  const [recentViews, setRecentViews] = useState<RecentView[]>([]);
+  // 쿼리 데이터가 바뀔 때 로컬 편집 가능한 상태로 동기화한다 — effect로 하면 렌더가 한 번 더
+  // 걸린다(react-hooks/set-state-in-effect). usePositioningMapPanel과 같은 렌더 중 조정 패턴.
+  const [prevRecentViewsData, setPrevRecentViewsData] =
+    useState(recentViewsData);
+  if (prevRecentViewsData !== recentViewsData) {
+    setPrevRecentViewsData(recentViewsData);
+    if (recentViewsData) setRecentViews(recentViewsData);
+  }
   const [bottomBarMode, setBottomBarMode] = useState<BottomBarMode>('view');
   const isPositioningMapCreated =
     bottomBarMode === 'mapEdit' || bottomBarMode === 'mapEditAddBlock';
@@ -186,9 +190,18 @@ export function SeedPoolPage() {
     return () => clearTimeout(timer);
   }, [saveToastText]);
 
+  // 사이드바에서 체크 해제한 블록을 뺀 저장 대상 id — 맵 저장(handleCreateMap)과
+  // 캔버스 렌더링이 같은 정의를 공유해야 저장본과 화면이 어긋나지 않는다
+  const checkedSelectedBlockIds = useMemo(
+    () => [...selectedBlockIds].filter((id) => !uncheckedIds.has(id)),
+    [selectedBlockIds, uncheckedIds]
+  );
+
   const handleCreateMap = (name: string) => {
-    const savedSeeds = seeds.filter(
-      (seed) => selectedBlockIds.has(seed.id) && !uncheckedIds.has(seed.id)
+    const savedSeeds = resolveSelectedBlockItems(
+      checkedSelectedBlockIds,
+      seeds,
+      recentViews
     );
     setSavedMaps((prev) => [
       {
@@ -231,7 +244,7 @@ export function SeedPoolPage() {
     () =>
       recentViews.map((recentView) => ({
         id: String(recentView.blockId),
-        ...toRecentViewListProps(recentView),
+        ...toRecentViewCardProps(recentView),
         onIconClick: () =>
           setRecentViews((prev) =>
             prev.map((rv) =>
@@ -240,6 +253,16 @@ export function SeedPoolPage() {
                 : rv
             )
           ),
+      })),
+    [recentViews]
+  );
+  // "최근 본" 칩용 — 같은 목록을 PositioningMapLeftSidebar의 SelectedBlockItem 형태로 변환
+  // (date·bookmarked가 여분으로 딸려가지만 SelectedBlockItem엔 없는 필드라 그냥 무시된다)
+  const recentBlockItems = useMemo(
+    () =>
+      recentViews.map((recentView) => ({
+        id: recentView.blockId,
+        ...toRecentViewCardProps(recentView),
       })),
     [recentViews]
   );
@@ -362,10 +385,12 @@ export function SeedPoolPage() {
       <div className="flex min-h-0 flex-1 bg-gray-200">
         {isPositioning ? (
           <PositioningMapLeftSidebar
-            selectedBlocks={seeds
-              .filter((seed) => selectedBlockIds.has(seed.id))
-              .map(toSelectedBlockItemFromBlock)}
-            recentBlocks={RECENT_BLOCK_ITEMS}
+            selectedBlocks={resolveSelectedBlockItems(
+              selectedBlockIds,
+              seeds,
+              recentViews
+            )}
+            recentBlocks={recentBlockItems}
             signalPath="/seed-pool"
             onClose={() => {
               setSelectedBlockId(null);
@@ -421,11 +446,10 @@ export function SeedPoolPage() {
             >
               {isPositioningMapCreated || viewingMap ? (
                 <PositioningMapCanvas
-                  seeds={seeds.filter((seed) =>
-                    viewingMap
-                      ? viewingMap.seedIds.includes(seed.id)
-                      : selectedBlockIds.has(seed.id) &&
-                        !uncheckedIds.has(seed.id)
+                  seeds={resolvePositioningMapSeeds(
+                    viewingMap ? viewingMap.seedIds : checkedSelectedBlockIds,
+                    seeds,
+                    recentViews
                   )}
                   {...(isPositioningCanvasInteractive && {
                     selectedSeedId: selectedBlockId,
@@ -438,11 +462,11 @@ export function SeedPoolPage() {
                 <PositioningMapEmptyView />
               ) : viewType === 'list' ? (
                 <div
-                  // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세·코멘트 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미
+                  // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미.
+                  // 코멘트 패널은 리스트뷰에서 빈 화면 클릭으로 닫히지 않는다(문구도 트렌드맵에서만 노출).
                   onClick={(e) => {
                     if (e.target !== e.currentTarget) return;
                     setSelectedBlockId(null);
-                    setIsCommentPanelOpen(false);
                   }}
                   className={cn(
                     'h-full overflow-y-auto pt-6 pb-20.75',
@@ -557,6 +581,8 @@ export function SeedPoolPage() {
               isPositioning={isPositioning}
               onPositioningChange={handlePositioningChange}
               onFitView={() => mapRef.current?.resetView()}
+              onZoomIn={() => mapRef.current?.zoomIn()}
+              onZoomOut={() => mapRef.current?.zoomOut()}
               isCommentPanelOpen={isCommentPanelOpen}
               onCommentClick={handleCommentClick}
               isBookmarkPanelOpen={isBookmarkPanelOpen}
