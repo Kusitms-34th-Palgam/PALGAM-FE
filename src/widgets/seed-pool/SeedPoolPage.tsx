@@ -8,10 +8,10 @@ import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
 import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
+import { useRecentViews } from '@/hooks/queries/user/useRecentViews';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
-import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import type { RecentView } from '@/types/users/recentViews';
@@ -29,8 +29,7 @@ import {
   toBookmarkListProps,
   toCommentItems,
   toInformationRightSidebarProps,
-  toRecentViewListProps,
-  toSelectedBlockItem,
+  toRecentViewCardProps,
   toSelectedBlockItemFromBlock,
 } from './helpers';
 import { InformationRightSidebar } from './InformationRightSidebar';
@@ -63,9 +62,6 @@ const SAVE_TOAST_DURATION_MS = 3000;
 
 // 라우트 파일이 이 위젯을 import하므로 Route를 직접 import하면 순환된다
 const seedPoolRoute = getRouteApi('/_app/seed-pool');
-
-// "최근 본" 칩용 — 목데이터 고정값이라 모듈 스코프에서 한 번만 변환한다
-const RECENT_BLOCK_ITEMS = SEED_POOL_MOCK_RECENT_VIEWS.map(toSelectedBlockItem);
 
 export function SeedPoolPage() {
   const [currentPage, setCurrentPage] = useState(1);
@@ -129,10 +125,17 @@ export function SeedPoolPage() {
   );
   // 북마크 리스트는 해제 기능이 없다 — 아이콘은 항상 채워진 상태로만 보여준다
   const bookmarks = SEED_POOL_MOCK_BOOKMARKS.items;
-  // ponytail: 북마크 토글 API 미구현 — 로컬 상태로만 처리. API 나오면 mutation 훅으로 교체
-  const [recentViews, setRecentViews] = useState<RecentView[]>(
-    SEED_POOL_MOCK_RECENT_VIEWS
-  );
+  const { data: recentViewsData } = useRecentViews();
+  // ponytail: 북마크 토글 API 미구현 — 목록 조회는 실API지만 토글은 로컬 상태로만 처리. API 나오면 mutation 훅으로 교체
+  const [recentViews, setRecentViews] = useState<RecentView[]>([]);
+  // 쿼리 데이터가 바뀔 때 로컬 편집 가능한 상태로 동기화한다 — effect로 하면 렌더가 한 번 더
+  // 걸린다(react-hooks/set-state-in-effect). usePositioningMapPanel과 같은 렌더 중 조정 패턴.
+  const [prevRecentViewsData, setPrevRecentViewsData] =
+    useState(recentViewsData);
+  if (prevRecentViewsData !== recentViewsData) {
+    setPrevRecentViewsData(recentViewsData);
+    if (recentViewsData) setRecentViews(recentViewsData);
+  }
   const [bottomBarMode, setBottomBarMode] = useState<BottomBarMode>('view');
   const isPositioningMapCreated =
     bottomBarMode === 'mapEdit' || bottomBarMode === 'mapEditAddBlock';
@@ -230,8 +233,8 @@ export function SeedPoolPage() {
   const recentViewItems = useMemo(
     () =>
       recentViews.map((recentView) => ({
+        ...toRecentViewCardProps(recentView),
         id: String(recentView.blockId),
-        ...toRecentViewListProps(recentView),
         onIconClick: () =>
           setRecentViews((prev) =>
             prev.map((rv) =>
@@ -241,6 +244,12 @@ export function SeedPoolPage() {
             )
           ),
       })),
+    [recentViews]
+  );
+  // "최근 본" 칩용 — 같은 목록을 PositioningMapLeftSidebar의 SelectedBlockItem 형태로 변환
+  // (date·bookmarked가 여분으로 딸려가지만 SelectedBlockItem엔 없는 필드라 그냥 무시된다)
+  const recentBlockItems = useMemo(
+    () => recentViews.map(toRecentViewCardProps),
     [recentViews]
   );
 
@@ -365,7 +374,7 @@ export function SeedPoolPage() {
             selectedBlocks={seeds
               .filter((seed) => selectedBlockIds.has(seed.id))
               .map(toSelectedBlockItemFromBlock)}
-            recentBlocks={RECENT_BLOCK_ITEMS}
+            recentBlocks={recentBlockItems}
             signalPath="/seed-pool"
             onClose={() => {
               setSelectedBlockId(null);

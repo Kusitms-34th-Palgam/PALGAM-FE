@@ -9,10 +9,12 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
-import { MOCK_BLOCK_LIST_ITEMS } from '@/mocks/handlers';
+import {
+  MOCK_BLOCK_LIST_ITEMS,
+  MOCK_RECENT_VIEW_ITEMS,
+} from '@/mocks/handlers';
 import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
-import { SEED_POOL_MOCK_RECENT_VIEWS } from '@/mocks/seedPoolRecentViews';
 import { server } from '@/mocks/server';
 import type { BlockListItem } from '@/types/blocks/blocks';
 import { SeedPoolPage } from '@/widgets/seed-pool/SeedPoolPage';
@@ -743,7 +745,7 @@ describe('SeedPoolPage', () => {
     await user.click(await screen.findByText('최근 본'));
 
     expect(
-      screen.getByText(SEED_POOL_MOCK_RECENT_VIEWS[0].title)
+      await screen.findByText(MOCK_RECENT_VIEW_ITEMS[0].title)
     ).toBeInTheDocument();
   });
 
@@ -762,7 +764,7 @@ describe('SeedPoolPage', () => {
       screen.queryByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
     ).not.toBeInTheDocument();
     expect(
-      screen.getByText(SEED_POOL_MOCK_RECENT_VIEWS[0].title)
+      await screen.findByText(MOCK_RECENT_VIEW_ITEMS[0].title)
     ).toBeInTheDocument();
   });
 
@@ -771,7 +773,7 @@ describe('SeedPoolPage', () => {
     renderSeedPoolPage();
 
     await user.click(await screen.findByText('최근 본'));
-    const addButtonsBefore = screen.getAllByRole('button', {
+    const addButtonsBefore = await screen.findAllByRole('button', {
       name: '북마크 추가',
     });
     const removeButtonsBefore = screen.getAllByRole('button', {

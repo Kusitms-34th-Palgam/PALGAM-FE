@@ -226,28 +226,17 @@ export function toBookmarkListProps(bookmark: Bookmark) {
   };
 }
 
-// 최근 본 목록 응답(user 도메인) 아이템 → ViewCard가 요구하는 props로 변환.
-// TODO: 실제 최근 본 목록 조회 훅을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
-export function toRecentViewListProps(recentView: RecentView) {
+// 최근 본 목록 응답(user 도메인) 아이템의 공통 매핑 — ViewCard(바텀바 패널)와
+// PositioningMapLeftSidebar의 "최근 본" 칩(SelectedBlockItem)이 이 중 필요한 필드만 골라 쓴다.
+export function toRecentViewCardProps(recentView: RecentView) {
   return {
+    id: recentView.blockId,
     businessDivision: recentView.businessDivision,
     title: recentView.title,
     hashtags: recentView.keywords,
     score: recentView.overallScore,
     date: recentView.viewedAt,
     bookmarked: recentView.isBookmarked,
-  };
-}
-
-// 최근 본 목록 응답(user 도메인) 아이템 → PositioningMapLeftSidebar의 "최근 본" 칩이
-// 요구하는 SelectedBlockItem으로 변환. TODO: 실제 조회 훅을 만들 때 select 매퍼로 옮긴다.
-export function toSelectedBlockItem(recentView: RecentView): SelectedBlockItem {
-  return {
-    id: recentView.blockId,
-    title: recentView.title,
-    hashtags: recentView.keywords,
-    score: recentView.overallScore,
-    businessDivision: recentView.businessDivision,
   };
 }
 

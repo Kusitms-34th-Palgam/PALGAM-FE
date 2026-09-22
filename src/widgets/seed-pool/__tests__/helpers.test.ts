@@ -14,8 +14,7 @@ import {
   toBookmarkListProps,
   toCommentItems,
   toInformationRightSidebarProps,
-  toRecentViewListProps,
-  toSelectedBlockItem,
+  toRecentViewCardProps,
   toSelectedBlockItemFromBlock,
 } from '@/widgets/seed-pool/helpers';
 
@@ -115,9 +114,10 @@ const RECENT_VIEW: RecentView = {
   viewedAt: '2026-08-24',
 };
 
-describe('toRecentViewListProps', () => {
-  it('businessDivision을 그대로, overallScore를 score로, keywords를 hashtags로, viewedAt을 date로, isBookmarked를 bookmarked로 매핑한다', () => {
-    expect(toRecentViewListProps(RECENT_VIEW)).toEqual({
+describe('toRecentViewCardProps', () => {
+  it('blockId를 id로, businessDivision을 그대로, overallScore를 score로, keywords를 hashtags로, viewedAt을 date로, isBookmarked를 bookmarked로 매핑한다', () => {
+    expect(toRecentViewCardProps(RECENT_VIEW)).toEqual({
+      id: 301,
       businessDivision: 'LIVING_SOLUTION',
       title: RECENT_VIEW.title,
       hashtags: ['펫가전', '소형 공기청정기'],
@@ -129,7 +129,7 @@ describe('toRecentViewListProps', () => {
 
   it('isBookmarked가 false면 bookmarked도 false다', () => {
     expect(
-      toRecentViewListProps({ ...RECENT_VIEW, isBookmarked: false }).bookmarked
+      toRecentViewCardProps({ ...RECENT_VIEW, isBookmarked: false }).bookmarked
     ).toBe(false);
   });
 });
@@ -222,18 +222,6 @@ describe('resolveMegatrendView', () => {
     expect(resolveMegatrendView(undefined, megatrends, [])).toBeNull();
     expect(resolveMegatrendView('7', undefined, [BLOCK_ITEM])).toBeNull();
     expect(resolveMegatrendView('7', megatrends, undefined)).toBeNull();
-  });
-});
-
-describe('toSelectedBlockItem', () => {
-  it('blockId를 id로, title/keywords/overallScore/businessDivision을 title/hashtags/score/businessDivision으로 매핑한다', () => {
-    expect(toSelectedBlockItem(RECENT_VIEW)).toEqual({
-      id: 301,
-      title: RECENT_VIEW.title,
-      hashtags: ['펫가전', '소형 공기청정기'],
-      score: 88,
-      businessDivision: 'LIVING_SOLUTION',
-    });
   });
 });
 
