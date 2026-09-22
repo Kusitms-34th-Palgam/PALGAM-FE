@@ -15,6 +15,8 @@ import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCa
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { MegatrendListResponse } from '@/types/megatrend/megatrend';
 import type {
+  PositioningMapCreateRequest,
+  PositioningMapCreateResponse,
   PositioningMapPreviewBlock,
   PositioningMapPreviewRequest,
   PositioningMapPreviewResponse,
@@ -689,6 +691,23 @@ export const handlers: HttpHandler[] = [
         placeableCount: blocks.filter(
           (block) => block.relativeX != null && block.relativeY != null
         ).length,
+      },
+    });
+  }),
+
+  http.post('*/positioning-maps', async ({ request }) => {
+    const body = (await request.json()) as PositioningMapCreateRequest;
+    const now = new Date().toISOString();
+
+    return HttpResponse.json<PositioningMapCreateResponse>({
+      success: true,
+      data: {
+        // 실제로는 서버가 채번한다 — 목에서는 저장할 때마다 다른 id를 주기 위해 시각을 쓴다
+        id: Date.now(),
+        name: body.name ?? '이름 없는 맵',
+        blockCount: body.blockIds.length,
+        createdAt: now,
+        updatedAt: now,
       },
     });
   }),

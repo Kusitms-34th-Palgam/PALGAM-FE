@@ -33,3 +33,19 @@ export type PositioningMapPreviewResponse = {
     placeableCount: number;
   };
 };
+
+export type PositioningMapCreateRequest = {
+  name?: string;
+  blockIds: number[];
+};
+
+export type PositioningMapCreateResponse = {
+  success: boolean;
+  data: {
+    id: number;
+    name: string;
+    blockCount: number;
+    createdAt: string;
+    updatedAt: string;
+  };
+};

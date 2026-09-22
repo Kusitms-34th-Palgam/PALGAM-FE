@@ -18,9 +18,11 @@ type UseBottomBarModeParams = {
   onViewTypeChange: (viewType: ViewType) => void;
   isPositioning: boolean;
   onPositioningChange: (isPositioning: boolean) => void;
-  // 맵 저장(handleSaveMap) 시 실제 생성 요청을 트리거하는 콜백.
-  // 이름 유효성 검사(빈 문자열 방지)는 이 훅이 맡고, 실제 생성 로직은 상위에 위임한다.
-  onCreateMap?: (mapName: string) => void;
+  // 맵 저장(handleSaveMap) 시 실제 생성 요청을 트리거하는 콜백. 이름 유효성 검사(빈 문자열
+  // 방지)는 이 훅이 맡고, 실제 생성 로직(API 호출)은 상위에 위임한다. API가 비동기라 저장
+  // 성공 후에야 mapEditAddBlock으로 넘어가야 하므로 onSuccess를 함께 넘긴다
+  // (handleCommentSubmit과 같은 패턴).
+  onCreateMap?: (mapName: string, onSuccess: () => void) => void;
   // mapText는 좌측 사이드바 제목 입력란과 동시에 편집돼야 해서(§한글 조합 이슈로 ref 왕복
   // 대신 단일 상태 공유가 필요) 이 훅이 아니라 상위(SeedPoolPage)가 소유한다.
   mapText: string;
@@ -79,12 +81,11 @@ export function useBottomBarMode({
     onViewTypeChange(selected === 'left' ? 'trendMap' : 'list');
 
   // 맵 이름이 비어있으면(공백만 입력해도) 저장을 막는다.
-  // 저장에 성공하면 바로 추가 블록 선택 화면(mapEditAddBlock)으로 넘어간다 —
+  // 저장 API가 성공한 뒤에야 추가 블록 선택 화면(mapEditAddBlock)으로 넘어간다 —
   // 맵을 만들고 나면 곧바로 블록을 채우는 플로우이기 때문.
   const handleSaveMap = () => {
     if (!mapText.trim()) return;
-    onCreateMap?.(mapText.trim());
-    setStep('mapEditAddBlock');
+    onCreateMap?.(mapText.trim(), () => setStep('mapEditAddBlock'));
   };
 
   return {

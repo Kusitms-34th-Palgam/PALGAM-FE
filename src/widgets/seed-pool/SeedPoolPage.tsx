@@ -7,6 +7,7 @@ import { useDeferredDeleteBookmarks } from '@/hooks/useDeferredDeleteBookmarks';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
 import { useToggleBlockBookmark } from '@/hooks/mutations/block/useToggleBlockBookmark';
 import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
+import { useCreatePositioningMap } from '@/hooks/mutations/positioningMap/useCreatePositioningMap';
 import { usePositioningMapPreview } from '@/hooks/mutations/positioningMap/usePositioningMapPreview';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
@@ -169,7 +170,8 @@ export function SeedPoolPage() {
   const [mapName, setMapName] = useState('');
   // 사이드바에서 체크 해제한(저장 제외) 블록 id — 저장 시 대상에서 뺀다
   const [uncheckedIds, setUncheckedIds] = useState<Set<number>>(new Set());
-  // ponytail: 맵 저장 API 미구현 — 로컬 상태로만 보관(새로고침 시 사라짐). API 나오면 mutation 훅으로 교체
+  // ponytail: 맵 목록 조회 API(GET /positioning-maps) 미구현 — 저장(POST)은 실제 API를 타지만
+  // 목록은 로컬 상태로만 보관해 새로고침하면 사라진다. 목록 API 나오면 쿼리 훅으로 교체
   const [savedMaps, setSavedMaps] = useState<SavedMap[]>([]);
   const [saveToastText, setSaveToastText] = useState<string | null>(null);
   const mapRef = useRef<TrendMapHandle>(null);
@@ -232,31 +234,43 @@ export function SeedPoolPage() {
     previewPositioningMap({ blockIds: [...selectedBlockIds] });
   }, [isPositioningMapCreated, selectedBlockIds, previewPositioningMap]);
 
-  const handleCreateMap = (name: string) => {
+  const { mutate: createPositioningMap } = useCreatePositioningMap();
+
+  const handleCreateMap = (name: string, onSuccess: () => void) => {
     const savedSeeds = resolveSelectedBlockItems(
       checkedSelectedBlockIds,
       seeds,
       recentViews
     );
-    setSavedMaps((prev) => [
+    createPositioningMap(
+      { name, blockIds: checkedSelectedBlockIds },
       {
-        id: crypto.randomUUID(),
-        title: name,
-        date: formatDate(new Date().toLocaleDateString('sv-SE')),
-        signal: savedSeeds.length,
-        signalsByDivision: Object.fromEntries(
-          BUSINESS_DIVISION_ORDER.map((businessDivision) => [
-            businessDivision,
-            savedSeeds
-              .filter((seed) => seed.businessDivision === businessDivision)
-              .map((seed) => seed.title),
-          ])
-        ) as SavedMapItem['signalsByDivision'],
-        seedIds: savedSeeds.map((seed) => seed.id),
-      },
-      ...prev,
-    ]);
-    setSaveToastText(`[${name}]을 저장했습니다.`);
+        onSuccess: (data) => {
+          setSavedMaps((prev) => [
+            {
+              id: String(data.id),
+              title: data.name,
+              date: formatDate(data.createdAt),
+              signal: savedSeeds.length,
+              signalsByDivision: Object.fromEntries(
+                BUSINESS_DIVISION_ORDER.map((businessDivision) => [
+                  businessDivision,
+                  savedSeeds
+                    .filter(
+                      (seed) => seed.businessDivision === businessDivision
+                    )
+                    .map((seed) => seed.title),
+                ])
+              ) as SavedMapItem['signalsByDivision'],
+              seedIds: savedSeeds.map((seed) => seed.id),
+            },
+            ...prev,
+          ]);
+          setSaveToastText(`[${data.name}]을 저장했습니다.`);
+          onSuccess();
+        },
+      }
+    );
   };
 
   const commentItems = useMemo(

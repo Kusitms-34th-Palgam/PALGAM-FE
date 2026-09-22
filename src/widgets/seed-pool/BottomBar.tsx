@@ -407,7 +407,7 @@ type BottomBarProps = {
   /** 포지셔닝 맵이 열려 있는지 — 이것도 URL(`view=positioning`)에서 온다. 하위 단계만 이 컴포넌트가 가진다 */
   isPositioning: boolean;
   onPositioningChange: (isPositioning: boolean) => void;
-  onCreateMap?: (mapName: string) => void;
+  onCreateMap?: (mapName: string, onSuccess: () => void) => void;
   /** 맵 이름 입력 중 뒤로가기 확인 다이얼로그에서 "해제"를 누르면 호출 — 선택한 블록을 비운다 */
   onCancelMapEdit?: () => void;
   /** 「전체 보기」 클릭 — 트렌드 맵을 화면에 맞춰 재정렬 */

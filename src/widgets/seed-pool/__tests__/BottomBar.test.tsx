@@ -615,8 +615,12 @@ describe('BottomBar', () => {
       expect(handleCreateMap).not.toHaveBeenCalled();
     });
 
-    it('텍스트 입력 후 맵 저장 클릭 시 onCreateMap이 입력한 텍스트로 호출되고 바가 사라진다', async () => {
-      const handleCreateMap = vi.fn();
+    it('텍스트 입력 후 맵 저장 클릭 시 onCreateMap이 입력한 텍스트로 호출되고, 저장 성공 후 바가 사라진다', async () => {
+      // 저장 API가 비동기라 onCreateMap은 (name, onSuccess)로 호출된다 — mock에서 즉시
+      // onSuccess를 불러 성공 케이스를 흉내낸다.
+      const handleCreateMap = vi.fn((_name: string, onSuccess: () => void) =>
+        onSuccess()
+      );
       const user = userEvent.setup();
       render(
         <BottomBarHarness
@@ -638,7 +642,10 @@ describe('BottomBar', () => {
       await user.click(screen.getByRole('button', { name: '맵 저장' }));
 
       expect(handleCreateMap).toHaveBeenCalledTimes(1);
-      expect(handleCreateMap).toHaveBeenCalledWith('신규 맵');
+      expect(handleCreateMap).toHaveBeenCalledWith(
+        '신규 맵',
+        expect.any(Function)
+      );
       expect(
         screen.queryByRole('button', { name: '맵 저장' })
       ).not.toBeInTheDocument();
