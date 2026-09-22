@@ -11,9 +11,9 @@ import {
 } from '@tanstack/react-router';
 import {
   MOCK_BLOCK_LIST_ITEMS,
+  MOCK_BOOKMARK_ITEMS,
   MOCK_RECENT_VIEW_ITEMS,
 } from '@/mocks/handlers';
-import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import { server } from '@/mocks/server';
 import type { BlockListItem } from '@/types/blocks/blocks';
@@ -22,6 +22,9 @@ import { seedPoolSearchSchema } from '@/types/seed-pool/searchSchema';
 
 // MSW GET /comments 핸들러가 내려주는 첫 코멘트 내용
 const MOCK_COMMENT_CONTENT = '내용내용내용내용내용내용내용내용내용';
+
+// MSW GET /bookmarks 핸들러가 내려주는 totalCount
+const MOCK_BOOKMARK_TOTAL_COUNT = 2938;
 
 // MSW GET /blocks 기본 응답(5개) — 순서: 키친 1개(45), 리빙 4개(41, 42, 35, 49)
 const KITCHEN_BLOCK = MOCK_BLOCK_LIST_ITEMS[0];
@@ -692,15 +695,13 @@ describe('SeedPoolPage', () => {
     await user.click(await screen.findByRole('button', { name: '리스트' }));
     await user.click(screen.getByText(LIVING_BLOCK.title));
     // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.name이
-    // 우연히 SEED_POOL_MOCK_BOOKMARKS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
+    // 우연히 MOCK_BOOKMARK_ITEMS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
     expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
 
     await user.click(screen.getByText('북마크'));
 
     expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
   });
 
   it('상세 패널 북마크 아이콘을 클릭하면 선택한 블록 id로 등록·해제 API가 바로 나가고 성공 후 아이콘 상태가 바뀐다', async () => {
@@ -747,9 +748,7 @@ describe('SeedPoolPage', () => {
 
     await user.click(await screen.findByText('북마크'));
 
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
   });
 
   it('코멘트 패널이 열려있을 때 북마크 버튼을 클릭하면 코멘트 패널이 닫히고 북마크 패널이 열린다', async () => {
@@ -764,9 +763,7 @@ describe('SeedPoolPage', () => {
     await user.click(screen.getByText('북마크'));
 
     expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
   });
 
   it('상세 패널이 열려있을 때 북마크 버튼을 클릭하면 상세 패널이 닫히고 북마크 패널이 열린다', async () => {
@@ -775,15 +772,13 @@ describe('SeedPoolPage', () => {
 
     await user.click(await findKitchenBlockButton());
     // 상세 패널 전용 텍스트로 확인한다 — SEED_POOL_MOCK_BLOCK_DETAIL.name이
-    // 우연히 SEED_POOL_MOCK_BOOKMARKS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
+    // 우연히 MOCK_BOOKMARK_ITEMS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
     expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
 
     await user.click(screen.getByText('북마크'));
 
     expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
   });
 
   it('북마크 패널에서 아이콘을 클릭하면 패널이 열려 있는 동안은 요청 없이 해제 표시만 되고, 다시 클릭하면 취소된다', async () => {
@@ -795,7 +790,7 @@ describe('SeedPoolPage', () => {
         return HttpResponse.json({ success: true });
       })
     );
-    const firstBookmark = SEED_POOL_MOCK_BOOKMARKS.items[0];
+    const firstBookmark = MOCK_BOOKMARK_ITEMS[0];
     renderSeedPoolPage();
 
     await user.click(await screen.findByText('북마크'));
@@ -819,7 +814,7 @@ describe('SeedPoolPage', () => {
 
   it('북마크 패널의 개수는 서버 전체 개수에서 시작하고, 해제 표시하면 줄어들며 다시 누르면 복구된다', async () => {
     const user = userEvent.setup();
-    const total = SEED_POOL_MOCK_BOOKMARKS.totalCount;
+    const total = MOCK_BOOKMARK_TOTAL_COUNT;
     renderSeedPoolPage();
 
     await user.click(await screen.findByText('북마크'));
@@ -854,8 +849,7 @@ describe('SeedPoolPage', () => {
 
     await waitFor(() =>
       expect(unbookmarkedBlockIds.sort()).toEqual(
-        SEED_POOL_MOCK_BOOKMARKS.items
-          .slice(0, 2)
+        MOCK_BOOKMARK_ITEMS.slice(0, 2)
           .map((bookmark) => String(bookmark.id))
           .sort()
       )
@@ -884,8 +878,7 @@ describe('SeedPoolPage', () => {
 
     await waitFor(() =>
       expect(unbookmarkedBlockIds.sort()).toEqual(
-        SEED_POOL_MOCK_BOOKMARKS.items
-          .slice(0, 2)
+        MOCK_BOOKMARK_ITEMS.slice(0, 2)
           .map((bookmark) => String(bookmark.id))
           .sort()
       )
@@ -908,14 +901,12 @@ describe('SeedPoolPage', () => {
     renderSeedPoolPage();
 
     await user.click(await screen.findByText('북마크'));
-    expect(
-      screen.getByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
-    ).toBeInTheDocument();
+    expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
 
     await user.click(screen.getByText('최근 본'));
 
     expect(
-      screen.queryByText(SEED_POOL_MOCK_BOOKMARKS.items[0].title)
+      screen.queryByText(MOCK_BOOKMARK_ITEMS[0].title)
     ).not.toBeInTheDocument();
     expect(
       await screen.findByText(MOCK_RECENT_VIEW_ITEMS[0].title)

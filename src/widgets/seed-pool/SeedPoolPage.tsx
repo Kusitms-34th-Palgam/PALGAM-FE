@@ -10,10 +10,10 @@ import { useDeleteBlockBookmark } from '@/hooks/mutations/block/useDeleteBlockBo
 import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
+import { useBookmarks } from '@/hooks/queries/bookmark/useBookmarks';
 import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
 import { useRecentViews } from '@/hooks/queries/user/useRecentViews';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
-import { SEED_POOL_MOCK_BOOKMARKS } from '@/mocks/seedPoolBookmarks';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type { ViewType } from '@/types/seed-pool/viewType';
@@ -31,7 +31,6 @@ import {
   resolveMegatrendView,
   resolvePositioningMapSeeds,
   resolveSelectedBlockItems,
-  toBookmarkListProps,
   toCommentItems,
   toInformationRightSidebarProps,
   toRecentViewCardProps,
@@ -127,8 +126,9 @@ export function SeedPoolPage() {
     () => excludeDeletedComments(blockCommentData, deletedCommentIds),
     [blockCommentData, deletedCommentIds]
   );
-  const { items: bookmarks, totalCount: bookmarkTotalCount } =
-    SEED_POOL_MOCK_BOOKMARKS;
+  const { data: bookmarksData } = useBookmarks();
+  const bookmarks = useMemo(() => bookmarksData?.items ?? [], [bookmarksData]);
+  const bookmarkTotalCount = bookmarksData?.totalCount ?? 0;
   // 북마크 패널의 해제는 화면에서만 먼저 표시하고(다시 누르면 취소), 패널이 닫히면 서버로 한꺼번에 보낸다
   const {
     pendingIds: unbookmarkedIds,
@@ -256,7 +256,11 @@ export function SeedPoolPage() {
         const isUnbookmarked = unbookmarkedIds.has(bookmark.id);
         return {
           id: String(bookmark.id),
-          ...toBookmarkListProps(bookmark),
+          businessDivision: bookmark.businessDivision,
+          title: bookmark.title,
+          hashtags: bookmark.keywords,
+          overallScore: bookmark.overallScore,
+          assessmentNotice: bookmark.assessmentNotice,
           bookmarked: !isUnbookmarked,
           onBookmarkClick: () =>
             isUnbookmarked

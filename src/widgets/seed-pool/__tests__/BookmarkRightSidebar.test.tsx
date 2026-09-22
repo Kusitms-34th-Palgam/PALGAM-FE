@@ -11,9 +11,8 @@ function createBookmark(id: string, title: string) {
     businessDivision: defaultProperty,
     title,
     hashtags: ['가전'],
-    badgeText: '연결 가능',
-    technology: 'AI 비전 센서',
-    product: '냉장고',
+    overallScore: 48.29,
+    assessmentNotice: null,
   };
 }
 
@@ -45,7 +44,6 @@ describe('BookmarkRightSidebar', () => {
     render(<BookmarkRightSidebar bookmarks={[]} />);
 
     expect(screen.getByText('0개')).toBeInTheDocument();
-    expect(screen.queryByText('LG Connection')).not.toBeInTheDocument();
   });
 
   it('bookmarks가 여러 개면 개수만큼 각 항목의 title이 모두 렌더된다', () => {
