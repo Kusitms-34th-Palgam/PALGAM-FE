@@ -7,6 +7,7 @@ import { useDeferredDeleteBookmarks } from '@/hooks/useDeferredDeleteBookmarks';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
 import { useToggleBlockBookmark } from '@/hooks/mutations/block/useToggleBlockBookmark';
 import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
+import { usePositioningMapPreview } from '@/hooks/mutations/positioningMap/usePositioningMapPreview';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
 import { useBookmarks } from '@/hooks/queries/bookmark/useBookmarks';
@@ -28,7 +29,7 @@ import {
   excludeDeletedComments,
   resolveBusinessView,
   resolveMegatrendView,
-  resolvePositioningMapSeeds,
+  resolvePositioningMapPreviewBlocks,
   resolveSelectedBlockItems,
   toCommentItems,
   toInformationRightSidebarProps,
@@ -219,6 +220,15 @@ export function SeedPoolPage() {
     () => [...selectedBlockIds].filter((id) => !uncheckedIds.has(id)),
     [selectedBlockIds, uncheckedIds]
   );
+
+  const { mutate: previewPositioningMap, data: positioningMapPreview } =
+    usePositioningMapPreview();
+  // 체크된 선택이 바뀔 때마다 좌표를 다시 조회해야 체크박스 토글에 캔버스가 반응한다(기존
+  // 클라이언트 계산 방식과 동일한 UX). 저장 맵 열람(viewingMap)은 이 API 범위 밖이라 건드리지 않는다.
+  useEffect(() => {
+    if (!isPositioningMapCreated) return;
+    previewPositioningMap({ blockIds: checkedSelectedBlockIds });
+  }, [isPositioningMapCreated, checkedSelectedBlockIds, previewPositioningMap]);
 
   const handleCreateMap = (name: string) => {
     const savedSeeds = resolveSelectedBlockItems(
@@ -488,11 +498,15 @@ export function SeedPoolPage() {
             >
               {isPositioningMapCreated || viewingMap ? (
                 <PositioningMapCanvas
-                  seeds={resolvePositioningMapSeeds(
-                    viewingMap ? viewingMap.seedIds : checkedSelectedBlockIds,
-                    seeds,
-                    recentViews
-                  )}
+                  blocks={
+                    viewingMap
+                      ? resolvePositioningMapPreviewBlocks(
+                          viewingMap.seedIds,
+                          seeds,
+                          recentViews
+                        )
+                      : (positioningMapPreview?.blocks ?? [])
+                  }
                   {...(isPositioningCanvasInteractive && {
                     selectedSeedId: selectedBlockId,
                     onSeedClick: setSelectedBlockId,

@@ -14,6 +14,11 @@ import type { BlockListItem, BlockListResponse } from '@/types/blocks/blocks';
 import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { MegatrendListResponse } from '@/types/megatrend/megatrend';
+import type {
+  PositioningMapPreviewBlock,
+  PositioningMapPreviewRequest,
+  PositioningMapPreviewResponse,
+} from '@/types/positioningMaps/positioningMaps';
 import type { RecentViewListResponse } from '@/types/users/recentViews';
 import type { User } from '@/types/user';
 
@@ -303,6 +308,56 @@ export const MOCK_BOOKMARK_ITEMS: BookmarkListResponse['data']['items'] = [
     assessmentNotice: null,
   },
 ];
+
+// 블록 목록 mock(id 45/41/42/49)과 같은 블록을 재사용한다. id 49는 relativeX/Y·overallScore가
+// 전부 null(NOT_COMPARABLE)이라 "미산출·배치 불가" 케이스를 mock에서도 확인할 수 있다.
+export const MOCK_POSITIONING_MAP_PREVIEW_BLOCKS: PositioningMapPreviewBlock[] =
+  [
+    {
+      blockId: 45,
+      title: 'Breville Oracle 커피 자동화',
+      keywords: ['coffee', '전자동', '자동추출'],
+      businessDivision: 'KITCHEN_SOLUTION',
+      overallScore: 54.76,
+      relativeX: 0.62,
+      relativeY: 0.81,
+      coordinateStatus: 'READY',
+      displayOrder: 1,
+    },
+    {
+      blockId: 41,
+      title: 'Veilexor 양동이 세탁 장치',
+      keywords: ['laundry', '휴대용세탁', '양동이세탁', '여행용세탁'],
+      businessDivision: 'LIVING_SOLUTION',
+      overallScore: 50,
+      relativeX: 0.45,
+      relativeY: 0.5,
+      coordinateStatus: 'READY_PARTIAL_BASIS',
+      displayOrder: 2,
+    },
+    {
+      blockId: 42,
+      title: 'Neakasa 흡입 스티머',
+      keywords: ['garment_care', '흡입스티머', '진공스티머', '석션스티머'],
+      businessDivision: 'LIVING_SOLUTION',
+      overallScore: 42.86,
+      relativeX: 0.3,
+      relativeY: 0.68,
+      coordinateStatus: 'PARTIAL',
+      displayOrder: 3,
+    },
+    {
+      blockId: 49,
+      title: 'Inciardi 소액 아트 자판기',
+      keywords: ['not_comparable'],
+      businessDivision: 'LIVING_SOLUTION',
+      overallScore: null,
+      relativeX: null,
+      relativeY: null,
+      coordinateStatus: 'NOT_COMPARABLE',
+      displayOrder: 4,
+    },
+  ];
 
 // VITE_API_BASE_URL(origin)이 환경마다 달라도 항상 매칭되도록 경로만 와일드카드로 지정
 export const handlers: HttpHandler[] = [
@@ -619,6 +674,24 @@ export const handlers: HttpHandler[] = [
   http.delete('*/blocks/:blockId/bookmark', () =>
     HttpResponse.json({ success: true } satisfies DeleteBlockBookmarkResponse)
   ),
+
+  http.post('*/positioning-maps/preview', async ({ request }) => {
+    const body = (await request.json()) as PositioningMapPreviewRequest;
+    const blocks = MOCK_POSITIONING_MAP_PREVIEW_BLOCKS.filter((block) =>
+      body.blockIds.includes(block.blockId)
+    );
+
+    return HttpResponse.json<PositioningMapPreviewResponse>({
+      success: true,
+      data: {
+        blocks,
+        formulaVersion: '3c-v1',
+        placeableCount: blocks.filter(
+          (block) => block.relativeX != null && block.relativeY != null
+        ).length,
+      },
+    });
+  }),
 
   http.get('*/dashboard/channel-category-heatmap', async () => {
     // CategoryHeatmap 스켈레톤 확인용 인위적 지연
