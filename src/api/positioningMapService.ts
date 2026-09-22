@@ -2,6 +2,7 @@ import { baseApi } from '@/api/baseApi';
 import type {
   PositioningMapCreateRequest,
   PositioningMapCreateResponse,
+  PositioningMapDetailResponse,
   PositioningMapListResponse,
   PositioningMapPreviewRequest,
   PositioningMapPreviewResponse,
@@ -21,5 +22,10 @@ export const positioningMapService = {
   getPositioningMaps: () =>
     baseApi
       .get<PositioningMapListResponse>('/positioning-maps')
+      .then((res) => res.data.data),
+
+  getPositioningMapDetail: (mapId: number) =>
+    baseApi
+      .get<PositioningMapDetailResponse>(`/positioning-maps/${mapId}`)
       .then((res) => res.data.data),
 };

@@ -13,12 +13,14 @@ import type {
 } from '@/types/blocks/blockDetail';
 import type { Megatrend } from '@/types/megatrend/megatrend';
 import type { BlockComment } from '@/types/comments/comments';
-import type { PositioningMapPreviewBlock } from '@/types/positioningMaps/positioningMaps';
+import type {
+  PositioningMapPreviewBlock,
+  PositioningMapSavedBlock,
+} from '@/types/positioningMaps/positioningMaps';
 import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
 import type { CustomerOpportunityDetail } from './CustomerOpportunityDetailPanel';
 import type { CommentItem } from './ModalComment';
-import type { PositioningMapSeed } from './positioning/PositioningMapCanvas';
 import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
 
 // 응답에 제품명 필드가 없어 keywords[1]을 제품명 라벨로 쓴다 (keywords[0]은 카테고리 코드).
@@ -276,47 +278,13 @@ export const resolveSelectedBlockItems = (
     })
   );
 
-export const resolvePositioningMapSeeds = (
-  ids: Iterable<number>,
-  seeds: BlockListItem[],
-  recentViews: RecentView[]
-): PositioningMapSeed[] =>
-  // fromSeed가 block을 그대로 반환해 T를 BlockListItem으로 추론해버리므로, 타입 인자를 명시한다
-  resolveByBlockId<PositioningMapSeed>(
-    ids,
-    seeds,
-    recentViews,
-    (block) => block,
-    (recentView) => ({
-      id: recentView.blockId,
-      businessDivision: recentView.businessDivision,
-      overallScore: recentView.overallScore,
-      title: recentView.title,
-      keywords: recentView.keywords,
-    })
-  );
-
-// 저장 맵 열람(viewingMap)은 좌표 API(GET /positioning-maps/{mapId}) 연동 범위 밖이라
-// relativeX/Y를 못 구한다. null로 두면 PositioningMapCanvas가 배치 자체를 건너뛰어 블록이
-// 전혀 안 보이는데, 이건 이전(marketabilityScore·lgOpportunityScore를 0으로 고정하던 시절)
-// 동작(전 블록이 캔버스 중앙에 겹쳐 보임)보다 나쁜 회귀다. 0.5(중앙)로 둬 그 이전 동작을
-// 그대로 재현한다 — 범위 밖 흐름을 더 고치지 않고 기존 동작만 유지하는 임시값이다.
-export const resolvePositioningMapPreviewBlocks = (
-  ids: Iterable<number>,
-  seeds: BlockListItem[],
-  recentViews: RecentView[]
+// 저장 맵 상세(GET /positioning-maps/{mapId})는 저장 당시 좌표를 그대로 내려주고, 저장 시점에
+// 좌표 없는 블록은 이미 거부되므로(POST 문서) coordinateStatus 없이도 항상 배치 가능하다 —
+// PositioningMapCanvas가 쓰는 PositioningMapPreviewBlock 형태로 상수만 채워 맞춘다.
+export const toPositioningMapPreviewBlocks = (
+  blocks: PositioningMapSavedBlock[]
 ): PositioningMapPreviewBlock[] =>
-  resolvePositioningMapSeeds(ids, seeds, recentViews).map((seed) => ({
-    blockId: seed.id,
-    title: seed.title,
-    keywords: seed.keywords,
-    businessDivision: seed.businessDivision,
-    overallScore: seed.overallScore,
-    relativeX: 0.5,
-    relativeY: 0.5,
-    coordinateStatus: 'UNAVAILABLE',
-    displayOrder: 0,
-  }));
+  blocks.map((block) => ({ ...block, coordinateStatus: 'READY' }));
 
 // 메가트렌드 뷰용 — 블록의 megaTrends에 선택한 메가트렌드가 들어 있는 것만 남긴다.
 // TODO: 백엔드가 /megatrend 응답에 code를 추가하면 name 대신 code로 매칭한다 (name은 표기가 바뀌면 깨진다)

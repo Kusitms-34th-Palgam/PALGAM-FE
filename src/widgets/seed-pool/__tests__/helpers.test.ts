@@ -3,6 +3,7 @@ import type { BlockMarket, CustomerEvidence } from '@/types/blocks/blockDetail';
 import type { BlockListItem } from '@/types/blocks/blocks';
 import type { BlockComment } from '@/types/comments/comments';
 import type { RecentView } from '@/types/users/recentViews';
+import type { PositioningMapSavedBlock } from '@/types/positioningMaps/positioningMaps';
 import {
   excludeDeletedComments,
   filterBlocksByMegatrend,
@@ -10,10 +11,10 @@ import {
   getBlockProductLabel,
   resolveBusinessView as resolve,
   resolveMegatrendView,
-  resolvePositioningMapSeeds,
   resolveSelectedBlockItems,
   toCommentItems,
   toInformationRightSidebarProps,
+  toPositioningMapPreviewBlocks,
   toRecentViewCardProps,
   toSelectedBlockItemFromBlock,
 } from '@/widgets/seed-pool/helpers';
@@ -132,33 +133,26 @@ describe('resolveSelectedBlockItems', () => {
   });
 });
 
-describe('resolvePositioningMapSeeds', () => {
-  it('id가 seeds에 있으면 block을 그대로 돌려준다', () => {
-    expect(resolvePositioningMapSeeds([1], BLOCK_ITEMS, [])).toEqual([
-      BLOCK_ITEMS[0],
+describe('toPositioningMapPreviewBlocks', () => {
+  const SAVED_BLOCK: PositioningMapSavedBlock = {
+    blockId: 45,
+    title: 'Breville Oracle 커피 자동화',
+    keywords: ['coffee', '전자동', '자동추출'],
+    businessDivision: 'KITCHEN_SOLUTION',
+    overallScore: 54.76,
+    relativeX: 0.62,
+    relativeY: 0.81,
+    displayOrder: 1,
+  };
+
+  it('저장된 블록에 coordinateStatus: READY를 채워 PositioningMapPreviewBlock 형태로 변환한다', () => {
+    expect(toPositioningMapPreviewBlocks([SAVED_BLOCK])).toEqual([
+      { ...SAVED_BLOCK, coordinateStatus: 'READY' },
     ]);
   });
 
-  it('id가 seeds엔 없고 recentViews에만 있으면 PositioningMapSeed 형태로 매핑한다', () => {
-    expect(
-      resolvePositioningMapSeeds([RECENT_VIEW.blockId], BLOCK_ITEMS, [
-        RECENT_VIEW,
-      ])
-    ).toEqual([
-      {
-        id: RECENT_VIEW.blockId,
-        businessDivision: RECENT_VIEW.businessDivision,
-        overallScore: RECENT_VIEW.overallScore,
-        title: RECENT_VIEW.title,
-        keywords: RECENT_VIEW.keywords,
-      },
-    ]);
-  });
-
-  it('id가 seeds·recentViews 어디에도 없으면 결과에서 조용히 빠진다', () => {
-    expect(
-      resolvePositioningMapSeeds([999], BLOCK_ITEMS, [RECENT_VIEW])
-    ).toEqual([]);
+  it('빈 배열을 넘기면 빈 배열을 돌려준다', () => {
+    expect(toPositioningMapPreviewBlocks([])).toEqual([]);
   });
 });
 

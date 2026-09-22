@@ -65,3 +65,28 @@ export type PositioningMapListResponse = {
     maps: PositioningMapSummary[];
   };
 };
+
+// GET /positioning-maps/{mapId} — 저장 당시 좌표를 그대로 반환한다(3C 재산출과 무관).
+// 저장 시 좌표 없는 블록은 이미 거부되므로 overallScore/relativeX/relativeY가 항상 값을 가진다.
+export type PositioningMapSavedBlock = {
+  blockId: number;
+  title: string;
+  keywords: string[];
+  businessDivision: BusinessDivision;
+  overallScore: number;
+  relativeX: number;
+  relativeY: number;
+  displayOrder: number;
+};
+
+export type PositioningMapDetailResponse = {
+  success: boolean;
+  data: {
+    id: number;
+    name: string;
+    blocks: PositioningMapSavedBlock[];
+    formulaVersion: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+};

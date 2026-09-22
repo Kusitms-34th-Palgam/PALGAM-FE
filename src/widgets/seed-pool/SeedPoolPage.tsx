@@ -12,6 +12,7 @@ import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
 import { useBookmarks } from '@/hooks/queries/bookmark/useBookmarks';
 import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
+import { usePositioningMapDetail } from '@/hooks/queries/positioningMap/usePositioningMapDetail';
 import { usePositioningMaps } from '@/hooks/queries/positioningMap/usePositioningMaps';
 import { useRecentViews } from '@/hooks/queries/user/useRecentViews';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
@@ -30,10 +31,10 @@ import {
   excludeDeletedComments,
   resolveBusinessView,
   resolveMegatrendView,
-  resolvePositioningMapPreviewBlocks,
   resolveSelectedBlockItems,
   toCommentItems,
   toInformationRightSidebarProps,
+  toPositioningMapPreviewBlocks,
   toRecentViewCardProps,
 } from './helpers';
 import { InformationRightSidebar } from './InformationRightSidebar';
@@ -190,6 +191,7 @@ export function SeedPoolPage() {
     positioningMapTab === 'savedMap'
       ? savedMaps.find((map) => String(map.id) === viewingMapId)
       : undefined;
+  const { data: viewingMapDetail } = usePositioningMapDetail(viewingMap?.id);
   // 저장 완료 직후이거나 저장 맵을 열람 중일 때 — 캔버스 블록 클릭(상세 패널)이 동작한다
   const isPositioningCanvasInteractive =
     bottomBarMode === 'mapEditAddBlock' || viewingMap !== undefined;
@@ -505,12 +507,8 @@ export function SeedPoolPage() {
                 <PositioningMapCanvas
                   blocks={
                     viewingMap
-                      ? // GET /positioning-maps 목록엔 blockId가 없다(상세조회 GET /positioning-maps/{mapId}
-                        // 연동 범위 밖) — 연동 전까지는 빈 캔버스로 둔다
-                        resolvePositioningMapPreviewBlocks(
-                          [],
-                          seeds,
-                          recentViews
+                      ? toPositioningMapPreviewBlocks(
+                          viewingMapDetail?.blocks ?? []
                         )
                       : (positioningMapPreview?.blocks ?? []).filter(
                           (block) => !uncheckedIds.has(block.blockId)

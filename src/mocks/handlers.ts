@@ -17,10 +17,12 @@ import type { MegatrendListResponse } from '@/types/megatrend/megatrend';
 import type {
   PositioningMapCreateRequest,
   PositioningMapCreateResponse,
+  PositioningMapDetailResponse,
   PositioningMapListResponse,
   PositioningMapPreviewBlock,
   PositioningMapPreviewRequest,
   PositioningMapPreviewResponse,
+  PositioningMapSavedBlock,
   PositioningMapSummary,
 } from '@/types/positioningMaps/positioningMaps';
 import type { RecentViewListResponse } from '@/types/users/recentViews';
@@ -33,11 +35,13 @@ function delaySeconds(seconds: number) {
   return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 }
 
-// GET /positioning-maps가 POST /positioning-maps로 저장한 맵을 그대로 돌려주도록 누적한다.
-// 테스트마다 격리되도록 vitest.setup.ts의 afterEach에서 resetMockPositioningMaps로 비운다.
+// GET /positioning-maps·GET /positioning-maps/{mapId}가 POST /positioning-maps로 저장한 맵을
+// 그대로 돌려주도록 누적한다.
 let mockPositioningMaps: PositioningMapSummary[] = [];
+let mockPositioningMapBlocks = new Map<number, PositioningMapSavedBlock[]>();
 export function resetMockPositioningMaps() {
   mockPositioningMaps = [];
+  mockPositioningMapBlocks = new Map();
 }
 
 export const MOCK_BLOCK_LIST_ITEMS: BlockListItem[] = [
@@ -716,6 +720,28 @@ export const handlers: HttpHandler[] = [
       updatedAt: now,
     };
     mockPositioningMaps = [map, ...mockPositioningMaps];
+    // 실제 POST는 좌표 없는 블록이 섞이면 거부하므로, 저장 스냅샷도 좌표가 있는 블록만 남긴다
+    mockPositioningMapBlocks.set(
+      map.id,
+      MOCK_POSITIONING_MAP_PREVIEW_BLOCKS.filter(
+        (
+          block
+        ): block is typeof block & {
+          overallScore: number;
+          relativeX: number;
+          relativeY: number;
+        } =>
+          body.blockIds.includes(block.blockId) &&
+          block.overallScore != null &&
+          block.relativeX != null &&
+          block.relativeY != null
+      ).map(
+        ({
+          coordinateStatus: _coordinateStatus,
+          ...block
+        }): PositioningMapSavedBlock => block
+      )
+    );
 
     return HttpResponse.json<PositioningMapCreateResponse>({
       success: true,
@@ -729,6 +755,32 @@ export const handlers: HttpHandler[] = [
       data: { maps: mockPositioningMaps },
     })
   ),
+
+  http.get('*/positioning-maps/:mapId', ({ params }) => {
+    const mapId = Number(params.mapId);
+    const map = mockPositioningMaps.find((item) => item.id === mapId);
+    if (!map) {
+      return HttpResponse.json(
+        {
+          success: false,
+          error: { code: 'NOT_FOUND', message: '맵을 찾을 수 없습니다' },
+        },
+        { status: 404 }
+      );
+    }
+
+    return HttpResponse.json<PositioningMapDetailResponse>({
+      success: true,
+      data: {
+        id: map.id,
+        name: map.name,
+        blocks: mockPositioningMapBlocks.get(map.id) ?? [],
+        formulaVersion: '3c-v1',
+        createdAt: map.createdAt,
+        updatedAt: map.updatedAt,
+      },
+    });
+  }),
 
   http.get('*/dashboard/channel-category-heatmap', async () => {
     // CategoryHeatmap 스켈레톤 확인용 인위적 지연

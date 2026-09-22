@@ -1020,12 +1020,35 @@ describe('SeedPoolPage', () => {
       await user.click(screen.getByRole('button', { name: '자세히' }));
 
       expect(screen.getByText('열람중')).toBeInTheDocument();
-      // GET /positioning-maps 목록엔 blockId가 없어(상세조회 API 연동 전) 캔버스는 아직 빈 상태다
+      // GET /positioning-maps/{mapId} 상세조회로 저장했던 2개 블록만 캔버스에 그려진다
       expect(
         screen
           .getAllByRole('button')
           .filter((b) => b.closest('.origin-top-left'))
-      ).toHaveLength(0);
+      ).toHaveLength(2);
+    });
+
+    it('열람 중인 맵의 블록을 클릭하면 select 상태가 되고 상세 패널이 열린다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await user.click(await screen.findByText('테스트 맵'));
+      await user.click(screen.getByRole('button', { name: '자세히' }));
+
+      const [canvasBlock] = await waitFor(() => {
+        const blocks = screen
+          .getAllByRole('button')
+          .filter((b) => b.closest('.origin-top-left'));
+        expect(blocks.length).toBeGreaterThan(0);
+        return blocks;
+      });
+      await user.click(canvasBlock);
+
+      expect(canvasBlock).toHaveAttribute('aria-current', 'true');
+      expect(
+        screen.getByText(SEED_POOL_MOCK_BLOCK_DETAIL.name)
+      ).toBeInTheDocument();
     });
 
     it('탭을 옮기면 열람이 해제되어 열람중 표시가 사라진다', async () => {
