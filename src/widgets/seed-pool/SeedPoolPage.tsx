@@ -472,6 +472,7 @@ export function SeedPoolPage() {
             onCategoryChange={handleCategoryChange}
             selectedMegatrendId={mt}
             onMegatrendChange={handleMegatrendChange}
+            viewType={viewType}
           />
         )}
         {/* 리스트 뷰의 상세 패널은 떠있는 카드가 아니라 실제 폭을 차지해 목록 영역을 밀어낸다 —

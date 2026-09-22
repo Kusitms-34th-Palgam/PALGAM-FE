@@ -6,6 +6,8 @@ import { FilterItem } from '@/components/FilterItem';
 import { SEED_POOL_CATEGORIES } from '@/constants/seedPoolCategories';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type { Megatrend } from '@/types/megatrend/megatrend';
+import type { ViewType } from '@/types/seed-pool/viewType';
+import { cn } from '@/utils/cn';
 import { MegatrendListSkeleton } from '@/widgets/seed-pool/skeleton/MegatrendListSkeleton';
 
 type SideFilterTab = 'category' | 'megatrend';
@@ -27,6 +29,8 @@ type SideFilterProps = {
   selectedMegatrendId?: string;
   /** 메가트렌드 선택이 바뀔 때 알림. 해제하면 undefined */
   onMegatrendChange?: (megatrendId?: string) => void;
+  /** 현재 뷰. 리스트 뷰는 배경이 흰색이라 접힌 상태에서도 흰 배경을 유지해야 부모의 회색 배경이 비치지 않는다 */
+  viewType?: ViewType;
 };
 
 export function SideFilter({
@@ -38,6 +42,7 @@ export function SideFilter({
   onCategoryChange,
   selectedMegatrendId,
   onMegatrendChange,
+  viewType,
 }: SideFilterProps) {
   // 기본은 사업부 탭에 아무것도 체크하지 않은 상태(= 전체 트렌드). 선택이 URL에 있으면 그 탭을 연다
   const selectionTab: SideFilterTab | undefined = selectedCategoryId
@@ -48,6 +53,7 @@ export function SideFilter({
   const [activeTab, setActiveTab] = useState<SideFilterTab>(
     selectionTab ?? 'category'
   );
+  const [isExpanded, setIsExpanded] = useState(true);
   // 뒤로가기 등으로 선택이 바뀌면 그 선택이 있는 탭으로 따라간다. 선택이 해제될 땐 보던 탭을 유지한다
   const [prevSelectionTab, setPrevSelectionTab] = useState(selectionTab);
   if (prevSelectionTab !== selectionTab) {
@@ -71,6 +77,29 @@ export function SideFilter({
   const toggleMegatrend = (megatrendId: string, next: boolean) =>
     onMegatrendChange?.(next ? megatrendId : undefined);
 
+  if (!isExpanded) {
+    return (
+      <div
+        className={cn(
+          'relative z-10 flex flex-col items-end py-5 pl-5',
+          viewType === 'list' && 'bg-background-normal'
+        )}
+      >
+        <button
+          type="button"
+          aria-label="사이드바 펼치기"
+          onClick={() => setIsExpanded(true)}
+          className="bg-background-normal flex w-13.5 flex-col items-center justify-center rounded-lg p-4 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]"
+        >
+          <ListSIcon
+            aria-hidden="true"
+            className="text-foreground-normal size-5"
+          />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-background-normal border-border-secondary flex h-full w-[220px] flex-col gap-6 border-x px-5 py-4">
       <div className="flex h-[22px] w-full items-center justify-between">
@@ -78,7 +107,11 @@ export function SideFilter({
           <ListSIcon aria-hidden="true" className="size-4 text-gray-500" />
           <p className="text-title-5 text-foreground-secondary">카테고리</p>
         </div>
-        <button type="button" aria-label="사이드바 토글">
+        <button
+          type="button"
+          aria-label="사이드바 접기"
+          onClick={() => setIsExpanded(false)}
+        >
           <WindowSidebarMIcon
             aria-hidden="true"
             className="text-foreground-secondary size-5"
