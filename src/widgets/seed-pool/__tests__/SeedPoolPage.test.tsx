@@ -703,6 +703,44 @@ describe('SeedPoolPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('상세 패널 북마크 아이콘을 클릭하면 선택한 블록 id로 등록·해제 API가 바로 나가고 성공 후 아이콘 상태가 바뀐다', async () => {
+    const user = userEvent.setup();
+    const postedBlockIds: string[] = [];
+    const deletedBlockIds: string[] = [];
+    server.use(
+      http.post('*/blocks/:blockId/bookmark', ({ params }) => {
+        postedBlockIds.push(String(params.blockId));
+        return HttpResponse.json({ success: true });
+      }),
+      http.delete('*/blocks/:blockId/bookmark', ({ params }) => {
+        deletedBlockIds.push(String(params.blockId));
+        return HttpResponse.json({ success: true });
+      })
+    );
+    renderSeedPoolPage();
+
+    await user.click(await findKitchenBlockButton());
+    await user.click(
+      await screen.findByRole('button', { name: '북마크 추가' })
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: '북마크 해제' })
+      ).toBeInTheDocument()
+    );
+    expect(postedBlockIds).toEqual([String(KITCHEN_BLOCK.id)]);
+
+    await user.click(screen.getByRole('button', { name: '북마크 해제' }));
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: '북마크 추가' })
+      ).toBeInTheDocument()
+    );
+    expect(deletedBlockIds).toEqual([String(KITCHEN_BLOCK.id)]);
+  });
+
   it('북마크 버튼 클릭 시 북마크 패널이 열리고 목 데이터의 북마크 제목이 렌더된다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();

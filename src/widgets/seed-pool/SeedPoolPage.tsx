@@ -147,6 +147,16 @@ export function SeedPoolPage() {
   }
   const { mutate: createBlockBookmark } = useCreateBlockBookmark();
   const { mutate: deleteBlockBookmark } = useDeleteBlockBookmark();
+  // 상세 패널은 최근 본 패널과 같은 방식 — 클릭 즉시 등록·해제 API를 호출한다
+  const handleDetailBookmarkClick = () => {
+    if (selectedBlockId == null) return;
+    const toggleBookmark = detailBookmarked
+      ? deleteBlockBookmark
+      : createBlockBookmark;
+    toggleBookmark(selectedBlockId, {
+      onSuccess: () => setDetailBookmarked((prev) => !prev),
+    });
+  };
   const [bottomBarMode, setBottomBarMode] = useState<BottomBarMode>('view');
   const isPositioningMapCreated =
     bottomBarMode === 'mapEdit' || bottomBarMode === 'mapEditAddBlock';
@@ -647,7 +657,7 @@ export function SeedPoolPage() {
                   blockComments,
                   markDeleted
                 )}
-                onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+                onBookmarkClick={handleDetailBookmarkClick}
                 onClose={() => setSelectedBlockId(null)}
                 onCommentSubmit={handleCommentSubmit}
               />
@@ -696,7 +706,7 @@ export function SeedPoolPage() {
                 blockComments,
                 markDeleted
               )}
-              onBookmarkClick={() => setDetailBookmarked((prev) => !prev)}
+              onBookmarkClick={handleDetailBookmarkClick}
               onClose={() => setSelectedBlockId(null)}
               onCommentSubmit={handleCommentSubmit}
             />
