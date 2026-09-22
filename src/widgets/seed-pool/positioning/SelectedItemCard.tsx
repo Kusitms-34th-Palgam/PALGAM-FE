@@ -93,7 +93,7 @@ export function SelectedItemCard({
               : 'text-foreground-primary'
           )}
         >
-          {score != null && `${score}점`}
+          {score != null ? `${score}점` : '미산출'}
         </p>
       </div>
     </Wrapper>
