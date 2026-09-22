@@ -41,7 +41,7 @@ export function TopRanking({
             주요 키워드
           </p>
           <p className="text-body-3 text-foreground-tetiary w-full">
-            클릭시 필터로 이동
+            여러 채널 반복 키워드
           </p>
         </div>
       </div>
