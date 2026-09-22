@@ -10,6 +10,7 @@ import PositioningMapIcon from '@/assets/icons/PositioningMapM.svg?react';
 import SearchMagnifyingIcon from '@/assets/icons/SearchMagnifyingM.svg?react';
 import ShrinkIcon from '@/assets/icons/ShrinkM.svg?react';
 import { BottombatItem } from '@/components/BottombatItem';
+import { Dialog } from '@/components/Dialog';
 import { PagenationItem } from '@/components/PagenationItem';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { SolidButton } from '@/components/SolidButton';
@@ -17,7 +18,14 @@ import { TextField } from '@/components/TextField';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import { useBottomBarMode, type BottomBarMode } from '@/hooks/useBottomBarMode';
 import { cn } from '@/utils/cn';
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 
 const PAGE_WINDOW_SIZE = 4;
 
@@ -332,12 +340,15 @@ function MapEditBar({
   onSave,
   className,
 }: MapEditBarProps) {
+  // 뒤로가기는 선택한 블록을 전부 해제하므로 바로 나가지 않고 먼저 확인받는다
+  const [isBackConfirmOpen, setIsBackConfirmOpen] = useState(false);
+
   return (
     <div className={cn(barClassName, className)}>
       <BottombatItem
         icon={<ArrowUndoUpLeftIcon className="size-5" />}
         label="뒤로가기"
-        onClick={onBack}
+        onClick={() => setIsBackConfirmOpen(true)}
       />
       <Divider />
       <TextField
@@ -357,6 +368,28 @@ function MapEditBar({
       >
         맵 저장
       </SolidButton>
+      {isBackConfirmOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+            onClick={() => setIsBackConfirmOpen(false)}
+          >
+            <div onClick={(e) => e.stopPropagation()}>
+              <Dialog
+                type="SolidButton"
+                title="선택을 종료할까요?"
+                description="뒤로 가면 선택한 블록이 모두 해제됩니다."
+                onClose={() => setIsBackConfirmOpen(false)}
+                confirmText="해제"
+                onConfirm={() => {
+                  setIsBackConfirmOpen(false);
+                  onBack();
+                }}
+              />
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
@@ -375,6 +408,8 @@ type BottomBarProps = {
   isPositioning: boolean;
   onPositioningChange: (isPositioning: boolean) => void;
   onCreateMap?: (mapName: string) => void;
+  /** 맵 이름 입력 중 뒤로가기 확인 다이얼로그에서 "해제"를 누르면 호출 — 선택한 블록을 비운다 */
+  onCancelMapEdit?: () => void;
   /** 「전체 보기」 클릭 — 트렌드 맵을 화면에 맞춰 재정렬 */
   onFitView?: () => void;
   /** 돋보기 버튼 클릭 — 일정 배율 확대. Alt+클릭이면 축소(onZoomOut) */
@@ -420,6 +455,7 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       isPositioning,
       onPositioningChange,
       onCreateMap,
+      onCancelMapEdit,
       onFitView,
       onZoomIn,
       onZoomOut,
@@ -441,6 +477,7 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       backToView,
       startSelection,
       startMapEdit,
+      cancelMapEdit,
       handleViewTypeChange,
       handleSaveMap,
     } = useBottomBarMode({
@@ -450,6 +487,7 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
       onCreateMap,
       mapText,
       onMapTextChange,
+      onCancelMapEdit,
     });
 
     // 상위가 인라인 함수를 넘겨도 매 렌더 재호출되지 않도록 최신 콜백만 ref로 들고 mode 변경 시에만 알린다
@@ -468,7 +506,7 @@ export const BottomBar = forwardRef<BottomBarHandle, BottomBarProps>(
         <MapEditBar
           mapText={mapText}
           onMapTextChange={onMapTextChange}
-          onBack={backToView}
+          onBack={cancelMapEdit}
           onSave={handleSaveMap}
           className={className}
         />

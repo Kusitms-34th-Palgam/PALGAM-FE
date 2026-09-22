@@ -25,6 +25,9 @@ type UseBottomBarModeParams = {
   // 대신 단일 상태 공유가 필요) 이 훅이 아니라 상위(SeedPoolPage)가 소유한다.
   mapText: string;
   onMapTextChange: (text: string) => void;
+  // 맵 이름 입력 중 뒤로가기 확인(Dialog) 후 블록 선택을 비운다 — 선택 상태(selectedBlockIds)는
+  // usePositioningMapPanel이 상위에서 소유해 이 훅이 직접 지울 수 없다.
+  onCancelMapEdit?: () => void;
 };
 
 // BottomBar의 모드 전환 상태 머신을 담당하는 훅.
@@ -37,6 +40,7 @@ export function useBottomBarMode({
   onCreateMap,
   mapText,
   onMapTextChange,
+  onCancelMapEdit,
 }: UseBottomBarModeParams) {
   // step은 의도적으로 URL에 넣지 않는 로컬 상태라, 브라우저 뒤로가기는 한 단계 전이 아니라 view 이탈로 동작한다.
   // TODO: 맵 만드는 중 뒤로가기 시 이전 step으로 이동하도록 처리.
@@ -63,6 +67,12 @@ export function useBottomBarMode({
     onPositioningChange(true);
   };
   const startMapEdit = () => setStep('mapEdit');
+  // 이름 입력 중 뒤로가기 확인(Dialog)에서 "해제"를 누르면 — 포지셔닝 맵은 유지한 채
+  // 블록 선택 단계로 돌아간다(view=positioning 그대로, backToView와 달리 닫지 않는다)
+  const cancelMapEdit = () => {
+    onCancelMapEdit?.();
+    setStep('selection');
+  };
 
   // 세그먼트 컨트롤의 left/right 선택값을 실제 ViewType으로 변환해 상위에 요청한다.
   const handleViewTypeChange = (selected: 'left' | 'right') =>
@@ -82,6 +92,7 @@ export function useBottomBarMode({
     backToView,
     startSelection,
     startMapEdit,
+    cancelMapEdit,
     handleViewTypeChange,
     handleSaveMap,
   };

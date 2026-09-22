@@ -626,6 +626,11 @@ export function SeedPoolPage() {
               mapText={mapName}
               onMapTextChange={setMapName}
               onCreateMap={handleCreateMap}
+              onCancelMapEdit={() => {
+                clearPositioningSelection();
+                // 체크 해제 상태도 같이 비운다
+                setUncheckedIds((prev) => (prev.size === 0 ? prev : new Set()));
+              }}
               className={cn(
                 'absolute bottom-4 left-1/2 -translate-x-1/2',
                 // 저장 맵 탭에서는 바텀바를 숨긴다. unmount 대신 display:none만

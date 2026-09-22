@@ -645,13 +645,31 @@ describe('BottomBar', () => {
       expect(screen.queryByText('트렌드 맵')).not.toBeInTheDocument();
     });
 
-    it('MapEdit 화면에서 뒤로가기 클릭 시 BubbleView로 복귀한다', async () => {
+    it('MapEdit 화면에서 뒤로가기 클릭 시 확인 다이얼로그가 뜨고, 확인하면 블록 선택 단계로 돌아간다', async () => {
       const user = await enterMapEdit();
 
       await user.click(getBarButtonByLabel('뒤로가기'));
 
-      expect(screen.getByText('트렌드 맵')).toBeInTheDocument();
-      expect(screen.getByText('포지셔닝 맵')).toBeInTheDocument();
+      expect(screen.getByText('선택을 종료할까요?')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: '해제' }));
+
+      expect(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      ).toBeInTheDocument();
+      expect(screen.queryByText('트렌드 맵')).not.toBeInTheDocument();
+    });
+
+    it('뒤로가기 확인 다이얼로그에서 취소하면 MapEdit 화면이 그대로 유지된다', async () => {
+      const user = await enterMapEdit();
+
+      await user.click(getBarButtonByLabel('뒤로가기'));
+      await user.click(screen.getByRole('button', { name: '취소' }));
+
+      expect(screen.queryByText('선택을 종료할까요?')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: '맵 저장' })
+      ).toBeInTheDocument();
     });
   });
 });
