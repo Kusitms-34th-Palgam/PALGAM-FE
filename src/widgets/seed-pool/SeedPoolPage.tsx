@@ -26,11 +26,12 @@ import {
   excludeDeletedComments,
   resolveBusinessView,
   resolveMegatrendView,
+  resolvePositioningMapSeeds,
+  resolveSelectedBlockItems,
   toBookmarkListProps,
   toCommentItems,
   toInformationRightSidebarProps,
   toRecentViewCardProps,
-  toSelectedBlockItemFromBlock,
 } from './helpers';
 import { InformationRightSidebar } from './InformationRightSidebar';
 import { PositioningMapCanvas } from './positioning/PositioningMapCanvas';
@@ -190,8 +191,10 @@ export function SeedPoolPage() {
   }, [saveToastText]);
 
   const handleCreateMap = (name: string) => {
-    const savedSeeds = seeds.filter(
-      (seed) => selectedBlockIds.has(seed.id) && !uncheckedIds.has(seed.id)
+    const savedSeeds = resolveSelectedBlockItems(
+      [...selectedBlockIds].filter((id) => !uncheckedIds.has(id)),
+      seeds,
+      recentViews
     );
     setSavedMaps((prev) => [
       {
@@ -371,9 +374,11 @@ export function SeedPoolPage() {
       <div className="flex min-h-0 flex-1 bg-gray-200">
         {isPositioning ? (
           <PositioningMapLeftSidebar
-            selectedBlocks={seeds
-              .filter((seed) => selectedBlockIds.has(seed.id))
-              .map(toSelectedBlockItemFromBlock)}
+            selectedBlocks={resolveSelectedBlockItems(
+              selectedBlockIds,
+              seeds,
+              recentViews
+            )}
             recentBlocks={recentBlockItems}
             signalPath="/seed-pool"
             onClose={() => {
@@ -430,11 +435,14 @@ export function SeedPoolPage() {
             >
               {isPositioningMapCreated || viewingMap ? (
                 <PositioningMapCanvas
-                  seeds={seeds.filter((seed) =>
+                  seeds={resolvePositioningMapSeeds(
                     viewingMap
-                      ? viewingMap.seedIds.includes(seed.id)
-                      : selectedBlockIds.has(seed.id) &&
-                        !uncheckedIds.has(seed.id)
+                      ? viewingMap.seedIds
+                      : [...selectedBlockIds].filter(
+                          (id) => !uncheckedIds.has(id)
+                        ),
+                    seeds,
+                    recentViews
                   )}
                   {...(isPositioningCanvasInteractive && {
                     selectedSeedId: selectedBlockId,

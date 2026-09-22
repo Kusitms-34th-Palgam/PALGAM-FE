@@ -19,11 +19,12 @@ import type { RecentView } from '@/types/users/recentViews';
 import { formatDate } from '@/utils/formatDate';
 import type { CustomerOpportunityDetail } from './CustomerOpportunityDetailPanel';
 import type { CommentItem } from './ModalComment';
+import type { PositioningMapSeed } from './positioning/PositioningMapCanvas';
 import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
 
 // 응답에 제품명 필드가 없어 keywords[1]을 제품명 라벨로 쓴다 (keywords[0]은 카테고리 코드).
 // 백엔드가 keywords 순서·구성을 바꾸면 라벨이 어긋나므로 제품명 필드가 생기면 여기서만 교체한다.
-export function getBlockProductLabel(block: BlockListItem) {
+export function getBlockProductLabel(block: Pick<BlockListItem, 'keywords'>) {
   return block.keywords[1];
 }
 
@@ -252,6 +253,60 @@ export function toSelectedBlockItemFromBlock(
     businessDivision: block.businessDivision,
   };
 }
+
+// 선택된 블록 id를 seeds(트렌드맵이 불러온 상위 블록 목록)에서 못 찾으면 recentViews에서 찾는다 —
+// "최근 본"에서 고른 블록은 seeds 밖에 있을 수 있어서, id만으로는 어느 쪽에 있는지 모른다.
+function resolveByBlockId<T>(
+  ids: Iterable<number>,
+  seeds: BlockListItem[],
+  recentViews: RecentView[],
+  fromSeed: (block: BlockListItem) => T,
+  fromRecentView: (recentView: RecentView) => T
+): T[] {
+  const seedById = new Map(seeds.map((seed) => [seed.id, seed]));
+  const recentViewById = new Map(
+    recentViews.map((recentView) => [recentView.blockId, recentView])
+  );
+  return [...ids].flatMap((id) => {
+    const seed = seedById.get(id);
+    if (seed) return [fromSeed(seed)];
+    const recentView = recentViewById.get(id);
+    return recentView ? [fromRecentView(recentView)] : [];
+  });
+}
+
+export const resolveSelectedBlockItems = (
+  ids: Iterable<number>,
+  seeds: BlockListItem[],
+  recentViews: RecentView[]
+): SelectedBlockItem[] =>
+  resolveByBlockId(
+    ids,
+    seeds,
+    recentViews,
+    toSelectedBlockItemFromBlock,
+    toRecentViewCardProps
+  );
+
+export const resolvePositioningMapSeeds = (
+  ids: Iterable<number>,
+  seeds: BlockListItem[],
+  recentViews: RecentView[]
+): PositioningMapSeed[] =>
+  // fromSeed가 block을 그대로 반환해 T를 BlockListItem으로 추론해버리므로, 타입 인자를 명시한다
+  resolveByBlockId<PositioningMapSeed>(
+    ids,
+    seeds,
+    recentViews,
+    (block) => block,
+    (recentView) => ({
+      id: recentView.blockId,
+      businessDivision: recentView.businessDivision,
+      overallScore: recentView.overallScore,
+      title: recentView.title,
+      keywords: recentView.keywords,
+    })
+  );
 
 // 메가트렌드 뷰용 — 블록의 megaTrends에 선택한 메가트렌드가 들어 있는 것만 남긴다.
 // TODO: 백엔드가 /megatrend 응답에 code를 추가하면 name 대신 code로 매칭한다 (name은 표기가 바뀌면 깨진다)
