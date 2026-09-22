@@ -72,12 +72,14 @@ describe('CommentCardRightSidebar', () => {
     expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
   });
 
-  it('viewType="list"여도 하단 안내 문구가 렌더된다', () => {
+  it('viewType="list"이면 하단 안내 문구가 렌더되지 않는다', () => {
     render(
       <CommentCardRightSidebar viewType="list" comments={defaultComments} />
     );
 
-    expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
+    expect(
+      screen.queryByText('빈 화면을 누르면 닫힙니다')
+    ).not.toBeInTheDocument();
   });
 
   it('닫기 버튼을 클릭하면 onClose가 호출된다', async () => {
