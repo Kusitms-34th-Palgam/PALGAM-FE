@@ -11,6 +11,8 @@ import {
   getBlockProductLabel,
   resolveBusinessView as resolve,
   resolveMegatrendView,
+  resolvePositioningMapSeeds,
+  resolveSelectedBlockItems,
   toBookmarkListProps,
   toCommentItems,
   toInformationRightSidebarProps,
@@ -115,9 +117,8 @@ const RECENT_VIEW: RecentView = {
 };
 
 describe('toRecentViewCardProps', () => {
-  it('blockId를 id로, businessDivision을 그대로, overallScore를 score로, keywords를 hashtags로, viewedAt을 date로, isBookmarked를 bookmarked로 매핑한다', () => {
+  it('businessDivision을 그대로, overallScore를 score로, keywords를 hashtags로, viewedAt을 date로, isBookmarked를 bookmarked로 매핑한다 (id는 호출부마다 요구 타입이 달라 포함하지 않는다)', () => {
     expect(toRecentViewCardProps(RECENT_VIEW)).toEqual({
-      id: 301,
       businessDivision: 'LIVING_SOLUTION',
       title: RECENT_VIEW.title,
       hashtags: ['펫가전', '소형 공기청정기'],
@@ -131,6 +132,80 @@ describe('toRecentViewCardProps', () => {
     expect(
       toRecentViewCardProps({ ...RECENT_VIEW, isBookmarked: false }).bookmarked
     ).toBe(false);
+  });
+});
+
+// "최근 본"에서 고른 블록은 트렌드맵이 불러온 seeds 밖에 있을 수 있어, id가 어느 쪽에
+// 있는지 모른 채로 seeds → recentViews 순으로 찾는 분기(resolveByBlockId)를 검증한다.
+describe('resolveSelectedBlockItems', () => {
+  it('id가 seeds에 있으면 toSelectedBlockItemFromBlock으로 매핑한다', () => {
+    expect(resolveSelectedBlockItems([1], BLOCK_ITEMS, [])).toEqual([
+      toSelectedBlockItemFromBlock(BLOCK_ITEMS[0]),
+    ]);
+  });
+
+  it('id가 seeds엔 없고 recentViews에만 있으면 toRecentViewCardProps 기반으로 매핑한다', () => {
+    expect(
+      resolveSelectedBlockItems([RECENT_VIEW.blockId], BLOCK_ITEMS, [
+        RECENT_VIEW,
+      ])
+    ).toEqual([
+      {
+        id: RECENT_VIEW.blockId,
+        title: RECENT_VIEW.title,
+        hashtags: RECENT_VIEW.keywords,
+        score: RECENT_VIEW.overallScore,
+        businessDivision: RECENT_VIEW.businessDivision,
+        date: RECENT_VIEW.viewedAt,
+        bookmarked: RECENT_VIEW.isBookmarked,
+      },
+    ]);
+  });
+
+  it('id가 seeds·recentViews 어디에도 없으면 결과에서 조용히 빠진다', () => {
+    expect(
+      resolveSelectedBlockItems([999], BLOCK_ITEMS, [RECENT_VIEW])
+    ).toEqual([]);
+  });
+
+  it('seeds·recentViews·미존재 id가 섞여 있으면 주어진 순서대로 매칭된 것만 남긴다', () => {
+    const result = resolveSelectedBlockItems(
+      [1, 999, RECENT_VIEW.blockId],
+      BLOCK_ITEMS,
+      [RECENT_VIEW]
+    );
+
+    expect(result.map((item) => item.id)).toEqual([1, RECENT_VIEW.blockId]);
+  });
+});
+
+describe('resolvePositioningMapSeeds', () => {
+  it('id가 seeds에 있으면 block을 그대로 돌려준다', () => {
+    expect(resolvePositioningMapSeeds([1], BLOCK_ITEMS, [])).toEqual([
+      BLOCK_ITEMS[0],
+    ]);
+  });
+
+  it('id가 seeds엔 없고 recentViews에만 있으면 PositioningMapSeed 형태로 매핑한다', () => {
+    expect(
+      resolvePositioningMapSeeds([RECENT_VIEW.blockId], BLOCK_ITEMS, [
+        RECENT_VIEW,
+      ])
+    ).toEqual([
+      {
+        id: RECENT_VIEW.blockId,
+        businessDivision: RECENT_VIEW.businessDivision,
+        overallScore: RECENT_VIEW.overallScore,
+        title: RECENT_VIEW.title,
+        keywords: RECENT_VIEW.keywords,
+      },
+    ]);
+  });
+
+  it('id가 seeds·recentViews 어디에도 없으면 결과에서 조용히 빠진다', () => {
+    expect(
+      resolvePositioningMapSeeds([999], BLOCK_ITEMS, [RECENT_VIEW])
+    ).toEqual([]);
   });
 });
 

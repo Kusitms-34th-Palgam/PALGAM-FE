@@ -190,9 +190,16 @@ export function SeedPoolPage() {
     return () => clearTimeout(timer);
   }, [saveToastText]);
 
+  // 사이드바에서 체크 해제한 블록을 뺀 저장 대상 id — 맵 저장(handleCreateMap)과
+  // 캔버스 렌더링이 같은 정의를 공유해야 저장본과 화면이 어긋나지 않는다
+  const checkedSelectedBlockIds = useMemo(
+    () => [...selectedBlockIds].filter((id) => !uncheckedIds.has(id)),
+    [selectedBlockIds, uncheckedIds]
+  );
+
   const handleCreateMap = (name: string) => {
     const savedSeeds = resolveSelectedBlockItems(
-      [...selectedBlockIds].filter((id) => !uncheckedIds.has(id)),
+      checkedSelectedBlockIds,
       seeds,
       recentViews
     );
@@ -236,8 +243,8 @@ export function SeedPoolPage() {
   const recentViewItems = useMemo(
     () =>
       recentViews.map((recentView) => ({
-        ...toRecentViewCardProps(recentView),
         id: String(recentView.blockId),
+        ...toRecentViewCardProps(recentView),
         onIconClick: () =>
           setRecentViews((prev) =>
             prev.map((rv) =>
@@ -252,7 +259,11 @@ export function SeedPoolPage() {
   // "최근 본" 칩용 — 같은 목록을 PositioningMapLeftSidebar의 SelectedBlockItem 형태로 변환
   // (date·bookmarked가 여분으로 딸려가지만 SelectedBlockItem엔 없는 필드라 그냥 무시된다)
   const recentBlockItems = useMemo(
-    () => recentViews.map(toRecentViewCardProps),
+    () =>
+      recentViews.map((recentView) => ({
+        id: recentView.blockId,
+        ...toRecentViewCardProps(recentView),
+      })),
     [recentViews]
   );
 
@@ -436,11 +447,7 @@ export function SeedPoolPage() {
               {isPositioningMapCreated || viewingMap ? (
                 <PositioningMapCanvas
                   seeds={resolvePositioningMapSeeds(
-                    viewingMap
-                      ? viewingMap.seedIds
-                      : [...selectedBlockIds].filter(
-                          (id) => !uncheckedIds.has(id)
-                        ),
+                    viewingMap ? viewingMap.seedIds : checkedSelectedBlockIds,
                     seeds,
                     recentViews
                   )}

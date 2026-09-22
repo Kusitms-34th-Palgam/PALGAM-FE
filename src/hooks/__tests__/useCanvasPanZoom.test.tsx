@@ -335,7 +335,7 @@ describe('useCanvasPanZoom', () => {
     expect(readTransform().scale).toBe(0.2);
   });
 
-  it('panBy로 이동시킨 뒤 zoomIn/zoomOut을 호출해도 x/y는 변하지 않는다', () => {
+  it('zoomIn/zoomOut은 콘텐츠 중앙을 기준으로 확대/축소돼 panBy로 이동시킨 뒤에도 x/y(팬 오프셋)는 바뀌지 않는다', () => {
     render(<Harness />);
     fireEvent.click(screen.getByText('panBy'));
     const { x, y } = readTransform();

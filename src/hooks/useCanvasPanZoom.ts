@@ -118,8 +118,9 @@ export function useCanvasPanZoom(
     [panBy]
   );
 
-  // 버튼 클릭 줌 — 뷰포트 중심이 transform-origin으로 고정돼 있어(위 panBy 주석 참고)
-  // x/y는 그대로 두고 scale만 바꿔도 뷰포트 중심 기준으로 확대/축소된다
+  // 버튼 클릭 줌 — x/y(팬 오프셋)는 그대로 두고 scale만 바꾼다. transform-origin(위 panBy
+  // 주석의 앵커 지점)이 콘텐츠 정중앙에 고정돼 있어, 커서 위치를 반영하는 휠 줌과 달리 팬
+  // 여부와 무관하게 항상 콘텐츠 중앙 기준으로 확대/축소된다 — 의도한 동작.
   const zoomBy = useCallback(
     (factor: number) => {
       setTransform((t) =>

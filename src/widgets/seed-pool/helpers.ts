@@ -229,9 +229,9 @@ export function toBookmarkListProps(bookmark: Bookmark) {
 
 // 최근 본 목록 응답(user 도메인) 아이템의 공통 매핑 — ViewCard(바텀바 패널)와
 // PositioningMapLeftSidebar의 "최근 본" 칩(SelectedBlockItem)이 이 중 필요한 필드만 골라 쓴다.
+// id는 호출부마다 요구 타입이 달라(number vs string) 여기 포함하지 않고 호출부가 직접 붙인다.
 export function toRecentViewCardProps(recentView: RecentView) {
   return {
-    id: recentView.blockId,
     businessDivision: recentView.businessDivision,
     title: recentView.title,
     hashtags: recentView.keywords,
@@ -285,7 +285,10 @@ export const resolveSelectedBlockItems = (
     seeds,
     recentViews,
     toSelectedBlockItemFromBlock,
-    toRecentViewCardProps
+    (recentView) => ({
+      id: recentView.blockId,
+      ...toRecentViewCardProps(recentView),
+    })
   );
 
 export const resolvePositioningMapSeeds = (
