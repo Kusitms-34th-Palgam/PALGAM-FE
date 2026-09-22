@@ -5,6 +5,7 @@ import type { BlockDetailWithComments } from '@/types/blocks/blockDetail';
 // 실제 상세 API 연동 시 id로 조회하는 hooks/queries로 교체.
 export const SEED_POOL_MOCK_BLOCK_DETAIL: BlockDetailWithComments = {
   id: 101,
+  bookmarked: false,
   name: '로봇팔을 탑재한 로봇청소기 — Roborock Saros Z70',
   businessType: 'LIVING_SOLUTION',
   keywords: ['로봇청소기', '로봇팔', 'Saros Z70'],

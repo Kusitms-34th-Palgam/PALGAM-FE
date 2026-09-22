@@ -94,13 +94,12 @@ export function SeedPoolPage() {
   const [selectedBlockId, setSelectedBlockId] = useState<number | null>(null);
   const { data: blockDetail } = useBlockDetail(selectedBlockId);
   const [detailBookmarked, setDetailBookmarked] = useState(false);
-  // 상세 패널은 블록마다 실제 북마크 여부를 모른다(블록 상세 응답에 bookmarked 필드가 없음) —
-  // 최소한 다른 블록으로 넘어갈 때 이전 블록의 값을 이어받지 않도록 리셋한다
-  const [prevSelectedBlockId, setPrevSelectedBlockId] =
-    useState(selectedBlockId);
-  if (prevSelectedBlockId !== selectedBlockId) {
-    setPrevSelectedBlockId(selectedBlockId);
-    setDetailBookmarked(false);
+  // 블록 상세 응답의 bookmarked를 초기값으로 쓰고, 클릭 시 토글은 로컬에서 낙관적으로 반영한다 —
+  // 응답이 바뀔 때(블록 전환·최초 로드)마다 다시 동기화한다
+  const [prevBlockDetail, setPrevBlockDetail] = useState(blockDetail);
+  if (prevBlockDetail !== blockDetail) {
+    setPrevBlockDetail(blockDetail);
+    setDetailBookmarked(blockDetail?.bookmarked ?? false);
   }
   const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
   const [isBookmarkPanelOpen, setIsBookmarkPanelOpen] = useState(false);

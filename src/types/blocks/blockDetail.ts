@@ -11,6 +11,7 @@ export type BlockDetailResponse = {
 
 export type BlockDetail = {
   id: number;
+  bookmarked: boolean;
   name: string;
   businessType: BusinessDivision;
   keywords: string[];
