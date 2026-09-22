@@ -70,7 +70,7 @@ export function MyProfilePopoverMain({
     <div
       ref={mainRef}
       className={cn(
-        'bg-background-normal border-background-secondary flex w-[306px] flex-col items-end justify-end rounded border px-4 py-5 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]',
+        'bg-background-normal border-background-secondary relative z-20 flex w-[306px] flex-col items-end justify-end rounded border px-4 py-5 drop-shadow-[0px_4px_14.15px_rgba(14,15,17,0.15)]',
         className
       )}
     >
