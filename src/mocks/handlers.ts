@@ -23,6 +23,8 @@ import type {
   PositioningMapPreviewBlock,
   PositioningMapPreviewRequest,
   PositioningMapPreviewResponse,
+  PositioningMapRenameRequest,
+  PositioningMapRenameResponse,
   PositioningMapSavedBlock,
   PositioningMapSummary,
 } from '@/types/positioningMaps/positioningMaps';
@@ -753,7 +755,12 @@ export const handlers: HttpHandler[] = [
   http.get('*/positioning-maps', () =>
     HttpResponse.json<PositioningMapListResponse>({
       success: true,
-      data: { maps: mockPositioningMaps },
+      // 실제 API처럼 updatedAt 내림차순으로 돌려준다
+      data: {
+        maps: [...mockPositioningMaps].sort((a, b) =>
+          b.updatedAt.localeCompare(a.updatedAt)
+        ),
+      },
     })
   ),
 
@@ -780,6 +787,28 @@ export const handlers: HttpHandler[] = [
         createdAt: map.createdAt,
         updatedAt: map.updatedAt,
       },
+    });
+  }),
+
+  http.patch('*/positioning-maps/:mapId', async ({ params, request }) => {
+    const mapId = Number(params.mapId);
+    const map = mockPositioningMaps.find((item) => item.id === mapId);
+    if (!map) {
+      return HttpResponse.json(
+        {
+          success: false,
+          error: { code: 'NOT_FOUND', message: '맵을 찾을 수 없습니다' },
+        },
+        { status: 404 }
+      );
+    }
+    const body = (await request.json()) as PositioningMapRenameRequest;
+    map.name = body.name;
+    map.updatedAt = new Date().toISOString();
+
+    return HttpResponse.json<PositioningMapRenameResponse>({
+      success: true,
+      data: { id: map.id, name: map.name, updatedAt: map.updatedAt },
     });
   }),
 

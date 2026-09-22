@@ -7,6 +7,7 @@ import type {
   PositioningMapListResponse,
   PositioningMapPreviewRequest,
   PositioningMapPreviewResponse,
+  PositioningMapRenameResponse,
 } from '@/types/positioningMaps/positioningMaps';
 
 export const positioningMapService = {
@@ -34,4 +35,11 @@ export const positioningMapService = {
     baseApi
       .delete<DeletePositioningMapResponse>(`/positioning-maps/${mapId}`)
       .then((res) => res.data.success),
+
+  renamePositioningMap: ({ mapId, name }: { mapId: number; name: string }) =>
+    baseApi
+      .patch<PositioningMapRenameResponse>(`/positioning-maps/${mapId}`, {
+        name,
+      })
+      .then((res) => res.data.data),
 };

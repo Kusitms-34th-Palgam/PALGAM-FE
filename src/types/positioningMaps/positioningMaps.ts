@@ -95,3 +95,17 @@ export type PositioningMapDetailResponse = {
 export type DeletePositioningMapResponse = {
   success: boolean;
 };
+
+// PATCH /positioning-maps/{mapId} — 이름만 수정한다. 블록 구성·좌표는 바뀌지 않는다.
+export type PositioningMapRenameRequest = {
+  name: string;
+};
+
+export type PositioningMapRenameResponse = {
+  success: boolean;
+  data: {
+    id: number;
+    name: string;
+    updatedAt: string;
+  };
+};
