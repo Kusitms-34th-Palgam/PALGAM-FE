@@ -116,7 +116,7 @@ export function Block({
       }
       onClick={onClick}
       className={cn(
-        'group relative isolate flex cursor-pointer flex-col items-end overflow-hidden',
+        'group relative isolate flex cursor-pointer flex-col items-end overflow-hidden select-none',
         sizeStyle.box,
         !sizeStyle.hasContent && style.base,
         // Figma outside stroke — border 대신 outline(offset 0)으로 레이아웃 영향 없이 바깥에 6px
