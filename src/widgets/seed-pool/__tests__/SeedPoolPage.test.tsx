@@ -647,6 +647,27 @@ describe('SeedPoolPage', () => {
     expect(screen.getAllByText(MOCK_COMMENT_CONTENT).length).toBeGreaterThan(0);
   });
 
+  it('리스트 뷰 코멘트 패널에서 삭제 표시 후 닫기 버튼을 누르면 DELETE가 나간다', async () => {
+    const user = userEvent.setup();
+    const deletedCommentIds: string[] = [];
+    server.use(
+      http.delete('*/comments/:commentId', ({ params }) => {
+        deletedCommentIds.push(String(params.commentId));
+        return HttpResponse.json({ success: true });
+      })
+    );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText('코멘트'));
+    await user.click(await screen.findByRole('button', { name: '댓글 삭제' }));
+    expect(deletedCommentIds).toEqual([]);
+
+    await user.click(screen.getByRole('button', { name: '닫기' }));
+
+    await waitFor(() => expect(deletedCommentIds).toEqual(['2']));
+  });
+
   it('리스트 상세 패널이 열려있을 때 트렌드 맵으로 전환하면 닫힌다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
@@ -792,6 +813,36 @@ describe('SeedPoolPage', () => {
 
     // 다른 패널로 전환하면 북마크 패널이 닫힌다
     await user.click(screen.getByText('최근 본'));
+
+    await waitFor(() =>
+      expect(unbookmarkedBlockIds.sort()).toEqual(
+        SEED_POOL_MOCK_BOOKMARKS.items
+          .slice(0, 2)
+          .map((bookmark) => String(bookmark.id))
+          .sort()
+      )
+    );
+  });
+
+  it('리스트 뷰 북마크 패널에서 해제 표시한 항목들은 닫기 버튼을 누르면 블록 id별로 DELETE가 한꺼번에 나간다', async () => {
+    const user = userEvent.setup();
+    const unbookmarkedBlockIds: string[] = [];
+    server.use(
+      http.delete('*/blocks/:blockId/bookmark', ({ params }) => {
+        unbookmarkedBlockIds.push(String(params.blockId));
+        return HttpResponse.json({ success: true });
+      })
+    );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText('북마크'));
+    const icons = screen.getAllByRole('button', { name: '북마크 해제' });
+    await user.click(icons[0]);
+    await user.click(icons[1]);
+    expect(unbookmarkedBlockIds).toEqual([]);
+
+    await user.click(screen.getByRole('button', { name: '닫기' }));
 
     await waitFor(() =>
       expect(unbookmarkedBlockIds.sort()).toEqual(
