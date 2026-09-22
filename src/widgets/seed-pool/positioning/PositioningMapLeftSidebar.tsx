@@ -345,7 +345,7 @@ export function PositioningMapLeftSidebar({
       </div>
 
       {isMapEditing && !isMapSaved && (
-        <p className="text-body-4 text-foreground-secondary-lighter">
+        <p className="text-body-4 text-foreground-secondary-lighter text-center">
           체크 해제 시, 맵 저장 대상에서 제외됩니다
         </p>
       )}
