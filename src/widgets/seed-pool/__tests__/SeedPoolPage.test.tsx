@@ -864,7 +864,7 @@ describe('SeedPoolPage', () => {
     );
     expect(bookmarkedBlockIds).toEqual([
       String(
-        SEED_POOL_MOCK_RECENT_VIEWS.find((view) => !view.isBookmarked)?.blockId
+        MOCK_RECENT_VIEW_ITEMS.find((view) => !view.isBookmarked)?.blockId
       ),
     ]);
   });
@@ -896,9 +896,7 @@ describe('SeedPoolPage', () => {
       ).toHaveLength(addButtonsBefore.length + 1)
     );
     expect(unbookmarkedBlockIds).toEqual([
-      String(
-        SEED_POOL_MOCK_RECENT_VIEWS.find((view) => view.isBookmarked)?.blockId
-      ),
+      String(MOCK_RECENT_VIEW_ITEMS.find((view) => view.isBookmarked)?.blockId),
     ]);
   });
 
