@@ -27,6 +27,7 @@ import { MarketCard, type MarketSummary } from './MarketCard';
 import { MarketDetailPanel, type MarketDetail } from './MarketDetailPanel';
 import { ModalComment, type CommentItem } from './ModalComment';
 import { SingleBadge } from '@/components/SingleBadge';
+import { InformationRightSidebarSkeleton } from './skeleton/InformationRightSidebarSkeleton';
 
 type InformationRightSidebarVariant = 'trendMap' | 'list';
 
@@ -41,59 +42,45 @@ type LatestComment = {
   content: string;
 };
 
-type InformationRightSidebarProps = {
+type InformationRightSidebarBaseProps = {
   variant?: InformationRightSidebarVariant;
-  businessDivision: BusinessDivision;
-  title: string;
-  priorityScore: number | null;
-  /** 잠정평가 문구. 비교 불가일 때는 그 사유가 온다 */
-  provisionalSummary: string | null;
-  hashtags: string[];
-  market: MarketSummary;
-  /** 주면 시장성 카드를 눌러 시장성 상세 화면으로 전환할 수 있다 */
-  marketDetail?: MarketDetail;
-  customerOpportunity: CustomerOpportunitySummary;
-  /** 주면 고객 기회 카드를 눌러 고객 기회 상세 화면으로 전환할 수 있다 */
-  customerOpportunityDetail?: CustomerOpportunityDetail;
-  lgOpportunity: LgOpportunitySummary;
-  /** 주면 LG 기회도 카드를 눌러 LG 기회도 상세 화면으로 전환할 수 있다 */
-  lgOpportunityDetail?: LgOpportunityDetail;
-  commentCount: number;
-  /** "전체보기"로 여는 ModalComment에 표시할, 이 블록 자신의 코멘트 목록 */
-  comments: CommentItem[];
-  latestComment?: LatestComment;
-  onViewAllCommentsClick?: () => void;
-  /** 코멘트 전송 — 입력창은 호출 측이 성공했을 때 onSuccess를 불러야 비워진다 */
-  onCommentSubmit?: (content: string, onSuccess: () => void) => void;
-  bookmarked?: boolean;
-  onBookmarkClick?: () => void;
-  onClose?: () => void;
   className?: string;
 };
 
-export function InformationRightSidebar({
-  variant = 'trendMap',
-  businessDivision,
-  title,
-  priorityScore,
-  provisionalSummary,
-  hashtags,
-  market,
-  marketDetail,
-  customerOpportunity,
-  customerOpportunityDetail,
-  lgOpportunity,
-  lgOpportunityDetail,
-  commentCount,
-  comments,
-  latestComment,
-  onViewAllCommentsClick,
-  onCommentSubmit,
-  bookmarked = false,
-  onBookmarkClick,
-  onClose,
-  className,
-}: InformationRightSidebarProps) {
+// isLoading이면 스켈레톤만 그리므로 나머지 데이터 props를 요구하지 않는다(빈 값을 지어내지 않기 위함)
+type InformationRightSidebarProps =
+  | (InformationRightSidebarBaseProps & { isLoading: true })
+  | (InformationRightSidebarBaseProps & {
+      isLoading?: false;
+      businessDivision: BusinessDivision;
+      title: string;
+      priorityScore: number | null;
+      /** 잠정평가 문구. 비교 불가일 때는 그 사유가 온다 */
+      provisionalSummary: string | null;
+      hashtags: string[];
+      market: MarketSummary;
+      /** 주면 시장성 카드를 눌러 시장성 상세 화면으로 전환할 수 있다 */
+      marketDetail?: MarketDetail;
+      customerOpportunity: CustomerOpportunitySummary;
+      /** 주면 고객 기회 카드를 눌러 고객 기회 상세 화면으로 전환할 수 있다 */
+      customerOpportunityDetail?: CustomerOpportunityDetail;
+      lgOpportunity: LgOpportunitySummary;
+      /** 주면 LG 기회도 카드를 눌러 LG 기회도 상세 화면으로 전환할 수 있다 */
+      lgOpportunityDetail?: LgOpportunityDetail;
+      commentCount: number;
+      /** "전체보기"로 여는 ModalComment에 표시할, 이 블록 자신의 코멘트 목록 */
+      comments: CommentItem[];
+      latestComment?: LatestComment;
+      onViewAllCommentsClick?: () => void;
+      /** 코멘트 전송 — 입력창은 호출 측이 성공했을 때 onSuccess를 불러야 비워진다 */
+      onCommentSubmit?: (content: string, onSuccess: () => void) => void;
+      bookmarked?: boolean;
+      onBookmarkClick?: () => void;
+      onClose?: () => void;
+    });
+
+export function InformationRightSidebar(props: InformationRightSidebarProps) {
+  const { variant = 'trendMap', className } = props;
   const isList = variant === 'list';
   const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
   const [commentValue, setCommentValue] = useState('');
@@ -143,6 +130,37 @@ export function InformationRightSidebar({
   // (안쪽 요소가 패딩 쪽으로 튀어나가도 잘리지 않게). 스크롤바는 숨겨 Figma 폭이 밀리지 않게 한다.
   const scrollAreaClassName =
     'scrollbar-none -mx-5 min-h-0 self-stretch overflow-y-auto px-5';
+
+  if (props.isLoading) {
+    return (
+      <InformationRightSidebarSkeleton
+        variant={variant}
+        className={className}
+      />
+    );
+  }
+
+  const {
+    businessDivision,
+    title,
+    priorityScore,
+    provisionalSummary,
+    hashtags,
+    market,
+    marketDetail,
+    customerOpportunity,
+    customerOpportunityDetail,
+    lgOpportunity,
+    lgOpportunityDetail,
+    commentCount,
+    comments,
+    latestComment,
+    onViewAllCommentsClick,
+    onCommentSubmit,
+    bookmarked = false,
+    onBookmarkClick,
+    onClose,
+  } = props;
 
   if (openDetail === 'market' && marketDetail) {
     return (

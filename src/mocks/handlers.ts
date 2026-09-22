@@ -11,7 +11,9 @@ import type {
   CreateCommentResponse,
   DeleteCommentResponse,
 } from '@/types/comments/comments';
+import type { BlockDetailResponse } from '@/types/blocks/blockDetail';
 import type { BlockListItem, BlockListResponse } from '@/types/blocks/blocks';
+import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCategoryHeatmap';
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { MegatrendListResponse } from '@/types/megatrend/megatrend';
@@ -592,6 +594,18 @@ export const handlers: HttpHandler[] = [
   http.delete('*/comments/:commentId', () =>
     HttpResponse.json({ success: true } satisfies DeleteCommentResponse)
   ),
+
+  // ponytail: 요청받은 blockId와 무관하게 항상 같은 예시 상세를 반환한다 — 예시가 하나뿐이라 매핑할 데이터가 없다
+  http.get('*/blocks/:blockId', async () => {
+    // InformationRightSidebar 스켈레톤 확인용 인위적 지연
+    await delaySeconds(2);
+
+    const { comments: _comments, ...blockDetail } = SEED_POOL_MOCK_BLOCK_DETAIL;
+    return HttpResponse.json({
+      success: true,
+      data: blockDetail,
+    } satisfies BlockDetailResponse);
+  }),
 
   http.post('*/blocks/:blockId/bookmark', () =>
     HttpResponse.json({ success: true } satisfies CreateBlockBookmarkResponse)

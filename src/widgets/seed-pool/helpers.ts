@@ -130,7 +130,8 @@ function toCustomerOpportunityDetail(
 }
 
 // 상세 응답(§3) → InformationRightSidebar가 요구하는 props로 변환. 필요한 필드만 골라 쓴다.
-// TODO: 실제 상세 조회 훅(hooks/queries/seed-pool)을 만들 때 select 매퍼로 그 훅 파일 안으로 옮긴다.
+// bookmarked·comments는 API 응답이 아니라 별도 상태·쿼리(useComments)에서 오므로 useBlockDetail의
+// select로 옮기지 않고 위젯에서 직접 합성한다.
 export function toInformationRightSidebarProps(
   detail: BlockDetail,
   bookmarked: boolean,
