@@ -1066,6 +1066,43 @@ describe('SeedPoolPage', () => {
       expect(screen.queryByText('열람중')).not.toBeInTheDocument();
     });
 
+    it('삭제 버튼 클릭 시 확인 다이얼로그가 뜨고, 취소하면 목록에 그대로 남는다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await screen.findByText('테스트 맵');
+
+      await user.click(screen.getByRole('button', { name: '삭제' }));
+
+      const dialog = screen.getByRole('dialog');
+      expect(
+        within(dialog).getByText('[테스트 맵]을 삭제할까요?')
+      ).toBeInTheDocument();
+
+      await user.click(within(dialog).getByRole('button', { name: '취소' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByText('테스트 맵')).toBeInTheDocument();
+    });
+
+    it('삭제 확인 시 DELETE 요청 후 목록에서 사라진다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+      await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+      await user.click(screen.getByRole('button', { name: '뒤로가기' }));
+      await screen.findByText('테스트 맵');
+
+      await user.click(screen.getByRole('button', { name: '삭제' }));
+      const dialog = screen.getByRole('dialog');
+      await user.click(within(dialog).getByRole('button', { name: '삭제' }));
+
+      await waitFor(() =>
+        expect(screen.queryByText('테스트 맵')).not.toBeInTheDocument()
+      );
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
     it('저장 맵 탭으로 전환하면 URL에 tab=saved가 담기고, 포지셔닝 맵 탭으로 돌아오면 사라진다', async () => {
       const user = userEvent.setup();
       const { router } = renderSeedPoolPage();

@@ -90,3 +90,8 @@ export type PositioningMapDetailResponse = {
     updatedAt: string;
   };
 };
+
+// DELETE /positioning-maps/{mapId} — 이미 없는 맵·타인 맵도 같은 404다.
+export type DeletePositioningMapResponse = {
+  success: boolean;
+};

@@ -1,5 +1,6 @@
 import { baseApi } from '@/api/baseApi';
 import type {
+  DeletePositioningMapResponse,
   PositioningMapCreateRequest,
   PositioningMapCreateResponse,
   PositioningMapDetailResponse,
@@ -28,4 +29,9 @@ export const positioningMapService = {
     baseApi
       .get<PositioningMapDetailResponse>(`/positioning-maps/${mapId}`)
       .then((res) => res.data.data),
+
+  deletePositioningMap: (mapId: number) =>
+    baseApi
+      .delete<DeletePositioningMapResponse>(`/positioning-maps/${mapId}`)
+      .then((res) => res.data.success),
 };

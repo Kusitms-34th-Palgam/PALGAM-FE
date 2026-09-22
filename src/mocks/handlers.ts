@@ -15,6 +15,7 @@ import type { ChannelCategoryHeatmapResponse } from '@/types/dashboard/channelCa
 import type { CumulativeTrendResponse } from '@/types/dashboard/cumulativeTrend';
 import type { MegatrendListResponse } from '@/types/megatrend/megatrend';
 import type {
+  DeletePositioningMapResponse,
   PositioningMapCreateRequest,
   PositioningMapCreateResponse,
   PositioningMapDetailResponse,
@@ -780,6 +781,25 @@ export const handlers: HttpHandler[] = [
         updatedAt: map.updatedAt,
       },
     });
+  }),
+
+  http.delete('*/positioning-maps/:mapId', ({ params }) => {
+    const mapId = Number(params.mapId);
+    if (!mockPositioningMaps.some((item) => item.id === mapId)) {
+      return HttpResponse.json(
+        {
+          success: false,
+          error: { code: 'NOT_FOUND', message: '맵을 찾을 수 없습니다' },
+        },
+        { status: 404 }
+      );
+    }
+    mockPositioningMaps = mockPositioningMaps.filter(
+      (item) => item.id !== mapId
+    );
+    mockPositioningMapBlocks.delete(mapId);
+
+    return HttpResponse.json<DeletePositioningMapResponse>({ success: true });
   }),
 
   http.get('*/dashboard/channel-category-heatmap', async () => {

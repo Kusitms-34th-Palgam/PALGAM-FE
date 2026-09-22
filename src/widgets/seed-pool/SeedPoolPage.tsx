@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { getRouteApi } from '@tanstack/react-router';
+import { Dialog } from '@/components/Dialog';
 import { Toast } from '@/components/Toast';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
 import { useDeferredDeleteBookmarks } from '@/hooks/useDeferredDeleteBookmarks';
@@ -7,6 +9,7 @@ import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
 import { useToggleBlockBookmark } from '@/hooks/mutations/block/useToggleBlockBookmark';
 import { useCreateComment } from '@/hooks/mutations/comment/useCreateComment';
 import { useCreatePositioningMap } from '@/hooks/mutations/positioningMap/useCreatePositioningMap';
+import { useDeletePositioningMap } from '@/hooks/mutations/positioningMap/useDeletePositioningMap';
 import { usePositioningMapPreview } from '@/hooks/mutations/positioningMap/usePositioningMapPreview';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
@@ -18,6 +21,7 @@ import { useRecentViews } from '@/hooks/queries/user/useRecentViews';
 import { usePositioningMapPanel } from '@/hooks/usePositioningMapPanel';
 import { SEED_POOL_MOCK_BLOCK_DETAIL } from '@/mocks/seedPoolSeedDetail';
 import type { BusinessDivision } from '@/types/businessDivision';
+import type { PositioningMapSummary } from '@/types/positioningMaps/positioningMaps';
 import type { ViewType } from '@/types/seed-pool/viewType';
 import type { RecentView } from '@/types/users/recentViews';
 import { cn } from '@/utils/cn';
@@ -171,6 +175,15 @@ export function SeedPoolPage() {
   const { data: positioningMapsData } = usePositioningMaps();
   const savedMaps = positioningMapsData?.maps ?? [];
   const [saveToastText, setSaveToastText] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] =
+    useState<PositioningMapSummary | null>(null);
+  const { mutate: deletePositioningMap } = useDeletePositioningMap();
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+    deletePositioningMap(deleteTarget.id, {
+      onSuccess: () => setDeleteTarget(null),
+    });
+  };
   const mapRef = useRef<TrendMapHandle>(null);
   const {
     bottomBarRef,
@@ -207,6 +220,7 @@ export function SeedPoolPage() {
       navigate({ search: (prev) => ({ ...prev, map: String(map.id) }) });
       setSelectedBlockId(null);
     },
+    onDeleteClick: () => setDeleteTarget(map),
   }));
 
   useEffect(() => {
@@ -773,6 +787,25 @@ export function SeedPoolPage() {
           )}
         </div>
       </div>
+      {deleteTarget &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+            onClick={() => setDeleteTarget(null)}
+          >
+            <div onClick={(e) => e.stopPropagation()}>
+              <Dialog
+                type="SolidButton"
+                title={`[${deleteTarget.name}]을 삭제할까요?`}
+                description="삭제된 포지셔닝 맵은 복구할 수 없습니다."
+                onClose={() => setDeleteTarget(null)}
+                confirmText="삭제"
+                onConfirm={handleConfirmDelete}
+              />
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
