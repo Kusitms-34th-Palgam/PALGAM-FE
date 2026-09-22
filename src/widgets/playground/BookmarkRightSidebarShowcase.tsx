@@ -7,9 +7,8 @@ type BookmarkItem = {
   businessDivision: BusinessDivision;
   title: string;
   hashtags: string[];
-  badgeText: string;
-  technology: string;
-  product: string;
+  overallScore: number | null;
+  assessmentNotice: string | null;
 };
 
 const ITEMS: BookmarkItem[] = [
@@ -18,18 +17,17 @@ const ITEMS: BookmarkItem[] = [
     businessDivision: 'KITCHEN_SOLUTION',
     title: '1인 가구 반려동물 냄새 관리 제품 반복 구매',
     hashtags: ['UV살균', '소형 송풍 모듈', '히트펌프 저온건조'],
-    badgeText: '기회',
-    technology: '히트펌프 저온건조 기술 (트롬 건조기 라인 적용 중)',
-    product: '없음. 신발 전용 소형 건조기 제품은 아직 없음',
+    overallScore: 48.29,
+    assessmentNotice:
+      '기존 스티머의 불편과 흡착 기능의 효용은 확인됐지만 구매 행동은 추가 검증이 필요합니다.',
   },
   {
     id: '2',
     businessDivision: 'COMPONENT_SOLUTION',
     title: '반려동물 전용 소형 공기청정기',
     hashtags: ['펫가전'],
-    badgeText: '위협',
-    technology: '소형 모터 기술',
-    product: '퓨리케어 미니',
+    overallScore: null,
+    assessmentNotice: null,
   },
 ];
 
