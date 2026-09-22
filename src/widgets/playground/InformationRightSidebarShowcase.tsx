@@ -87,7 +87,7 @@ const LG_OPPORTUNITY = {
 const LG_OPPORTUNITY_DETAIL = {
   customerTask: '스팀을 통한 의류관리와 주름 완화',
   business: 'LG Home Appliance 의류관리',
-  relatedProducts: ['LG Styler'],
+  relatedProducts: [{ name: 'LG Styler', status: 'CONFIRMED', url: null }],
   relatedTechnologies: ['고압 핸디 스팀'],
   internalChecks: { TARGET_CUSTOMER: '목표 고객' },
 };

@@ -65,7 +65,10 @@ export function LgOpportunityDetailPanel({
   );
   const holdingItems = [
     { label: '관련 사업', value: detail.business, fixed: true },
-    { label: '관련 LG 제품', value: detail.relatedProducts.join(', ') },
+    {
+      label: '관련 LG 제품',
+      value: detail.relatedProducts.map((product) => product.name).join(', '),
+    },
     { label: '관련 기술', value: detail.relatedTechnologies.join(', ') },
   ];
 

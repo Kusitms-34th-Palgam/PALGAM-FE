@@ -72,7 +72,7 @@ export type CustomerEvidenceSourceCount = {
 
 export type CustomerEvidenceAxis = {
   name: 'PAIN' | 'ATTENTION' | 'PRODUCT' | 'TECHNOLOGY' | 'COMMITMENT';
-  // 1.0~5.0 척도
+  // 0.00~100.00 척도
   score: number | null;
   reason: string | null;
   // POSITIVE, NEUTRAL, NEGATIVE 등
@@ -179,10 +179,17 @@ export type LgOpportunity = {
   customerTask: string | null;
   productGap: string | null;
   competitorActivity: string | null;
-  relatedProducts: string[];
+  relatedProducts: LgRelatedProduct[];
   relatedTechnologies: string[];
   // 키는 항목 코드(TARGET_CUSTOMER 등), 값은 백엔드가 내려주는 한글 라벨
   internalChecks: Record<string, string> | null;
+};
+
+export type LgRelatedProduct = {
+  name: string;
+  // 현재까지 확인된 값은 CONFIRMED뿐이라 다른 값이 있는지는 미확인
+  status: string;
+  url: string | null;
 };
 
 export type MegaTrend = {

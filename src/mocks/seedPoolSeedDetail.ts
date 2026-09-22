@@ -19,31 +19,31 @@ export const SEED_POOL_MOCK_BLOCK_DETAIL: BlockDetailWithComments = {
     axes: [
       {
         name: 'PAIN',
-        score: 4.0,
+        score: 75,
         reason: '문턱 및 복잡한 장애물 환경에서의 흡입력 한계 불만',
         tone: 'POSITIVE',
       },
       {
         name: 'ATTENTION',
-        score: 3.5,
+        score: 62.5,
         reason: '테크 미디어 및 얼리어답터 중심 바이럴 증가',
         tone: 'NEUTRAL',
       },
       {
         name: 'PRODUCT',
-        score: 3.8,
+        score: 70,
         reason: '상용화된 로봇팔 하드웨어 결합 완성도 높음',
         tone: 'POSITIVE',
       },
       {
         name: 'TECHNOLOGY',
-        score: 4.2,
+        score: 80,
         reason: 'AI 비전 기반 공간 인식 및 다관절 제어 적용',
         tone: 'POSITIVE',
       },
       {
         name: 'COMMITMENT',
-        score: 3.0,
+        score: 50,
         reason: '사전 예약 및 커뮤니티 구매 의향 지표 양호',
         tone: 'NEUTRAL',
       },
@@ -208,7 +208,10 @@ export const SEED_POOL_MOCK_BLOCK_DETAIL: BlockDetailWithComments = {
     customerTask: '실내 바닥 정리 및 자율 위생 관리',
     productGap: '현 라인업 내 다관절 로봇팔 탑재 청소기 부재',
     competitorActivity: '글로벌 제조사 특허 출원 및 양산형 프로토타입 공개',
-    relatedProducts: ['LG 코드제로 R9', 'LG 클로이 홈'],
+    relatedProducts: [
+      { name: 'LG 코드제로 R9', status: 'CONFIRMED', url: null },
+      { name: 'LG 클로이 홈', status: 'CONFIRMED', url: null },
+    ],
     relatedTechnologies: ['스마트 페어링', '3D 듀얼아이 센서'],
     internalChecks: {
       TARGET_CUSTOMER: '목표 고객',

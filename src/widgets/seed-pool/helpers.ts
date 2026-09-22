@@ -68,11 +68,6 @@ export function formatMarketSize({
   };
 }
 
-// 고객 근거 축 점수(1.0~5.0)를 화면 척도(0~100)로 환산한다
-function toPercentScale(score: number | null | undefined): number | null {
-  return score == null ? null : ((score - 1) / 4) * 100;
-}
-
 // 고객 기회 상세의 "항목별 평가 근거" 표시 순서와 이름 — 응답 축 순서에 기대지 않는다
 const CUSTOMER_EVIDENCE_AXIS_LABELS: [CustomerEvidenceAxis['name'], string][] =
   [
@@ -105,9 +100,7 @@ function toCustomerOpportunityDetail(
   return {
     axes: CUSTOMER_EVIDENCE_AXIS_LABELS.flatMap(([name, label]) => {
       const axis = customerEvidence.axes.find((item) => item.name === name);
-      return axis
-        ? [{ label, score: toPercentScale(axis.score), reason: axis.reason }]
-        : [];
+      return axis ? [{ label, score: axis.score, reason: axis.reason }] : [];
     }),
     evidence: customerEvidence.evidence.map(
       ({ title, summary, date, url, displayGroup }) => ({
@@ -141,9 +134,7 @@ export function toInformationRightSidebarProps(
   const latestComment = comments[0];
   const { overall, customerEvidence, market, lgOpportunity } = detail;
   const axisScore = (name: string) =>
-    toPercentScale(
-      customerEvidence?.axes.find((axis) => axis.name === name)?.score
-    );
+    customerEvidence?.axes.find((axis) => axis.name === name)?.score ?? null;
 
   return {
     businessDivision: detail.businessType,
