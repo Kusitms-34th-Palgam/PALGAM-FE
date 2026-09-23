@@ -88,7 +88,7 @@ export function SeedWatchList({
           onClick={handleNextClick}
         />
       </div>
-      <div className="flex w-full flex-1 flex-col justify-center">
+      <div className="flex w-full flex-1 flex-col justify-start">
         {items.map((item, index) => (
           <AnimatedContent
             key={`${item.rank}-${item.title}-${item.businessDivision}`}
