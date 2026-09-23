@@ -4,6 +4,7 @@ import { getRouteApi } from '@tanstack/react-router';
 import { Dialog } from '@/components/Dialog';
 import { Toast } from '@/components/Toast';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
+import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
 import { useDeferredDeleteBookmarks } from '@/hooks/useDeferredDeleteBookmarks';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
 import { useToggleBlockBookmark } from '@/hooks/mutations/block/useToggleBlockBookmark';
@@ -407,14 +408,44 @@ export function SeedPoolPage() {
     setSelectedBlockId(null);
   };
 
+  // 헤더 검색 — 이미 받아둔 seeds(최대 100개)를 title·keywords로 거른다.
+  const {
+    input: searchInput,
+    setInput: setSearchInput,
+    keyword: searchKeyword,
+    clear: clearSearchInput,
+  } = useDebouncedSearch();
+  // 검색어가 바뀌면 리스트를 1페이지부터 보여준다 (아래 filterKey와 같은 렌더 중 상태 조정 패턴)
+  const [prevSearchKeyword, setPrevSearchKeyword] = useState(searchKeyword);
+  if (prevSearchKeyword !== searchKeyword) {
+    setPrevSearchKeyword(searchKeyword);
+    setCurrentPage(1);
+  }
+  // 코멘트 링크로 이동할 때 호출 — 위 페이지 초기화가 이동할 페이지를 덮어쓰지 않게 prev도 맞춰둔다
+  const clearSearch = () => {
+    clearSearchInput();
+    setPrevSearchKeyword('');
+  };
+  const searchedSeeds = useMemo(
+    () =>
+      searchKeyword
+        ? seeds.filter((seed) =>
+            [seed.title, ...seed.keywords].some((text) =>
+              text.toLowerCase().includes(searchKeyword)
+            )
+          )
+        : seeds,
+    [seeds, searchKeyword]
+  );
+
   // packSeedPool은 초선형이라 페이지네이션·카운트 리렌더마다 다시 돌지 않게 memo한다
   const view = useMemo(
-    () => resolveBusinessView(cat ? [cat] : [], seeds),
-    [cat, seeds]
+    () => resolveBusinessView(cat ? [cat] : [], searchedSeeds),
+    [cat, searchedSeeds]
   );
   const megatrendView = useMemo(
-    () => resolveMegatrendView(mt, megatrends, blockData?.items),
-    [mt, megatrends, blockData]
+    () => resolveMegatrendView(mt, megatrends, blockData && searchedSeeds),
+    [mt, megatrends, blockData, searchedSeeds]
   );
   // 메가트렌드 뷰와 같은 목록·같은 매칭으로 세야 뱃지 숫자와 클릭 후 보이는 블록 수가 일치한다
   const megatrendCounts = useMemo(
@@ -422,10 +453,10 @@ export function SeedPoolPage() {
       Object.fromEntries(
         (megatrends ?? []).map(({ id, name }) => [
           id,
-          filterBlocksByMegatrend(seeds, name).length,
+          filterBlocksByMegatrend(searchedSeeds, name).length,
         ])
       ),
-    [megatrends, seeds]
+    [megatrends, searchedSeeds]
   );
   // 사업부 뷰·메가트렌드 뷰는 같은 프레임으로 그린다
   const trendFrame = view
@@ -587,7 +618,7 @@ export function SeedPoolPage() {
     setCurrentPage(1);
   }
 
-  const activeSeeds = trendFrame ? trendFrame.seeds : seeds;
+  const activeSeeds = trendFrame ? trendFrame.seeds : searchedSeeds;
   const totalPages = Math.max(
     Math.ceil(activeSeeds.length / LIST_PAGE_SIZE),
     1
@@ -622,6 +653,7 @@ export function SeedPoolPage() {
     );
     // 필터에 가려진 거라면 클라이언트가 이미 갖고 있는 seeds(최대 100개, 필터 무관) 기준으로 페이지를 계산한다
     const targetSeeds = isVisibleInCurrentFilter ? activeSeeds : seeds;
+    if (!isVisibleInCurrentFilter) clearSearch();
     if (!isVisibleInCurrentFilter && (cat || mt)) {
       // filterKey 변경 감지(위 prevFilterKey 로직)가 1페이지로 되돌리지 않도록 미리 맞춰둔다
       setPrevFilterKey('all');
@@ -659,10 +691,12 @@ export function SeedPoolPage() {
   return (
     // h-full 대신 h-screen — AppLayout 루트가 min-h-screen(하한선만 있음)이라 h-full로는 실제 높이가 확정되지 않는다.
     <div className="flex h-screen flex-col">
-      {/* TODO: 헤더 검색 미구현 — 디자인 확정 후 반영. 결정할 것: 클라이언트 필터(받아둔 100개) vs 서버 keyword,
-      검색어 상태(페이지 state vs URL), 즉시 검색 vs Enter, 결과 표시(일치 블록만 재배치 vs 강조), 검색 대상(title만 vs keywords 포함) */}
       <Header
-        seedCount={blockData?.totalCount ?? 0}
+        seedCount={
+          searchKeyword ? searchedSeeds.length : (blockData?.totalCount ?? 0)
+        }
+        searchValue={searchInput}
+        onSearchChange={setSearchInput}
         onReloadClick={() => window.location.reload()}
       />
       <div className="flex min-h-0 flex-1 bg-gray-200">

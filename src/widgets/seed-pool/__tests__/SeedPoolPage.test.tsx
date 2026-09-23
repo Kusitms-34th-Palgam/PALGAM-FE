@@ -133,6 +133,53 @@ function recordCommentPosts() {
 }
 
 describe('SeedPoolPage', () => {
+  it('헤더 검색어는 입력이 멈춘 뒤에 대소문자 무시로 블록을 거르고 헤더 개수도 바꾼다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+    await findKitchenBlockButton();
+
+    await user.type(screen.getByPlaceholderText('신호검색'), 'breville');
+
+    // 디바운스 전에는 아직 전체 블록이 그대로 보인다
+    expect(
+      screen.getByRole('button', { name: new RegExp(LIVING_BLOCK.title) })
+    ).toBeInTheDocument();
+    await waitFor(
+      () =>
+        expect(
+          screen.queryByRole('button', {
+            name: new RegExp(LIVING_BLOCK.title),
+          })
+        ).not.toBeInTheDocument(),
+      { timeout: 2000 }
+    );
+    expect(await findKitchenBlockButton()).toBeInTheDocument();
+    expect(screen.getByText('· 1개')).toBeInTheDocument();
+  });
+
+  it('헤더 검색어가 title에 없어도 keywords에 포함되면 해당 블록을 남긴다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+    await findKitchenBlockButton();
+
+    // 'laundry'는 리빙 블록의 keywords에만 있다
+    await user.type(screen.getByPlaceholderText('신호검색'), 'LAUNDRY');
+
+    await waitFor(
+      () =>
+        expect(
+          screen.queryByRole('button', {
+            name: new RegExp(KITCHEN_BLOCK.title),
+          })
+        ).not.toBeInTheDocument(),
+      { timeout: 2000 }
+    );
+    expect(
+      screen.getByRole('button', { name: new RegExp(LIVING_BLOCK.title) })
+    ).toBeInTheDocument();
+    expect(screen.getByText('· 1개')).toBeInTheDocument();
+  });
+
   it('블록을 선택하고 전체보기 모달에서 코멘트를 전송하면 선택한 블록 id와 내용으로 POST가 나가고 성공 후 입력창이 비워진다', async () => {
     const user = userEvent.setup();
     const posts = recordCommentPosts();
