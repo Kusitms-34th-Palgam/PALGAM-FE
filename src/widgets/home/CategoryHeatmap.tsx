@@ -79,7 +79,7 @@ export function CategoryHeatmap(props: CategoryHeatmapProps) {
   return (
     <div
       className={cn(
-        'bg-background-normal flex h-[424px] w-[730px] flex-col items-center justify-center gap-10 rounded-[14px] px-6 py-5',
+        'bg-background-normal flex h-[424px] w-[730px] flex-col items-center gap-6 rounded-[14px] px-6 py-5',
         className
       )}
     >
@@ -93,25 +93,30 @@ export function CategoryHeatmap(props: CategoryHeatmapProps) {
       </div>
 
       <div className="flex w-full items-end justify-center gap-5">
-        <div className="flex flex-col items-start gap-[22px]">
-          {categories.map((category) => (
-            <p
-              key={category}
-              className="text-title-4 text-foreground-secondary"
-            >
-              {category}
-            </p>
-          ))}
+        <div className="flex flex-col items-start gap-3">
+          <div className="h-12" />
+          <div className="flex flex-col gap-1">
+            {categories.map((category) => (
+              <div key={category} className="flex h-[42px] w-28 items-center">
+                <p
+                  title={category}
+                  className="text-title-4 text-foreground-secondary truncate"
+                >
+                  {category}
+                </p>
+              </div>
+            ))}
+          </div>
           <p className="text-body-3 text-foreground-tetiary">합계</p>
         </div>
 
         <div className="flex items-start gap-5">
           <div className="flex flex-col items-start gap-3">
-            <div className="flex w-full items-center gap-1">
+            <div className="flex h-12 w-full items-center gap-1">
               {channels.map((channel, index) => (
                 <p
                   key={`${channel}-${index}`}
-                  className="text-title-3 text-foreground-secondary w-18 text-center"
+                  className="text-title-3 text-foreground-secondary w-18 text-center break-keep"
                 >
                   {channel}
                 </p>
@@ -142,16 +147,20 @@ export function CategoryHeatmap(props: CategoryHeatmapProps) {
             </div>
           </div>
 
-          <div className="flex flex-col items-center gap-[22px]">
-            <p className="text-body-3 text-foreground-tetiary">합계</p>
-            {cells.map((row, rowIndex) => (
-              <p
-                key={rowIndex}
-                className="text-title-4 text-foreground-secondary"
-              >
-                {sumRow(row)}
-              </p>
-            ))}
+          <div className="flex flex-col items-center gap-3">
+            <p className="text-body-3 text-foreground-tetiary flex h-12 items-center">
+              합계
+            </p>
+            <div className="flex flex-col gap-1">
+              {cells.map((row, rowIndex) => (
+                <p
+                  key={rowIndex}
+                  className="text-title-4 text-foreground-secondary flex h-[42px] w-18 items-center justify-center"
+                >
+                  {sumRow(row)}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
       </div>
