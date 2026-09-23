@@ -4,6 +4,7 @@ import {
   EVIDENCE_SOURCE_TYPE_META,
   type EvidenceSourceType,
 } from '@/constants/evidenceSourceType';
+import { useDragScroll } from '@/hooks/useDragScroll';
 import { formatScore } from '@/utils/formatNumber';
 import {
   AxisEvaluationSection,
@@ -42,6 +43,7 @@ export function CustomerOpportunityDetailPanel({
   onClose,
 }: CustomerOpportunityDetailPanelProps) {
   const { axes, evidence, sourceCounts } = detail;
+  const scrollRef = useDragScroll<HTMLDivElement>();
 
   return (
     <div className="flex w-full flex-col gap-7">
@@ -68,7 +70,10 @@ export function CustomerOpportunityDetailPanel({
           </div>
           {sourceCounts && (
             <div className="flex w-full flex-col gap-3">
-              <div className="flex w-full snap-x snap-mandatory scrollbar-none gap-3 overflow-x-auto">
+              <div
+                ref={scrollRef}
+                className="flex w-full snap-x snap-mandatory scrollbar-none gap-3 overflow-x-auto"
+              >
                 {EVIDENCE_SOURCE_TYPES.map((type) => {
                   const { label, Icon } = EVIDENCE_SOURCE_TYPE_META[type];
                   return (

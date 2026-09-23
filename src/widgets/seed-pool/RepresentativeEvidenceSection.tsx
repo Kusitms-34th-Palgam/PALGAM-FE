@@ -3,6 +3,7 @@ import {
   EVIDENCE_SOURCE_TYPE_META,
   type EvidenceSourceType,
 } from '@/constants/evidenceSourceType';
+import { useDragScroll } from '@/hooks/useDragScroll';
 
 export type EvidenceCardItem = {
   text: string;
@@ -23,6 +24,8 @@ const isHttpUrl = (url: string) => /^https?:\/\//i.test(url);
 export function RepresentativeEvidenceSection({
   items,
 }: RepresentativeEvidenceSectionProps) {
+  const scrollRef = useDragScroll<HTMLUListElement>();
+
   return (
     <section className="bg-background-secondary border-border-secondary flex w-full flex-col gap-3 rounded-lg border px-4 py-3">
       <div className="flex w-full items-center justify-between">
@@ -31,7 +34,10 @@ export function RepresentativeEvidenceSection({
           총 {items.length}개
         </p>
       </div>
-      <ul className="flex w-full snap-x snap-mandatory scrollbar-none items-start gap-3 overflow-x-auto">
+      <ul
+        ref={scrollRef}
+        className="flex w-full snap-x snap-mandatory scrollbar-none items-start gap-3 overflow-x-auto"
+      >
         {items.map(({ text, date, url, sourceType }, index) => {
           const source = sourceType && EVIDENCE_SOURCE_TYPE_META[sourceType];
           return (
@@ -53,7 +59,9 @@ export function RepresentativeEvidenceSection({
                     </span>
                   )}
                 </div>
-                <p className="text-title-4 text-foreground-secondary">{text}</p>
+                <p className="text-title-4 text-foreground-secondary line-clamp-3">
+                  {text}
+                </p>
               </div>
               {url && isHttpUrl(url) && (
                 <a
