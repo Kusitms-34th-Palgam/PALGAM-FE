@@ -1292,7 +1292,12 @@ describe('SeedPoolPage', () => {
         await saveMapWithFirstTwoBlocks(user, '테스트 맵');
         await user.click(screen.getByRole('button', { name: '편집' }));
 
-        await user.click(screen.getByText('Breville Oracle 커피 자동화'));
+        // 캔버스 블록도 같은 제목을 보여줘(§7.1 sizeToBlockSize 조정 후) 사이드바 카드만
+        // origin-top-left 컨테이너로 걸러 찾는다(추가 블록 선택 테스트와 반대 방향 필터)
+        const [sidebarBreville] = screen
+          .getAllByText('Breville Oracle 커피 자동화')
+          .filter((el) => !el.closest('.origin-top-left'));
+        await user.click(sidebarBreville);
         await user.click(screen.getByRole('button', { name: '뒤로가기' }));
 
         expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
@@ -1381,7 +1386,12 @@ describe('SeedPoolPage', () => {
         );
         const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 
-        await user.click(screen.getByText('Breville Oracle 커피 자동화'));
+        // 캔버스 블록도 같은 제목을 보여줘(§7.1 sizeToBlockSize 조정 후) 사이드바 카드만
+        // origin-top-left 컨테이너로 걸러 찾는다(추가 블록 선택 테스트와 반대 방향 필터)
+        const [sidebarBreville] = screen
+          .getAllByText('Breville Oracle 커피 자동화')
+          .filter((el) => !el.closest('.origin-top-left'));
+        await user.click(sidebarBreville);
         await user.click(screen.getByRole('button', { name: '뒤로가기' }));
 
         // 전역 에러 핸들러도 별도 alert를 띄울 수 있어 호출 횟수 대신 문구 포함 여부만 확인한다
