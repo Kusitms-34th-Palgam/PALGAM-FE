@@ -578,10 +578,10 @@ export function SeedPoolPage() {
   );
   // 필터로 페이지 수가 줄어도 currentPage가 범위를 벗어나 빈 화면이 되지 않게 클램프
   const safePage = Math.min(currentPage, totalPages);
-  const pagedListItems = activeSeeds.slice(
-    (safePage - 1) * LIST_PAGE_SIZE,
-    safePage * LIST_PAGE_SIZE
-  );
+  // 리스트는 최신 분석순으로 프론트에서 정렬한다
+  const pagedListItems = [...activeSeeds]
+    .sort((a, b) => Date.parse(b.analyzedAt) - Date.parse(a.analyzedAt))
+    .slice((safePage - 1) * LIST_PAGE_SIZE, safePage * LIST_PAGE_SIZE);
   // 응답이 오기 전(로딩)에는 빈 화면 문구를 띄우지 않는다
   const isListEmpty = blockData != null && pagedListItems.length === 0;
   // 선택한 블록이 필터로 숨겨지거나 리스트에서 현재 페이지 밖이면
