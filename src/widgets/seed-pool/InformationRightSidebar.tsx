@@ -261,7 +261,7 @@ export function InformationRightSidebar(props: InformationRightSidebarProps) {
           <div className="border-border-secondary flex w-full items-center gap-5 border-y px-3 py-4">
             <div className="flex shrink-0 flex-col gap-1">
               <p className="text-title-5 text-foreground-secondary">
-                조사 우선 순위
+                트렌드 점수
               </p>
               <p className="text-foreground-primary leading-m font-b text-[28px]">
                 {formatScore(priorityScore)}
