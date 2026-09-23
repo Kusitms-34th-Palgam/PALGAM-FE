@@ -67,7 +67,7 @@ export function SeedWatchList({
   return (
     <div
       className={cn(
-        'flex w-109.5 flex-col rounded-[14px] bg-white px-6 py-5',
+        'flex w-109.5 min-w-0 flex-col rounded-[14px] bg-white px-6 py-5',
         className
       )}
     >
@@ -92,6 +92,7 @@ export function SeedWatchList({
         {items.map((item, index) => (
           <AnimatedContent
             key={`${item.rank}-${item.title}-${item.businessDivision}`}
+            className="min-w-0"
             duration={ITEM_DURATION}
             delay={index * itemStagger}
             disabled={hasSwitched}
