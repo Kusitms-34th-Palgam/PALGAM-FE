@@ -71,6 +71,9 @@ const TREND_MAP_FETCH_SIZE = 100;
 // 저장 완료 토스트 자동 숨김 시간
 const SAVE_TOAST_DURATION_MS = 3000;
 
+// 저장 맵 편집 중 최소 블록 개수 안내 — 다른 토스트보다 바닥에서 더 띄운다(아래 렌더부 참고)
+const MIN_BLOCKS_TOAST_TEXT = '블록을 2개 이상 선택해야 저장할 수 있습니다.';
+
 // 라우트 파일이 이 위젯을 import하므로 Route를 직접 import하면 순환된다
 const seedPoolRoute = getRouteApi('/_app/seed-pool');
 
@@ -452,6 +455,12 @@ export function SeedPoolPage() {
     );
 
     if (kind === 'blocks') {
+      // 포지셔닝 맵 생성과 같은 최소 개수 조건(2개) — 체크 해제로 1개 이하가 되면 백엔드가
+      // 거부하므로 요청을 보내지 않고 기존 맵을 그대로 둔다
+      if (checkedSelectedBlockIds.length < 2) {
+        setSaveToastText(MIN_BLOCKS_TOAST_TEXT);
+        return;
+      }
       createPositioningMap(
         { name: nextName, blockIds: checkedSelectedBlockIds },
         {
@@ -808,7 +817,12 @@ export function SeedPoolPage() {
             {saveToastText && (
               <Toast
                 text={saveToastText}
-                className="absolute bottom-4 left-1/2 z-40 -translate-x-1/2"
+                className={cn(
+                  'absolute left-1/2 z-40 -translate-x-1/2',
+                  saveToastText === MIN_BLOCKS_TOAST_TEXT
+                    ? 'bottom-24'
+                    : 'bottom-4'
+                )}
               />
             )}
             {viewType === 'trendMap' &&

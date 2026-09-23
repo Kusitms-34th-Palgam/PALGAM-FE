@@ -1286,7 +1286,7 @@ describe('SeedPoolPage', () => {
         expect(screen.queryByText('테스트 맵')).not.toBeInTheDocument();
       });
 
-      it('블록 체크 해제 후 뒤로가기 하면 재생성되어(POST+DELETE) 신호 개수가 줄어든다', async () => {
+      it('블록 체크 해제로 1개만 남기고 뒤로가기 하면 토스트만 뜨고 기존 맵 그대로 유지된다', async () => {
         const user = userEvent.setup();
         renderSeedPoolPage();
         await saveMapWithFirstTwoBlocks(user, '테스트 맵');
@@ -1300,8 +1300,35 @@ describe('SeedPoolPage', () => {
         await user.click(sidebarBreville);
         await user.click(screen.getByRole('button', { name: '뒤로가기' }));
 
+        expect(
+          await screen.findByText(
+            '블록을 2개 이상 선택해야 저장할 수 있습니다.'
+          )
+        ).toBeInTheDocument();
         expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
-        expect(screen.getByText(/1개 신호/)).toBeInTheDocument();
+        expect(screen.getByText(/2개 신호/)).toBeInTheDocument();
+      });
+
+      it('블록 체크 해제로 1개만 남기고 맵 저장을 눌러도 토스트만 뜨고 편집 화면에 그대로 머문다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        const [sidebarBreville] = screen
+          .getAllByText('Breville Oracle 커피 자동화')
+          .filter((el) => !el.closest('.origin-top-left'));
+        await user.click(sidebarBreville);
+        await user.click(screen.getByRole('button', { name: '맵 저장' }));
+
+        expect(
+          await screen.findByText(
+            '블록을 2개 이상 선택해야 저장할 수 있습니다.'
+          )
+        ).toBeInTheDocument();
+        expect(
+          screen.getAllByPlaceholderText('맵 이름을 입력해 주세요').length
+        ).toBeGreaterThan(0);
       });
 
       it('"추가 블록 선택" 클릭 시 트렌드맵(버블 선택)으로 전환되고 기존 선택 블록은 체크 상태다', async () => {
@@ -1386,12 +1413,13 @@ describe('SeedPoolPage', () => {
         );
         const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 
-        // 캔버스 블록도 같은 제목을 보여줘(§7.1 sizeToBlockSize 조정 후) 사이드바 카드만
-        // origin-top-left 컨테이너로 걸러 찾는다(추가 블록 선택 테스트와 반대 방향 필터)
-        const [sidebarBreville] = screen
-          .getAllByText('Breville Oracle 커피 자동화')
-          .filter((el) => !el.closest('.origin-top-left'));
-        await user.click(sidebarBreville);
+        // 최소 2개 조건에 걸리지 않도록 체크 해제 대신 블록을 추가해 구성을 바꾼다
+        await user.click(getBarButtonByLabel('추가 블록 선택'));
+        await user.click(
+          await screen.findByRole('button', {
+            name: new RegExp(SECOND_LIVING_BLOCK.title),
+          })
+        );
         await user.click(screen.getByRole('button', { name: '뒤로가기' }));
 
         // 전역 에러 핸들러도 별도 alert를 띄울 수 있어 호출 횟수 대신 문구 포함 여부만 확인한다
