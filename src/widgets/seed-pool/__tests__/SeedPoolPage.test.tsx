@@ -34,13 +34,17 @@ const SECOND_LIVING_BLOCK = MOCK_BLOCK_LIST_ITEMS[2];
 
 // 페이지네이션(20개 단위)을 확인하려면 기본 응답보다 많은 블록이 필요하다 — 전부 리빙솔루션
 const MANY_BLOCKS_TOTAL = 32;
-function mockManyBlocks() {
+// ascendingAnalyzedAt이면 뒤 블록일수록 최신이라, 리스트(최신순 정렬)에서는 응답 순서와 반대로 보인다
+function mockManyBlocks({ ascendingAnalyzedAt = false } = {}) {
   const items: BlockListItem[] = Array.from(
     { length: MANY_BLOCKS_TOTAL },
     (_, i) => ({
       ...LIVING_BLOCK,
       id: 101 + i,
       title: `블록 ${i} 반복 검색 및 구매 전환`,
+      ...(ascendingAnalyzedAt && {
+        analyzedAt: `2026-09-01T00:${String(i).padStart(2, '0')}:00Z`,
+      }),
     })
   );
   server.use(
@@ -977,6 +981,48 @@ describe('SeedPoolPage', () => {
     );
 
     expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '2' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(
+      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+  });
+
+  it('리스트 뷰가 최신순으로 정렬돼 응답 순서와 달라도, 코멘트의 블록 링크 클릭 시 정렬 기준 페이지로 이동한다', async () => {
+    const user = userEvent.setup();
+    mockManyBlocks({ ascendingAnalyzedAt: true });
+    // 응답 index 5(1페이지)지만 최신순으로는 index 26 → 2페이지
+    const targetId = 101 + 5;
+    server.use(
+      http.get('*/comments', () =>
+        HttpResponse.json({
+          success: true,
+          data: [
+            {
+              id: 1,
+              blockId: targetId,
+              blockTitle: `블록 5 반복 검색 및 구매 전환`,
+              authorName: '이름1',
+              content: MOCK_COMMENT_CONTENT,
+              createdAt: '2026-08-27',
+              isDeletable: false,
+            },
+          ],
+        })
+      )
+    );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText('코멘트'));
+    await user.click(
+      await screen.findByRole('link', {
+        name: /블록 5 반복 검색 및 구매 전환/,
+      })
+    );
+
     expect(screen.getByRole('button', { name: '2' })).toHaveAttribute(
       'aria-current',
       'page'

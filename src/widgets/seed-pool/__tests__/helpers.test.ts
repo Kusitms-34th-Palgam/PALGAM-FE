@@ -14,6 +14,7 @@ import {
   resolveMegatrendView,
   resolveSavedMapEditKind,
   resolveSelectedBlockItems,
+  sortByLatestAnalyzed,
   toCommentItems,
   toInformationRightSidebarProps,
   toPositioningMapPreviewBlocks,
@@ -283,6 +284,17 @@ describe('filterBlocksByMegatrend', () => {
 
   it('일치하는 이름이 없으면 빈 배열이다', () => {
     expect(filterBlocksByMegatrend([BLOCK_ITEM], '펫')).toEqual([]);
+  });
+});
+
+describe('sortByLatestAnalyzed', () => {
+  it('analyzedAt이 최신인 순으로 정렬하고 원본 배열은 바꾸지 않는다', () => {
+    const older = { ...BLOCK_ITEM, id: 1, analyzedAt: '2026-09-01T00:00:00Z' };
+    const newer = { ...BLOCK_ITEM, id: 2, analyzedAt: '2026-09-02T00:00:00Z' };
+    const items = [older, newer];
+
+    expect(sortByLatestAnalyzed(items)).toEqual([newer, older]);
+    expect(items).toEqual([older, newer]);
   });
 });
 
