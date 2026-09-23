@@ -41,6 +41,12 @@ describe('ViewCardRightSidebar', () => {
     ).toBeInTheDocument();
   });
 
+  it('viewType이 trendMap이고 items가 있으면 헤더 텍스트가 렌더된다', () => {
+    render(<ViewCardRightSidebar viewType="trendMap" items={items} />);
+
+    expect(screen.getByText('최근 본')).toBeInTheDocument();
+  });
+
   it('viewType이 list이면 헤더 텍스트가 렌더된다', () => {
     render(<ViewCardRightSidebar viewType="list" items={items} />);
 

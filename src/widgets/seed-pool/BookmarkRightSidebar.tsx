@@ -81,16 +81,14 @@ export function BookmarkRightSidebar({
       </div>
 
       {!isList && (
-        <div className="flex flex-col items-center gap-3">
-          <TextField
-            size="M"
-            placeholder="북마크 검색"
-            value={searchValue}
-            onChange={(e) => onSearchChange?.(e.target.value)}
-            containerClassName="w-[434px] bg-background-secondary"
-            className="text-[14px]"
-          />
-        </div>
+        <TextField
+          size="M"
+          placeholder="북마크 검색"
+          value={searchValue}
+          onChange={(e) => onSearchChange?.(e.target.value)}
+          containerClassName="w-[434px] bg-background-secondary"
+          className="text-[14px]"
+        />
       )}
     </div>
   );

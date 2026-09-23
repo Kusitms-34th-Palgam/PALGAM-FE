@@ -14,7 +14,11 @@ export function useDragScroll<T extends HTMLElement>() {
 
     const onWheel = (e: WheelEvent) => {
       if (e.deltaX !== 0) return;
-      el.scrollLeft += e.deltaY;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 0) return;
+      const next = Math.min(Math.max(el.scrollLeft + e.deltaY, 0), max);
+      if (next === el.scrollLeft) return; // 스크롤 끝에 닿으면 세로 스크롤에 양보
+      el.scrollLeft = next;
       e.preventDefault();
     };
 
@@ -22,6 +26,7 @@ export function useDragScroll<T extends HTMLElement>() {
     let dragging = false;
     const endDrag = () => {
       origin = null;
+      if (dragging) el.style.userSelect = '';
       dragging = false;
     };
     const onPointerDown = (e: PointerEvent) => {
@@ -39,9 +44,8 @@ export function useDragScroll<T extends HTMLElement>() {
       if (!dragging) {
         if (Math.abs(dx) < DRAG_THRESHOLD_PX) return;
         dragging = true;
-        if (typeof el.setPointerCapture === 'function') {
-          el.setPointerCapture(origin.id);
-        }
+        el.setPointerCapture(origin.id);
+        el.style.userSelect = 'none';
       }
       el.scrollLeft = origin.scrollLeft - dx;
     };

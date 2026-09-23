@@ -671,7 +671,6 @@ export function SeedPoolPage() {
               ) : viewType === 'list' ? (
                 <div
                   // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미.
-                  // 코멘트 패널은 리스트뷰에서 빈 화면 클릭으로 닫히지 않는다(문구도 트렌드맵에서만 노출).
                   onClick={(e) => {
                     if (e.target !== e.currentTarget) return;
                     setSelectedBlockId(null);

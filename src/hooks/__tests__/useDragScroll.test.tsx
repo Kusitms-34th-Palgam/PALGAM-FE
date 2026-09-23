@@ -13,6 +13,22 @@ function fireWheel(el: HTMLElement, deltaX: number, deltaY: number) {
   );
 }
 
+// jsdom은 레이아웃이 없어 scrollWidth/clientWidth가 항상 0이라 직접 정의해야 오버플로 여부를 흉내낼 수 있다
+function setOverflow(
+  el: HTMLElement,
+  scrollWidth: number,
+  clientWidth: number
+) {
+  Object.defineProperty(el, 'scrollWidth', {
+    value: scrollWidth,
+    configurable: true,
+  });
+  Object.defineProperty(el, 'clientWidth', {
+    value: clientWidth,
+    configurable: true,
+  });
+}
+
 function firePointerDown(
   el: HTMLElement,
   clientX: number,
@@ -53,6 +69,7 @@ describe('useDragScroll', () => {
   it('deltaX가 0인 wheel 이벤트는 scrollLeft를 deltaY만큼 증가시키고 preventDefault를 호출한다', () => {
     render(<Harness />);
     const el = screen.getByTestId('scroller');
+    setOverflow(el, 200, 100); // max = 100
     el.scrollLeft = 50;
 
     const notPrevented = fireWheel(el, 0, 30);
@@ -64,11 +81,24 @@ describe('useDragScroll', () => {
   it('deltaX가 0이 아닌 wheel 이벤트는 무시되어 scrollLeft가 변하지 않고 preventDefault도 호출되지 않는다', () => {
     render(<Harness />);
     const el = screen.getByTestId('scroller');
+    setOverflow(el, 200, 100);
     el.scrollLeft = 50;
 
     const notPrevented = fireWheel(el, 20, 30);
 
     expect(el.scrollLeft).toBe(50);
+    expect(notPrevented).toBe(true);
+  });
+
+  it('가로로 넘칠 콘텐츠가 없으면 wheel 이벤트를 가로채지 않아 세로 스크롤이 그대로 동작한다', () => {
+    render(<Harness />);
+    const el = screen.getByTestId('scroller');
+    setOverflow(el, 100, 100); // max = 0, 오버플로 없음
+    el.scrollLeft = 0;
+
+    const notPrevented = fireWheel(el, 0, 30);
+
+    expect(el.scrollLeft).toBe(0);
     expect(notPrevented).toBe(true);
   });
 
@@ -124,6 +154,19 @@ describe('useDragScroll', () => {
     firePointerMove(el, 70);
 
     expect(el.scrollLeft).toBe(60);
+  });
+
+  it('드래그 중에는 텍스트 선택이 막히고 pointerup 이후 원복된다', () => {
+    render(<Harness />);
+    const el = screen.getByTestId('scroller');
+    el.scrollLeft = 50;
+
+    firePointerDown(el, 100);
+    firePointerMove(el, 90); // dragging 시작
+    expect(el.style.userSelect).toBe('none');
+
+    firePointerUp(el);
+    expect(el.style.userSelect).toBe('');
   });
 
   it('pointermove 도중 buttons가 0이 되면 드래그가 즉시 종료되고 이후 이동은 무시된다', () => {

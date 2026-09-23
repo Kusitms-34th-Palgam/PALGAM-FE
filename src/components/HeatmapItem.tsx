@@ -3,6 +3,10 @@ import { CountUp } from '@/components/effects/CountUp';
 import { HOME_REVEAL_DURATION } from '@/constants/homeReveal';
 import { cn } from '@/utils/cn';
 
+// CategoryHeatmap의 라벨·합계 열이 셀과 같은 폭/높이로 정렬되도록 공유하는 크기값
+export const HEATMAP_CELL_HEIGHT = 'h-[42px]';
+export const HEATMAP_CELL_WIDTH = 'w-18';
+
 type HeatmapItemLevel = 1 | 2 | 3 | 4 | 5;
 
 type HeatmapItemProps = {
@@ -33,7 +37,9 @@ export function HeatmapItem({ number, level, className }: HeatmapItemProps) {
   return (
     <div
       className={cn(
-        'bg-red-050 relative flex h-[42px] w-18 items-center justify-center rounded-[5px]',
+        'bg-red-050 relative flex items-center justify-center rounded-[5px]',
+        HEATMAP_CELL_HEIGHT,
+        HEATMAP_CELL_WIDTH,
         className
       )}
     >
