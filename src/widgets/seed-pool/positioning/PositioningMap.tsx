@@ -1,4 +1,3 @@
-import CopyIcon from '@/assets/icons/CopyM.svg?react';
 import TrashFullIcon from '@/assets/icons/TrashFullM.svg?react';
 import { SolidButton } from '@/components/SolidButton';
 import {
@@ -21,7 +20,6 @@ type PositioningMapProps = {
   selected?: boolean;
   onClick?: () => void;
   onDetailClick?: () => void;
-  onCopyClick?: () => void;
   onDeleteClick?: () => void;
   className?: string;
 };
@@ -34,7 +32,6 @@ export function PositioningMap({
   selected = false,
   onClick,
   onDetailClick,
-  onCopyClick,
   onDeleteClick,
   className,
 }: PositioningMapProps) {
@@ -97,17 +94,6 @@ export function PositioningMap({
               )}
           </div>
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              aria-label="복사"
-              onClick={(event) => {
-                event.stopPropagation();
-                onCopyClick?.();
-              }}
-              className="text-foreground-tetiary size-5 shrink-0 hover:cursor-pointer"
-            >
-              <CopyIcon className="size-full" />
-            </button>
             <button
               type="button"
               aria-label="삭제"

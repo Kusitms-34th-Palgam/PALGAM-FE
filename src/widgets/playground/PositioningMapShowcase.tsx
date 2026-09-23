@@ -16,7 +16,6 @@ export function PositioningMapShowcase() {
         signal={9}
         signalsByDivision={SAMPLE_SIGNALS_BY_DIVISION}
         onDetailClick={() => alert('자세히 클릭')}
-        onCopyClick={() => alert('복사 클릭')}
         onDeleteClick={() => alert('삭제 클릭')}
       />
       <PositioningMap
@@ -26,7 +25,6 @@ export function PositioningMapShowcase() {
         signalsByDivision={SAMPLE_SIGNALS_BY_DIVISION}
         selected
         onDetailClick={() => alert('자세히 클릭')}
-        onCopyClick={() => alert('복사 클릭')}
         onDeleteClick={() => alert('삭제 클릭')}
       />
     </div>

@@ -37,16 +37,6 @@ describe('PositioningMap', () => {
     expect(handleDetailClick).toHaveBeenCalledTimes(1);
   });
 
-  it('복사 버튼 클릭 시 onCopyClick이 1회 호출된다', async () => {
-    const user = userEvent.setup();
-    const handleCopyClick = vi.fn();
-    render(<PositioningMap {...defaultProps} onCopyClick={handleCopyClick} />);
-
-    await user.click(screen.getByRole('button', { name: '복사' }));
-
-    expect(handleCopyClick).toHaveBeenCalledTimes(1);
-  });
-
   it('삭제 버튼 클릭 시 onDeleteClick이 1회 호출된다', async () => {
     const user = userEvent.setup();
     const handleDeleteClick = vi.fn();
@@ -139,15 +129,12 @@ describe('PositioningMap', () => {
     ).toBeInTheDocument();
   });
 
-  it('onDetailClick·onCopyClick·onDeleteClick이 없어도 각 버튼 클릭 시 에러 없이 동작한다', async () => {
+  it('onDetailClick·onDeleteClick이 없어도 각 버튼 클릭 시 에러 없이 동작한다', async () => {
     const user = userEvent.setup();
     render(<PositioningMap {...defaultProps} />);
 
     await expect(
       user.click(screen.getByRole('button', { name: '자세히' }))
-    ).resolves.not.toThrow();
-    await expect(
-      user.click(screen.getByRole('button', { name: '복사' }))
     ).resolves.not.toThrow();
     await expect(
       user.click(screen.getByRole('button', { name: '삭제' }))

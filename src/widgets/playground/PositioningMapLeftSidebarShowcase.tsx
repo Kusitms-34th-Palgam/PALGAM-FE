@@ -91,7 +91,6 @@ const SAVED_MAPS_BASE: Omit<SavedMapItem, 'selected' | 'onClick'>[] = [
     signal: 9,
     signalsByDivision: SAMPLE_SIGNALS_BY_DIVISION,
     onDetailClick: () => alert('자세히 클릭'),
-    onCopyClick: () => alert('복사 클릭'),
     onDeleteClick: () => alert('삭제 클릭'),
   },
   {
@@ -101,7 +100,6 @@ const SAVED_MAPS_BASE: Omit<SavedMapItem, 'selected' | 'onClick'>[] = [
     signal: 9,
     signalsByDivision: SAMPLE_SIGNALS_BY_DIVISION,
     onDetailClick: () => alert('자세히 클릭'),
-    onCopyClick: () => alert('복사 클릭'),
     onDeleteClick: () => alert('삭제 클릭'),
   },
   {
@@ -111,7 +109,6 @@ const SAVED_MAPS_BASE: Omit<SavedMapItem, 'selected' | 'onClick'>[] = [
     signal: 9,
     signalsByDivision: SAMPLE_SIGNALS_BY_DIVISION,
     onDetailClick: () => alert('자세히 클릭'),
-    onCopyClick: () => alert('복사 클릭'),
     onDeleteClick: () => alert('삭제 클릭'),
   },
   {
@@ -121,7 +118,6 @@ const SAVED_MAPS_BASE: Omit<SavedMapItem, 'selected' | 'onClick'>[] = [
     signal: 9,
     signalsByDivision: SAMPLE_SIGNALS_BY_DIVISION,
     onDetailClick: () => alert('자세히 클릭'),
-    onCopyClick: () => alert('복사 클릭'),
     onDeleteClick: () => alert('삭제 클릭'),
   },
 ];
