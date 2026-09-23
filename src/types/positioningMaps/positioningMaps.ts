@@ -40,11 +40,9 @@ export type PositioningMapSummary = {
   id: number;
   name: string;
   blockCount: number;
+  divisionCounts: Record<BusinessDivision, number>;
   createdAt: string;
   updatedAt: string;
-  // divisionCounts: Record<BusinessDivision, number>;
-  // ↑ PositioningMap 카드의 사업부별 점(signalsByDivision) 표시에 필요 — 백엔드에 추가 요청해둔
-  // 필드. 내려오기 시작하면 주석 해제하고 PositioningMap.tsx의 signalsByDivision optional도 되돌릴 것
 };
 
 // POST /positioning-maps

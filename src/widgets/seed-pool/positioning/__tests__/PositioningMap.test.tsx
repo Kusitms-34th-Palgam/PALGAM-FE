@@ -3,18 +3,18 @@ import { userEvent } from '@testing-library/user-event';
 import { PositioningMap } from '@/widgets/seed-pool/positioning/PositioningMap';
 import type { BusinessDivision } from '@/types/businessDivision';
 
-const emptySignalsByProperty: Record<BusinessDivision, string[]> = {
-  KITCHEN_SOLUTION: [],
-  LIVING_SOLUTION: [],
-  COMPONENT_SOLUTION: [],
-  BUILTIN_COOKING: [],
+const emptyDivisionCounts: Record<BusinessDivision, number> = {
+  KITCHEN_SOLUTION: 0,
+  LIVING_SOLUTION: 0,
+  COMPONENT_SOLUTION: 0,
+  BUILTIN_COOKING: 0,
 };
 
 const defaultProps = {
   title: 'AI 냉장고',
   date: '2024.05.01',
   signal: 3,
-  signalsByDivision: emptySignalsByProperty,
+  divisionCounts: emptyDivisionCounts,
 };
 
 describe('PositioningMap', () => {
@@ -49,15 +49,15 @@ describe('PositioningMap', () => {
     expect(handleDeleteClick).toHaveBeenCalledTimes(1);
   });
 
-  it('signalsByDivision 각 사업부별 배열 길이 합만큼 점이 렌더된다', () => {
+  it('divisionCounts 각 사업부별 개수 합만큼 점이 렌더된다', () => {
     const { container } = render(
       <PositioningMap
         {...defaultProps}
-        signalsByDivision={{
-          KITCHEN_SOLUTION: ['a', 'b'],
-          LIVING_SOLUTION: ['c'],
-          COMPONENT_SOLUTION: [],
-          BUILTIN_COOKING: ['d'],
+        divisionCounts={{
+          KITCHEN_SOLUTION: 2,
+          LIVING_SOLUTION: 1,
+          COMPONENT_SOLUTION: 0,
+          BUILTIN_COOKING: 1,
         }}
       />
     );
@@ -69,11 +69,11 @@ describe('PositioningMap', () => {
     const { container } = render(
       <PositioningMap
         {...defaultProps}
-        signalsByDivision={{
-          KITCHEN_SOLUTION: ['a'],
-          LIVING_SOLUTION: ['b'],
-          COMPONENT_SOLUTION: ['c'],
-          BUILTIN_COOKING: ['d'],
+        divisionCounts={{
+          KITCHEN_SOLUTION: 1,
+          LIVING_SOLUTION: 1,
+          COMPONENT_SOLUTION: 1,
+          BUILTIN_COOKING: 1,
         }}
       />
     );
@@ -89,11 +89,11 @@ describe('PositioningMap', () => {
     const { container } = render(
       <PositioningMap
         {...defaultProps}
-        signalsByDivision={{
-          KITCHEN_SOLUTION: ['a', 'b'],
-          LIVING_SOLUTION: [],
-          COMPONENT_SOLUTION: ['c'],
-          BUILTIN_COOKING: [],
+        divisionCounts={{
+          KITCHEN_SOLUTION: 2,
+          LIVING_SOLUTION: 0,
+          COMPONENT_SOLUTION: 1,
+          BUILTIN_COOKING: 0,
         }}
       />
     );
@@ -105,20 +105,10 @@ describe('PositioningMap', () => {
     expect(dots[2]).toHaveClass('bg-background-blue-darker');
   });
 
-  it('signalsByDivision가 모두 빈 배열이면 점이 하나도 렌더되지 않는다', () => {
+  it('divisionCounts가 모두 0이면 점이 하나도 렌더되지 않는다', () => {
     const { container } = render(<PositioningMap {...defaultProps} />);
 
     expect(container.querySelectorAll('span')).toHaveLength(0);
-  });
-
-  it('signalsByDivision을 아예 넘기지 않아도(optional) 점 없이 에러 없이 렌더된다', () => {
-    const { title, date, signal } = defaultProps;
-    const { container } = render(
-      <PositioningMap title={title} date={date} signal={signal} />
-    );
-
-    expect(container.querySelectorAll('span')).toHaveLength(0);
-    expect(screen.getByText('AI 냉장고')).toBeInTheDocument();
   });
 
   it('signal이 0이면 "0개 신호" 텍스트로 렌더된다', () => {

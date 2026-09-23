@@ -228,13 +228,12 @@ export function SeedPoolPage() {
   // 저장 완료 직후이거나 저장 맵을 열람 중일 때 — 캔버스 블록 클릭(상세 패널)이 동작한다
   const isPositioningCanvasInteractive =
     bottomBarMode === 'mapEditAddBlock' || viewingMap !== undefined;
-  // GET /positioning-maps는 사업부별 breakdown 없이 blockCount만 내려줘 signalsByDivision은
-  // 비워둔다(PositioningMap이 optional로 받아 점 표시만 생략한다)
   const savedMapItems: SavedMapItem[] = savedMaps.map((map) => ({
     id: String(map.id),
     title: map.name,
     date: formatDate(map.createdAt),
     signal: map.blockCount,
+    divisionCounts: map.divisionCounts,
     selected: map.id === viewingMap?.id,
     onDetailClick: () => {
       navigate({ search: (prev) => ({ ...prev, map: String(map.id) }) });

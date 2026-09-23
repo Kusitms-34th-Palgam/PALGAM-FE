@@ -1,10 +1,10 @@
 import { PositioningMap } from '@/widgets/seed-pool/positioning/PositioningMap';
 
-const SAMPLE_SIGNALS_BY_DIVISION = {
-  KITCHEN_SOLUTION: ['신호1'],
-  LIVING_SOLUTION: ['신호2', '신호3', '신호4'],
-  COMPONENT_SOLUTION: ['신호5', '신호6', '신호7'],
-  BUILTIN_COOKING: ['신호8', '신호9'],
+const SAMPLE_DIVISION_COUNTS = {
+  KITCHEN_SOLUTION: 1,
+  LIVING_SOLUTION: 3,
+  COMPONENT_SOLUTION: 3,
+  BUILTIN_COOKING: 2,
 };
 
 export function PositioningMapShowcase() {
@@ -14,7 +14,7 @@ export function PositioningMapShowcase() {
         title="09051230 포지셔닝 맵"
         date="2026.09.03"
         signal={9}
-        signalsByDivision={SAMPLE_SIGNALS_BY_DIVISION}
+        divisionCounts={SAMPLE_DIVISION_COUNTS}
         onDetailClick={() => alert('자세히 클릭')}
         onDeleteClick={() => alert('삭제 클릭')}
       />
@@ -22,7 +22,7 @@ export function PositioningMapShowcase() {
         title="09051230 포지셔닝 맵"
         date="2026.09.03"
         signal={9}
-        signalsByDivision={SAMPLE_SIGNALS_BY_DIVISION}
+        divisionCounts={SAMPLE_DIVISION_COUNTS}
         selected
         onDetailClick={() => alert('자세히 클릭')}
         onDeleteClick={() => alert('삭제 클릭')}

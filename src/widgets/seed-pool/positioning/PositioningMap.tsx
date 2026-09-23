@@ -11,12 +11,8 @@ type PositioningMapProps = {
   title: string;
   date: string;
   signal: number;
-  /**
-   * 성격별 신호 항목 목록 — 각 배열의 길이만큼 해당 성격 색상의 점을 그린다.
-   * GET /positioning-maps 목록 응답엔 사업부별 breakdown이 없어(blockCount만 내려옴) 생략될 수 있다 —
-   * 없으면 점을 그리지 않는다. 백엔드에 breakdown 필드 추가를 요청해둔 상태(추가되면 항상 채워 넘길 것).
-   */
-  signalsByDivision?: Record<BusinessDivision, string[]>;
+  /** 사업부별 블록 개수 — 개수만큼 해당 사업부 색상의 점을 그린다 */
+  divisionCounts: Record<BusinessDivision, number>;
   selected?: boolean;
   onClick?: () => void;
   onDetailClick?: () => void;
@@ -28,7 +24,7 @@ export function PositioningMap({
   title,
   date,
   signal,
-  signalsByDivision,
+  divisionCounts,
   selected = false,
   onClick,
   onDetailClick,
@@ -80,18 +76,20 @@ export function PositioningMap({
         </div>
         <div className="flex w-full items-center justify-between">
           <div className="flex h-2 items-center gap-0.5">
-            {signalsByDivision &&
-              BUSINESS_DIVISION_ORDER.flatMap((businessDivision) =>
-                signalsByDivision[businessDivision].map((signalItem, index) => (
+            {BUSINESS_DIVISION_ORDER.flatMap((businessDivision) =>
+              Array.from(
+                { length: divisionCounts[businessDivision] },
+                (_, index) => (
                   <span
-                    key={`${businessDivision}-${index}-${signalItem}`}
+                    key={`${businessDivision}-${index}`}
                     className={cn(
                       'size-2 shrink-0 rounded-full',
                       BUSINESS_DIVISION_STYLE[businessDivision].darker
                     )}
                   />
-                ))
-              )}
+                )
+              )
+            )}
           </div>
           <div className="flex items-center gap-2.5">
             <button
