@@ -14,6 +14,7 @@ import { usePositioningMapPreview } from '@/hooks/mutations/positioningMap/usePo
 import { useRenamePositioningMap } from '@/hooks/mutations/positioningMap/useRenamePositioningMap';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlockDetail } from '@/hooks/queries/block/useBlockDetail';
+import { usePrefetchBlockDetail } from '@/hooks/queries/block/usePrefetchBlockDetail';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
 import { useBookmarks } from '@/hooks/queries/bookmark/useBookmarks';
 import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
@@ -105,6 +106,7 @@ export function SeedPoolPage() {
   const viewType: ViewType = viewParam === 'list' ? 'list' : 'trendMap';
   const [selectedBlockId, setSelectedBlockId] = useState<number | null>(null);
   const { data: blockDetail } = useBlockDetail(selectedBlockId);
+  const prefetchBlockDetail = usePrefetchBlockDetail();
   const [detailBookmarked, setDetailBookmarked] = useState(false);
   // 블록 상세 응답의 bookmarked를 초기값으로 쓰고, 클릭 시 토글은 로컬에서 낙관적으로 반영한다 —
   // 응답이 바뀔 때(블록 전환·최초 로드)마다 다시 동기화한다
@@ -741,6 +743,7 @@ export function SeedPoolPage() {
                   selectedSeedId={selectedBlockId}
                   checkedIds={selectedBlockIds}
                   centerOnClick={!isPositioning}
+                  onSeedHover={isPositioning ? undefined : prefetchBlockDetail}
                   onSeedClick={(id) => {
                     if (isPositioning) {
                       togglePositioningBlock(id);

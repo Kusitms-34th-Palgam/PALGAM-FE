@@ -185,6 +185,21 @@ describe('Block', () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
+  it('마우스를 올리면 onMouseEnter가 호출된다', async () => {
+    const onMouseEnter = vi.fn();
+    render(
+      <Block
+        businessDivision="KITCHEN_SOLUTION"
+        item="살균건조기"
+        onMouseEnter={onMouseEnter}
+      />
+    );
+
+    await userEvent.hover(screen.getByRole('button'));
+
+    expect(onMouseEnter).toHaveBeenCalledOnce();
+  });
+
   it('className prop 전달 시 해당 클래스가 포함된다', () => {
     render(
       <Block

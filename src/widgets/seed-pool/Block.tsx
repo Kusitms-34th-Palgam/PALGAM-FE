@@ -86,6 +86,7 @@ type BlockProps = {
   /** 인사이트 묶기 대상으로 담긴 블록 (§8) */
   checked?: boolean;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onMouseEnter?: () => void;
   className?: string;
 };
 
@@ -98,6 +99,7 @@ export function Block({
   selected,
   checked,
   onClick,
+  onMouseEnter,
   className,
 }: BlockProps) {
   const sizeStyle = SIZE_STYLE[size];
@@ -115,6 +117,7 @@ export function Block({
           : (item ?? BUSINESS_DIVISION_LABELS[businessDivision])
       }
       onClick={onClick}
+      onMouseEnter={onMouseEnter}
       className={cn(
         'group relative isolate flex cursor-pointer flex-col items-end overflow-hidden select-none',
         sizeStyle.box,

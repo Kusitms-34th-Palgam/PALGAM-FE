@@ -1,12 +1,20 @@
 import { useEffect } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { blockService } from '@/api/blockService';
+
+// usePrefetchBlockDetail(호버 프리패치)과 같은 쿼리를 공유한다 — 캐시가 같은 키로 맞아떨어져야
+// 프리패치한 데이터를 그대로 재사용한다. 세션 중 값이 바뀌지 않는 데이터라 staleTime을 넉넉히 둔다.
+export const blockDetailQueryOptions = (blockId: number) =>
+  queryOptions({
+    queryKey: ['blocks', blockId],
+    queryFn: () => blockService.getBlockDetail(blockId),
+    staleTime: 60 * 60 * 1000,
+  });
 
 export const useBlockDetail = (blockId: number | null) => {
   const queryClient = useQueryClient();
   const query = useQuery({
-    queryKey: ['blocks', blockId],
-    queryFn: () => blockService.getBlockDetail(blockId as number),
+    ...blockDetailQueryOptions(blockId as number),
     enabled: blockId != null,
   });
 

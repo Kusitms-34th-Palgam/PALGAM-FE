@@ -47,6 +47,8 @@ type TrendMapProps = {
   /** 포지셔닝 맵 선택 중인 블록 id 집합 — 있으면 해당 블록에 checked 표시 */
   checkedIds?: Set<number>;
   onSeedClick?: (id: number) => void;
+  /** 블록에 마우스를 올렸을 때 (상세 프리패치용) — 드래그(팬) 중엔 호출하지 않는다 */
+  onSeedHover?: (id: number) => void;
   /** 블록이 아닌 빈 영역 클릭 시 (상세 패널 닫기) */
   onEmptyClick?: () => void;
   /** 우측에 겹치는 패널 너비(px) — 있으면 블록 클릭 시 그만큼 뺀 가시 영역 중앙으로 이동 */
@@ -65,6 +67,7 @@ export function TrendMap({
   selectedSeedId,
   checkedIds,
   onSeedClick,
+  onSeedHover,
   onEmptyClick,
   panelReservedWidth = 0,
   centerOnClick = true,
@@ -202,6 +205,10 @@ export function TrendMap({
                     onSeedClick?.(seed.id);
                     if (centerOnClick)
                       centerOn(e.currentTarget, panelReservedWidth);
+                  }}
+                  onMouseEnter={() => {
+                    if (wasDragging.current) return;
+                    onSeedHover?.(seed.id);
                   }}
                 />
               </div>

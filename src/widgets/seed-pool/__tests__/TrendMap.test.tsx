@@ -120,6 +120,40 @@ describe('TrendMap', () => {
     expect(onEmptyClick).not.toHaveBeenCalled();
   });
 
+  it('블록에 마우스를 올리면 onSeedHover가 해당 seed id로 호출된다', async () => {
+    const user = userEvent.setup();
+    const onSeedHover = vi.fn();
+    render(
+      <TrendMap seeds={[makeSeed({ id: 1 })]} onSeedHover={onSeedHover} />
+    );
+
+    await user.hover(screen.getByRole('button'));
+
+    expect(onSeedHover).toHaveBeenCalledWith(1);
+  });
+
+  it('캔버스를 드래그(팬)한 직후 블록 위에서 발생하는 마우스 오버는 onSeedHover를 호출하지 않는다', () => {
+    // 패닝 중 지나치는 블록마다 상세 프리패치가 발생하지 않도록 막는다 (onSeedClick의 wasDragging 체크와 동일)
+    const onSeedHover = vi.fn();
+    const { container } = render(
+      <TrendMap seeds={[makeSeed({ id: 1 })]} onSeedHover={onSeedHover} />
+    );
+    const canvas = container.firstChild as HTMLElement;
+    const block = screen.getByRole('button');
+
+    fireEvent.pointerDown(canvas, {
+      button: 0,
+      pointerId: 1,
+      clientX: 100,
+      clientY: 100,
+    });
+    fireEvent.pointerMove(canvas, { buttons: 1, clientX: 140, clientY: 180 });
+    fireEvent.pointerUp(canvas, { pointerId: 1 });
+    fireEvent.mouseEnter(block);
+
+    expect(onSeedHover).not.toHaveBeenCalled();
+  });
+
   it('selectedSeedId와 일치하는 블록은 aria-current가 true다', () => {
     render(
       <TrendMap
