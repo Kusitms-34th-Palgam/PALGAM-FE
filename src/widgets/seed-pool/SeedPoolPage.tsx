@@ -751,6 +751,7 @@ export function SeedPoolPage() {
                       hashtags={item.keywords}
                       // analyzedAt은 ISO datetime — 날짜 부분만 표시
                       date={item.analyzedAt.slice(0, 10)}
+                      selected={item.id === selectedBlockId}
                       onClick={() => {
                         setSelectedBlockId(item.id);
                         closeAllPanels();

@@ -55,6 +55,14 @@ describe('ComponentList', () => {
     );
   });
 
+  it('selected=true이면 select 모드가 아니어도 wrapper에 bg-background-secondary 클래스가 적용된다', () => {
+    render(<ComponentList {...baseProps} selected />);
+
+    expect(screen.getByText('AI 냉장고').closest('div.border-b')).toHaveClass(
+      'bg-background-secondary'
+    );
+  });
+
   it('select=false이면 checked=true를 전달해도 wrapper에 bg-background-normal 클래스가 유지된다', () => {
     render(<ComponentList {...baseProps} select={false} checked />);
 
