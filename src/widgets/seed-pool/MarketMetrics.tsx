@@ -72,7 +72,7 @@ export function MarketMetrics({ market }: MarketMetricsProps) {
               {forecastCagr == null ? '-' : formatPercent(forecastCagr, true)}
             </span>
           </div>
-          <p className="text-body-5 text-foreground-tetiary">20-25년 기준</p>
+          <p className="text-body-5 text-foreground-tetiary">25-30년 기준</p>
         </div>
         <div className="bg-background-normal flex w-full flex-col justify-center rounded-lg px-2.5 py-1.5">
           <div className="text-body-4 text-foreground-secondary flex items-center justify-between">
@@ -87,7 +87,7 @@ export function MarketMetrics({ market }: MarketMetricsProps) {
               </span>
             )}
           </div>
-          <p className="text-body-5 text-foreground-tetiary">25-30년 기준</p>
+          <p className="text-body-5 text-foreground-tetiary">20-25년 기준</p>
         </div>
       </div>
     </div>

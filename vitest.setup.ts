@@ -22,3 +22,7 @@ class IntersectionObserverStub {
 globalThis.IntersectionObserver =
   globalThis.IntersectionObserver ??
   (IntersectionObserverStub as unknown as typeof IntersectionObserver);
+
+// jsdom에는 pointer capture API가 없어 이를 쓰는 드래그 스크롤 훅을 호출하면 throw한다
+HTMLElement.prototype.setPointerCapture ??= function () {};
+HTMLElement.prototype.releasePointerCapture ??= function () {};

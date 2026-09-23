@@ -3,6 +3,7 @@ import ListIcon from '@/assets/icons/ListS.svg?react';
 import SettingsIcon from '@/assets/icons/SettingsL.svg?react';
 import StarIcon from '@/assets/icons/StarS.svg?react';
 import UserIcon from '@/assets/icons/UserL.svg?react';
+import { useDragScroll } from '@/hooks/useDragScroll';
 import type { LgOpportunity } from '@/types/blocks/blockDetail';
 import { cn } from '@/utils/cn';
 import { formatScore } from '@/utils/formatNumber';
@@ -55,6 +56,7 @@ export function LgOpportunityDetailPanel({
   onBack,
   onClose,
 }: LgOpportunityDetailPanelProps) {
+  const scrollRef = useDragScroll<HTMLDivElement>();
   const fitItems = [
     { label: '기술 접점', score: lgOpportunity.technologyFit },
     { label: '고객 · 채널 접점', score: lgOpportunity.customerChannelFit },
@@ -163,7 +165,10 @@ export function LgOpportunityDetailPanel({
               <h4 className="text-title-4 text-foreground-secondary">
                 내부 확인 항목
               </h4>
-              <div className="flex w-full snap-x snap-mandatory scrollbar-none items-start gap-2 overflow-x-auto">
+              <div
+                ref={scrollRef}
+                className="flex w-full snap-x snap-mandatory scrollbar-none items-start gap-2 overflow-x-auto"
+              >
                 {internalCheckItems.map(({ key, label, Icon }) => (
                   <div
                     key={key}

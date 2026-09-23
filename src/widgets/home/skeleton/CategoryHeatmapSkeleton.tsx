@@ -14,7 +14,7 @@ export function CategoryHeatmapSkeleton({
   return (
     <div
       className={cn(
-        'bg-background-normal flex h-[424px] w-[730px] flex-col items-center justify-center gap-10 rounded-[14px] px-6 py-5',
+        'bg-background-normal flex h-[424px] w-[730px] flex-col items-center gap-6 rounded-[14px] px-6 py-5',
         className
       )}
     >
