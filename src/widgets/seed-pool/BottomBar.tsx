@@ -275,7 +275,7 @@ function SelectionBar({
     <div className={cn('flex w-max flex-col items-stretch gap-2', className)}>
       {isActive && (
         <div className="flex h-[27px] items-center justify-between">
-          <p className="flex items-center gap-1">
+          <p className="flex items-baseline gap-1">
             <span className="text-title-2 text-foreground-primary">
               {selectedCount}
             </span>
