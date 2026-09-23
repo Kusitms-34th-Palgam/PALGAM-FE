@@ -11,16 +11,16 @@ describe('SingleBadge', () => {
     ).toHaveClass(
       'h-8',
       'text-body-1',
-      'bg-background-pink-darker',
+      'bg-background-green-darker',
       'text-foreground-normal-reverse'
     );
   });
 
   it.each([
-    ['KITCHEN_SOLUTION', 'Strong', 'bg-background-pink-darker'],
-    ['KITCHEN_SOLUTION', 'Natural', 'bg-background-pink-lighter'],
-    ['LIVING_SOLUTION', 'Strong', 'bg-background-green-darker'],
-    ['LIVING_SOLUTION', 'Natural', 'bg-background-green-lighter'],
+    ['KITCHEN_SOLUTION', 'Strong', 'bg-background-green-darker'],
+    ['KITCHEN_SOLUTION', 'Natural', 'bg-background-green-lighter'],
+    ['LIVING_SOLUTION', 'Strong', 'bg-background-pink-darker'],
+    ['LIVING_SOLUTION', 'Natural', 'bg-background-pink-lighter'],
     ['BUILTIN_COOKING', 'Strong', 'bg-background-yellow-darker'],
     ['BUILTIN_COOKING', 'Natural', 'bg-background-yellow-lighter'],
     ['COMPONENT_SOLUTION', 'Strong', 'bg-background-blue-darker'],
@@ -53,8 +53,8 @@ describe('SingleBadge', () => {
   );
 
   it.each([
-    ['KITCHEN_SOLUTION', 'text-foreground-pink'],
-    ['LIVING_SOLUTION', 'text-foreground-green'],
+    ['KITCHEN_SOLUTION', 'text-foreground-green'],
+    ['LIVING_SOLUTION', 'text-foreground-pink'],
     ['BUILTIN_COOKING', 'text-foreground-yellow'],
     ['COMPONENT_SOLUTION', 'text-foreground-blue'],
   ] as const)(

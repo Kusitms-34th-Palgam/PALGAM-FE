@@ -43,12 +43,12 @@ const DIVISION_CHART_COLOR: Record<
   { stroke: string; areaFrom: string }
 > = {
   KITCHEN_SOLUTION: {
-    stroke: 'var(--color-foreground-pink)',
-    areaFrom: 'var(--color-background-pink-lighter)',
-  },
-  LIVING_SOLUTION: {
     stroke: 'var(--color-foreground-green)',
     areaFrom: 'var(--color-background-green-lighter)',
+  },
+  LIVING_SOLUTION: {
+    stroke: 'var(--color-foreground-pink)',
+    areaFrom: 'var(--color-background-pink-lighter)',
   },
   BUILTIN_COOKING: {
     stroke: 'var(--color-foreground-yellow)',

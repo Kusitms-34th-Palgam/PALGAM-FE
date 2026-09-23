@@ -20,8 +20,8 @@ describe('MenuItemShowcase', () => {
     render(<MenuItemShowcase />);
     const buttons = screen.getAllByRole('button');
     const expectedIndicatorClassName: Record<string, string> = {
-      KITCHEN_SOLUTION: 'bg-background-pink',
-      LIVING_SOLUTION: 'bg-background-green',
+      KITCHEN_SOLUTION: 'bg-background-green',
+      LIVING_SOLUTION: 'bg-background-pink',
       COMPONENT_SOLUTION: 'bg-background-blue',
       BUILTIN_COOKING: 'bg-background-yellow',
     };
