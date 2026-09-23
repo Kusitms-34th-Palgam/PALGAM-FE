@@ -86,6 +86,7 @@ export function InformationRightSidebar(props: InformationRightSidebarProps) {
   const [commentValue, setCommentValue] = useState('');
   const [openDetail, setOpenDetail] = useState<DetailView | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [commentPopoverPosition, setCommentPopoverPosition] = useState({
     top: 0,
     left: 0,
@@ -118,6 +119,11 @@ export function InformationRightSidebar(props: InformationRightSidebarProps) {
     setIsCommentModalOpen(false);
     setOpenDetail(detailView);
   };
+
+  // 메인·상세 화면이 같은 구조의 DOM이라 전환 시 스크롤 컨테이너가 재사용되어 스크롤 위치가 유지되므로, 전환마다 최상단으로 되돌린다
+  useEffect(() => {
+    scrollAreaRef.current?.scrollTo(0, 0);
+  }, [openDetail]);
 
   const containerClassName = cn(
     // 같은 우측 패널(BookmarkRightSidebar 등)과 동일한 Figma 그림자 값
@@ -165,7 +171,7 @@ export function InformationRightSidebar(props: InformationRightSidebarProps) {
   if (openDetail === 'market' && marketDetail) {
     return (
       <div className={containerClassName}>
-        <div className={scrollAreaClassName}>
+        <div ref={scrollAreaRef} className={scrollAreaClassName}>
           <MarketDetailPanel
             title={title}
             hashtags={hashtags}
@@ -182,7 +188,7 @@ export function InformationRightSidebar(props: InformationRightSidebarProps) {
   if (openDetail === 'customerOpportunity' && customerOpportunityDetail) {
     return (
       <div className={containerClassName}>
-        <div className={scrollAreaClassName}>
+        <div ref={scrollAreaRef} className={scrollAreaClassName}>
           <CustomerOpportunityDetailPanel
             title={title}
             hashtags={hashtags}
@@ -199,7 +205,7 @@ export function InformationRightSidebar(props: InformationRightSidebarProps) {
   if (openDetail === 'lgOpportunity' && lgOpportunityDetail) {
     return (
       <div className={containerClassName}>
-        <div className={scrollAreaClassName}>
+        <div ref={scrollAreaRef} className={scrollAreaClassName}>
           <LgOpportunityDetailPanel
             title={title}
             hashtags={hashtags}
@@ -215,7 +221,10 @@ export function InformationRightSidebar(props: InformationRightSidebarProps) {
 
   return (
     <div ref={containerRef} className={containerClassName}>
-      <div className={cn(scrollAreaClassName, 'flex flex-col gap-5')}>
+      <div
+        ref={scrollAreaRef}
+        className={cn(scrollAreaClassName, 'flex flex-col gap-5')}
+      >
         <div className="flex w-full flex-col gap-4">
           <div className="flex w-full flex-col gap-2">
             <div className="flex w-full items-center justify-between">

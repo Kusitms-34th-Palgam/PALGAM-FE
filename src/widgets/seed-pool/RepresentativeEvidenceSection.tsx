@@ -59,7 +59,8 @@ export function RepresentativeEvidenceSection({
                     </span>
                   )}
                 </div>
-                <p className="text-title-4 text-foreground-secondary line-clamp-3">
+                {/* text-title-4는 15px/1.5 line-height → 3줄 고정 높이는 67.5px */}
+                <p className="text-title-4 text-foreground-secondary line-clamp-3 min-h-[67.5px]">
                   {text}
                 </p>
               </div>
