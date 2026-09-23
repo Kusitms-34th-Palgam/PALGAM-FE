@@ -51,16 +51,19 @@ export function ViewCard({
             {formatScore(score, 0)}
           </p>
         </div>
-        <div className="flex w-full items-center justify-between">
-          <div className="text-body-4 flex items-center gap-2">
+        <div className="flex w-full items-start justify-between">
+          <div className="text-body-4 flex min-w-0 flex-1 flex-wrap items-center gap-2">
             {hashtags.map((tag, index) => (
-              <span key={`${index}-${tag}`} className="flex items-center">
+              <span
+                key={`${index}-${tag}`}
+                className="flex items-center whitespace-nowrap"
+              >
                 <span className="text-foreground-tetiary">#</span>
                 <span className="text-foreground-secondary-lighter">{tag}</span>
               </span>
             ))}
           </div>
-          <p className="text-body-5 text-foreground-tetiary">{date}</p>
+          <p className="text-body-5 text-foreground-tetiary shrink-0">{date}</p>
         </div>
       </div>
     </div>

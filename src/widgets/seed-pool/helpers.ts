@@ -18,7 +18,7 @@ import type {
   PositioningMapSavedBlock,
 } from '@/types/positioningMaps/positioningMaps';
 import type { RecentView } from '@/types/users/recentViews';
-import { formatDate } from '@/utils/formatDate';
+import { formatDate, formatFullDate } from '@/utils/formatDate';
 import type { CustomerOpportunityDetail } from './CustomerOpportunityDetailPanel';
 import type { CommentItem } from './ModalComment';
 import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
@@ -210,7 +210,7 @@ export function toRecentViewCardProps(recentView: RecentView) {
     title: recentView.title,
     hashtags: recentView.keywords,
     score: recentView.overallScore,
-    date: recentView.viewedAt,
+    date: formatFullDate(recentView.viewedAt),
     bookmarked: recentView.isBookmarked,
   };
 }
