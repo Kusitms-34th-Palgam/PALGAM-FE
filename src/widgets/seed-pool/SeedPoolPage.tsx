@@ -455,7 +455,11 @@ export function SeedPoolPage() {
         map: undefined,
       }),
     });
-  const handleEditSavedMap = () => setEditSavedMapView('editing');
+  const handleEditSavedMap = () => {
+    setSelectedBlockId(null);
+    closeAllPanels();
+    setEditSavedMapView('editing');
+  };
   // MapEditAddBlockBar의 "추가 블록 선택" — 캔버스를 트렌드맵으로 돌려 블록을 더 고르게 한다.
   // 상세 패널이 열려 있었다면(캔버스 블록 클릭) 뒤에 트렌드맵이 보이므로 함께 닫는다.
   const handleAddBlocks = () => {
