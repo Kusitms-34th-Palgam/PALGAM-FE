@@ -2,7 +2,6 @@ import CircleCheckIcon from '@/assets/icons/multicolor/CircleCheckFilled.svg?rea
 import { BUSINESS_DIVISION_STYLE } from '@/constants/businessDivisionStyle';
 import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
-import { formatScore } from '@/utils/formatNumber';
 import { SingleBadge } from '@/components/SingleBadge';
 
 type SelectedItemCardProps = {
@@ -102,7 +101,7 @@ export function SelectedItemCard({
               : 'text-foreground-primary'
           )}
         >
-          {score != null ? formatScore(Math.floor(score), 0) : '미산출'}
+          {score != null ? `${Math.floor(score)}점` : '미산출'}
         </p>
       </div>
     </Wrapper>

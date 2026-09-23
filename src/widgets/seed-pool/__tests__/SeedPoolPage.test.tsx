@@ -1203,6 +1203,35 @@ describe('SeedPoolPage', () => {
       ).toHaveLength(2);
     });
 
+    it('처음 만드는 맵에서 사이드바 체크 해제로 1개만 남기고 맵 저장을 누르면 토스트만 뜨고 저장되지 않는다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      const blocks = screen.getAllByRole('button', { pressed: false });
+      await user.click(blocks[0]);
+      await user.click(blocks[1]);
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+
+      const [sidebarBreville] = screen
+        .getAllByText('Breville Oracle 커피 자동화')
+        .filter((el) => !el.closest('.origin-top-left'));
+      await user.click(sidebarBreville);
+      await user.type(
+        screen.getByPlaceholderText('내용을 입력하세요'),
+        '테스트 맵'
+      );
+      await user.click(screen.getByRole('button', { name: '맵 저장' }));
+
+      expect(
+        await screen.findByText('블록을 2개 이상 선택해야 저장할 수 있습니다.')
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText('[테스트 맵]을 저장했습니다.')
+      ).not.toBeInTheDocument();
+    });
+
     it('열람 중인 맵의 블록을 클릭하면 select 상태가 되고 상세 패널이 열린다', async () => {
       const user = userEvent.setup();
       renderSeedPoolPage();

@@ -1,7 +1,6 @@
 import { IconButton } from '@/components/IconButton';
 import type { BusinessDivision } from '@/types/businessDivision';
 import { cn } from '@/utils/cn';
-import { formatScore } from '@/utils/formatNumber';
 import { SingleBadge } from '@/components/SingleBadge';
 
 export type ViewCardProps = {
@@ -48,7 +47,7 @@ export function ViewCard({
             {title}
           </p>
           <p className="text-title-5 text-foreground-primary shrink-0 whitespace-nowrap">
-            {formatScore(Math.floor(score), 0)}
+            {`${Math.floor(score)}점`}
           </p>
         </div>
         <div className="flex w-full items-start justify-between">

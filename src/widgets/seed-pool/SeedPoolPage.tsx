@@ -300,6 +300,11 @@ export function SeedPoolPage() {
   const { mutate: createPositioningMap } = useCreatePositioningMap();
 
   const handleCreateMap = (name: string, onSuccess: () => void) => {
+    // 만들기 버튼은 2개 이상일 때만 열리지만, 생성 중 사이드바 체크 해제로 1개 이하가 될 수 있다
+    if (checkedSelectedBlockIds.length < 2) {
+      setSaveToastText(MIN_BLOCKS_TOAST_TEXT);
+      return;
+    }
     createPositioningMap(
       { name, blockIds: checkedSelectedBlockIds },
       {
