@@ -178,7 +178,7 @@ export function Block({
           {product && (
             <span
               className={cn(
-                'text-title-3 relative z-10 rounded-[28px] px-[13.575px] py-1.5 whitespace-nowrap',
+                'text-title-3 relative z-10 max-w-[calc(100%-8px)] truncate rounded-[28px] px-[13.575px] py-1.5',
                 checked
                   ? 'bg-foreground-quanternary'
                   : selected
