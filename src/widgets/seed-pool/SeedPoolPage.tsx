@@ -38,6 +38,7 @@ import { ComponentList } from './ComponentList';
 import { Header } from './Header';
 import {
   excludeDeletedComments,
+  filterBlocksByMegatrend,
   resolveBusinessView,
   resolveMegatrendView,
   resolveSavedMapEditKind,
@@ -401,6 +402,17 @@ export function SeedPoolPage() {
     () => resolveMegatrendView(mt, megatrends, blockData?.items),
     [mt, megatrends, blockData]
   );
+  // 메가트렌드 뷰와 같은 목록·같은 매칭으로 세야 뱃지 숫자와 클릭 후 보이는 블록 수가 일치한다
+  const megatrendCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        (megatrends ?? []).map(({ id, name }) => [
+          id,
+          filterBlocksByMegatrend(seeds, name).length,
+        ])
+      ),
+    [megatrends, seeds]
+  );
   // 사업부 뷰·메가트렌드 뷰는 같은 프레임으로 그린다
   const trendFrame = view
     ? { id: view.unit.id, label: view.unit.label, seeds: view.seeds }
@@ -657,6 +669,7 @@ export function SeedPoolPage() {
             megatrends={megatrends}
             isLoading={isMegatrendsPending}
             isError={isMegatrendsError}
+            counts={megatrendCounts}
             selectedCategoryId={cat}
             onCategoryChange={handleCategoryChange}
             selectedMegatrendId={mt}
