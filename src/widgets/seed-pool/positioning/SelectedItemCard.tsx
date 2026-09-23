@@ -79,14 +79,16 @@ export function SelectedItemCard({
             </p>
             <div
               className={cn(
-                'text-body-5 flex items-center gap-1',
+                'text-body-5 flex flex-wrap items-center gap-1',
                 isUnselected
                   ? 'text-foreground-tetiary'
                   : 'text-foreground-secondary-lighter'
               )}
             >
               {hashtags.map((tag, index) => (
-                <span key={`${index}-${tag}`}>#{tag}</span>
+                <span key={`${index}-${tag}`} className="whitespace-nowrap">
+                  #{tag}
+                </span>
               ))}
             </div>
           </div>
@@ -99,7 +101,7 @@ export function SelectedItemCard({
               : 'text-foreground-primary'
           )}
         >
-          {score != null ? `${score}점` : '미산출'}
+          {score != null ? `${Math.floor(score)}점` : '미산출'}
         </p>
       </div>
     </Wrapper>

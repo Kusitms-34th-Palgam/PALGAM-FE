@@ -270,12 +270,14 @@ function SelectionBar({
   className,
 }: SelectionBarProps) {
   const isActive = selectedCount > 0;
+  // 포지셔닝 맵은 최소 2개부터 만들 수 있다
+  const canCreateMap = selectedCount >= 2;
 
   return (
     <div className={cn('flex w-max flex-col items-stretch gap-2', className)}>
       {isActive && (
         <div className="flex h-[27px] items-center justify-between">
-          <p className="flex items-center gap-1">
+          <p className="flex items-baseline gap-1">
             <span className="text-title-2 text-foreground-primary">
               {selectedCount}
             </span>
@@ -315,7 +317,7 @@ function SelectionBar({
           variant="primary"
           leftIcon={<PositioningMapIcon className="size-5" />}
           rightIcon={false}
-          disabled={!isActive}
+          disabled={!canCreateMap}
           onClick={onCreateMap}
         >
           포지셔닝 맵 만들기

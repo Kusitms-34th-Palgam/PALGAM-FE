@@ -13,14 +13,16 @@ describe('CommentCardShowcase', () => {
     expect(alertSpy).toHaveBeenCalledWith('삭제 클릭');
   });
 
-  it('isMine=false인 카드는 삭제 버튼이 없고, url/linkText prop이 반영되어 링크가 렌더링된다', () => {
+  it('isMine=false인 카드는 삭제 버튼이 없고, onLinkClick/linkText prop이 반영되어 링크 클릭 시 호출된다', async () => {
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    const user = userEvent.setup();
     render(<CommentCardShowcase />);
 
     expect(screen.getAllByRole('button', { name: '댓글 삭제' })).toHaveLength(
       1
     );
-    expect(
-      screen.getByRole('link', { name: '관련 시그널 보기' })
-    ).toHaveAttribute('href', 'https://example.com');
+    await user.click(screen.getByRole('link', { name: '관련 시그널 보기' }));
+
+    expect(alertSpy).toHaveBeenCalledWith('블록 상세로 이동');
   });
 });

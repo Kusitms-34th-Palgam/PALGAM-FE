@@ -197,6 +197,44 @@ describe('SeedPoolPage', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('포지셔닝 맵을 만들고 뒤로 간 뒤 다른 블록으로 다시 만들면, 새 미리보기 응답 전에 이전 블록이 캔버스에 보이지 않는다', async () => {
+    const user = userEvent.setup();
+    const clickBlock = async (block: BlockListItem) =>
+      user.click(
+        await screen.findByRole('button', { name: new RegExp(block.title) })
+      );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('포지셔닝 맵'));
+    await clickBlock(KITCHEN_BLOCK);
+    await clickBlock(LIVING_BLOCK);
+    await user.click(
+      screen.getByRole('button', { name: /포지셔닝 맵 만들기/ })
+    );
+    // 좌측 사이드바 선택 카드 + 캔버스 블록 — 첫 미리보기가 캔버스에 반영될 때까지 기다린다
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('button', { name: new RegExp(KITCHEN_BLOCK.title) })
+      ).toHaveLength(2)
+    );
+
+    await user.click(getBarButtonByLabel('뒤로가기'));
+    await user.click(screen.getByRole('button', { name: '해제' }));
+    await clickBlock(SECOND_LIVING_BLOCK);
+    await clickBlock(MOCK_BLOCK_LIST_ITEMS[4]);
+    // 새 미리보기 응답이 오지 않는 동안의 캔버스를 본다
+    server.use(
+      http.post('*/positioning-maps/preview', () => new Promise(() => {}))
+    );
+    await user.click(
+      screen.getByRole('button', { name: /포지셔닝 맵 만들기/ })
+    );
+
+    expect(
+      screen.queryByRole('button', { name: new RegExp(KITCHEN_BLOCK.title) })
+    ).not.toBeInTheDocument();
+  });
+
   it('사업부를 선택하면 사업부 뷰 프레임 칩이 나타나고, 해제하면 사라진다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
@@ -823,6 +861,84 @@ describe('SeedPoolPage', () => {
     expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
   });
 
+  it('사업부 필터에 가려 안 보이는 블록이면, 코멘트의 블록 링크 클릭 시 필터가 풀리고 상세 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/comments', () =>
+        HttpResponse.json({
+          success: true,
+          data: [
+            {
+              id: 1,
+              blockId: KITCHEN_BLOCK.id,
+              blockTitle: KITCHEN_BLOCK.title,
+              authorName: '이름1',
+              content: MOCK_COMMENT_CONTENT,
+              createdAt: '2026-08-27',
+              isDeletable: false,
+            },
+          ],
+        })
+      )
+    );
+    const { router } = renderSeedPoolPage('/seed-pool?cat=LIVING_SOLUTION');
+
+    await user.click(await screen.findByText('코멘트'));
+    await user.click(
+      await screen.findByRole('link', { name: new RegExp(KITCHEN_BLOCK.title) })
+    );
+
+    expect(router.state.location.search).toEqual({});
+    expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(
+      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+  });
+
+  it('리스트 뷰의 다른 페이지에 있는 블록이면, 코멘트의 블록 링크 클릭 시 그 페이지로 이동해 상세 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    mockManyBlocks();
+    // index 25(0-base) → 2페이지(20개씩) 첫 항목
+    const targetId = 101 + 25;
+    server.use(
+      http.get('*/comments', () =>
+        HttpResponse.json({
+          success: true,
+          data: [
+            {
+              id: 1,
+              blockId: targetId,
+              blockTitle: `블록 25 반복 검색 및 구매 전환`,
+              authorName: '이름1',
+              content: MOCK_COMMENT_CONTENT,
+              createdAt: '2026-08-27',
+              isDeletable: false,
+            },
+          ],
+        })
+      )
+    );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText('코멘트'));
+    await user.click(
+      await screen.findByRole('link', {
+        name: /블록 25 반복 검색 및 구매 전환/,
+      })
+    );
+
+    expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '2' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(
+      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+  });
+
   it('상세 패널이 열려있을 때 북마크 버튼을 클릭하면 상세 패널이 닫히고 북마크 패널이 열린다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
@@ -1087,6 +1203,35 @@ describe('SeedPoolPage', () => {
       ).toHaveLength(2);
     });
 
+    it('처음 만드는 맵에서 사이드바 체크 해제로 1개만 남기고 맵 저장을 누르면 토스트만 뜨고 저장되지 않는다', async () => {
+      const user = userEvent.setup();
+      renderSeedPoolPage();
+      await user.click(await screen.findByText('포지셔닝 맵'));
+      const blocks = screen.getAllByRole('button', { pressed: false });
+      await user.click(blocks[0]);
+      await user.click(blocks[1]);
+      await user.click(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      );
+
+      const [sidebarBreville] = screen
+        .getAllByText('Breville Oracle 커피 자동화')
+        .filter((el) => !el.closest('.origin-top-left'));
+      await user.click(sidebarBreville);
+      await user.type(
+        screen.getByPlaceholderText('내용을 입력하세요'),
+        '테스트 맵'
+      );
+      await user.click(screen.getByRole('button', { name: '맵 저장' }));
+
+      expect(
+        await screen.findByText('블록을 2개 이상 선택해야 저장할 수 있습니다.')
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText('[테스트 맵]을 저장했습니다.')
+      ).not.toBeInTheDocument();
+    });
+
     it('열람 중인 맵의 블록을 클릭하면 select 상태가 되고 상세 패널이 열린다', async () => {
       const user = userEvent.setup();
       renderSeedPoolPage();
@@ -1286,17 +1431,49 @@ describe('SeedPoolPage', () => {
         expect(screen.queryByText('테스트 맵')).not.toBeInTheDocument();
       });
 
-      it('블록 체크 해제 후 뒤로가기 하면 재생성되어(POST+DELETE) 신호 개수가 줄어든다', async () => {
+      it('블록 체크 해제로 1개만 남기고 뒤로가기 하면 토스트만 뜨고 기존 맵 그대로 유지된다', async () => {
         const user = userEvent.setup();
         renderSeedPoolPage();
         await saveMapWithFirstTwoBlocks(user, '테스트 맵');
         await user.click(screen.getByRole('button', { name: '편집' }));
 
-        await user.click(screen.getByText('Breville Oracle 커피 자동화'));
+        // 캔버스 블록도 같은 제목을 보여줘(§7.1 sizeToBlockSize 조정 후) 사이드바 카드만
+        // origin-top-left 컨테이너로 걸러 찾는다(추가 블록 선택 테스트와 반대 방향 필터)
+        const [sidebarBreville] = screen
+          .getAllByText('Breville Oracle 커피 자동화')
+          .filter((el) => !el.closest('.origin-top-left'));
+        await user.click(sidebarBreville);
         await user.click(screen.getByRole('button', { name: '뒤로가기' }));
 
+        expect(
+          await screen.findByText(
+            '블록을 2개 이상 선택해야 저장할 수 있습니다.'
+          )
+        ).toBeInTheDocument();
         expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
-        expect(screen.getByText(/1개 신호/)).toBeInTheDocument();
+        expect(screen.getByText(/2개 신호/)).toBeInTheDocument();
+      });
+
+      it('블록 체크 해제로 1개만 남기고 맵 저장을 눌러도 토스트만 뜨고 편집 화면에 그대로 머문다', async () => {
+        const user = userEvent.setup();
+        renderSeedPoolPage();
+        await saveMapWithFirstTwoBlocks(user, '테스트 맵');
+        await user.click(screen.getByRole('button', { name: '편집' }));
+
+        const [sidebarBreville] = screen
+          .getAllByText('Breville Oracle 커피 자동화')
+          .filter((el) => !el.closest('.origin-top-left'));
+        await user.click(sidebarBreville);
+        await user.click(screen.getByRole('button', { name: '맵 저장' }));
+
+        expect(
+          await screen.findByText(
+            '블록을 2개 이상 선택해야 저장할 수 있습니다.'
+          )
+        ).toBeInTheDocument();
+        expect(
+          screen.getAllByPlaceholderText('맵 이름을 입력해 주세요').length
+        ).toBeGreaterThan(0);
       });
 
       it('"추가 블록 선택" 클릭 시 트렌드맵(버블 선택)으로 전환되고 기존 선택 블록은 체크 상태다', async () => {
@@ -1381,7 +1558,13 @@ describe('SeedPoolPage', () => {
         );
         const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 
-        await user.click(screen.getByText('Breville Oracle 커피 자동화'));
+        // 최소 2개 조건에 걸리지 않도록 체크 해제 대신 블록을 추가해 구성을 바꾼다
+        await user.click(getBarButtonByLabel('추가 블록 선택'));
+        await user.click(
+          await screen.findByRole('button', {
+            name: new RegExp(SECOND_LIVING_BLOCK.title),
+          })
+        );
         await user.click(screen.getByRole('button', { name: '뒤로가기' }));
 
         // 전역 에러 핸들러도 별도 alert를 띄울 수 있어 호출 횟수 대신 문구 포함 여부만 확인한다

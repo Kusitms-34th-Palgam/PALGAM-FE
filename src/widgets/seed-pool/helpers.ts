@@ -18,7 +18,7 @@ import type {
   PositioningMapSavedBlock,
 } from '@/types/positioningMaps/positioningMaps';
 import type { RecentView } from '@/types/users/recentViews';
-import { formatDate } from '@/utils/formatDate';
+import { formatDate, formatFullDate } from '@/utils/formatDate';
 import type { CustomerOpportunityDetail } from './CustomerOpportunityDetailPanel';
 import type { CommentItem } from './ModalComment';
 import type { SelectedBlockItem } from './positioning/PositioningMapLeftSidebar';
@@ -210,7 +210,7 @@ export function toRecentViewCardProps(recentView: RecentView) {
     title: recentView.title,
     hashtags: recentView.keywords,
     score: recentView.overallScore,
-    date: recentView.viewedAt,
+    date: formatFullDate(recentView.viewedAt),
     bookmarked: recentView.isBookmarked,
   };
 }
@@ -326,7 +326,8 @@ export function resolveMegatrendView(
 export function toCommentItems(
   items: BlockComment[],
   showBlockLink = false,
-  onDelete?: (commentId: number) => void
+  onDelete?: (commentId: number) => void,
+  onLinkClick?: (blockId: number) => void
 ): CommentItem[] {
   return items.map((item) => ({
     id: String(item.id),
@@ -336,7 +337,7 @@ export function toCommentItems(
     isMine: item.isDeletable,
     onDeleteClick: onDelete ? () => onDelete(item.id) : undefined,
     linkText: showBlockLink ? item.blockTitle : undefined,
-    url: showBlockLink ? '#' : undefined,
+    onLinkClick: showBlockLink ? () => onLinkClick?.(item.blockId) : undefined,
   }));
 }
 

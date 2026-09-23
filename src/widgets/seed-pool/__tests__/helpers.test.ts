@@ -214,18 +214,26 @@ const BLOCK_COMMENT: BlockComment = {
 };
 
 describe('toCommentItems', () => {
-  it('showBlockLink 미지정 시(기본값 false) linkText·url이 undefined다', () => {
+  it('showBlockLink 미지정 시(기본값 false) linkText·onLinkClick이 undefined다', () => {
     const [item] = toCommentItems([BLOCK_COMMENT]);
 
     expect(item.linkText).toBeUndefined();
-    expect(item.url).toBeUndefined();
+    expect(item.onLinkClick).toBeUndefined();
   });
 
-  it('showBlockLink가 true면 linkText가 blockTitle로 채워지고 url이 채워진다', () => {
-    const [item] = toCommentItems([BLOCK_COMMENT], true);
+  it('showBlockLink가 true면 linkText가 blockTitle로 채워지고 onLinkClick 호출 시 해당 코멘트의 blockId를 넘긴다', () => {
+    const onLinkClick = vi.fn();
+
+    const [item] = toCommentItems(
+      [BLOCK_COMMENT],
+      true,
+      undefined,
+      onLinkClick
+    );
+    item.onLinkClick?.();
 
     expect(item.linkText).toBe(BLOCK_COMMENT.blockTitle);
-    expect(item.url).toBe('#');
+    expect(onLinkClick).toHaveBeenCalledExactlyOnceWith(BLOCK_COMMENT.blockId);
   });
 
   it('onDelete를 주면 onDeleteClick 호출 시 해당 코멘트 id를 넘긴다', () => {

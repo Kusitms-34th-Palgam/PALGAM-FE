@@ -26,3 +26,6 @@ globalThis.IntersectionObserver =
 // jsdom에는 pointer capture API가 없어 이를 쓰는 드래그 스크롤 훅을 호출하면 throw한다
 HTMLElement.prototype.setPointerCapture ??= function () {};
 HTMLElement.prototype.releasePointerCapture ??= function () {};
+
+// jsdom에는 Element.scrollTo가 없어 상세 전환 시 스크롤을 맨 위로 올리는 InformationRightSidebar가 throw한다
+Element.prototype.scrollTo ??= function () {};

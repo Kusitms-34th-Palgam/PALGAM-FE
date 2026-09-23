@@ -160,39 +160,40 @@ describe('CommentCard', () => {
     );
   });
 
-  it('url과 linkText가 모두 있으면 TextLink가 렌더된다', () => {
+  it('onLinkClick과 linkText가 모두 있으면 TextLink가 렌더되고 클릭 시 onLinkClick이 호출된다', async () => {
+    const user = userEvent.setup();
+    const onLinkClick = vi.fn();
     render(
       <CommentCard
         name="김철수"
         date="2024.01.01"
         content="댓글"
         isMine={false}
-        url="https://example.com"
+        onLinkClick={onLinkClick}
         linkText="원본 보기"
       />
     );
 
-    expect(screen.getByRole('link', { name: /원본 보기/ })).toHaveAttribute(
-      'href',
-      'https://example.com'
-    );
+    await user.click(screen.getByRole('link', { name: /원본 보기/ }));
+
+    expect(onLinkClick).toHaveBeenCalledOnce();
   });
 
-  it('url만 있고 linkText가 없으면 TextLink가 렌더되지 않는다', () => {
+  it('onLinkClick만 있고 linkText가 없으면 TextLink가 렌더되지 않는다', () => {
     render(
       <CommentCard
         name="김철수"
         date="2024.01.01"
         content="댓글"
         isMine={false}
-        url="https://example.com"
+        onLinkClick={() => {}}
       />
     );
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('linkText만 있고 url이 없으면 TextLink가 렌더되지 않는다', () => {
+  it('linkText만 있고 onLinkClick이 없으면 TextLink가 렌더되지 않는다', () => {
     render(
       <CommentCard
         name="김철수"
@@ -206,7 +207,7 @@ describe('CommentCard', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('url, linkText 둘 다 없으면 TextLink가 렌더되지 않는다', () => {
+  it('onLinkClick, linkText 둘 다 없으면 TextLink가 렌더되지 않는다', () => {
     render(
       <CommentCard
         name="김철수"

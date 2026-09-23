@@ -466,6 +466,22 @@ describe('BottomBar', () => {
       ).toBeInTheDocument();
     });
 
+    it('selectedCount=1일 때 포지셔닝 맵 만들기 버튼이 disabled 상태다', async () => {
+      await enterSelection(1);
+
+      expect(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      ).toBeDisabled();
+    });
+
+    it('selectedCount=2일 때 포지셔닝 맵 만들기 버튼이 활성화된다', async () => {
+      await enterSelection(2);
+
+      expect(
+        screen.getByRole('button', { name: '포지셔닝 맵 만들기' })
+      ).toBeEnabled();
+    });
+
     it('전체 취소 클릭 시 onClearSelection이 호출된다', async () => {
       const user = userEvent.setup();
       const handleClearSelection = vi.fn();

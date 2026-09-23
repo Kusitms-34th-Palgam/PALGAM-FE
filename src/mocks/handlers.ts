@@ -709,31 +709,42 @@ export const handlers: HttpHandler[] = [
   http.post('*/positioning-maps', async ({ request }) => {
     const body = (await request.json()) as PositioningMapCreateRequest;
     const now = new Date().toISOString();
+    // 실제 POST는 좌표 없는 블록이 섞이면 거부하므로, 저장 스냅샷도 좌표가 있는 블록만 남긴다
+    const savedBlocks = MOCK_POSITIONING_MAP_PREVIEW_BLOCKS.filter(
+      (
+        block
+      ): block is typeof block & {
+        overallScore: number;
+        relativeX: number;
+        relativeY: number;
+      } =>
+        body.blockIds.includes(block.blockId) &&
+        block.overallScore != null &&
+        block.relativeX != null &&
+        block.relativeY != null
+    );
+    const divisionCounts: Record<BusinessDivision, number> = {
+      LIVING_SOLUTION: 0,
+      KITCHEN_SOLUTION: 0,
+      BUILTIN_COOKING: 0,
+      COMPONENT_SOLUTION: 0,
+    };
+    savedBlocks.forEach((block) => {
+      divisionCounts[block.businessDivision] += 1;
+    });
     const map: PositioningMapSummary = {
       // 실제로는 서버가 채번한다 — 목에서는 저장할 때마다 다른 id를 주기 위해 시각을 쓴다
       id: Date.now(),
       name: body.name ?? '이름 없는 맵',
       blockCount: body.blockIds.length,
+      divisionCounts,
       createdAt: now,
       updatedAt: now,
     };
     mockPositioningMaps = [map, ...mockPositioningMaps];
-    // 실제 POST는 좌표 없는 블록이 섞이면 거부하므로, 저장 스냅샷도 좌표가 있는 블록만 남긴다
     mockPositioningMapBlocks.set(
       map.id,
-      MOCK_POSITIONING_MAP_PREVIEW_BLOCKS.filter(
-        (
-          block
-        ): block is typeof block & {
-          overallScore: number;
-          relativeX: number;
-          relativeY: number;
-        } =>
-          body.blockIds.includes(block.blockId) &&
-          block.overallScore != null &&
-          block.relativeX != null &&
-          block.relativeY != null
-      ).map(
+      savedBlocks.map(
         ({
           coordinateStatus: _coordinateStatus,
           ...block

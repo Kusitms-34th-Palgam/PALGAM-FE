@@ -7,11 +7,11 @@ import { useState } from 'react';
 
 const HASHTAGS = ['모바일 앱 연동', '음성 인식 지원', '자동 조명 조절'];
 
-const SAMPLE_SIGNALS_BY_DIVISION = {
-  KITCHEN_SOLUTION: ['신호1'],
-  LIVING_SOLUTION: ['신호2', '신호3', '신호4'],
-  COMPONENT_SOLUTION: ['신호5', '신호6', '신호7'],
-  BUILTIN_COOKING: ['신호8', '신호9'],
+const SAMPLE_DIVISION_COUNTS = {
+  KITCHEN_SOLUTION: 1,
+  LIVING_SOLUTION: 3,
+  COMPONENT_SOLUTION: 3,
+  BUILTIN_COOKING: 2,
 };
 
 const SELECTED_BLOCKS: SelectedBlockItem[] = [
@@ -89,9 +89,8 @@ const SAVED_MAPS_BASE: Omit<SavedMapItem, 'selected' | 'onClick'>[] = [
     title: '09051230 포지셔닝 맵',
     date: '2026.09.03',
     signal: 9,
-    signalsByDivision: SAMPLE_SIGNALS_BY_DIVISION,
+    divisionCounts: SAMPLE_DIVISION_COUNTS,
     onDetailClick: () => alert('자세히 클릭'),
-    onCopyClick: () => alert('복사 클릭'),
     onDeleteClick: () => alert('삭제 클릭'),
   },
   {
@@ -99,9 +98,8 @@ const SAVED_MAPS_BASE: Omit<SavedMapItem, 'selected' | 'onClick'>[] = [
     title: '09051230 포지셔닝 맵',
     date: '2026.09.03',
     signal: 9,
-    signalsByDivision: SAMPLE_SIGNALS_BY_DIVISION,
+    divisionCounts: SAMPLE_DIVISION_COUNTS,
     onDetailClick: () => alert('자세히 클릭'),
-    onCopyClick: () => alert('복사 클릭'),
     onDeleteClick: () => alert('삭제 클릭'),
   },
   {
@@ -109,9 +107,8 @@ const SAVED_MAPS_BASE: Omit<SavedMapItem, 'selected' | 'onClick'>[] = [
     title: '09051230 포지셔닝 맵',
     date: '2026.09.03',
     signal: 9,
-    signalsByDivision: SAMPLE_SIGNALS_BY_DIVISION,
+    divisionCounts: SAMPLE_DIVISION_COUNTS,
     onDetailClick: () => alert('자세히 클릭'),
-    onCopyClick: () => alert('복사 클릭'),
     onDeleteClick: () => alert('삭제 클릭'),
   },
   {
@@ -119,9 +116,8 @@ const SAVED_MAPS_BASE: Omit<SavedMapItem, 'selected' | 'onClick'>[] = [
     title: '09051230 포지셔닝 맵',
     date: '2026.09.03',
     signal: 9,
-    signalsByDivision: SAMPLE_SIGNALS_BY_DIVISION,
+    divisionCounts: SAMPLE_DIVISION_COUNTS,
     onDetailClick: () => alert('자세히 클릭'),
-    onCopyClick: () => alert('복사 클릭'),
     onDeleteClick: () => alert('삭제 클릭'),
   },
 ];

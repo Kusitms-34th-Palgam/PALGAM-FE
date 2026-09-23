@@ -10,8 +10,8 @@ type CommentCardProps = {
   content: string;
   isMine: boolean;
   onDeleteClick?: () => void;
-  url?: string;
   linkText?: string;
+  onLinkClick?: () => void;
   className?: string;
 };
 
@@ -21,8 +21,8 @@ export function CommentCard({
   content,
   isMine,
   onDeleteClick,
-  url,
   linkText,
+  onLinkClick,
   className,
 }: CommentCardProps) {
   return (
@@ -58,7 +58,9 @@ export function CommentCard({
           <MentionText text={content} />
         </p>
       </div>
-      {url && linkText && <TextLink text={linkText} link={url} />}
+      {linkText && onLinkClick && (
+        <TextLink text={linkText} onClick={onLinkClick} />
+      )}
     </div>
   );
 }

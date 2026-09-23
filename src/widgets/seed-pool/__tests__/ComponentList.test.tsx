@@ -55,6 +55,14 @@ describe('ComponentList', () => {
     );
   });
 
+  it('selected=true이면 select 모드가 아니어도 wrapper에 bg-background-secondary 클래스가 적용된다', () => {
+    render(<ComponentList {...baseProps} selected />);
+
+    expect(screen.getByText('AI 냉장고').closest('div.border-b')).toHaveClass(
+      'bg-background-secondary'
+    );
+  });
+
   it('select=false이면 checked=true를 전달해도 wrapper에 bg-background-normal 클래스가 유지된다', () => {
     render(<ComponentList {...baseProps} select={false} checked />);
 
@@ -93,6 +101,12 @@ describe('ComponentList', () => {
     expect(screen.getByText('0점')).toBeInTheDocument();
   });
 
+  it('소수 점수는 반올림하지 않고 소수점을 버려 표시한다', () => {
+    render(<ComponentList {...baseProps} score={72.92} />);
+
+    expect(screen.getByText('72점')).toBeInTheDocument();
+  });
+
   it('score=null이면 미산출이 렌더된다', () => {
     render(<ComponentList {...baseProps} score={null} />);
 
@@ -126,6 +140,22 @@ describe('ComponentList', () => {
     await user.keyboard('{Enter}');
 
     expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('select=false이고 onClick이 있을 때 행에 마우스를 올리면 onMouseEnter가 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleMouseEnter = vi.fn();
+    render(
+      <ComponentList
+        {...baseProps}
+        onClick={vi.fn()}
+        onMouseEnter={handleMouseEnter}
+      />
+    );
+
+    await user.hover(screen.getByRole('button'));
+
+    expect(handleMouseEnter).toHaveBeenCalledTimes(1);
   });
 
   it('select=true 상태에서 행을 클릭하면 onClick이 아니라 onCheckedChange가 호출된다', async () => {

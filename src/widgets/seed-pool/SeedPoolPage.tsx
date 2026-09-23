@@ -14,6 +14,7 @@ import { usePositioningMapPreview } from '@/hooks/mutations/positioningMap/usePo
 import { useRenamePositioningMap } from '@/hooks/mutations/positioningMap/useRenamePositioningMap';
 import { useComments } from '@/hooks/queries/comment/useComments';
 import { useBlockDetail } from '@/hooks/queries/block/useBlockDetail';
+import { usePrefetchBlockDetail } from '@/hooks/queries/block/usePrefetchBlockDetail';
 import { useBlocks } from '@/hooks/queries/block/useBlocks';
 import { useBookmarks } from '@/hooks/queries/bookmark/useBookmarks';
 import { useMegatrends } from '@/hooks/queries/megatrend/useMegatrends';
@@ -37,6 +38,7 @@ import { ComponentList } from './ComponentList';
 import { Header } from './Header';
 import {
   excludeDeletedComments,
+  filterBlocksByMegatrend,
   resolveBusinessView,
   resolveMegatrendView,
   resolveSavedMapEditKind,
@@ -71,6 +73,9 @@ const TREND_MAP_FETCH_SIZE = 100;
 // 저장 완료 토스트 자동 숨김 시간
 const SAVE_TOAST_DURATION_MS = 3000;
 
+// 저장 맵 편집 중 최소 블록 개수 안내 — 다른 토스트보다 바닥에서 더 띄운다(아래 렌더부 참고)
+const MIN_BLOCKS_TOAST_TEXT = '블록을 2개 이상 선택해야 저장할 수 있습니다.';
+
 // 라우트 파일이 이 위젯을 import하므로 Route를 직접 import하면 순환된다
 const seedPoolRoute = getRouteApi('/_app/seed-pool');
 
@@ -102,6 +107,7 @@ export function SeedPoolPage() {
   const viewType: ViewType = viewParam === 'list' ? 'list' : 'trendMap';
   const [selectedBlockId, setSelectedBlockId] = useState<number | null>(null);
   const { data: blockDetail } = useBlockDetail(selectedBlockId);
+  const prefetchBlockDetail = usePrefetchBlockDetail();
   const [detailBookmarked, setDetailBookmarked] = useState(false);
   // 블록 상세 응답의 bookmarked를 초기값으로 쓰고, 클릭 시 토글은 로컬에서 낙관적으로 반영한다 —
   // 응답이 바뀔 때(블록 전환·최초 로드)마다 다시 동기화한다
@@ -228,13 +234,12 @@ export function SeedPoolPage() {
   // 저장 완료 직후이거나 저장 맵을 열람 중일 때 — 캔버스 블록 클릭(상세 패널)이 동작한다
   const isPositioningCanvasInteractive =
     bottomBarMode === 'mapEditAddBlock' || viewingMap !== undefined;
-  // GET /positioning-maps는 사업부별 breakdown 없이 blockCount만 내려줘 signalsByDivision은
-  // 비워둔다(PositioningMap이 optional로 받아 점 표시만 생략한다)
   const savedMapItems: SavedMapItem[] = savedMaps.map((map) => ({
     id: String(map.id),
     title: map.name,
     date: formatDate(map.createdAt),
     signal: map.blockCount,
+    divisionCounts: map.divisionCounts,
     selected: map.id === viewingMap?.id,
     onDetailClick: () => {
       navigate({ search: (prev) => ({ ...prev, map: String(map.id) }) });
@@ -266,6 +271,14 @@ export function SeedPoolPage() {
   // 응답을 반영할 때 그사이 더 최신 요청이 나가지 않았는지 확인해 오래된 응답이 최신 선택을
   // 덮어쓰지 않게 한다.
   const previewRequestIdRef = useRef(0);
+  // 맵 생성 화면을 벗어나면 미리보기를 비운다 — 다음 "만들기" 때 새 응답이 오기 전까지
+  // 이전 선택의 블록이 캔버스에 잠깐 보이는 것을 막는다 (렌더 중 상태 조정 패턴)
+  const [prevIsPositioningMapCreated, setPrevIsPositioningMapCreated] =
+    useState(isPositioningMapCreated);
+  if (prevIsPositioningMapCreated !== isPositioningMapCreated) {
+    setPrevIsPositioningMapCreated(isPositioningMapCreated);
+    if (!isPositioningMapCreated) setPositioningMapPreviewBlocks([]);
+  }
   // relativeX/Y는 선택 집합과 무관한 절대값이라(§ helpers.ts 주석 참고) 체크박스 토글(uncheckedIds)로는
   // 다시 조회할 필요가 없다 — selectedBlockIds(실제 선택 변화)에만 반응한다. 토글마다 재조회하면
   // 겹친 요청 중 오래된 응답이 최신 응답을 덮어써 캔버스가 깜빡이는 문제가 있었다. 체크 해제된
@@ -287,6 +300,11 @@ export function SeedPoolPage() {
   const { mutate: createPositioningMap } = useCreatePositioningMap();
 
   const handleCreateMap = (name: string, onSuccess: () => void) => {
+    // 만들기 버튼은 2개 이상일 때만 열리지만, 생성 중 사이드바 체크 해제로 1개 이하가 될 수 있다
+    if (checkedSelectedBlockIds.length < 2) {
+      setSaveToastText(MIN_BLOCKS_TOAST_TEXT);
+      return;
+    }
     createPositioningMap(
       { name, blockIds: checkedSelectedBlockIds },
       {
@@ -302,11 +320,6 @@ export function SeedPoolPage() {
       }
     );
   };
-
-  const commentItems = useMemo(
-    () => toCommentItems(visibleComments, true, markDeleted),
-    [visibleComments, markDeleted]
-  );
 
   // ponytail: 검색어(bookmarkSearchValue) 필터링 미구현 — 입력만 받고 목록은 그대로 보여준다. 추후 반영 예정.
   const bookmarkItems = useMemo(
@@ -402,6 +415,17 @@ export function SeedPoolPage() {
     () => resolveMegatrendView(mt, megatrends, blockData?.items),
     [mt, megatrends, blockData]
   );
+  // 메가트렌드 뷰와 같은 목록·같은 매칭으로 세야 뱃지 숫자와 클릭 후 보이는 블록 수가 일치한다
+  const megatrendCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        (megatrends ?? []).map(({ id, name }) => [
+          id,
+          filterBlocksByMegatrend(seeds, name).length,
+        ])
+      ),
+    [megatrends, seeds]
+  );
   // 사업부 뷰·메가트렌드 뷰는 같은 프레임으로 그린다
   const trendFrame = view
     ? { id: view.unit.id, label: view.unit.label, seeds: view.seeds }
@@ -453,6 +477,12 @@ export function SeedPoolPage() {
     );
 
     if (kind === 'blocks') {
+      // 포지셔닝 맵 생성과 같은 최소 개수 조건(2개) — 체크 해제로 1개 이하가 되면 백엔드가
+      // 거부하므로 요청을 보내지 않고 기존 맵을 그대로 둔다
+      if (checkedSelectedBlockIds.length < 2) {
+        setSaveToastText(MIN_BLOCKS_TOAST_TEXT);
+        return;
+      }
       createPositioningMap(
         { name: nextName, blockIds: checkedSelectedBlockIds },
         {
@@ -565,6 +595,40 @@ export function SeedPoolPage() {
     setSelectedBlockId(null);
   }
 
+  // 코멘트의 블록 링크 클릭 — 트렌드맵·리스트 뷰 어느 쪽이든 현재 뷰에서 그대로 해당 블록의 상세
+  // 패널을 연다. 위 가드가 "안 보이는 블록"을 자동으로 닫아버리므로, 코멘트가 가리키는 블록이
+  // 지금 필터·페이지에 안 걸려 있으면 필터를 풀고(seeds는 필터와 무관하게 이미 최대 100개를
+  // 받아둔 상태) 리스트 페이지도 그 블록이 있는 쪽으로 옮긴다. seeds에도 없는 블록(최대 100개
+  // 캡 밖)은 이 방법으로 해결이 안 되는 기존 한계다.
+  const handleCommentBlockLinkClick = async (blockId: number) => {
+    const isVisibleInCurrentFilter = activeSeeds.some(
+      (seed) => seed.id === blockId
+    );
+    // 필터에 가려진 거라면 클라이언트가 이미 갖고 있는 seeds(최대 100개, 필터 무관) 기준으로 페이지를 계산한다
+    const targetSeeds = isVisibleInCurrentFilter ? activeSeeds : seeds;
+    if (!isVisibleInCurrentFilter && (cat || mt)) {
+      // filterKey 변경 감지(위 prevFilterKey 로직)가 1페이지로 되돌리지 않도록 미리 맞춰둔다
+      setPrevFilterKey('all');
+      // navigate()가 URL(cat/mt)에 반영되기 전에 selectedBlockId부터 설정하면, 아직 옛 필터로
+      // 계산된 activeSeeds를 보는 위 가드가 "안 보이는 블록"으로 착각해 바로 닫아버린다 —
+      // 필터가 실제로 풀린 뒤에 이어서 진행한다
+      await handleCategoryChange(undefined);
+    }
+    if (viewType === 'list') {
+      const index = targetSeeds.findIndex((seed) => seed.id === blockId);
+      if (index >= 0) setCurrentPage(Math.floor(index / LIST_PAGE_SIZE) + 1);
+    }
+    setIsCommentPanelOpen(false);
+    setSelectedBlockId(blockId);
+  };
+
+  const commentItems = toCommentItems(
+    visibleComments,
+    true,
+    markDeleted,
+    handleCommentBlockLinkClick
+  );
+
   // ponytail: 144px = 상단 32px + (BottomBar 기본 높이 64px + bottom-4 16px + 여유 32px).
   // BottomBar 기본(뷰) 모드 높이 기준 — 선택 모드 등 더 높아지는 상태에서는 여백이 줄어든다.
   // 내용이 max-height를 넘으면 사이드바 내부 스크롤 영역이 스크롤된다.
@@ -614,6 +678,7 @@ export function SeedPoolPage() {
             megatrends={megatrends}
             isLoading={isMegatrendsPending}
             isError={isMegatrendsError}
+            counts={megatrendCounts}
             selectedCategoryId={cat}
             onCategoryChange={handleCategoryChange}
             selectedMegatrendId={mt}
@@ -707,10 +772,12 @@ export function SeedPoolPage() {
                       hashtags={item.keywords}
                       // analyzedAt은 ISO datetime — 날짜 부분만 표시
                       date={item.analyzedAt.slice(0, 10)}
+                      selected={item.id === selectedBlockId}
                       onClick={() => {
                         setSelectedBlockId(item.id);
                         closeAllPanels();
                       }}
+                      onMouseEnter={() => prefetchBlockDetail(item.id)}
                     />
                   ))}
                 </div>
@@ -732,6 +799,7 @@ export function SeedPoolPage() {
                   selectedSeedId={selectedBlockId}
                   checkedIds={selectedBlockIds}
                   centerOnClick={!isPositioning}
+                  onSeedHover={isPositioning ? undefined : prefetchBlockDetail}
                   onSeedClick={(id) => {
                     if (isPositioning) {
                       togglePositioningBlock(id);
@@ -805,7 +873,12 @@ export function SeedPoolPage() {
             {saveToastText && (
               <Toast
                 text={saveToastText}
-                className="absolute bottom-4 left-1/2 z-40 -translate-x-1/2"
+                className={cn(
+                  'absolute left-1/2 z-40 -translate-x-1/2',
+                  saveToastText === MIN_BLOCKS_TOAST_TEXT
+                    ? 'bottom-24'
+                    : 'bottom-4'
+                )}
               />
             )}
             {viewType === 'trendMap' &&

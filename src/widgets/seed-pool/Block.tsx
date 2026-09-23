@@ -86,6 +86,7 @@ type BlockProps = {
   /** 인사이트 묶기 대상으로 담긴 블록 (§8) */
   checked?: boolean;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onMouseEnter?: () => void;
   className?: string;
 };
 
@@ -98,6 +99,7 @@ export function Block({
   selected,
   checked,
   onClick,
+  onMouseEnter,
   className,
 }: BlockProps) {
   const sizeStyle = SIZE_STYLE[size];
@@ -115,8 +117,9 @@ export function Block({
           : (item ?? BUSINESS_DIVISION_LABELS[businessDivision])
       }
       onClick={onClick}
+      onMouseEnter={onMouseEnter}
       className={cn(
-        'group relative isolate flex cursor-pointer flex-col items-end overflow-hidden',
+        'group relative isolate flex cursor-pointer flex-col items-end overflow-hidden select-none',
         sizeStyle.box,
         !sizeStyle.hasContent && style.base,
         // Figma outside stroke — border 대신 outline(offset 0)으로 레이아웃 영향 없이 바깥에 6px
@@ -175,7 +178,7 @@ export function Block({
           {product && (
             <span
               className={cn(
-                'text-title-3 relative z-10 rounded-[28px] px-[13.575px] py-1.5 whitespace-nowrap',
+                'text-title-3 relative z-10 max-w-[calc(100%-8px)] truncate rounded-[28px] px-[13.575px] py-1.5',
                 checked
                   ? 'bg-foreground-quanternary'
                   : selected
@@ -205,7 +208,7 @@ export function Block({
               {score != null && (
                 <div className="flex items-end gap-0.5">
                   <p className={cn('whitespace-nowrap', sizeStyle.score)}>
-                    {score}
+                    {Math.floor(score)}
                   </p>
                   <p className={cn('whitespace-nowrap', sizeStyle.unit)}>점</p>
                 </div>

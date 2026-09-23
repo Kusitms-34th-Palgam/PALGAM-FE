@@ -12,8 +12,11 @@ type ComponentListProps = {
   select?: boolean;
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
+  /** 상세 패널에 표시 중인 항목 (Block.tsx의 selected와 같은 개념) */
+  selected?: boolean;
   /** select 모드가 아닐 때 항목 클릭 시 호출 — 상세 사이드바를 연다 */
   onClick?: () => void;
+  onMouseEnter?: () => void;
   className?: string;
 };
 
@@ -26,13 +29,17 @@ export function ComponentList({
   select = false,
   checked = false,
   onCheckedChange,
+  selected = false,
   onClick,
+  onMouseEnter,
   className,
 }: ComponentListProps) {
   const rowClassName = cn(
     'border-border-secondary flex w-full items-center gap-4 border-b px-5 py-3.5',
     'hover:bg-background-secondary active:bg-background-secondary-darker',
-    select && checked ? 'bg-background-secondary' : 'bg-background-normal',
+    (select && checked) || selected
+      ? 'bg-background-secondary'
+      : 'bg-background-normal',
     (select || onClick) && 'cursor-pointer',
     className
   );
@@ -55,7 +62,7 @@ export function ComponentList({
               {title}
             </p>
             <span className="text-title-5 text-foreground-primary shrink-0">
-              {score != null ? `${score}점` : '미산출'}
+              {score != null ? `${Math.floor(score)}점` : '미산출'}
             </span>
           </div>
           <div className="text-body-5 flex min-w-0 items-center gap-2 truncate">
@@ -86,6 +93,7 @@ export function ComponentList({
       <button
         type="button"
         onClick={onClick}
+        onMouseEnter={onMouseEnter}
         className={cn(rowClassName, 'text-left')}
       >
         {rowContent}

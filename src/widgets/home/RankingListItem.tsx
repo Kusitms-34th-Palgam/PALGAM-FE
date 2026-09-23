@@ -53,7 +53,7 @@ export function RankingListItem({
               size="S"
             />
             <Badge tone="Light" color="Dark" size="S">
-              {score}점
+              {`${Math.floor(score)}점`}
             </Badge>
           </div>
         </div>

@@ -49,7 +49,7 @@ describe('FilterItem', () => {
       <FilterItem text="전자레인지" size="S" selected />
     );
 
-    expect(screen.getByText('전자레인지').className).toContain('text-title-6');
+    expect(screen.getByText('전자레인지').className).toContain('text-title-5');
 
     rerender(<FilterItem text="전자레인지" size="S" selected={false} />);
 
