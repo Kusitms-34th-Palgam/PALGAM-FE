@@ -1050,6 +1050,24 @@ describe('SeedPoolPage', () => {
     expect(screen.getByText(`${total}개`)).toBeInTheDocument();
   });
 
+  it('북마크 검색어는 입력이 멈춘 뒤 title·keywords로 목록을 거르고 개수도 검색 결과로 바뀐다', async () => {
+    const user = userEvent.setup();
+    const [first, , wineCellar] = MOCK_BOOKMARK_ITEMS;
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('북마크'));
+    await user.type(screen.getByPlaceholderText('북마크 검색'), '와인셀러');
+
+    // 디바운스 전에는 아직 전체 목록이 보인다
+    expect(screen.getByText(first.title)).toBeInTheDocument();
+    await waitFor(
+      () => expect(screen.queryByText(first.title)).not.toBeInTheDocument(),
+      { timeout: 2000 }
+    );
+    expect(screen.getByText(wineCellar.title)).toBeInTheDocument();
+    expect(screen.getByText('1개')).toBeInTheDocument();
+  });
+
   it('북마크 패널에서 해제 표시한 항목들은 패널을 닫으면 블록 id별로 DELETE가 한꺼번에 나간다', async () => {
     const user = userEvent.setup();
     const unbookmarkedBlockIds: string[] = [];

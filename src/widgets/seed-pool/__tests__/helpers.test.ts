@@ -9,6 +9,7 @@ import {
   filterBlocksByMegatrend,
   formatMarketSize,
   getBlockProductLabel,
+  matchesSearchKeyword,
   resolveBusinessView as resolve,
   resolveMegatrendView,
   resolveSavedMapEditKind,
@@ -282,6 +283,25 @@ describe('filterBlocksByMegatrend', () => {
 
   it('일치하는 이름이 없으면 빈 배열이다', () => {
     expect(filterBlocksByMegatrend([BLOCK_ITEM], '펫')).toEqual([]);
+  });
+});
+
+describe('matchesSearchKeyword', () => {
+  const item = {
+    title: 'Breville Oracle 커피',
+    keywords: ['coffee', '전자동'],
+  };
+
+  it('title에 검색어가 포함되면 대소문자와 무관하게 true다', () => {
+    expect(matchesSearchKeyword(item, 'oracle')).toBe(true);
+  });
+
+  it('title에 없어도 keywords 중 하나에 포함되면 true다', () => {
+    expect(matchesSearchKeyword(item, '전자')).toBe(true);
+  });
+
+  it('title·keywords 어디에도 없으면 false다', () => {
+    expect(matchesSearchKeyword(item, '세탁')).toBe(false);
   });
 });
 

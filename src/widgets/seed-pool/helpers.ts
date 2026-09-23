@@ -297,6 +297,16 @@ export function filterBlocksByMegatrend(
   );
 }
 
+// 헤더·북마크 검색 공용 — keyword는 useDebouncedSearch가 공백 제거·소문자로 정규화해 넘긴다
+export function matchesSearchKeyword(
+  item: { title: string; keywords: string[] },
+  keyword: string
+): boolean {
+  return [item.title, ...item.keywords].some((text) =>
+    text.toLowerCase().includes(keyword)
+  );
+}
+
 export type MegatrendView = {
   id: string;
   label: string;

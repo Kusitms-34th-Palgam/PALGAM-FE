@@ -40,6 +40,7 @@ import { Header } from './Header';
 import {
   excludeDeletedComments,
   filterBlocksByMegatrend,
+  matchesSearchKeyword,
   resolveBusinessView,
   resolveMegatrendView,
   resolveSavedMapEditKind,
@@ -120,7 +121,11 @@ export function SeedPoolPage() {
   const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
   const [isBookmarkPanelOpen, setIsBookmarkPanelOpen] = useState(false);
   const [isRecentViewPanelOpen, setIsRecentViewPanelOpen] = useState(false);
-  const [bookmarkSearchValue, setBookmarkSearchValue] = useState('');
+  const {
+    input: bookmarkSearchValue,
+    setInput: setBookmarkSearchValue,
+    keyword: bookmarkSearchKeyword,
+  } = useDebouncedSearch();
   const { data: commentData } = useComments();
   // 선택 블록이 없으면 blockId가 빠져 전체 코멘트 쿼리와 같은 키가 된다 — 이때 결과는 상세 패널이 안 떠서 쓰이지 않는다
   const { data: blockCommentData } = useComments({
@@ -323,10 +328,19 @@ export function SeedPoolPage() {
     );
   };
 
-  // ponytail: 검색어(bookmarkSearchValue) 필터링 미구현 — 입력만 받고 목록은 그대로 보여준다. 추후 반영 예정.
+  // 받아둔 북마크 목록을 헤더 검색과 같은 기준(title·keywords)으로 프론트에서 거른다
+  const searchedBookmarks = useMemo(
+    () =>
+      bookmarkSearchKeyword
+        ? bookmarks.filter((bookmark) =>
+            matchesSearchKeyword(bookmark, bookmarkSearchKeyword)
+          )
+        : bookmarks,
+    [bookmarks, bookmarkSearchKeyword]
+  );
   const bookmarkItems = useMemo(
     () =>
-      bookmarks.map((bookmark) => {
+      searchedBookmarks.map((bookmark) => {
         const isUnbookmarked = unbookmarkedIds.has(bookmark.id);
         return {
           id: String(bookmark.id),
@@ -342,11 +356,15 @@ export function SeedPoolPage() {
               : markUnbookmarked(bookmark.id),
         };
       }),
-    [bookmarks, unbookmarkedIds, markUnbookmarked, unmarkUnbookmarked]
+    [searchedBookmarks, unbookmarkedIds, markUnbookmarked, unmarkUnbookmarked]
   );
 
-  // 해제 표시한 항목은 패널이 닫힐 때까지 서버에 반영되지 않으므로 화면에서 먼저 뺀다
-  const bookmarkCount = Math.max(bookmarkTotalCount - unbookmarkedIds.size, 0);
+  // 해제 표시한 항목은 패널이 닫힐 때까지 서버에 반영되지 않으므로 화면에서 먼저 뺀다.
+  // 검색 중에는 전체 개수 대신 검색 결과 개수를 보여준다.
+  const bookmarkCount = bookmarkSearchKeyword
+    ? searchedBookmarks.filter((bookmark) => !unbookmarkedIds.has(bookmark.id))
+        .length
+    : Math.max(bookmarkTotalCount - unbookmarkedIds.size, 0);
 
   const recentViewItems = useMemo(
     () =>
@@ -429,11 +447,7 @@ export function SeedPoolPage() {
   const searchedSeeds = useMemo(
     () =>
       searchKeyword
-        ? seeds.filter((seed) =>
-            [seed.title, ...seed.keywords].some((text) =>
-              text.toLowerCase().includes(searchKeyword)
-            )
-          )
+        ? seeds.filter((seed) => matchesSearchKeyword(seed, searchKeyword))
         : seeds,
     [seeds, searchKeyword]
   );
