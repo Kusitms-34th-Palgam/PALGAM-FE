@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import {
   useImperativeHandle,
   useLayoutEffect,
@@ -32,6 +33,10 @@ export type TrendMapHandle = {
 };
 
 type TrendMapFrame = { label: string; count: number };
+
+// 블록 등장 시차 — 시드가 수백 개여도 전체 등장이 길어지지 않게 상한을 둔다 (PositioningMapCanvas와 동일)
+const APPEAR_STAGGER_S = 0.03;
+const APPEAR_MAX_DELAY_S = 0.3;
 
 type TrendMapProps = {
   seeds: BlockListItem[];
@@ -178,12 +183,19 @@ export function TrendMap({
               height={contentHeight}
             />
           )}
-          {layout.blocks.map((block) => {
+          {layout.blocks.map((block, index) => {
             // block.id는 seeds에서 그대로 온 값이라 항상 매칭된다
             const seed = seedById.get(block.id)!;
             return (
-              <div
+              <motion.div
                 key={block.id}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{
+                  duration: 0.3,
+                  ease: 'easeOut',
+                  delay: Math.min(index * APPEAR_STAGGER_S, APPEAR_MAX_DELAY_S),
+                }}
                 className="absolute"
                 style={{
                   left: block.col * CELL_PX + padX,
@@ -211,7 +223,7 @@ export function TrendMap({
                     onSeedHover?.(seed.id);
                   }}
                 />
-              </div>
+              </motion.div>
             );
           })}
         </div>
