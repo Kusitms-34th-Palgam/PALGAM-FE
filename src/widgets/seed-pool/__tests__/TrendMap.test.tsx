@@ -93,7 +93,10 @@ describe('TrendMap', () => {
     render(
       <TrendMap
         layoutMode="business"
-        seeds={[makeSeed({ id: 1 }), makeSeed({ id: 2 })]}
+        seeds={[
+          makeSeed({ id: 1, businessDivision: 'LIVING_SOLUTION' }),
+          makeSeed({ id: 2, businessDivision: 'LIVING_SOLUTION' }),
+        ]}
         frame={{ label: '키친솔루션사업부', count: 2 }}
       />
     );

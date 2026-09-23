@@ -159,7 +159,9 @@ export function PositioningMapCanvas({
                   ease: 'easeOut',
                   delay: Math.min(index * APPEAR_STAGGER_S, APPEAR_MAX_DELAY_S),
                 }}
-                className="absolute -translate-x-1/2 -translate-y-1/2"
+                // scale 애니메이션의 transform이 별도 stacking context를 만들어 자식 z-index가
+                // 이웃 블록을 못 넘으므로, hover 시 캔버스 쌓임 순서를 올리는 z는 여기 둬야 한다.
+                className="absolute -translate-x-1/2 -translate-y-1/2 hover:z-30"
                 style={{ left: placed.x, top: placed.y }}
               >
                 <Block
@@ -168,6 +170,7 @@ export function PositioningMapCanvas({
                   score={block.overallScore ?? undefined}
                   item={block.title}
                   product={getBlockProductLabel(block)}
+                  hashtags={block.keywords}
                   selected={block.blockId === selectedSeedId}
                   onClick={(e) => {
                     if (wasDragging.current) return;

@@ -9,6 +9,7 @@ import { BUSINESS_DIVISION_STYLE } from '@/constants/businessDivisionStyle';
 import type { BusinessDivision } from '@/types/businessDivision';
 import type { BlockSize } from '@/types/seed-pool/seed';
 import { cn } from '@/utils/cn';
+import { HoverInformation } from '@/widgets/seed-pool/HoverInformation';
 
 // 사업부 색상별 블록 배경 (src/assets/images/*Gradient.svg 원본, blob 하이라이트 포함)
 const GRADIENT_SRC: Record<BusinessDivision, string> = {
@@ -81,6 +82,8 @@ type BlockProps = {
   score?: number;
   item?: string;
   product?: string;
+  /** hasContent가 false인 사이즈(xs·s)에서 hover 시 HoverInformation에 표시할 해시태그 */
+  hashtags?: string[];
   /** 상세 패널에 표시 중인 블록 (§7.5) */
   selected?: boolean;
   /** 인사이트 묶기 대상으로 담긴 블록 (§8) */
@@ -96,6 +99,7 @@ export function Block({
   score,
   item,
   product,
+  hashtags,
   selected,
   checked,
   onClick,
@@ -107,137 +111,156 @@ export function Block({
   const dimmed = Boolean(selected) || Boolean(checked);
 
   return (
-    <button
-      type="button"
-      aria-pressed={checked}
-      aria-current={selected ? 'true' : undefined}
-      aria-label={
-        sizeStyle.hasContent
-          ? undefined
-          : (item ?? BUSINESS_DIVISION_LABELS[businessDivision])
-      }
-      onClick={onClick}
-      onMouseEnter={onMouseEnter}
-      className={cn(
-        'group relative isolate flex cursor-pointer flex-col items-end overflow-hidden select-none',
-        sizeStyle.box,
-        !sizeStyle.hasContent && style.base,
-        // Figma outside stroke — border 대신 outline(offset 0)으로 레이아웃 영향 없이 바깥에 6px
-        checked && '[outline:6px_solid_var(--color-foreground-normal-reverse)]',
-        className
-      )}
-    >
-      {sizeStyle.hasContent && (
-        <img
-          src={GRADIENT_SRC[businessDivision]}
-          alt=""
-          className="pointer-events-none absolute inset-0 size-full object-cover"
-        />
-      )}
-
-      <span
-        aria-hidden
+    // hover 카드(HoverInformation)가 블록 위로 튀어나와야 해서 overflow-hidden인 button과
+    // 포지셔닝 기준을 분리한다 — button에 두면 카드가 잘려 보인다.
+    // hover 시 이 블록을 캔버스의 다른 블록보다 위로 올리는 z-index는 이 wrapper가 아니라
+    // 절대 위치 부모(motion.div, transform 때문에 별도 stacking context)에 둬야 한다.
+    <div className="group/block relative isolate inline-block">
+      <button
+        type="button"
+        aria-pressed={checked}
+        aria-current={selected ? 'true' : undefined}
+        aria-label={
+          sizeStyle.hasContent
+            ? undefined
+            : (item ?? BUSINESS_DIVISION_LABELS[businessDivision])
+        }
+        onClick={onClick}
+        onMouseEnter={onMouseEnter}
         className={cn(
-          'pointer-events-none absolute inset-0',
-          checked
-            ? 'bg-background-normal-inverse-alpha-36'
-            : selected
-              ? 'bg-background-normal-inverse-alpha-50'
-              : 'group-hover:bg-background-normal-inverse-alpha-10'
+          'group relative flex cursor-pointer flex-col items-end overflow-hidden select-none',
+          sizeStyle.box,
+          !sizeStyle.hasContent && style.base,
+          // Figma outside stroke — border 대신 outline(offset 0)으로 레이아웃 영향 없이 바깥에 6px
+          checked &&
+            '[outline:6px_solid_var(--color-foreground-normal-reverse)]',
+          className
         )}
-      />
+      >
+        {sizeStyle.hasContent && (
+          <img
+            src={GRADIENT_SRC[businessDivision]}
+            alt=""
+            className="pointer-events-none absolute inset-0 size-full object-cover"
+          />
+        )}
 
-      {size === 'xl' && (
-        <LgWatermarkIcon
-          aria-hidden="true"
+        <span
+          aria-hidden
           className={cn(
-            'pointer-events-none absolute top-[8%] left-[14%] h-[115%] w-auto opacity-10 mix-blend-multiply',
-            style.text
+            'pointer-events-none absolute inset-0',
+            checked
+              ? 'bg-background-normal-inverse-alpha-36'
+              : selected
+                ? 'bg-background-normal-inverse-alpha-50'
+                : 'group-hover:bg-background-normal-inverse-alpha-10'
           )}
         />
-      )}
 
-      {checked && !sizeStyle.hasContent && (
-        <span
-          className={cn(
-            'pointer-events-none absolute inset-0 z-10 flex',
-            size === 'xs'
-              ? 'items-center justify-center'
-              : 'items-end justify-end p-2.5'
-          )}
-        >
-          <CircleCheckMIcon
+        {size === 'xl' && (
+          <LgWatermarkIcon
             aria-hidden="true"
-            className={cn('w-auto', sizeStyle.checkIcon, style.text)}
-          />
-        </span>
-      )}
-
-      {sizeStyle.hasContent && (
-        <>
-          {product && (
-            <span
-              className={cn(
-                'text-title-3 relative z-10 max-w-[calc(100%-8px)] truncate rounded-[28px] px-[13.575px] py-1.5',
-                checked
-                  ? 'bg-foreground-quanternary'
-                  : selected
-                    ? 'bg-foreground-tetiary-lighter'
-                    : 'bg-background-normal group-hover:bg-foreground-quanternary',
-                style.text
-              )}
-            >
-              {product}
-            </span>
-          )}
-
-          <div
             className={cn(
-              'relative z-10 flex min-h-0 w-full flex-1 items-end',
-              dimmed
-                ? 'text-foreground-tetiary-lighter'
-                : 'text-foreground-normal-reverse group-hover:text-foreground-quanternary'
+              'pointer-events-none absolute top-[8%] left-[14%] h-[115%] w-auto opacity-10 mix-blend-multiply',
+              style.text
+            )}
+          />
+        )}
+
+        {checked && !sizeStyle.hasContent && (
+          <span
+            className={cn(
+              'pointer-events-none absolute inset-0 z-10 flex',
+              size === 'xs'
+                ? 'items-center justify-center'
+                : 'items-end justify-end p-2.5'
             )}
           >
-            <div
-              className={cn(
-                'flex min-w-0 flex-1 flex-col justify-end',
-                sizeStyle.contentGap
-              )}
-            >
-              {score != null && (
-                <div className="flex items-end gap-0.5">
-                  <p className={cn('whitespace-nowrap', sizeStyle.score)}>
-                    {Math.floor(score)}
-                  </p>
-                  <p className={cn('whitespace-nowrap', sizeStyle.unit)}>점</p>
-                </div>
-              )}
-              {item && (
-                <p
-                  className={cn(
-                    'w-full text-left',
-                    sizeStyle.item,
-                    sizeStyle.truncateItem && 'truncate'
-                  )}
-                >
-                  {item}
-                </p>
-              )}
-            </div>
-            {checked && (
-              <CircleCheckMIcon
-                aria-hidden="true"
+            <CircleCheckMIcon
+              aria-hidden="true"
+              className={cn('w-auto', sizeStyle.checkIcon, style.text)}
+            />
+          </span>
+        )}
+
+        {sizeStyle.hasContent && (
+          <>
+            {product && (
+              <span
                 className={cn(
-                  'w-auto shrink-0 self-end',
-                  sizeStyle.checkIcon,
+                  'text-title-3 relative z-10 max-w-[calc(100%-8px)] truncate rounded-[28px] px-[13.575px] py-1.5',
+                  checked
+                    ? 'bg-foreground-quanternary'
+                    : selected
+                      ? 'bg-foreground-tetiary-lighter'
+                      : 'bg-background-normal group-hover:bg-foreground-quanternary',
                   style.text
                 )}
-              />
+              >
+                {product}
+              </span>
             )}
-          </div>
-        </>
+
+            <div
+              className={cn(
+                'relative z-10 flex min-h-0 w-full flex-1 items-end',
+                dimmed
+                  ? 'text-foreground-tetiary-lighter'
+                  : 'text-foreground-normal-reverse group-hover:text-foreground-quanternary'
+              )}
+            >
+              <div
+                className={cn(
+                  'flex min-w-0 flex-1 flex-col justify-end',
+                  sizeStyle.contentGap
+                )}
+              >
+                {score != null && (
+                  <div className="flex items-end gap-0.5">
+                    <p className={cn('whitespace-nowrap', sizeStyle.score)}>
+                      {Math.floor(score)}
+                    </p>
+                    <p className={cn('whitespace-nowrap', sizeStyle.unit)}>
+                      점
+                    </p>
+                  </div>
+                )}
+                {item && (
+                  <p
+                    className={cn(
+                      'w-full text-left',
+                      sizeStyle.item,
+                      sizeStyle.truncateItem && 'truncate'
+                    )}
+                  >
+                    {item}
+                  </p>
+                )}
+              </div>
+              {checked && (
+                <CircleCheckMIcon
+                  aria-hidden="true"
+                  className={cn(
+                    'w-auto shrink-0 self-end',
+                    sizeStyle.checkIcon,
+                    style.text
+                  )}
+                />
+              )}
+            </div>
+          </>
+        )}
+      </button>
+
+      {!sizeStyle.hasContent && hashtags && (
+        <HoverInformation
+          businessDivision={businessDivision}
+          score={score ?? null}
+          title={item ?? ''}
+          hashtags={hashtags}
+          className="pointer-events-none absolute right-0 bottom-full z-20 mb-1 hidden translate-x-1/2 group-hover/block:block"
+        />
       )}
-    </button>
+    </div>
   );
 }
