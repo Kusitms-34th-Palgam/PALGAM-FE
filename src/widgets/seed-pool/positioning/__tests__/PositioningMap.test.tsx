@@ -65,7 +65,7 @@ describe('PositioningMap', () => {
     expect(container.querySelectorAll('span')).toHaveLength(4);
   });
 
-  it('사업부별 1개씩 있으면 점이 키친->리빙->빌트인/쿠킹->부품 순서의 색상 클래스로 렌더된다', () => {
+  it('사업부별 1개씩 있으면 점이 리빙->키친->빌트인/쿠킹->부품 순서의 색상 클래스로 렌더된다', () => {
     const { container } = render(
       <PositioningMap
         {...defaultProps}
@@ -100,8 +100,8 @@ describe('PositioningMap', () => {
 
     const dots = container.querySelectorAll('span');
     expect(dots).toHaveLength(3);
-    expect(dots[0]).toHaveClass('bg-background-pink-darker');
-    expect(dots[1]).toHaveClass('bg-background-pink-darker');
+    expect(dots[0]).toHaveClass('bg-background-green-darker');
+    expect(dots[1]).toHaveClass('bg-background-green-darker');
     expect(dots[2]).toHaveClass('bg-background-blue-darker');
   });
 

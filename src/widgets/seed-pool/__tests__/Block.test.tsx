@@ -46,8 +46,8 @@ describe('Block', () => {
   );
 
   it.each([
-    ['KITCHEN_SOLUTION', 'bg-background-pink'],
-    ['LIVING_SOLUTION', 'bg-background-green'],
+    ['KITCHEN_SOLUTION', 'bg-background-green'],
+    ['LIVING_SOLUTION', 'bg-background-pink'],
     ['BUILTIN_COOKING', 'bg-background-yellow'],
     ['COMPONENT_SOLUTION', 'bg-background-blue'],
   ] as const)(
@@ -68,8 +68,8 @@ describe('Block', () => {
 
   // 각 그라데이션 SVG의 첫 stop 색 (Figma 원본). property별로 다른 배경이 깔리는지 확인.
   it.each([
-    ['KITCHEN_SOLUTION', 'FF919E'],
-    ['LIVING_SOLUTION', '41E295'],
+    ['KITCHEN_SOLUTION', '41E295'],
+    ['LIVING_SOLUTION', 'FF919E'],
     ['BUILTIN_COOKING', 'FFA747'],
     ['COMPONENT_SOLUTION', 'A5E8F8'],
   ] as const)(
@@ -100,7 +100,7 @@ describe('Block', () => {
     expect(button).not.toHaveAttribute('aria-pressed');
     expect(screen.getByText('건조기')).toHaveClass(
       'bg-foreground-tetiary-lighter',
-      'text-foreground-pink'
+      'text-foreground-green'
     );
   });
 

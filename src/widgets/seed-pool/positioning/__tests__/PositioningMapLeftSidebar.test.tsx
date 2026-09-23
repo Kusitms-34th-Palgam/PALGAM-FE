@@ -197,7 +197,7 @@ describe('PositioningMapLeftSidebar', () => {
     expect(screen.queryByText('블록을 선택해 주세요.')).not.toBeInTheDocument();
   });
 
-  it('사업부 그룹은 키친솔루션사업부->리빙솔루션사업부->빌트인/쿠킹사업부->부품솔루션사업부 순서로 렌더된다', async () => {
+  it('사업부 그룹은 리빙솔루션사업부->키친솔루션사업부->빌트인/쿠킹사업부->부품솔루션사업부 순서로 렌더된다', async () => {
     const blocks: SelectedBlockItem[] = [
       {
         id: 1,
@@ -216,11 +216,11 @@ describe('PositioningMapLeftSidebar', () => {
     ];
     renderSidebar({ selectedBlocks: blocks });
 
-    const future = await screen.findByText('키친솔루션사업부');
-    const innovation = screen.getByText('리빙솔루션사업부');
+    const innovation = await screen.findByText('리빙솔루션사업부');
+    const future = screen.getByText('키친솔루션사업부');
 
     expect(
-      future.compareDocumentPosition(innovation) &
+      innovation.compareDocumentPosition(future) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
   });

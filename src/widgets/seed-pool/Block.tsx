@@ -12,8 +12,8 @@ import { cn } from '@/utils/cn';
 
 // 사업부 색상별 블록 배경 (src/assets/images/*Gradient.svg 원본, blob 하이라이트 포함)
 const GRADIENT_SRC: Record<BusinessDivision, string> = {
-  KITCHEN_SOLUTION: pinkGradient,
-  LIVING_SOLUTION: greenGradient,
+  KITCHEN_SOLUTION: greenGradient,
+  LIVING_SOLUTION: pinkGradient,
   BUILTIN_COOKING: yellowGradient,
   COMPONENT_SOLUTION: blueGradient,
 };
