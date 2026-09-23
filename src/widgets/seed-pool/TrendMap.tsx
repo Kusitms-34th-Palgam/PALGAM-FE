@@ -169,7 +169,9 @@ export function TrendMap({
               ease: 'easeOut',
               delay: Math.min(index * APPEAR_STAGGER_S, APPEAR_MAX_DELAY_S),
             }}
-            className="absolute"
+            // scale 애니메이션의 transform이 별도 stacking context를 만들어 자식 z-index가
+            // 이웃 블록을 못 넘으므로, hover 시 캔버스 쌓임 순서를 올리는 z는 여기 둬야 한다.
+            className="absolute hover:z-30"
             style={{
               left: block.col * CELL_PX + padX,
               top: block.row * CELL_PX + padTop,
@@ -181,6 +183,7 @@ export function TrendMap({
               score={seed.overallScore ?? undefined}
               item={seed.title}
               product={getBlockProductLabel(seed)}
+              hashtags={seed.keywords}
               selected={seed.id === selectedSeedId}
               checked={checkedIds?.has(seed.id)}
               onClick={(e) => {

@@ -45,6 +45,37 @@ describe('Block', () => {
     }
   );
 
+  it.each(['xs', 's'] as const)(
+    'size가 %s이고 hashtags가 있으면 hover용 해시태그 텍스트를 렌더한다',
+    (size) => {
+      render(
+        <Block
+          businessDivision="KITCHEN_SOLUTION"
+          size={size}
+          score={96}
+          item="살균건조기"
+          hashtags={['AI', '가전']}
+        />
+      );
+
+      expect(screen.getByText('#AI')).toBeInTheDocument();
+      expect(screen.getByText('#가전')).toBeInTheDocument();
+    }
+  );
+
+  it('size가 m이면 hashtags를 전달해도 hover용 해시태그를 렌더하지 않는다', () => {
+    render(
+      <Block
+        businessDivision="KITCHEN_SOLUTION"
+        score={96}
+        item="살균건조기"
+        hashtags={['AI']}
+      />
+    );
+
+    expect(screen.queryByText('#AI')).not.toBeInTheDocument();
+  });
+
   it.each([
     ['KITCHEN_SOLUTION', 'bg-background-green'],
     ['LIVING_SOLUTION', 'bg-background-pink'],

@@ -65,16 +65,16 @@ const lgOpportunityDetail = {
 };
 
 describe('InformationRightSidebar', () => {
-  it('기본 props로 렌더 시 title, 고정 카드 제목, 조사 우선 순위가 화면에 표시된다', () => {
+  it('기본 props로 렌더 시 title, 고정 카드 제목, 트렌드 점수가 화면에 표시된다', () => {
     render(<InformationRightSidebar {...defaultProps} />);
 
     expect(screen.getByText(defaultProps.title)).toBeInTheDocument();
-    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+    expect(screen.getByText('트렌드 점수')).toBeInTheDocument();
     expect(screen.getByText('시장성')).toBeInTheDocument();
     expect(screen.getByText('고객 기회')).toBeInTheDocument();
     expect(screen.getByText('LG 기회도')).toBeInTheDocument();
   });
-  it('조사 우선 순위 점수는 소수로 오면 소수 그대로 표시하고, null이면 "-"를 표시한다', () => {
+  it('트렌드 점수는 소수로 오면 소수 그대로 표시하고, null이면 "-"를 표시한다', () => {
     const { rerender } = render(<InformationRightSidebar {...defaultProps} />);
     expect(screen.getByText('48.29점')).toBeInTheDocument();
 
@@ -88,7 +88,7 @@ describe('InformationRightSidebar', () => {
     );
     expect(screen.queryByText('70.67점')).not.toBeInTheDocument();
     expect(
-      screen.getByText('조사 우선 순위').nextElementSibling
+      screen.getByText('트렌드 점수').nextElementSibling
     ).toHaveTextContent('-');
   });
   it('provisionalSummary가 있으면 잠정평가 문구로 렌더되고, null이면 "-"를 표시한다', () => {
@@ -195,7 +195,7 @@ describe('InformationRightSidebar', () => {
       screen.getByRole('button', { name: '시장성 상세' })
     ).toBeInTheDocument();
     expect(screen.getByText('부분 평가')).toBeInTheDocument();
-    expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
+    expect(screen.queryByText('트렌드 점수')).not.toBeInTheDocument();
     expect(screen.queryByText('고객 기회')).not.toBeInTheDocument();
   });
 
@@ -208,7 +208,7 @@ describe('InformationRightSidebar', () => {
     await user.click(screen.getByRole('button', { name: '시장성' }));
     await user.click(screen.getByRole('button', { name: '시장성 상세' }));
 
-    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+    expect(screen.getByText('트렌드 점수')).toBeInTheDocument();
     expect(screen.getByText('고객 기회')).toBeInTheDocument();
     expect(screen.queryByText('부분 평가')).not.toBeInTheDocument();
   });
@@ -262,7 +262,7 @@ describe('InformationRightSidebar', () => {
       screen.getByRole('button', { name: '고객 기회 근거' })
     ).toBeInTheDocument();
     expect(screen.getByText('고객 기회 근거 점수')).toBeInTheDocument();
-    expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
+    expect(screen.queryByText('트렌드 점수')).not.toBeInTheDocument();
     expect(screen.queryByText('시장성')).not.toBeInTheDocument();
   });
 
@@ -278,7 +278,7 @@ describe('InformationRightSidebar', () => {
     await user.click(screen.getByRole('button', { name: /고객 기회/ }));
     await user.click(screen.getByRole('button', { name: '고객 기회 근거' }));
 
-    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+    expect(screen.getByText('트렌드 점수')).toBeInTheDocument();
     expect(screen.queryByText('고객 기회 근거 점수')).not.toBeInTheDocument();
   });
 
@@ -328,12 +328,12 @@ describe('InformationRightSidebar', () => {
     await user.click(screen.getByRole('button', { name: /LG 기회도/ }));
 
     expect(screen.getByText('LG 기회도 점수')).toBeInTheDocument();
-    expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
+    expect(screen.queryByText('트렌드 점수')).not.toBeInTheDocument();
     expect(screen.queryByText('시장성')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'LG 기회도' }));
 
-    expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+    expect(screen.getByText('트렌드 점수')).toBeInTheDocument();
     expect(screen.queryByText('LG 기회도 점수')).not.toBeInTheDocument();
   });
 
@@ -372,7 +372,7 @@ describe('InformationRightSidebar', () => {
       }) as DOMRect;
 
     const getScrollArea = () =>
-      screen.getByText('조사 우선 순위').closest('.overflow-y-auto');
+      screen.getByText('트렌드 점수').closest('.overflow-y-auto');
 
     it('기본 화면: 코멘트 영역이 헤더·카드와 같은 스크롤 영역 안에 있다', () => {
       render(
@@ -490,7 +490,7 @@ describe('InformationRightSidebar', () => {
         ).not.toBeInTheDocument();
 
         await user.click(screen.getByRole('button', { name: back }));
-        expect(screen.getByText('조사 우선 순위')).toBeInTheDocument();
+        expect(screen.getByText('트렌드 점수')).toBeInTheDocument();
         expect(
           screen.queryByRole('dialog', { name: '댓글' })
         ).not.toBeInTheDocument();

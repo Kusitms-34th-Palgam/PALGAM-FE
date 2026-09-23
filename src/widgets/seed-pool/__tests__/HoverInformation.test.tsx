@@ -19,6 +19,19 @@ describe('HoverInformation', () => {
     expect(screen.getByText('#가전')).toBeInTheDocument();
   });
 
+  it('score가 null이면 점수 대신 미산출로 표시된다', () => {
+    render(
+      <HoverInformation
+        businessDivision="KITCHEN_SOLUTION"
+        score={null}
+        title="스마트 냉장고 시장 진출"
+        hashtags={['AI']}
+      />
+    );
+
+    expect(screen.getByText('미산출')).toBeInTheDocument();
+  });
+
   it('hashtags가 빈 배열이면 크래시 없이 제목과 점수는 정상 표시된다', () => {
     render(
       <HoverInformation
@@ -69,6 +82,6 @@ describe('HoverInformation', () => {
     const wrapper = container.firstElementChild as HTMLElement;
 
     expect(wrapper).toHaveClass('custom-class');
-    expect(wrapper).toHaveClass('bg-background-normal-inverse-alpha-50');
+    expect(wrapper).toHaveClass('bg-background-secondary-inverse');
   });
 });

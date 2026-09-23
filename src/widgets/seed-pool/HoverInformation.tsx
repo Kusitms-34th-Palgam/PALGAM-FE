@@ -4,7 +4,7 @@ import { cn } from '@/utils/cn';
 
 type HoverInformationProps = {
   businessDivision: BusinessDivision;
-  score: number;
+  score: number | null;
   title: string;
   hashtags: string[];
   className?: string;
@@ -20,29 +20,29 @@ export function HoverInformation({
   return (
     <div
       className={cn(
-        'bg-background-normal-inverse-alpha-50 flex w-[375px] flex-col gap-2 rounded-xl px-6.5 py-4.5',
+        'bg-background-secondary-inverse flex w-[562.5px] flex-col gap-3 rounded-[18px] px-9.75 py-6.75',
         className
       )}
     >
       <div className="flex w-full items-center justify-between">
         <SingleBadge
           businessDivision={businessDivision}
-          size="S"
+          size="M"
           tone="Strong"
         />
-        <p className="text-title-2 text-foreground-normal-reverse font-semibold">
-          {score}점
+        <p className="text-foreground-normal-reverse text-[27px] font-semibold">
+          {score != null ? `${Math.floor(score)}점` : '미산출'}
         </p>
       </div>
-      <div className="flex flex-col gap-1">
-        <p className="text-title-3 text-foreground-normal-reverse font-semibold">
+      <div className="flex flex-col gap-1.5">
+        <p className="text-foreground-normal-reverse text-[24px] font-semibold">
           {title}
         </p>
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1.5">
           {hashtags.map((hashtag, index) => (
             <span
               key={`${index}-${hashtag}`}
-              className="text-body-4 text-foreground-tetiary whitespace-nowrap"
+              className="text-foreground-tetiary text-[21px] whitespace-nowrap"
             >
               #{hashtag}
             </span>

@@ -209,4 +209,16 @@ describe('SeedWatchList', () => {
       'rounded-[14px]'
     );
   });
+
+  it('루트 카드 엘리먼트에 min-w-0 클래스가 적용된다', async () => {
+    renderSeedWatchListAt('/', {
+      myDivisionItems,
+      allDivisionItems,
+      className: 'custom-class',
+    });
+
+    await screen.findByText('주목할 시드');
+
+    expect(document.querySelector('.custom-class')).toHaveClass('min-w-0');
+  });
 });
