@@ -271,6 +271,14 @@ export function SeedPoolPage() {
   // 응답을 반영할 때 그사이 더 최신 요청이 나가지 않았는지 확인해 오래된 응답이 최신 선택을
   // 덮어쓰지 않게 한다.
   const previewRequestIdRef = useRef(0);
+  // 맵 생성 화면을 벗어나면 미리보기를 비운다 — 다음 "만들기" 때 새 응답이 오기 전까지
+  // 이전 선택의 블록이 캔버스에 잠깐 보이는 것을 막는다 (렌더 중 상태 조정 패턴)
+  const [prevIsPositioningMapCreated, setPrevIsPositioningMapCreated] =
+    useState(isPositioningMapCreated);
+  if (prevIsPositioningMapCreated !== isPositioningMapCreated) {
+    setPrevIsPositioningMapCreated(isPositioningMapCreated);
+    if (!isPositioningMapCreated) setPositioningMapPreviewBlocks([]);
+  }
   // relativeX/Y는 선택 집합과 무관한 절대값이라(§ helpers.ts 주석 참고) 체크박스 토글(uncheckedIds)로는
   // 다시 조회할 필요가 없다 — selectedBlockIds(실제 선택 변화)에만 반응한다. 토글마다 재조회하면
   // 겹친 요청 중 오래된 응답이 최신 응답을 덮어써 캔버스가 깜빡이는 문제가 있었다. 체크 해제된

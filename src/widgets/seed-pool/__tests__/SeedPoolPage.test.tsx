@@ -197,6 +197,44 @@ describe('SeedPoolPage', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('포지셔닝 맵을 만들고 뒤로 간 뒤 다른 블록으로 다시 만들면, 새 미리보기 응답 전에 이전 블록이 캔버스에 보이지 않는다', async () => {
+    const user = userEvent.setup();
+    const clickBlock = async (block: BlockListItem) =>
+      user.click(
+        await screen.findByRole('button', { name: new RegExp(block.title) })
+      );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('포지셔닝 맵'));
+    await clickBlock(KITCHEN_BLOCK);
+    await clickBlock(LIVING_BLOCK);
+    await user.click(
+      screen.getByRole('button', { name: /포지셔닝 맵 만들기/ })
+    );
+    // 좌측 사이드바 선택 카드 + 캔버스 블록 — 첫 미리보기가 캔버스에 반영될 때까지 기다린다
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('button', { name: new RegExp(KITCHEN_BLOCK.title) })
+      ).toHaveLength(2)
+    );
+
+    await user.click(getBarButtonByLabel('뒤로가기'));
+    await user.click(screen.getByRole('button', { name: '해제' }));
+    await clickBlock(SECOND_LIVING_BLOCK);
+    await clickBlock(MOCK_BLOCK_LIST_ITEMS[4]);
+    // 새 미리보기 응답이 오지 않는 동안의 캔버스를 본다
+    server.use(
+      http.post('*/positioning-maps/preview', () => new Promise(() => {}))
+    );
+    await user.click(
+      screen.getByRole('button', { name: /포지셔닝 맵 만들기/ })
+    );
+
+    expect(
+      screen.queryByRole('button', { name: new RegExp(KITCHEN_BLOCK.title) })
+    ).not.toBeInTheDocument();
+  });
+
   it('사업부를 선택하면 사업부 뷰 프레임 칩이 나타나고, 해제하면 사라진다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();
