@@ -211,6 +211,7 @@ export function SeedPoolPage() {
   } | null>(null);
   const { mutate: renamePositioningMap } = useRenamePositioningMap();
   const mapRef = useRef<TrendMapHandle>(null);
+  const listScrollRef = useRef<HTMLDivElement>(null);
   const {
     bottomBarRef,
     selectedBlockIds,
@@ -738,6 +739,7 @@ export function SeedPoolPage() {
                 <PositioningMapEmptyView />
               ) : viewType === 'list' ? (
                 <div
+                  ref={listScrollRef}
                   // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미.
                   onClick={(e) => {
                     if (e.target !== e.currentTarget) return;
@@ -858,7 +860,10 @@ export function SeedPoolPage() {
               onClearSelection={clearPositioningSelection}
               currentPage={safePage}
               totalPages={totalPages}
-              onPageChange={setCurrentPage}
+              onPageChange={(page) => {
+                setCurrentPage(page);
+                listScrollRef.current?.scrollTo({ top: 0 });
+              }}
               viewType={viewType}
               onViewTypeChange={handleViewTypeChange}
               isPositioning={isPositioning}
