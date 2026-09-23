@@ -1177,7 +1177,7 @@ describe('SeedPoolPage', () => {
       await user.click(screen.getByRole('button', { name: '맵 저장' }));
     }
 
-    it('저장하면 토스트가 뜨고, 저장 맵 탭에 목록으로 나타난다(GET /positioning-maps 재조회)', async () => {
+    it('저장 후 뒤로가기하면 저장 맵 탭에서 방금 저장한 맵이 열린 상태로 나타난다(GET /positioning-maps 재조회)', async () => {
       const user = userEvent.setup();
       renderSeedPoolPage();
 
@@ -1188,13 +1188,9 @@ describe('SeedPoolPage', () => {
 
       await user.click(screen.getByRole('button', { name: '뒤로가기' }));
 
-      // handleClosePositioningPanel이 포지셔닝을 유지한 채 저장 맵 탭으로 바로 이동시킨다
+      // handleClosePositioningPanel이 포지셔닝을 유지한 채 저장 맵 탭으로 이동하며 방금 저장한 맵을 연다
       expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
-      expect(screen.queryByText('열람중')).not.toBeInTheDocument();
-
-      await user.click(screen.getByRole('button', { name: '자세히' }));
-
-      expect(screen.getByText('열람중')).toBeInTheDocument();
+      expect(await screen.findByText('열람중')).toBeInTheDocument();
       // GET /positioning-maps/{mapId} 상세조회로 저장했던 2개 블록만 캔버스에 그려진다
       expect(
         screen

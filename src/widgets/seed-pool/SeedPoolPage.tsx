@@ -537,15 +537,26 @@ export function SeedPoolPage() {
   // 맵 저장 직후 상세 패널(SavedMapHeader)의 "뒤로가기" — 포지셔닝은 유지한 채(전체 닫기와
   // 달리 view=positioning을 지우지 않는다) 저장 맵 탭으로 돌아간다. mapEditAddBlock 단계가
   // 아니면(사이드바 X 버튼 등) 기존처럼 포지셔닝 전체를 닫는다. 편집 중이었다면 나가기 전에
-  // 커밋도 함께 한다(핸들러 자체의 종료 동작은 기다리지 않는다 — onDone은 신경 쓰지 않는다).
+  // 커밋도 함께 한다(핸들러 자체의 종료 동작은 기다리지 않는다). 저장 맵 탭에선 방금 저장한
+  // 맵을 열어 두고, 블록 변경으로 재생성돼 id가 바뀌면 커밋 완료 후 새 id로 다시 연다.
   const handleClosePositioningPanel = () => {
     setSelectedBlockId(null);
     if (bottomBarMode !== 'mapEditAddBlock') {
       closePositioningPanel();
       return;
     }
+    const openSavedMap = (id?: number) =>
+      navigate({
+        search: (prev) => ({
+          ...prev,
+          tab: 'saved',
+          map: id == null ? undefined : String(id),
+        }),
+      });
     if (isEditingSavedMap) {
-      commitSavedMapEdit(() => {});
+      commitSavedMapEdit((snapshot) => {
+        if (snapshot.id !== savedMapSnapshot?.id) openSavedMap(snapshot.id);
+      });
     }
     setEditSavedMapView('none');
     setSavedMapSnapshot(null);
@@ -553,7 +564,7 @@ export function SeedPoolPage() {
     setUncheckedIds((prev) => (prev.size === 0 ? prev : new Set()));
     setMapName('');
     backToPositioningSelection();
-    navigate({ search: (prev) => ({ ...prev, tab: 'saved', map: undefined }) });
+    openSavedMap(savedMapSnapshot?.id);
   };
 
   const handlePositioningTabChange = (tab: MapTab) => {
