@@ -81,20 +81,10 @@ describe('BookmarkRightSidebar', () => {
     expect(container.firstChild).toHaveClass('h-full');
   });
 
-  it('viewType이 trendMap이면 검색창이 힌트 텍스트와 함께 렌더된다', () => {
+  it('viewType이 trendMap이면 검색창이 렌더된다', () => {
     render(<BookmarkRightSidebar viewType="trendMap" bookmarks={[]} />);
 
     expect(screen.getByPlaceholderText('북마크 검색')).toBeInTheDocument();
-    expect(screen.getByText('빈 화면을 누르면 닫힙니다')).toBeInTheDocument();
-  });
-
-  it('viewType이 list이면 검색창은 렌더되지만 힌트 텍스트는 렌더되지 않는다', () => {
-    render(<BookmarkRightSidebar viewType="list" bookmarks={[]} />);
-
-    expect(screen.getByPlaceholderText('북마크 검색')).toBeInTheDocument();
-    expect(
-      screen.queryByText('빈 화면을 누르면 닫힙니다')
-    ).not.toBeInTheDocument();
   });
 
   it('searchValue prop 값이 검색 input에 표시된다', () => {

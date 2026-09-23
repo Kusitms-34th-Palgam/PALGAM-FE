@@ -1,6 +1,13 @@
-import { HeatmapItem } from '@/components/HeatmapItem';
+import {
+  HeatmapItem,
+  HEATMAP_CELL_HEIGHT,
+  HEATMAP_CELL_WIDTH,
+} from '@/components/HeatmapItem';
 import { cn } from '@/utils/cn';
 import { CategoryHeatmapSkeleton } from '@/widgets/home/skeleton/CategoryHeatmapSkeleton';
+
+// 채널 헤더·좌측 라벨 스페이서·합계 라벨이 공유하는 헤더 행 높이
+const HEADER_ROW_HEIGHT = 'h-12';
 
 export type HeatmapCell = {
   level: 1 | 2 | 3 | 4 | 5;
@@ -79,7 +86,7 @@ export function CategoryHeatmap(props: CategoryHeatmapProps) {
   return (
     <div
       className={cn(
-        'bg-background-normal flex h-[424px] w-[730px] flex-col items-center justify-center gap-10 rounded-[14px] px-6 py-5',
+        'bg-background-normal flex h-[424px] w-[730px] flex-col items-center gap-6 rounded-[14px] px-6 py-5',
         className
       )}
     >
@@ -93,25 +100,41 @@ export function CategoryHeatmap(props: CategoryHeatmapProps) {
       </div>
 
       <div className="flex w-full items-end justify-center gap-5">
-        <div className="flex flex-col items-start gap-[22px]">
-          {categories.map((category) => (
-            <p
-              key={category}
-              className="text-title-4 text-foreground-secondary"
-            >
-              {category}
-            </p>
-          ))}
+        <div className="flex flex-col items-start gap-3">
+          <div className={HEADER_ROW_HEIGHT} />
+          <div className="flex flex-col gap-1">
+            {categories.map((category, index) => (
+              <div
+                key={`${category}-${index}`}
+                className={cn('flex w-28 items-center', HEATMAP_CELL_HEIGHT)}
+              >
+                <p
+                  title={category}
+                  className="text-title-4 text-foreground-secondary truncate"
+                >
+                  {category}
+                </p>
+              </div>
+            ))}
+          </div>
           <p className="text-body-3 text-foreground-tetiary">합계</p>
         </div>
 
         <div className="flex items-start gap-5">
           <div className="flex flex-col items-start gap-3">
-            <div className="flex w-full items-center gap-1">
+            <div
+              className={cn(
+                'flex w-full items-center gap-1',
+                HEADER_ROW_HEIGHT
+              )}
+            >
               {channels.map((channel, index) => (
                 <p
                   key={`${channel}-${index}`}
-                  className="text-title-3 text-foreground-secondary w-18 text-center"
+                  className={cn(
+                    'text-title-3 text-foreground-secondary text-center break-keep',
+                    HEATMAP_CELL_WIDTH
+                  )}
                 >
                   {channel}
                 </p>
@@ -134,7 +157,10 @@ export function CategoryHeatmap(props: CategoryHeatmapProps) {
               {columnSums.map((sum, index) => (
                 <p
                   key={index}
-                  className="text-title-4 text-foreground-secondary w-18 text-center"
+                  className={cn(
+                    'text-title-4 text-foreground-secondary text-center',
+                    HEATMAP_CELL_WIDTH
+                  )}
                 >
                   {sum}
                 </p>
@@ -142,16 +168,29 @@ export function CategoryHeatmap(props: CategoryHeatmapProps) {
             </div>
           </div>
 
-          <div className="flex flex-col items-center gap-[22px]">
-            <p className="text-body-3 text-foreground-tetiary">합계</p>
-            {cells.map((row, rowIndex) => (
-              <p
-                key={rowIndex}
-                className="text-title-4 text-foreground-secondary"
-              >
-                {sumRow(row)}
-              </p>
-            ))}
+          <div className="flex flex-col items-center gap-3">
+            <p
+              className={cn(
+                'text-body-3 text-foreground-tetiary flex items-center',
+                HEADER_ROW_HEIGHT
+              )}
+            >
+              합계
+            </p>
+            <div className="flex flex-col gap-1">
+              {cells.map((row, rowIndex) => (
+                <p
+                  key={rowIndex}
+                  className={cn(
+                    'text-title-4 text-foreground-secondary flex items-center justify-center',
+                    HEATMAP_CELL_HEIGHT,
+                    HEATMAP_CELL_WIDTH
+                  )}
+                >
+                  {sumRow(row)}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
       </div>

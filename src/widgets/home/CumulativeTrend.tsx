@@ -185,10 +185,9 @@ export function CumulativeTrend({
           {/* 필터가 바뀔 때마다 재마운트해야 initial(바닥에서 상승) 애니메이션이 다시 재생된다 */}
           <svg
             key={`${periodUnit}-${businessFilter}`}
-            width={CHART_WIDTH}
-            height={CHART_HEIGHT}
             viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
-            className="absolute top-0 left-0"
+            preserveAspectRatio="none"
+            className="absolute top-0 left-0 h-full w-full"
           >
             <defs>
               {visibleDivisions.map((businessDivision) => (
