@@ -38,9 +38,12 @@ type PositioningMapCanvasProps = {
 // 넉넉한 배율로 콘텐츠 영역을 잡고 useCanvasPanZoom의 fit()이 뷰포트에 맞춰 축소하게 둔다.
 const CONTENT_SCALE_FACTOR = 1.2;
 
-// 선택된 블록들을 시장성(세로)·LG 기회도(가로) 사분면에 배치한다. TrendMap의 블록 wrapper와
-// 같은 layoutId 규칙(`seed-map-block-${id}`)을 써서, 트렌드맵에서 이 캔버스로 전환될 때 motion이
-// 버블 위치 → 사분면 위치로 실제 이동하는 공유 레이아웃 애니메이션을 적용한다.
+// 블록 등장 시차 — 블록 수가 많아도 전체 등장이 길어지지 않게 상한을 둔다
+const APPEAR_STAGGER_S = 0.03;
+const APPEAR_MAX_DELAY_S = 0.3;
+
+// 선택된 블록들을 시장성(세로)·LG 기회도(가로) 사분면에 배치한다. 미리보기 응답이 캔버스보다
+// 늦게 도착해 블록이 한꺼번에 튀어나오지 않도록, 각 블록은 제자리에서 차례로 페이드·스케일인한다.
 export function PositioningMapCanvas({
   blocks,
   selectedSeedId,
@@ -50,11 +53,6 @@ export function PositioningMapCanvas({
   className,
 }: PositioningMapCanvasProps) {
   const [contentSize, setContentSize] = useState({ width: 0, height: 0 });
-
-  // contentSize가 아직 측정 전(0)인 첫 렌더 = 트렌드맵에서 넘어오는 공유 레이아웃 전환(첫
-  // 배치) 시점 — 이때만 부드럽게 하고, 측정 이후(드래그·줌 포함 모든 리렌더)는 즉시 반영해
-  // 이중 모션을 없앤다. 새 상태/effect 없이 이미 있는 contentSize로 판단한다.
-  const isInitialRender = contentSize.width === 0;
 
   const {
     ref: canvasRef,
@@ -135,18 +133,19 @@ export function PositioningMapCanvas({
           <PositioningMapQuadrantBackground
             highlightedQuadrant={highlightedQuadrant}
           />
-          {blocks.map((block) => {
+          {blocks.map((block, index) => {
             const placed = placedById.get(block.blockId);
             if (!placed) return null;
 
             return (
               <motion.div
                 key={block.blockId}
-                layoutId={`seed-map-block-${block.blockId}`}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
                 transition={{
-                  layout: isInitialRender
-                    ? { duration: 0.4, ease: 'easeInOut' }
-                    : { duration: 0 },
+                  duration: 0.3,
+                  ease: 'easeOut',
+                  delay: Math.min(index * APPEAR_STAGGER_S, APPEAR_MAX_DELAY_S),
                 }}
                 className="absolute -translate-x-1/2 -translate-y-1/2"
                 style={{ left: placed.x, top: placed.y }}
