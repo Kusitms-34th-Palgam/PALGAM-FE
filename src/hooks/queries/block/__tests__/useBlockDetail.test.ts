@@ -62,4 +62,23 @@ describe('useBlockDetail', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
   });
+
+  it('상세 조회가 성공하면 "최근 본" 쿼리를 무효화한다', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client: queryClient }, children);
+
+    const { result } = renderHook(() => useBlockDetail(101), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true), {
+      timeout: 3000,
+    });
+
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['recentViews'],
+    });
+  });
 });
