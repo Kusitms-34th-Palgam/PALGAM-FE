@@ -208,7 +208,7 @@ export function Block({
               {score != null && (
                 <div className="flex items-end gap-0.5">
                   <p className={cn('whitespace-nowrap', sizeStyle.score)}>
-                    {Math.round(score)}
+                    {Math.floor(score)}
                   </p>
                   <p className={cn('whitespace-nowrap', sizeStyle.unit)}>점</p>
                 </div>

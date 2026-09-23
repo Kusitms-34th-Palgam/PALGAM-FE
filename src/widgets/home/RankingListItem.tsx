@@ -54,7 +54,7 @@ export function RankingListItem({
               size="S"
             />
             <Badge tone="Light" color="Dark" size="S">
-              {formatScore(score, 0)}
+              {formatScore(Math.floor(score), 0)}
             </Badge>
           </div>
         </div>

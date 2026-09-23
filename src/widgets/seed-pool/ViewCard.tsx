@@ -48,7 +48,7 @@ export function ViewCard({
             {title}
           </p>
           <p className="text-title-5 text-foreground-primary shrink-0 whitespace-nowrap">
-            {formatScore(score, 0)}
+            {formatScore(Math.floor(score), 0)}
           </p>
         </div>
         <div className="flex w-full items-start justify-between">

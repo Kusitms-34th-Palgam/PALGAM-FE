@@ -101,6 +101,12 @@ describe('ComponentList', () => {
     expect(screen.getByText('0점')).toBeInTheDocument();
   });
 
+  it('소수 점수는 반올림하지 않고 소수점을 버려 표시한다', () => {
+    render(<ComponentList {...baseProps} score={72.92} />);
+
+    expect(screen.getByText('72점')).toBeInTheDocument();
+  });
+
   it('score=null이면 미산출이 렌더된다', () => {
     render(<ComponentList {...baseProps} score={null} />);
 

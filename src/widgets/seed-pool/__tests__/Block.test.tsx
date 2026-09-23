@@ -19,6 +19,13 @@ describe('Block', () => {
     expect(screen.getByText('살균건조기')).toBeInTheDocument();
   });
 
+  it('소수 점수는 반올림하지 않고 소수점을 버려 표시한다', () => {
+    // 크기 구간(scoreToBlockSize)이 원점수 기준이라 72.92가 "73"으로 보이면 l 기준(73)과 어긋나 보인다
+    render(<Block businessDivision="KITCHEN_SOLUTION" score={72.92} />);
+
+    expect(screen.getByText('72')).toBeInTheDocument();
+  });
+
   it.each(['xs', 's'] as const)(
     'size가 %s이면 내용을 렌더하지 않고 item을 접근 가능한 이름으로 노출한다',
     (size) => {
