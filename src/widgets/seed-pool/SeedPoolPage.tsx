@@ -756,6 +756,7 @@ export function SeedPoolPage() {
                         setSelectedBlockId(item.id);
                         closeAllPanels();
                       }}
+                      onMouseEnter={() => prefetchBlockDetail(item.id)}
                     />
                   ))}
                 </div>

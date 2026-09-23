@@ -17,6 +17,7 @@ type ComponentListProps = {
   selected?: boolean;
   /** select 모드가 아닐 때 항목 클릭 시 호출 — 상세 사이드바를 연다 */
   onClick?: () => void;
+  onMouseEnter?: () => void;
   className?: string;
 };
 
@@ -31,6 +32,7 @@ export function ComponentList({
   onCheckedChange,
   selected = false,
   onClick,
+  onMouseEnter,
   className,
 }: ComponentListProps) {
   const rowClassName = cn(
@@ -92,6 +94,7 @@ export function ComponentList({
       <button
         type="button"
         onClick={onClick}
+        onMouseEnter={onMouseEnter}
         className={cn(rowClassName, 'text-left')}
       >
         {rowContent}

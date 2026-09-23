@@ -136,6 +136,22 @@ describe('ComponentList', () => {
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
+  it('select=false이고 onClick이 있을 때 행에 마우스를 올리면 onMouseEnter가 호출된다', async () => {
+    const user = userEvent.setup();
+    const handleMouseEnter = vi.fn();
+    render(
+      <ComponentList
+        {...baseProps}
+        onClick={vi.fn()}
+        onMouseEnter={handleMouseEnter}
+      />
+    );
+
+    await user.hover(screen.getByRole('button'));
+
+    expect(handleMouseEnter).toHaveBeenCalledTimes(1);
+  });
+
   it('select=true 상태에서 행을 클릭하면 onClick이 아니라 onCheckedChange가 호출된다', async () => {
     const user = userEvent.setup();
     const handleClick = vi.fn();
