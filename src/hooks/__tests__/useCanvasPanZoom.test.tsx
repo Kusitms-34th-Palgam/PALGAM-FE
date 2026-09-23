@@ -2,7 +2,15 @@ import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useCanvasPanZoom } from '@/hooks/useCanvasPanZoom';
 
-function Harness({ w = 1000, h = 1000 }: { w?: number; h?: number }) {
+function Harness({
+  w = 1000,
+  h = 1000,
+  fitRatio,
+}: {
+  w?: number;
+  h?: number;
+  fitRatio?: { width: number; height: number };
+}) {
   const {
     ref,
     transform,
@@ -12,7 +20,7 @@ function Harness({ w = 1000, h = 1000 }: { w?: number; h?: number }) {
     wasDragging,
     zoomIn,
     zoomOut,
-  } = useCanvasPanZoom(w, h);
+  } = useCanvasPanZoom(w, h, undefined, fitRatio);
   const [draggingText, setDraggingText] = useState('unknown');
   return (
     <div data-testid="viewport" ref={ref}>
@@ -78,6 +86,18 @@ describe('useCanvasPanZoom', () => {
   it('초기 transform은 scale 1, x 0, y 0이다 (뷰포트 크기를 못 재면 fit은 no-op)', () => {
     render(<Harness />);
     expect(readTransform()).toEqual({ scale: 1, x: 0, y: 0 });
+  });
+
+  it('fitRatio를 주면 reset() 시 그 비율로 뷰포트에 맞춘다', () => {
+    render(
+      <Harness w={2000} h={1000} fitRatio={{ width: 0.96, height: 0.85 }} />
+    );
+    stubRect(screen.getByTestId('viewport'), 1000, 1000);
+
+    fireEvent.click(screen.getByText('reset'));
+
+    // min(1000*0.96/2000, 1000*0.85/1000) — 기본 비율(0.9)이면 0.45가 된다
+    expect(readTransform().scale).toBeCloseTo(0.48);
   });
 
   it('Alt 없는 휠은 transform을 바꾸지 않는다', () => {

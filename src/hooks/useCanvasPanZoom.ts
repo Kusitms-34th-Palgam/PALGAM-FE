@@ -32,22 +32,31 @@ function clampAxisTranslate(
   return bound >= 0 ? clamp(value, -bound, bound) : value;
 }
 
+// fit() 시 콘텐츠가 차지할 뷰포트 비율 기본값
+export const DEFAULT_FIT_RATIO = { width: 0.9, height: 0.85 };
+
 // 캔버스 전체에 translate/scale 적용 (plan_spec §7.6). Alt+휠 확대/축소, 드래그 팬.
 // 콘텐츠 크기가 처음 확정될 때·reset 시 콘텐츠를 뷰포트에 맞춰 축소하고 중앙 정렬한다.
 export function useCanvasPanZoom(
   contentWidth: number,
   contentHeight: number,
-  axisOverdrawPx?: number
+  axisOverdrawPx?: number,
+  fitRatio = DEFAULT_FIT_RATIO
 ) {
   const ref = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState<Transform>(IDENTITY);
 
   // fit()이 최초 1회·reset 시에만 돌도록 콜백 내부 크기는 ref로 읽는다 — 콘텐츠 크기가
   // 나중에 또 바뀌어도(칩 줄바꿈 등) 사용자의 팬/줌을 초기화하지 않는다
-  const sizeRef = useRef({ contentWidth, contentHeight, axisOverdrawPx });
+  const sizeRef = useRef({
+    contentWidth,
+    contentHeight,
+    axisOverdrawPx,
+    fitRatio,
+  });
   useEffect(() => {
-    sizeRef.current = { contentWidth, contentHeight, axisOverdrawPx };
-  }, [contentWidth, contentHeight, axisOverdrawPx]);
+    sizeRef.current = { contentWidth, contentHeight, axisOverdrawPx, fitRatio };
+  }, [contentWidth, contentHeight, axisOverdrawPx, fitRatio]);
 
   // axisOverdrawPx가 주어졌을 때만 pan을 축이 그려지는 범위로 clamp — effect를 재구독하지
   // 않도록 참조는 안정적으로 유지하고 최신값은 sizeRef에서 읽는다
@@ -71,12 +80,15 @@ export function useCanvasPanZoom(
 
   const fit = useCallback(() => {
     const el = ref.current;
-    const { contentWidth, contentHeight } = sizeRef.current;
+    const { contentWidth, contentHeight, fitRatio } = sizeRef.current;
     if (!el || !contentWidth || !contentHeight) return;
     const { width, height } = el.getBoundingClientRect();
     if (!width || !height) return;
     const scale = clamp(
-      Math.min((width * 0.9) / contentWidth, (height * 0.85) / contentHeight),
+      Math.min(
+        (width * fitRatio.width) / contentWidth,
+        (height * fitRatio.height) / contentHeight
+      ),
       MIN_SCALE,
       1
     );
