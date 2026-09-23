@@ -4,6 +4,7 @@ import { getRouteApi } from '@tanstack/react-router';
 import { Dialog } from '@/components/Dialog';
 import { Toast } from '@/components/Toast';
 import type { BottomBarMode } from '@/hooks/useBottomBarMode';
+import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
 import { useDeferredDeleteBookmarks } from '@/hooks/useDeferredDeleteBookmarks';
 import { useDeferredDeleteComments } from '@/hooks/useDeferredDeleteComments';
 import { useToggleBlockBookmark } from '@/hooks/mutations/block/useToggleBlockBookmark';
@@ -39,10 +40,12 @@ import { Header } from './Header';
 import {
   excludeDeletedComments,
   filterBlocksByMegatrend,
+  matchesSearchKeyword,
   resolveBusinessView,
   resolveMegatrendView,
   resolveSavedMapEditKind,
   resolveSelectedBlockItems,
+  sortByLatestAnalyzed,
   toCommentItems,
   toInformationRightSidebarProps,
   toPositioningMapPreviewBlocks,
@@ -119,7 +122,11 @@ export function SeedPoolPage() {
   const [isCommentPanelOpen, setIsCommentPanelOpen] = useState(false);
   const [isBookmarkPanelOpen, setIsBookmarkPanelOpen] = useState(false);
   const [isRecentViewPanelOpen, setIsRecentViewPanelOpen] = useState(false);
-  const [bookmarkSearchValue, setBookmarkSearchValue] = useState('');
+  const {
+    input: bookmarkSearchValue,
+    setInput: setBookmarkSearchValue,
+    keyword: bookmarkSearchKeyword,
+  } = useDebouncedSearch();
   const { data: commentData } = useComments();
   // 선택 블록이 없으면 blockId가 빠져 전체 코멘트 쿼리와 같은 키가 된다 — 이때 결과는 상세 패널이 안 떠서 쓰이지 않는다
   const { data: blockCommentData } = useComments({
@@ -211,6 +218,7 @@ export function SeedPoolPage() {
   } | null>(null);
   const { mutate: renamePositioningMap } = useRenamePositioningMap();
   const mapRef = useRef<TrendMapHandle>(null);
+  const listScrollRef = useRef<HTMLDivElement>(null);
   const {
     bottomBarRef,
     selectedBlockIds,
@@ -321,10 +329,19 @@ export function SeedPoolPage() {
     );
   };
 
-  // ponytail: 검색어(bookmarkSearchValue) 필터링 미구현 — 입력만 받고 목록은 그대로 보여준다. 추후 반영 예정.
+  // 받아둔 북마크 목록을 헤더 검색과 같은 기준(title·keywords)으로 프론트에서 거른다
+  const searchedBookmarks = useMemo(
+    () =>
+      bookmarkSearchKeyword
+        ? bookmarks.filter((bookmark) =>
+            matchesSearchKeyword(bookmark, bookmarkSearchKeyword)
+          )
+        : bookmarks,
+    [bookmarks, bookmarkSearchKeyword]
+  );
   const bookmarkItems = useMemo(
     () =>
-      bookmarks.map((bookmark) => {
+      searchedBookmarks.map((bookmark) => {
         const isUnbookmarked = unbookmarkedIds.has(bookmark.id);
         return {
           id: String(bookmark.id),
@@ -340,11 +357,15 @@ export function SeedPoolPage() {
               : markUnbookmarked(bookmark.id),
         };
       }),
-    [bookmarks, unbookmarkedIds, markUnbookmarked, unmarkUnbookmarked]
+    [searchedBookmarks, unbookmarkedIds, markUnbookmarked, unmarkUnbookmarked]
   );
 
-  // 해제 표시한 항목은 패널이 닫힐 때까지 서버에 반영되지 않으므로 화면에서 먼저 뺀다
-  const bookmarkCount = Math.max(bookmarkTotalCount - unbookmarkedIds.size, 0);
+  // 해제 표시한 항목은 패널이 닫힐 때까지 서버에 반영되지 않으므로 화면에서 먼저 뺀다.
+  // 검색 중에는 전체 개수 대신 검색 결과 개수를 보여준다.
+  const bookmarkCount = bookmarkSearchKeyword
+    ? searchedBookmarks.filter((bookmark) => !unbookmarkedIds.has(bookmark.id))
+        .length
+    : Math.max(bookmarkTotalCount - unbookmarkedIds.size, 0);
 
   const recentViewItems = useMemo(
     () =>
@@ -406,14 +427,40 @@ export function SeedPoolPage() {
     setSelectedBlockId(null);
   };
 
+  // 헤더 검색 — 이미 받아둔 seeds(최대 100개)를 title·keywords로 거른다.
+  const {
+    input: searchInput,
+    setInput: setSearchInput,
+    keyword: searchKeyword,
+    clear: clearSearchInput,
+  } = useDebouncedSearch();
+  // 검색어가 바뀌면 리스트를 1페이지부터 보여준다 (아래 filterKey와 같은 렌더 중 상태 조정 패턴)
+  const [prevSearchKeyword, setPrevSearchKeyword] = useState(searchKeyword);
+  if (prevSearchKeyword !== searchKeyword) {
+    setPrevSearchKeyword(searchKeyword);
+    setCurrentPage(1);
+  }
+  // 코멘트 링크로 이동할 때 호출 — 위 페이지 초기화가 이동할 페이지를 덮어쓰지 않게 prev도 맞춰둔다
+  const clearSearch = () => {
+    clearSearchInput();
+    setPrevSearchKeyword('');
+  };
+  const searchedSeeds = useMemo(
+    () =>
+      searchKeyword
+        ? seeds.filter((seed) => matchesSearchKeyword(seed, searchKeyword))
+        : seeds,
+    [seeds, searchKeyword]
+  );
+
   // packSeedPool은 초선형이라 페이지네이션·카운트 리렌더마다 다시 돌지 않게 memo한다
   const view = useMemo(
-    () => resolveBusinessView(cat ? [cat] : [], seeds),
-    [cat, seeds]
+    () => resolveBusinessView(cat ? [cat] : [], searchedSeeds),
+    [cat, searchedSeeds]
   );
   const megatrendView = useMemo(
-    () => resolveMegatrendView(mt, megatrends, blockData?.items),
-    [mt, megatrends, blockData]
+    () => resolveMegatrendView(mt, megatrends, blockData && searchedSeeds),
+    [mt, megatrends, blockData, searchedSeeds]
   );
   // 메가트렌드 뷰와 같은 목록·같은 매칭으로 세야 뱃지 숫자와 클릭 후 보이는 블록 수가 일치한다
   const megatrendCounts = useMemo(
@@ -421,10 +468,10 @@ export function SeedPoolPage() {
       Object.fromEntries(
         (megatrends ?? []).map(({ id, name }) => [
           id,
-          filterBlocksByMegatrend(seeds, name).length,
+          filterBlocksByMegatrend(searchedSeeds, name).length,
         ])
       ),
-    [megatrends, seeds]
+    [megatrends, searchedSeeds]
   );
   // 사업부 뷰·메가트렌드 뷰는 같은 프레임으로 그린다
   const trendFrame = view
@@ -454,7 +501,11 @@ export function SeedPoolPage() {
         map: undefined,
       }),
     });
-  const handleEditSavedMap = () => setEditSavedMapView('editing');
+  const handleEditSavedMap = () => {
+    setSelectedBlockId(null);
+    closeAllPanels();
+    setEditSavedMapView('editing');
+  };
   // MapEditAddBlockBar의 "추가 블록 선택" — 캔버스를 트렌드맵으로 돌려 블록을 더 고르게 한다.
   // 상세 패널이 열려 있었다면(캔버스 블록 클릭) 뒤에 트렌드맵이 보이므로 함께 닫는다.
   const handleAddBlocks = () => {
@@ -532,15 +583,26 @@ export function SeedPoolPage() {
   // 맵 저장 직후 상세 패널(SavedMapHeader)의 "뒤로가기" — 포지셔닝은 유지한 채(전체 닫기와
   // 달리 view=positioning을 지우지 않는다) 저장 맵 탭으로 돌아간다. mapEditAddBlock 단계가
   // 아니면(사이드바 X 버튼 등) 기존처럼 포지셔닝 전체를 닫는다. 편집 중이었다면 나가기 전에
-  // 커밋도 함께 한다(핸들러 자체의 종료 동작은 기다리지 않는다 — onDone은 신경 쓰지 않는다).
+  // 커밋도 함께 한다(핸들러 자체의 종료 동작은 기다리지 않는다). 저장 맵 탭에선 방금 저장한
+  // 맵을 열어 두고, 블록 변경으로 재생성돼 id가 바뀌면 커밋 완료 후 새 id로 다시 연다.
   const handleClosePositioningPanel = () => {
     setSelectedBlockId(null);
     if (bottomBarMode !== 'mapEditAddBlock') {
       closePositioningPanel();
       return;
     }
+    const openSavedMap = (id?: number) =>
+      navigate({
+        search: (prev) => ({
+          ...prev,
+          tab: 'saved',
+          map: id == null ? undefined : String(id),
+        }),
+      });
     if (isEditingSavedMap) {
-      commitSavedMapEdit(() => {});
+      commitSavedMapEdit((snapshot) => {
+        if (snapshot.id !== savedMapSnapshot?.id) openSavedMap(snapshot.id);
+      });
     }
     setEditSavedMapView('none');
     setSavedMapSnapshot(null);
@@ -548,7 +610,7 @@ export function SeedPoolPage() {
     setUncheckedIds((prev) => (prev.size === 0 ? prev : new Set()));
     setMapName('');
     backToPositioningSelection();
-    navigate({ search: (prev) => ({ ...prev, tab: 'saved', map: undefined }) });
+    openSavedMap(savedMapSnapshot?.id);
   };
 
   const handlePositioningTabChange = (tab: MapTab) => {
@@ -571,16 +633,21 @@ export function SeedPoolPage() {
     setCurrentPage(1);
   }
 
-  const activeSeeds = trendFrame ? trendFrame.seeds : seeds;
+  const activeSeeds = trendFrame ? trendFrame.seeds : searchedSeeds;
   const totalPages = Math.max(
     Math.ceil(activeSeeds.length / LIST_PAGE_SIZE),
     1
   );
   // 필터로 페이지 수가 줄어도 currentPage가 범위를 벗어나 빈 화면이 되지 않게 클램프
   const safePage = Math.min(currentPage, totalPages);
-  const pagedListItems = activeSeeds.slice(
-    (safePage - 1) * LIST_PAGE_SIZE,
-    safePage * LIST_PAGE_SIZE
+  // 리스트는 최신 분석순으로 프론트에서 정렬한다
+  const pagedListItems = useMemo(
+    () =>
+      sortByLatestAnalyzed(activeSeeds).slice(
+        (safePage - 1) * LIST_PAGE_SIZE,
+        safePage * LIST_PAGE_SIZE
+      ),
+    [activeSeeds, safePage]
   );
   // 응답이 오기 전(로딩)에는 빈 화면 문구를 띄우지 않는다
   const isListEmpty = blockData != null && pagedListItems.length === 0;
@@ -604,9 +671,21 @@ export function SeedPoolPage() {
     const isVisibleInCurrentFilter = activeSeeds.some(
       (seed) => seed.id === blockId
     );
+    // 검색어만 빼고 cat/mt는 유지한 목록 — 검색어 때문에만 가려졌다면 cat/mt는 풀지 않는다
+    const frameSeeds =
+      (
+        resolveBusinessView(cat ? [cat] : [], seeds) ??
+        resolveMegatrendView(mt, megatrends, seeds)
+      )?.seeds ?? seeds;
+    const isInFrame = frameSeeds.some((seed) => seed.id === blockId);
     // 필터에 가려진 거라면 클라이언트가 이미 갖고 있는 seeds(최대 100개, 필터 무관) 기준으로 페이지를 계산한다
-    const targetSeeds = isVisibleInCurrentFilter ? activeSeeds : seeds;
-    if (!isVisibleInCurrentFilter && (cat || mt)) {
+    const targetSeeds = isVisibleInCurrentFilter
+      ? activeSeeds
+      : isInFrame
+        ? frameSeeds
+        : seeds;
+    if (!isVisibleInCurrentFilter) clearSearch();
+    if (!isInFrame && (cat || mt)) {
       // filterKey 변경 감지(위 prevFilterKey 로직)가 1페이지로 되돌리지 않도록 미리 맞춰둔다
       setPrevFilterKey('all');
       // navigate()가 URL(cat/mt)에 반영되기 전에 selectedBlockId부터 설정하면, 아직 옛 필터로
@@ -615,7 +694,10 @@ export function SeedPoolPage() {
       await handleCategoryChange(undefined);
     }
     if (viewType === 'list') {
-      const index = targetSeeds.findIndex((seed) => seed.id === blockId);
+      // 화면과 같은 정렬 순서로 찾아야 실제로 보이는 페이지와 어긋나지 않는다
+      const index = sortByLatestAnalyzed(targetSeeds).findIndex(
+        (seed) => seed.id === blockId
+      );
       if (index >= 0) setCurrentPage(Math.floor(index / LIST_PAGE_SIZE) + 1);
     }
     setIsCommentPanelOpen(false);
@@ -643,9 +725,14 @@ export function SeedPoolPage() {
   return (
     // h-full 대신 h-screen — AppLayout 루트가 min-h-screen(하한선만 있음)이라 h-full로는 실제 높이가 확정되지 않는다.
     <div className="flex h-screen flex-col">
-      {/* TODO: 헤더 검색 미구현 — 디자인 확정 후 반영. 결정할 것: 클라이언트 필터(받아둔 100개) vs 서버 keyword,
-      검색어 상태(페이지 state vs URL), 즉시 검색 vs Enter, 결과 표시(일치 블록만 재배치 vs 강조), 검색 대상(title만 vs keywords 포함) */}
-      <Header seedCount={blockData?.totalCount ?? 0} />
+      <Header
+        seedCount={
+          searchKeyword ? searchedSeeds.length : (blockData?.totalCount ?? 0)
+        }
+        searchValue={searchInput}
+        onSearchChange={setSearchInput}
+        onReloadClick={() => window.location.reload()}
+      />
       <div className="flex min-h-0 flex-1 bg-gray-200">
         {isPositioning ? (
           <PositioningMapLeftSidebar
@@ -735,6 +822,7 @@ export function SeedPoolPage() {
                 <PositioningMapEmptyView />
               ) : viewType === 'list' ? (
                 <div
+                  ref={listScrollRef}
                   // 빈 영역(행이 아닌 컨테이너 자체) 클릭 시에만 상세 패널을 닫는다 — 트렌드맵의 onEmptyClick과 동일한 의미.
                   onClick={(e) => {
                     if (e.target !== e.currentTarget) return;
@@ -855,7 +943,10 @@ export function SeedPoolPage() {
               onClearSelection={clearPositioningSelection}
               currentPage={safePage}
               totalPages={totalPages}
-              onPageChange={setCurrentPage}
+              onPageChange={(page) => {
+                setCurrentPage(page);
+                listScrollRef.current?.scrollTo({ top: 0 });
+              }}
               viewType={viewType}
               onViewTypeChange={handleViewTypeChange}
               isPositioning={isPositioning}

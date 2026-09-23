@@ -36,7 +36,10 @@ type PositioningMapCanvasProps = {
 };
 
 // 넉넉한 배율로 콘텐츠 영역을 잡고 useCanvasPanZoom의 fit()이 뷰포트에 맞춰 축소하게 둔다.
-const CONTENT_SCALE_FACTOR = 1.2;
+// 클수록 fit 배율(0.85 / 이 값)이 작아져 블록이 작게 보인다 — 퍼지는 범위는 그대로다
+const CONTENT_SCALE_FACTOR = 1.3;
+// 세로는 위 캡션·아래 바텀바 때문에 기본(85%)을 유지하고 가로만 넓게 쓴다
+const FIT_RATIO = { width: 0.98, height: 0.85 };
 
 // 블록 등장 시차 — 블록 수가 많아도 전체 등장이 길어지지 않게 상한을 둔다
 const APPEAR_STAGGER_S = 0.03;
@@ -59,15 +62,24 @@ export function PositioningMapCanvas({
     transform,
     centerOn,
     wasDragging,
-  } = useCanvasPanZoom(contentSize.width, contentSize.height, AXIS_OVERDRAW_PX);
+  } = useCanvasPanZoom(
+    contentSize.width,
+    contentSize.height,
+    AXIS_OVERDRAW_PX,
+    FIT_RATIO
+  );
 
   // canvasRef(뷰포트)를 직접 측정해 그 배율만큼 콘텐츠 영역을 잡는다 — TrendMap의
   // centerBlock처럼 훅이 반환한 ref를 그대로 읽어도 안전하다(훅 내부와 독립적인 DOM 크기).
+  // fit()은 가로·세로 중 작은 배율을 쓰므로, 가로를 FIT_RATIO 비율만큼 늘려야 가로 비율까지 실제로 채운다.
   useLayoutEffect(() => {
     const el = canvasRef.current;
     if (!el) return;
     setContentSize({
-      width: el.offsetWidth * CONTENT_SCALE_FACTOR,
+      width:
+        el.offsetWidth *
+        CONTENT_SCALE_FACTOR *
+        (FIT_RATIO.width / FIT_RATIO.height),
       height: el.offsetHeight * CONTENT_SCALE_FACTOR,
     });
   }, [canvasRef]);

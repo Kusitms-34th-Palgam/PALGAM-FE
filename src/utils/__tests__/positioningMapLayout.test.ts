@@ -85,8 +85,9 @@ describe('placePositioningMapPreviewBlocks', () => {
       600
     );
 
-    expect(a).toEqual({ id: 1, x: 83, y: 517 });
-    expect(b).toEqual({ id: 2, x: 717, y: 83 });
+    // 좌우는 반지름(83)만, 위아래는 반지름 + 추가 여백(40)만큼 비운다
+    expect(a).toEqual({ id: 1, x: 83, y: 477 });
+    expect(b).toEqual({ id: 2, x: 717, y: 123 });
   });
 
   it('완전히 같은 좌표의 두 블록은 대각선으로 서로 벌어진다', () => {

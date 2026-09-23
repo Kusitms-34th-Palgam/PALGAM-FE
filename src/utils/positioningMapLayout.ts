@@ -13,6 +13,9 @@ export type PlacedPositioningMapBlock = { id: number; x: number; y: number };
 // 블록이 캔버스 가장자리에서 잘리지 않게 두는 여백(px)
 export const CANVAS_PADDING_PX = 80;
 
+// 포지셔닝 미리보기 배치의 위아래 추가 여백(콘텐츠 px — 화면에는 fit 배율만큼 줄어 보인다)
+const PREVIEW_VERTICAL_PADDING_PX = 40;
+
 // 사분면 축(PositioningMapQuadrantBackground)이 콘텐츠 영역 경계 밖으로 더 그려지는 정도
 export const AXIS_OVERDRAW_PX = 1000;
 
@@ -173,11 +176,11 @@ export function placePositioningMapPreviewBlocks(
 ): PlacedPositioningMapBlock[] {
   const placed = items.map((item) => {
     const radius = seedPoolContentPx(SIDE[item.size]) / 2;
-    const margin = Math.max(CANVAS_PADDING_PX, radius);
-    const left = margin;
-    const right = canvasWidth - margin;
-    const top = margin;
-    const bottom = canvasHeight - margin;
+    // 블록이 캔버스를 넓게 쓰도록 좌우는 반지름만큼만 비우고, 위아래만 여백을 조금 더 둔다
+    const left = radius;
+    const right = canvasWidth - radius;
+    const top = radius + PREVIEW_VERTICAL_PADDING_PX;
+    const bottom = canvasHeight - radius - PREVIEW_VERTICAL_PADDING_PX;
 
     return {
       id: item.id,

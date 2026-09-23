@@ -297,6 +297,25 @@ export function filterBlocksByMegatrend(
   );
 }
 
+// 리스트 뷰 표시 순서 — 페이지 계산(코멘트 링크 이동 등)도 반드시 이 순서를 기준으로 해야 한다
+export function sortByLatestAnalyzed<T extends { analyzedAt: string }>(
+  items: T[]
+): T[] {
+  return [...items].sort(
+    (a, b) => Date.parse(b.analyzedAt) - Date.parse(a.analyzedAt)
+  );
+}
+
+// 헤더·북마크 검색 공용 — keyword는 useDebouncedSearch가 공백 제거·소문자로 정규화해 넘긴다
+export function matchesSearchKeyword(
+  item: { title: string; keywords: string[] },
+  keyword: string
+): boolean {
+  return [item.title, ...item.keywords].some((text) =>
+    text.toLowerCase().includes(keyword)
+  );
+}
+
 export type MegatrendView = {
   id: string;
   label: string;

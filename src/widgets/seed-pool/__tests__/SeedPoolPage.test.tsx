@@ -34,13 +34,17 @@ const SECOND_LIVING_BLOCK = MOCK_BLOCK_LIST_ITEMS[2];
 
 // 페이지네이션(20개 단위)을 확인하려면 기본 응답보다 많은 블록이 필요하다 — 전부 리빙솔루션
 const MANY_BLOCKS_TOTAL = 32;
-function mockManyBlocks() {
+// ascendingAnalyzedAt이면 뒤 블록일수록 최신이라, 리스트(최신순 정렬)에서는 응답 순서와 반대로 보인다
+function mockManyBlocks({ ascendingAnalyzedAt = false } = {}) {
   const items: BlockListItem[] = Array.from(
     { length: MANY_BLOCKS_TOTAL },
     (_, i) => ({
       ...LIVING_BLOCK,
       id: 101 + i,
       title: `블록 ${i} 반복 검색 및 구매 전환`,
+      ...(ascendingAnalyzedAt && {
+        analyzedAt: `2026-09-01T00:${String(i).padStart(2, '0')}:00Z`,
+      }),
     })
   );
   server.use(
@@ -133,6 +137,53 @@ function recordCommentPosts() {
 }
 
 describe('SeedPoolPage', () => {
+  it('헤더 검색어는 입력이 멈춘 뒤에 대소문자 무시로 블록을 거르고 헤더 개수도 바꾼다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+    await findKitchenBlockButton();
+
+    await user.type(screen.getByPlaceholderText('신호검색'), 'breville');
+
+    // 디바운스 전에는 아직 전체 블록이 그대로 보인다
+    expect(
+      screen.getByRole('button', { name: new RegExp(LIVING_BLOCK.title) })
+    ).toBeInTheDocument();
+    await waitFor(
+      () =>
+        expect(
+          screen.queryByRole('button', {
+            name: new RegExp(LIVING_BLOCK.title),
+          })
+        ).not.toBeInTheDocument(),
+      { timeout: 2000 }
+    );
+    expect(await findKitchenBlockButton()).toBeInTheDocument();
+    expect(screen.getByText('· 1개')).toBeInTheDocument();
+  });
+
+  it('헤더 검색어가 title에 없어도 keywords에 포함되면 해당 블록을 남긴다', async () => {
+    const user = userEvent.setup();
+    renderSeedPoolPage();
+    await findKitchenBlockButton();
+
+    // 'laundry'는 리빙 블록의 keywords에만 있다
+    await user.type(screen.getByPlaceholderText('신호검색'), 'LAUNDRY');
+
+    await waitFor(
+      () =>
+        expect(
+          screen.queryByRole('button', {
+            name: new RegExp(KITCHEN_BLOCK.title),
+          })
+        ).not.toBeInTheDocument(),
+      { timeout: 2000 }
+    );
+    expect(
+      screen.getByRole('button', { name: new RegExp(LIVING_BLOCK.title) })
+    ).toBeInTheDocument();
+    expect(screen.getByText('· 1개')).toBeInTheDocument();
+  });
+
   it('블록을 선택하고 전체보기 모달에서 코멘트를 전송하면 선택한 블록 id와 내용으로 POST가 나가고 성공 후 입력창이 비워진다', async () => {
     const user = userEvent.setup();
     const posts = recordCommentPosts();
@@ -509,6 +560,24 @@ describe('SeedPoolPage', () => {
     expect(screen.getAllByText(/반복 검색 및 구매 전환/)).toHaveLength(
       MANY_BLOCKS_TOTAL - 20
     );
+  });
+
+  it('리스트 뷰에서 페이지를 바꾸면 목록 스크롤 영역이 맨 위로 올라간다', async () => {
+    const user = userEvent.setup();
+    mockManyBlocks();
+    renderSeedPoolPage();
+    // vitest.setup.ts의 빈 폴리필 위에 spy를 걸어 어느 요소에서 호출됐는지 확인한다
+    const scrollToSpy = vi.spyOn(Element.prototype, 'scrollTo');
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByRole('button', { name: '2' }));
+
+    const listScrollArea = screen
+      .getAllByText(/반복 검색 및 구매 전환/)[0]
+      .closest('.overflow-y-auto');
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0 });
+    expect(scrollToSpy.mock.contexts).toContain(listScrollArea);
+    scrollToSpy.mockRestore();
   });
 
   it('리스트 뷰에서 2페이지를 보다가 사업부를 선택하면(페이지 수가 그대로여도) 1페이지로 리셋된다', async () => {
@@ -896,6 +965,58 @@ describe('SeedPoolPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('검색어에만 가려 안 보이는 블록이면, 코멘트의 블록 링크 클릭 시 검색어만 지워지고 사업부 필터는 유지된다', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/comments', () =>
+        HttpResponse.json({
+          success: true,
+          data: [
+            {
+              id: 1,
+              blockId: SECOND_LIVING_BLOCK.id,
+              blockTitle: SECOND_LIVING_BLOCK.title,
+              authorName: '이름1',
+              content: MOCK_COMMENT_CONTENT,
+              createdAt: '2026-08-27',
+              isDeletable: false,
+            },
+          ],
+        })
+      )
+    );
+    const { router } = renderSeedPoolPage('/seed-pool?cat=LIVING_SOLUTION');
+    await screen.findByRole('button', {
+      name: new RegExp(SECOND_LIVING_BLOCK.title),
+    });
+
+    // 'laundry'는 LIVING_BLOCK의 keywords에만 있어 같은 사업부의 SECOND_LIVING_BLOCK은 검색어로만 가려진다
+    await user.type(screen.getByPlaceholderText('신호검색'), 'laundry');
+    await waitFor(
+      () =>
+        expect(
+          screen.queryByRole('button', {
+            name: new RegExp(SECOND_LIVING_BLOCK.title),
+          })
+        ).not.toBeInTheDocument(),
+      { timeout: 2000 }
+    );
+
+    await user.click(screen.getByText('코멘트'));
+    await user.click(
+      await screen.findByRole('link', {
+        name: new RegExp(SECOND_LIVING_BLOCK.title),
+      })
+    );
+
+    expect(router.state.location.search).toEqual({ cat: 'LIVING_SOLUTION' });
+    expect(screen.getByPlaceholderText('신호검색')).toHaveValue('');
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(
+      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+  });
+
   it('리스트 뷰의 다른 페이지에 있는 블록이면, 코멘트의 블록 링크 클릭 시 그 페이지로 이동해 상세 패널이 열린다', async () => {
     const user = userEvent.setup();
     mockManyBlocks();
@@ -930,6 +1051,48 @@ describe('SeedPoolPage', () => {
     );
 
     expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '2' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(
+      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+  });
+
+  it('리스트 뷰가 최신순으로 정렬돼 응답 순서와 달라도, 코멘트의 블록 링크 클릭 시 정렬 기준 페이지로 이동한다', async () => {
+    const user = userEvent.setup();
+    mockManyBlocks({ ascendingAnalyzedAt: true });
+    // 응답 index 5(1페이지)지만 최신순으로는 index 26 → 2페이지
+    const targetId = 101 + 5;
+    server.use(
+      http.get('*/comments', () =>
+        HttpResponse.json({
+          success: true,
+          data: [
+            {
+              id: 1,
+              blockId: targetId,
+              blockTitle: `블록 5 반복 검색 및 구매 전환`,
+              authorName: '이름1',
+              content: MOCK_COMMENT_CONTENT,
+              createdAt: '2026-08-27',
+              isDeletable: false,
+            },
+          ],
+        })
+      )
+    );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText('코멘트'));
+    await user.click(
+      await screen.findByRole('link', {
+        name: /블록 5 반복 검색 및 구매 전환/,
+      })
+    );
+
     expect(screen.getByRole('button', { name: '2' })).toHaveAttribute(
       'aria-current',
       'page'
@@ -1001,6 +1164,24 @@ describe('SeedPoolPage', () => {
 
     await user.click(screen.getAllByRole('button', { name: '북마크 추가' })[0]);
     expect(screen.getByText(`${total}개`)).toBeInTheDocument();
+  });
+
+  it('북마크 검색어는 입력이 멈춘 뒤 title·keywords로 목록을 거르고 개수도 검색 결과로 바뀐다', async () => {
+    const user = userEvent.setup();
+    const [first, , wineCellar] = MOCK_BOOKMARK_ITEMS;
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByText('북마크'));
+    await user.type(screen.getByPlaceholderText('북마크 검색'), '와인셀러');
+
+    // 디바운스 전에는 아직 전체 목록이 보인다
+    expect(screen.getByText(first.title)).toBeInTheDocument();
+    await waitFor(
+      () => expect(screen.queryByText(first.title)).not.toBeInTheDocument(),
+      { timeout: 2000 }
+    );
+    expect(screen.getByText(wineCellar.title)).toBeInTheDocument();
+    expect(screen.getByText('1개')).toBeInTheDocument();
   });
 
   it('북마크 패널에서 해제 표시한 항목들은 패널을 닫으면 블록 id별로 DELETE가 한꺼번에 나간다', async () => {
@@ -1177,7 +1358,7 @@ describe('SeedPoolPage', () => {
       await user.click(screen.getByRole('button', { name: '맵 저장' }));
     }
 
-    it('저장하면 토스트가 뜨고, 저장 맵 탭에 목록으로 나타난다(GET /positioning-maps 재조회)', async () => {
+    it('저장 후 뒤로가기하면 저장 맵 탭에서 방금 저장한 맵이 열린 상태로 나타난다(GET /positioning-maps 재조회)', async () => {
       const user = userEvent.setup();
       renderSeedPoolPage();
 
@@ -1188,13 +1369,9 @@ describe('SeedPoolPage', () => {
 
       await user.click(screen.getByRole('button', { name: '뒤로가기' }));
 
-      // handleClosePositioningPanel이 포지셔닝을 유지한 채 저장 맵 탭으로 바로 이동시킨다
+      // handleClosePositioningPanel이 포지셔닝을 유지한 채 저장 맵 탭으로 이동하며 방금 저장한 맵을 연다
       expect(await screen.findByText('테스트 맵')).toBeInTheDocument();
-      expect(screen.queryByText('열람중')).not.toBeInTheDocument();
-
-      await user.click(screen.getByRole('button', { name: '자세히' }));
-
-      expect(screen.getByText('열람중')).toBeInTheDocument();
+      expect(await screen.findByText('열람중')).toBeInTheDocument();
       // GET /positioning-maps/{mapId} 상세조회로 저장했던 2개 블록만 캔버스에 그려진다
       expect(
         screen
