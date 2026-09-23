@@ -609,15 +609,11 @@ export function SeedPoolPage() {
     setSelectedBlockId(blockId);
   };
 
-  const commentItems = useMemo(
-    () =>
-      toCommentItems(
-        visibleComments,
-        true,
-        markDeleted,
-        handleCommentBlockLinkClick
-      ),
-    [visibleComments, markDeleted, handleCommentBlockLinkClick]
+  const commentItems = toCommentItems(
+    visibleComments,
+    true,
+    markDeleted,
+    handleCommentBlockLinkClick
   );
 
   // ponytail: 144px = 상단 32px + (BottomBar 기본 높이 64px + bottom-4 16px + 여유 32px).
