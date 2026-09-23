@@ -47,7 +47,7 @@ export function FilterItem({
             isM
               ? 'text-title-5 text-foreground-normal'
               : selected
-                ? 'text-title-6 text-foreground-secondary'
+                ? 'text-title-5 text-foreground-secondary'
                 : 'text-body-4 text-foreground-secondary'
           )}
         >
