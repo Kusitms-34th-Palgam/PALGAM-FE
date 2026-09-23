@@ -854,12 +854,12 @@ describe('SeedPoolPage', () => {
     // 우연히 MOCK_BOOKMARK_ITEMS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
     // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     expect(
-      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+      await screen.findByText('트렌드 점수', {}, { timeout: 3000 })
     ).toBeInTheDocument();
 
     await user.click(screen.getByText('북마크'));
 
-    expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
+    expect(screen.queryByText('트렌드 점수')).not.toBeInTheDocument();
     expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
   });
 
@@ -961,7 +961,7 @@ describe('SeedPoolPage', () => {
     expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
     // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     expect(
-      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+      await screen.findByText('트렌드 점수', {}, { timeout: 3000 })
     ).toBeInTheDocument();
   });
 
@@ -1013,7 +1013,7 @@ describe('SeedPoolPage', () => {
     expect(screen.getByPlaceholderText('신호검색')).toHaveValue('');
     // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     expect(
-      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+      await screen.findByText('트렌드 점수', {}, { timeout: 3000 })
     ).toBeInTheDocument();
   });
 
@@ -1056,7 +1056,7 @@ describe('SeedPoolPage', () => {
       'page'
     );
     expect(
-      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+      await screen.findByText('트렌드 점수', {}, { timeout: 3000 })
     ).toBeInTheDocument();
   });
 
@@ -1098,7 +1098,7 @@ describe('SeedPoolPage', () => {
       'page'
     );
     expect(
-      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+      await screen.findByText('트렌드 점수', {}, { timeout: 3000 })
     ).toBeInTheDocument();
   });
 
@@ -1111,12 +1111,12 @@ describe('SeedPoolPage', () => {
     // 우연히 MOCK_BOOKMARK_ITEMS 항목 중 하나와 같은 문자열이라 title로는 패널 구분이 안 된다.
     // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     expect(
-      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+      await screen.findByText('트렌드 점수', {}, { timeout: 3000 })
     ).toBeInTheDocument();
 
     await user.click(screen.getByText('북마크'));
 
-    expect(screen.queryByText('조사 우선 순위')).not.toBeInTheDocument();
+    expect(screen.queryByText('트렌드 점수')).not.toBeInTheDocument();
     expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
   });
 
