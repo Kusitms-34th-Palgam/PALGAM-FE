@@ -1,3 +1,10 @@
+import { z } from 'zod';
+
+// CSP(script-src 미설정 → default-src 'self')가 'unsafe-eval'을 허용하지 않아
+// zod의 JIT 컴파일(new Function 기반) 시도가 CSP 위반으로 콘솔에 찍힘 — 다른 import가
+// zod를 먼저 실행하기 전에 최상단에서 꺼야 하므로 이 파일의 첫 구문으로 둔다
+z.config({ jitless: true });
+
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/globals.css';
