@@ -40,7 +40,7 @@ export function TopRanking({
           <p className="text-title-1 text-foreground-normal w-full">
             주요 키워드
           </p>
-          <p className="text-body-3 text-foreground-tetiary w-full">
+          <p className="text-body-3 text-foreground-tetiary w-full whitespace-nowrap">
             여러 채널 반복 키워드
           </p>
         </div>
