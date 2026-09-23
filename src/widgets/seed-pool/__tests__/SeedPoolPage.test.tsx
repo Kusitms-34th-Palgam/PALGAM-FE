@@ -562,6 +562,24 @@ describe('SeedPoolPage', () => {
     );
   });
 
+  it('리스트 뷰에서 페이지를 바꾸면 목록 스크롤 영역이 맨 위로 올라간다', async () => {
+    const user = userEvent.setup();
+    mockManyBlocks();
+    renderSeedPoolPage();
+    // vitest.setup.ts의 빈 폴리필 위에 spy를 걸어 어느 요소에서 호출됐는지 확인한다
+    const scrollToSpy = vi.spyOn(Element.prototype, 'scrollTo');
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByRole('button', { name: '2' }));
+
+    const listScrollArea = screen
+      .getAllByText(/반복 검색 및 구매 전환/)[0]
+      .closest('.overflow-y-auto');
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0 });
+    expect(scrollToSpy.mock.contexts).toContain(listScrollArea);
+    scrollToSpy.mockRestore();
+  });
+
   it('리스트 뷰에서 2페이지를 보다가 사업부를 선택하면(페이지 수가 그대로여도) 1페이지로 리셋된다', async () => {
     const user = userEvent.setup();
     mockManyBlocks();
@@ -941,6 +959,58 @@ describe('SeedPoolPage', () => {
 
     expect(router.state.location.search).toEqual({});
     expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(
+      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+  });
+
+  it('검색어에만 가려 안 보이는 블록이면, 코멘트의 블록 링크 클릭 시 검색어만 지워지고 사업부 필터는 유지된다', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/comments', () =>
+        HttpResponse.json({
+          success: true,
+          data: [
+            {
+              id: 1,
+              blockId: SECOND_LIVING_BLOCK.id,
+              blockTitle: SECOND_LIVING_BLOCK.title,
+              authorName: '이름1',
+              content: MOCK_COMMENT_CONTENT,
+              createdAt: '2026-08-27',
+              isDeletable: false,
+            },
+          ],
+        })
+      )
+    );
+    const { router } = renderSeedPoolPage('/seed-pool?cat=LIVING_SOLUTION');
+    await screen.findByRole('button', {
+      name: new RegExp(SECOND_LIVING_BLOCK.title),
+    });
+
+    // 'laundry'는 LIVING_BLOCK의 keywords에만 있어 같은 사업부의 SECOND_LIVING_BLOCK은 검색어로만 가려진다
+    await user.type(screen.getByPlaceholderText('신호검색'), 'laundry');
+    await waitFor(
+      () =>
+        expect(
+          screen.queryByRole('button', {
+            name: new RegExp(SECOND_LIVING_BLOCK.title),
+          })
+        ).not.toBeInTheDocument(),
+      { timeout: 2000 }
+    );
+
+    await user.click(screen.getByText('코멘트'));
+    await user.click(
+      await screen.findByRole('link', {
+        name: new RegExp(SECOND_LIVING_BLOCK.title),
+      })
+    );
+
+    expect(router.state.location.search).toEqual({ cat: 'LIVING_SOLUTION' });
+    expect(screen.getByPlaceholderText('신호검색')).toHaveValue('');
     // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
     expect(
       await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })

@@ -671,10 +671,21 @@ export function SeedPoolPage() {
     const isVisibleInCurrentFilter = activeSeeds.some(
       (seed) => seed.id === blockId
     );
+    // 검색어만 빼고 cat/mt는 유지한 목록 — 검색어 때문에만 가려졌다면 cat/mt는 풀지 않는다
+    const frameSeeds =
+      (
+        resolveBusinessView(cat ? [cat] : [], seeds) ??
+        resolveMegatrendView(mt, megatrends, seeds)
+      )?.seeds ?? seeds;
+    const isInFrame = frameSeeds.some((seed) => seed.id === blockId);
     // 필터에 가려진 거라면 클라이언트가 이미 갖고 있는 seeds(최대 100개, 필터 무관) 기준으로 페이지를 계산한다
-    const targetSeeds = isVisibleInCurrentFilter ? activeSeeds : seeds;
+    const targetSeeds = isVisibleInCurrentFilter
+      ? activeSeeds
+      : isInFrame
+        ? frameSeeds
+        : seeds;
     if (!isVisibleInCurrentFilter) clearSearch();
-    if (!isVisibleInCurrentFilter && (cat || mt)) {
+    if (!isInFrame && (cat || mt)) {
       // filterKey 변경 감지(위 prevFilterKey 로직)가 1페이지로 되돌리지 않도록 미리 맞춰둔다
       setPrevFilterKey('all');
       // navigate()가 URL(cat/mt)에 반영되기 전에 selectedBlockId부터 설정하면, 아직 옛 필터로
