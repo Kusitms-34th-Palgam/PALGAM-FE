@@ -741,10 +741,7 @@ export function SeedPoolPage() {
                     setSelectedBlockId(id);
                     closeAllPanels();
                   }}
-                  onEmptyClick={() => {
-                    setSelectedBlockId(null);
-                    closeAllPanels();
-                  }}
+                  onEmptyClick={() => setSelectedBlockId(null)}
                   panelReservedWidth={DETAIL_PANEL_RESERVED_WIDTH}
                 />
               )}
