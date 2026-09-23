@@ -53,8 +53,8 @@ export function CommentCardRightSidebar({
               content={comment.content}
               isMine={comment.isMine}
               onDeleteClick={comment.onDeleteClick}
-              url={comment.url}
               linkText={comment.linkText}
+              onLinkClick={comment.onLinkClick}
               className="w-full"
             />
           ))}

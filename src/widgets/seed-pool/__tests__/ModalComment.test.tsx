@@ -89,7 +89,9 @@ describe('ModalComment', () => {
     ).toBeInTheDocument();
   });
 
-  it('comment 항목의 url, linkText가 CommentCard에 전달되어 링크가 렌더된다', () => {
+  it('comment 항목의 onLinkClick, linkText가 CommentCard에 전달되어 링크가 렌더되고 클릭이 동작한다', async () => {
+    const user = userEvent.setup();
+    const onLinkClick = vi.fn();
     render(
       <ModalComment
         commentCount={1}
@@ -100,17 +102,16 @@ describe('ModalComment', () => {
             date: '2024.01.01',
             content: '링크 댓글',
             isMine: false,
-            url: 'https://example.com',
+            onLinkClick,
             linkText: '원본 보기',
           },
         ]}
       />
     );
 
-    expect(screen.getByRole('link', { name: /원본 보기/ })).toHaveAttribute(
-      'href',
-      'https://example.com'
-    );
+    await user.click(screen.getByRole('link', { name: /원본 보기/ }));
+
+    expect(onLinkClick).toHaveBeenCalledOnce();
   });
 
   it('value가 CommentField의 textarea 값으로 표시된다', () => {

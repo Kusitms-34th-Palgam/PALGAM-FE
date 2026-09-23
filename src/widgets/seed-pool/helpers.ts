@@ -326,7 +326,8 @@ export function resolveMegatrendView(
 export function toCommentItems(
   items: BlockComment[],
   showBlockLink = false,
-  onDelete?: (commentId: number) => void
+  onDelete?: (commentId: number) => void,
+  onLinkClick?: (blockId: number) => void
 ): CommentItem[] {
   return items.map((item) => ({
     id: String(item.id),
@@ -336,7 +337,7 @@ export function toCommentItems(
     isMine: item.isDeletable,
     onDeleteClick: onDelete ? () => onDelete(item.id) : undefined,
     linkText: showBlockLink ? item.blockTitle : undefined,
-    url: showBlockLink ? '#' : undefined,
+    onLinkClick: showBlockLink ? () => onLinkClick?.(item.blockId) : undefined,
   }));
 }
 

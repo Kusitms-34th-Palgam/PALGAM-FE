@@ -10,8 +10,8 @@ export type CommentItem = {
   content: string;
   isMine: boolean;
   onDeleteClick?: () => void;
-  url?: string;
   linkText?: string;
+  onLinkClick?: () => void;
 };
 
 type ModalCommentProps = {
@@ -58,8 +58,8 @@ export function ModalComment({
             content={comment.content}
             isMine={comment.isMine}
             onDeleteClick={comment.onDeleteClick}
-            url={comment.url}
             linkText={comment.linkText}
+            onLinkClick={comment.onLinkClick}
           />
         ))}
       </div>

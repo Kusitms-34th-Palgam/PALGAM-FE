@@ -8,7 +8,7 @@ const SAMPLE_COMMENTS: CommentItem[] = [
     date: '26.08.27',
     content: '남이 쓴 댓글입니다. @이름이름',
     isMine: false,
-    url: 'https://example.com',
+    onLinkClick: () => alert('블록 상세로 이동'),
     linkText: '1인 가구 반려동물 냄새 관리 제품 반복 구매',
   },
   {
@@ -18,7 +18,7 @@ const SAMPLE_COMMENTS: CommentItem[] = [
     content: '내가 쓴 댓글입니다.',
     isMine: true,
     onDeleteClick: () => alert('삭제 클릭'),
-    url: 'https://example.com',
+    onLinkClick: () => alert('블록 상세로 이동'),
     linkText: '시그널 보기',
   },
   {

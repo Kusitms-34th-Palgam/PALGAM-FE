@@ -823,6 +823,84 @@ describe('SeedPoolPage', () => {
     expect(screen.getByText(MOCK_BOOKMARK_ITEMS[0].title)).toBeInTheDocument();
   });
 
+  it('사업부 필터에 가려 안 보이는 블록이면, 코멘트의 블록 링크 클릭 시 필터가 풀리고 상세 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/comments', () =>
+        HttpResponse.json({
+          success: true,
+          data: [
+            {
+              id: 1,
+              blockId: KITCHEN_BLOCK.id,
+              blockTitle: KITCHEN_BLOCK.title,
+              authorName: '이름1',
+              content: MOCK_COMMENT_CONTENT,
+              createdAt: '2026-08-27',
+              isDeletable: false,
+            },
+          ],
+        })
+      )
+    );
+    const { router } = renderSeedPoolPage('/seed-pool?cat=LIVING_SOLUTION');
+
+    await user.click(await screen.findByText('코멘트'));
+    await user.click(
+      await screen.findByRole('link', { name: new RegExp(KITCHEN_BLOCK.title) })
+    );
+
+    expect(router.state.location.search).toEqual({});
+    expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
+    // 블록 상세 mock에 스켈레톤 확인용 2초 지연이 걸려 있어 기본 타임아웃(1초)보다 길게 잡는다
+    expect(
+      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+  });
+
+  it('리스트 뷰의 다른 페이지에 있는 블록이면, 코멘트의 블록 링크 클릭 시 그 페이지로 이동해 상세 패널이 열린다', async () => {
+    const user = userEvent.setup();
+    mockManyBlocks();
+    // index 25(0-base) → 2페이지(20개씩) 첫 항목
+    const targetId = 101 + 25;
+    server.use(
+      http.get('*/comments', () =>
+        HttpResponse.json({
+          success: true,
+          data: [
+            {
+              id: 1,
+              blockId: targetId,
+              blockTitle: `블록 25 반복 검색 및 구매 전환`,
+              authorName: '이름1',
+              content: MOCK_COMMENT_CONTENT,
+              createdAt: '2026-08-27',
+              isDeletable: false,
+            },
+          ],
+        })
+      )
+    );
+    renderSeedPoolPage();
+
+    await user.click(await screen.findByRole('button', { name: '리스트' }));
+    await user.click(screen.getByText('코멘트'));
+    await user.click(
+      await screen.findByRole('link', {
+        name: /블록 25 반복 검색 및 구매 전환/,
+      })
+    );
+
+    expect(screen.queryByText(MOCK_COMMENT_CONTENT)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '2' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(
+      await screen.findByText('조사 우선 순위', {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+  });
+
   it('상세 패널이 열려있을 때 북마크 버튼을 클릭하면 상세 패널이 닫히고 북마크 패널이 열린다', async () => {
     const user = userEvent.setup();
     renderSeedPoolPage();

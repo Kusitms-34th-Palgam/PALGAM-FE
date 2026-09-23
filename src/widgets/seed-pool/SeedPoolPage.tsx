@@ -307,11 +307,6 @@ export function SeedPoolPage() {
     );
   };
 
-  const commentItems = useMemo(
-    () => toCommentItems(visibleComments, true, markDeleted),
-    [visibleComments, markDeleted]
-  );
-
   // ponytail: 검색어(bookmarkSearchValue) 필터링 미구현 — 입력만 받고 목록은 그대로 보여준다. 추후 반영 예정.
   const bookmarkItems = useMemo(
     () =>
@@ -574,6 +569,44 @@ export function SeedPoolPage() {
   ) {
     setSelectedBlockId(null);
   }
+
+  // 코멘트의 블록 링크 클릭 — 트렌드맵·리스트 뷰 어느 쪽이든 현재 뷰에서 그대로 해당 블록의 상세
+  // 패널을 연다. 위 가드가 "안 보이는 블록"을 자동으로 닫아버리므로, 코멘트가 가리키는 블록이
+  // 지금 필터·페이지에 안 걸려 있으면 필터를 풀고(seeds는 필터와 무관하게 이미 최대 100개를
+  // 받아둔 상태) 리스트 페이지도 그 블록이 있는 쪽으로 옮긴다. seeds에도 없는 블록(최대 100개
+  // 캡 밖)은 이 방법으로 해결이 안 되는 기존 한계다.
+  const handleCommentBlockLinkClick = async (blockId: number) => {
+    const isVisibleInCurrentFilter = activeSeeds.some(
+      (seed) => seed.id === blockId
+    );
+    // 필터에 가려진 거라면 클라이언트가 이미 갖고 있는 seeds(최대 100개, 필터 무관) 기준으로 페이지를 계산한다
+    const targetSeeds = isVisibleInCurrentFilter ? activeSeeds : seeds;
+    if (!isVisibleInCurrentFilter && (cat || mt)) {
+      // filterKey 변경 감지(위 prevFilterKey 로직)가 1페이지로 되돌리지 않도록 미리 맞춰둔다
+      setPrevFilterKey('all');
+      // navigate()가 URL(cat/mt)에 반영되기 전에 selectedBlockId부터 설정하면, 아직 옛 필터로
+      // 계산된 activeSeeds를 보는 위 가드가 "안 보이는 블록"으로 착각해 바로 닫아버린다 —
+      // 필터가 실제로 풀린 뒤에 이어서 진행한다
+      await handleCategoryChange(undefined);
+    }
+    if (viewType === 'list') {
+      const index = targetSeeds.findIndex((seed) => seed.id === blockId);
+      if (index >= 0) setCurrentPage(Math.floor(index / LIST_PAGE_SIZE) + 1);
+    }
+    setIsCommentPanelOpen(false);
+    setSelectedBlockId(blockId);
+  };
+
+  const commentItems = useMemo(
+    () =>
+      toCommentItems(
+        visibleComments,
+        true,
+        markDeleted,
+        handleCommentBlockLinkClick
+      ),
+    [visibleComments, markDeleted, handleCommentBlockLinkClick]
+  );
 
   // ponytail: 144px = 상단 32px + (BottomBar 기본 높이 64px + bottom-4 16px + 여유 32px).
   // BottomBar 기본(뷰) 모드 높이 기준 — 선택 모드 등 더 높아지는 상태에서는 여백이 줄어든다.
