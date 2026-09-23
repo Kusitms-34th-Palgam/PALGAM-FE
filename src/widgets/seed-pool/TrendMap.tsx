@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import {
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -136,6 +137,81 @@ export function TrendMap({
     zoomOut,
   ]);
 
+  // 부모가 매 렌더 새로 만드는 콜백은 ref로 최신값만 읽는다 — 아래 블록 목록 memo가
+  // 콜백 참조 변화로 깨지지 않게 해, 팬·줌(transform)·부모 리렌더 때 블록 ~100개를 다시 그리지 않는다
+  const handlersRef = useRef({
+    onSeedClick,
+    onSeedHover,
+    centerOnClick,
+    panelReservedWidth,
+  });
+  useEffect(() => {
+    handlersRef.current = {
+      onSeedClick,
+      onSeedHover,
+      centerOnClick,
+      panelReservedWidth,
+    };
+  });
+
+  const blockNodes = useMemo(
+    () =>
+      layout.blocks.map((block, index) => {
+        // block.id는 seeds에서 그대로 온 값이라 항상 매칭된다
+        const seed = seedById.get(block.id)!;
+        return (
+          <motion.div
+            key={block.id}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{
+              duration: 0.3,
+              ease: 'easeOut',
+              delay: Math.min(index * APPEAR_STAGGER_S, APPEAR_MAX_DELAY_S),
+            }}
+            className="absolute"
+            style={{
+              left: block.col * CELL_PX + padX,
+              top: block.row * CELL_PX + padTop,
+            }}
+          >
+            <Block
+              businessDivision={seed.businessDivision}
+              size={block.size}
+              score={seed.overallScore ?? undefined}
+              item={seed.title}
+              product={getBlockProductLabel(seed)}
+              selected={seed.id === selectedSeedId}
+              checked={checkedIds?.has(seed.id)}
+              onClick={(e) => {
+                // 팬 캡처가 클릭 이벤트까지 버튼으로 재타겟하지 않는 브라우저가 있어(캔버스의
+                // onEmptyClick과 별개로) 블록 자체 클릭에도 드래그 여부를 확인해야 한다.
+                if (wasDragging.current) return;
+                const handlers = handlersRef.current;
+                handlers.onSeedClick?.(seed.id);
+                if (handlers.centerOnClick)
+                  centerOn(e.currentTarget, handlers.panelReservedWidth);
+              }}
+              onMouseEnter={() => {
+                if (wasDragging.current) return;
+                handlersRef.current.onSeedHover?.(seed.id);
+              }}
+            />
+          </motion.div>
+        );
+      }),
+    [
+      layout,
+      seedById,
+      padX,
+      padTop,
+      selectedSeedId,
+      checkedIds,
+      wasDragging,
+      centerOn,
+    ]
+  );
+
   return (
     <div
       ref={canvasRef}
@@ -183,49 +259,7 @@ export function TrendMap({
               height={contentHeight}
             />
           )}
-          {layout.blocks.map((block, index) => {
-            // block.id는 seeds에서 그대로 온 값이라 항상 매칭된다
-            const seed = seedById.get(block.id)!;
-            return (
-              <motion.div
-                key={block.id}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{
-                  duration: 0.3,
-                  ease: 'easeOut',
-                  delay: Math.min(index * APPEAR_STAGGER_S, APPEAR_MAX_DELAY_S),
-                }}
-                className="absolute"
-                style={{
-                  left: block.col * CELL_PX + padX,
-                  top: block.row * CELL_PX + padTop,
-                }}
-              >
-                <Block
-                  businessDivision={seed.businessDivision}
-                  size={block.size}
-                  score={seed.overallScore ?? undefined}
-                  item={seed.title}
-                  product={getBlockProductLabel(seed)}
-                  selected={seed.id === selectedSeedId}
-                  checked={checkedIds?.has(seed.id)}
-                  onClick={(e) => {
-                    // 팬 캡처가 클릭 이벤트까지 버튼으로 재타겟하지 않는 브라우저가 있어(캔버스의
-                    // onEmptyClick과 별개로) 블록 자체 클릭에도 드래그 여부를 확인해야 한다.
-                    if (wasDragging.current) return;
-                    onSeedClick?.(seed.id);
-                    if (centerOnClick)
-                      centerOn(e.currentTarget, panelReservedWidth);
-                  }}
-                  onMouseEnter={() => {
-                    if (wasDragging.current) return;
-                    onSeedHover?.(seed.id);
-                  }}
-                />
-              </motion.div>
-            );
-          })}
+          {blockNodes}
         </div>
       </div>
     </div>
